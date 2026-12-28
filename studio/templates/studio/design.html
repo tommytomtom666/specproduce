@@ -1,0 +1,145 @@
+{% extends "studio/basis.html" %}{% load static %}
+{% block title %}{{ b.title }} · SpecProduce{% endblock %}
+{% block content %}
+<nav class="mb-4 flex items-center gap-1 overflow-x-auto" aria-label="Versions"><span class="muted mr-2">Versions</span>
+  {% for x in versions %}<a class="rounded px-2.5 py-1 {% if x.pk == v.pk %}bg-ink text-white{% else %}hover:bg-white{% endif %}" href="?v={{ x.number }}" {% if x.pk == v.pk %}aria-current="page"{% endif %} title="{{ x.instruction|truncatechars:120 }}">v{{ x.number }}</a>{% endfor %}
+</nav>
+<div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+  <div>
+    <h1>{{ b.title }}</h1>
+    <p class="mt-1 max-w-[75ch] whitespace-pre-line">{{ v.instruction }}</p>
+    {% if b.example and v.number == 1 %}<p class="muted mt-1">Bundled example. {% if origin %}{{ origin }}{% else %}Claude wrote the analysis and code in advance, not the agent of this app.{% endif %} Model, measurement and drawings are really calculated.</p>{% endif %}
+  </div>
+  <span class="status {{ v.status }}">{{ v.get_status_display }}</span>
+</div>
+
+{% if v.only_parameter %}<p class="note mt-4">Dimensions or manual changes were applied without agents. Analysis and rough calculations come from v{{ v.predecessor.number }} and do not know them.</p>{% endif %}
+
+<ol class="card mt-5 grid grid-cols-3">
+  {% for nr, name, was in stages %}
+  <li class="flex items-center gap-3 px-4 py-3 text-muted not-first:border-l not-first:border-stroke {% if nr < stage %}completed{% elif nr == stage %}{% if v.running %}active{% elif v.status == 'release' %}completed{% else %}stop_now{% endif %}{% endif %}">
+    <span class="nr">{{ nr }}</span><span><strong>{{ name }}</strong><small class="block max-md:hidden">{{ was }}</small></span></li>
+  {% endfor %}
+</ol>
+
+{% if memos %}<section class="card mt-4 p-4"><h2 class="mb-3">Notes on the model</h2>
+  <ol class="grid gap-4 md:grid-cols-2">{% for n in memos.listing %}<li><p><strong>{{ n.nr }}. {{ n.name }}</strong>: {{ n.text }}</p>
+    {% if n.image %}<a href="{% url 'file' v.pk n.image %}"><img class="mt-2 w-full border border-stroke" src="{% url 'file' v.pk n.image %}" alt="Location of note {{ n.nr }} before the change" loading="lazy"></a>{% endif %}</li>{% endfor %}</ol>
+  {% if memos.equal is not None %}<div class="mt-3">{% for was, parts in memos.item_rows %}<p>{{ was }}: {{ parts }}</p>{% empty %}<p class="res violated">Nothing has changed on the model.</p>{% endfor %}
+    {% if memos.equal == 1 %}<p class="muted">1 other part stayed unchanged.</p>{% elif memos.equal %}<p class="muted">Unchanged: {{ memos.equal }} other parts.</p>{% endif %}</div>{% endif %}
+</section>{% endif %}
+{% if hand %}<p class="note mt-4">Added manually: {{ hand|join:", " }}. These changes move along to every new version and are checked there.</p>{% endif %}
+{% if manualdocuments %}<p class="note mt-4">Replaced drawings: {% for n, d in manualdocuments.items %}<a class="textlink" href="{% url 'file' v.pk n %}">{{ n }}</a>{% if d.remark %} ({{ d.remark }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}. They apply only to this version, the preview picture still shows the original.</p>{% endif %}
+{% if v.error %}<div class="note error mt-4" role="alert">{{ v.error }}</div>{% endif %}
+<div class="my-5 flex flex-wrap items-center gap-2">
+  {% if v.running %}<form method="post" action="{% url 'stop' v.pk %}">{% csrf_token %}<button class="btn">Stop</button></form>{% endif %}
+  {% if v.status == 'release' %}<form method="post" action="{% url 'release_version' v.pk %}">{% csrf_token %}<button class="btn main" {% if not key %}disabled{% endif %}>Approve analysis and write code</button></form>{% endif %}
+  {% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>Restart stage {{ restart_from }}</button></form>{% endif %}
+  {% if v.targeted and v.status == 'error' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="1"><button class="btn" {% if not key %}disabled{% endif %}>Start with a new analysis</button></form>{% endif %}
+  {% if step %}<a class="btn main" href="{% url 'file' v.pk 'model.step' %}?download">Download STEP</a>{% endif %}
+  {% if dxf %}<a class="btn main" href="{% url 'file' v.pk 'drawing.dxf' %}?download">Download DXF</a><a class="btn" href="{% url 'file' v.pk 'drawing.pdf' %}">Drawing as PDF</a>{% endif %}
+  {% if code %}<a class="btn" href="{% url 'file' v.pk 'model.py' %}?download">Download code</a><a class="btn" href="{% url 'package' v.pk %}">All as ZIP</a>{% endif %}
+  {% if measurement %}<a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}&v={{ v.number }}">Change dimensions</a><a class="btn" href="{% url 'touch_up' v.pk %}">Edit manually</a>{% endif %}
+  {% if original %}<a class="btn" href="{% url 'original' v.pk %}">Original and comparison</a>{% endif %}
+</div>
+
+<div class="grid items-start gap-5 {% if stl %}lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]{% endif %}">
+  {% if stl %}
+  <section class="card">
+    <div class="choice" role="tablist"><button role="tab" data-group="image" data-dest="b3d" aria-selected="true">3D model</button>{% if png %}<button role="tab" data-group="image" data-dest="bdxf" aria-selected="false">Drawing</button>{% endif %}</div>
+    <div id="b3d">{% if scene %}{{ colours3d|json_script:"colours3d" }}{{ views|json_script:"views" }}
+      <div class="control">
+        {% if views %}<label>Show <select id="view"><option value="">Model</option>{% for a in views %}<option value="{{ forloop.counter0 }}">{% if a.kind == "fem" %}FEM{% else %}Motion{% endif %}: {{ a.title }}</option>{% endfor %}</select></label>{% endif %}
+        <span id="onlymodel"><label>Explode <input type="range" id="explosion" min="0" max="1" step="0.01" value="0"></label><label>Cut open <input type="range" id="section_position" min="0" max="1" step="0.005" value="0"></label><label>across <select id="section_axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label></span>
+        <span id="onlyfem" hidden><label>Exaggerate deformation <input type="range" id="exaggeration" min="0" max="1" step="0.01" value="0.5"></label><span id="scale_bar" class="scale_bar"></span></span>
+        <span id="onlymbs" hidden><button class="btn small" type="button" id="play">Play</button><label>Time <input type="range" id="duration" min="0" max="1" step="0.001" value="0"></label><span id="time_value" class="muted"></span></span>
+      </div>{% endif %}
+      <div id="space" class="area relative overflow-hidden" data-stl="{% url 'file' v.pk 'model.stl' %}" data-basis="/version/{{ v.pk }}/file/" data-scene="{{ scene|yesno:'1,0' }}">{% if notable and key %}
+        <div id="notefield" class="absolute z-20 w-72 max-w-[calc(100%-16px)] border border-stroke bg-white p-3 shadow-lg" hidden role="dialog" aria-labelledby="notepart">
+          <strong id="notepart" class="block"></strong>
+          <label class="sr-only" for="notetext">What should change here?</label>
+          <textarea id="notetext" class="entry mt-2" rows="3" maxlength="600" placeholder="What should change here?"></textarea>
+          <div class="mt-2 flex gap-2"><button class="btn small main" type="button" id="notekeep">Keep note</button><button class="btn small" type="button" id="noteremove">Cancel</button></div>
+        </div>{% endif %}</div>
+      {% if notable and key %}<form id="noteform" method="post" action="{% url 'change' b.pk %}" class="border-t border-stroke px-4 py-3" data-version="{{ v.pk }}" data-at_most="{{ memos_at_most }}">{% csrf_token %}
+        <input type="hidden" name="basis" value="{{ v.number }}"><input type="hidden" name="memos" id="memos">
+        <ol id="noterows"></ol>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2"><span id="notehelp" class="muted" aria-live="polite"></span><button class="btn main" id="notesend" hidden>Send notes</button></div>
+      </form>{% endif %}</div>
+    {% if png %}<div id="bdxf" hidden>
+      {% if sheets|length > 1 %}<div class="control"><label>Sheet <select id="sheet_choice">{% for k, n in sheets %}<option value="/version/{{ v.pk }}/file/{{ k }}">{{ n }}</option>{% endfor %}</select></label><a class="textlink" id="sheet_dxf" href="{% url 'file' v.pk 'drawing.dxf' %}?download">DXF</a><a class="textlink" id="sheet_pdf" href="{% url 'file' v.pk 'drawing.pdf' %}">PDF</a><a class="textlink" id="sheet_laser" hidden>Laser DXF 1:1</a></div>{% endif %}
+      <div class="area grid place-items-center from-white! to-white!"><img id="sheet_image" class="max-h-full max-w-full" src="{% url 'file' v.pk 'drawing.png' %}" alt="Drawing with views and dimensions"></div></div>{% endif %}
+    {% if measurement %}<dl class="flex flex-wrap gap-x-8 gap-y-2 border-t border-stroke px-4 py-3 [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-sm [&_dt]:text-muted">
+      <div><dt>Mass</dt><dd>{{ measurement.metrics.mass_kg|floatformat:"3" }} kg</dd></div>
+      <div><dt>X × Y × Z</dt><dd>{{ measurement.metrics.length_x_mm|floatformat }} × {{ measurement.metrics.width_y_mm|floatformat }} × {{ measurement.metrics.height_z_mm|floatformat }} mm</dd></div>
+      <div><dt>Parameter test</dt><dd>{{ measurement.stress_test.passed }} of {{ measurement.stress_test.cases }}</dd></div>
+    </dl>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="choice" role="tablist">
+      {% if measurement %}<button role="tab" data-group="dossier" data-dest="check_spec">Check</button>{% endif %}
+      {% if verifications or sheet_metal %}<button role="tab" data-group="dossier" data-dest="verifications">Verification</button>{% endif %}
+      {% if listing %}<button role="tab" data-group="dossier" data-dest="bom">Bill of materials</button>{% endif %}
+      {% if measurement %}<button role="tab" data-group="dossier" data-dest="process_plan">Process plan</button>{% endif %}
+      {% if analysis %}<button role="tab" data-group="dossier" data-dest="analysis">Analysis</button>{% endif %}
+      {% if specification %}<button role="tab" data-group="dossier" data-dest="specification">Specification</button>{% endif %}
+      {% if code %}<button role="tab" data-group="dossier" data-dest="code">Code</button>{% endif %}
+      <button role="tab" data-group="dossier" data-dest="log">Log</button>
+    </div>
+    {% if measurement %}<div id="check_spec" class="max-h-[640px] overflow-auto p-5" hidden>
+      {% for title, item_rows in levels %}{% if title %}<h3 class="mt-5 mb-1">{{ title }}</h3>{% endif %}
+      <div class="datatable"><table><thead><tr><th>Requirement</th><th>Target</th><th>Actual</th><th>Result</th></tr></thead><tbody>
+      {% for p in item_rows %}<tr><td>{{ p.text }} <small class="muted">{{ p.id }}, {{ p.kind }}{% if p.reference %}, {{ p.reference }}{% endif %}{% if p.test_name %}, test: {{ p.test_name }}{% endif %}</small>{% if not p.metric and p.test %}<small class="muted block">{{ p.verdict|default:p.test }}</small>{% endif %}</td><td class="num">{% if p.metric %}{% if p.op == "==" %}={% elif p.op == ">=" %}≥{% else %}≤{% endif %} {{ p.target|floatformat:"-3" }}{% endif %}</td><td class="num">{% if p.metric %}{{ p.actual|floatformat:"-3" }}{% endif %}</td><td><span class="res {{ p.status }}">{% if p.status == 'manual' %}check yourself{% elif p.status == 'visual check' %}check visually{% elif p.status == 'trial' %}physical test needed{% elif p.status == 'missing' %}no measured value{% else %}{{ p.status }}{% endif %}</span></td></tr>{% endfor %}
+      </tbody></table></div>{% endfor %}
+      <p class="muted">F fixed requirement, M minimum requirement, W wish. “Check yourself”, “check visually” and “physical test needed” mean: there is no verification for this yet.</p>
+      {% if acceptance %}<h3 class="mt-5 mb-1">Acceptance by {{ acceptance.start|default:"independent reviewers" }}</h3><p class="muted">{{ acceptance.rounds }} round{{ acceptance.rounds|pluralize }}, defects per round: {{ acceptance.flaws|join:", " }}. {% if acceptance.defects %}Open after the last round:{% else %}Nothing left open.{% endif %}</p>
+      {% if acceptance.defects %}<ul class="list-disc pl-5">{% for b in acceptance.defects %}<li><span class="res {% if b.severity == 'critical' %}violated{% endif %}">{{ b.severity }}</span> {{ b.site }}: {{ b.findings }} <span class="muted">Suggestion: {{ b.correction }}</span></li>{% endfor %}</ul>{% endif %}{% endif %}
+      {% if measurement.stress_test.error %}<h3 class="mt-5 mb-1">Not buildable in the parameter test</h3><ul class="list-disc pl-5">{% for f in measurement.stress_test.error %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+      {% if spec.assumptions %}<h3 class="mt-5 mb-1">Assumptions</h3><ul class="list-disc pl-5">{% for a in spec.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+      {% if spec.notes %}<h3 class="mt-5 mb-1">Notes</h3><ul class="list-disc pl-5">{% for a in spec.notes %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+    </div>{% endif %}
+    {% if verifications or sheet_metal %}<div id="verifications" class="max-h-[640px] overflow-auto p-5" hidden>
+      {% for n in verifications %}<section class="mb-5 border-b border-stroke pb-5"><h3 class="mt-5 mb-1"><span class="mr-2 rounded border border-current px-1.5 py-0.5 text-xs">{% if n.kind == "fem" %}FEM{% else %}MuJoCo{% endif %}</span>{{ n.title }}</h3>
+        <div class="datatable"><table><tbody>{% for k, w in n.values %}<tr><td>{{ k }}</td><td class="num">{{ w }}</td></tr>{% endfor %}</tbody></table></div>
+        <p class="muted">{{ n.assumption }}{% if n.mesh %}. Mesh: {{ n.mesh.elements }} tetrahedra, {{ n.mesh.degrees_of_freedom }} degrees of freedom{% endif %}</p>
+        {% for k in n.collisions %}<p class="res violated">{{ k }}</p>{% endfor %}
+        <button class="btn small mt-2" type="button" data-show="{{ n.file }}">Show in 3D</button></section>{% endfor %}
+      {% if sheet_metal %}<section class="mb-5 border-b border-stroke pb-5"><h3 class="mt-5 mb-1"><span class="mr-2 rounded border border-current px-1.5 py-0.5 text-xs">Sheet</span>Bending rules of the bent parts</h3><div class="datatable"><table><tbody>
+        {% for b in sheet_metal %}<tr><td>{{ b.id }} {{ b.name }}</td><td>{% if b.bad %}<span class="res violated">{% for s in b.bad %}{{ s.rule }}: {{ s.actual }} instead of {{ s.target }}. {% endfor %}</span>{% else %}<span class="res met">{{ b.item_rows }} rules met</span>{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div><p class="muted">Common guide values, to be agreed with the sheet metal supplier.</p></section>{% endif %}
+      <p class="muted">Calculated linearly, without contact, buckling, welds and fatigue. The results do not replace a certified verification.</p>
+    </div>{% endif %}
+    {% if listing %}<div id="bom" class="max-h-[640px] overflow-auto p-5" hidden><p class="mb-2 flex gap-2"><button class="btn small" type="button" data-all_items="1">Show all</button><button class="btn small" type="button" data-all_items="0">Hide all</button></p><div class="datatable"><table><thead><tr><th>Item</th><th>Qty</th><th>Description</th><th>Article</th><th>Material</th><th>Mass</th></tr></thead><tbody>
+      {% for z in listing %}<tr><td class="num"><label class="mr-1.5 inline-flex items-center gap-1.5"><input type="checkbox" checked data-part="{{ z.id }}" aria-label="Show {{ z.name }} in 3D"><span class="inline-block size-3.5 border border-black/25" style="background:{{ z.colour }}"></span></label>{{ z.pos }}</td><td>{{ z.qty }}</td><td>{{ z.name }} <small class="muted">{{ z.kind }}</small></td><td>{% if z.article %}<a class="textlink whitespace-nowrap" href="{% url 'project_parts' project.pk %}?part={{ z.article }}">{{ z.article }}</a>{% endif %}</td><td>{{ z.material }}</td><td class="num">{{ z.mass_kg|floatformat:"3" }} kg</td></tr>{% endfor %}
+      </tbody></table></div><p><a class="textlink" href="{% url 'file' v.pk 'bom.csv' %}?download">Download as CSV</a></p></div>{% endif %}
+    {% if measurement %}<div id="process_plan" class="p-5" hidden><p>The process plan of the project shows where each part is made.</p><a class="btn mt-3" href="{% url 'project_production' project.pk %}?design={{ b.pk }}">Open process plan</a></div>{% endif %}
+    {% if specification %}<div id="specification" class="text max-h-[640px] overflow-auto p-5" hidden>{{ specification }}</div>{% endif %}
+    {% if analysis %}<div id="analysis" class="text max-h-[640px] overflow-auto p-5" hidden>
+      {% if utility_values %}<p class="flex flex-wrap gap-x-4">Utility value: {% for n, x in utility_values %}<span {% if n == spec.chosen_variant %}class="font-semibold text-accent"{% endif %}>{{ n }} {{ x|floatformat }} %</span>{% endfor %}</p>{% endif %}
+      {{ analysis }}</div>{% endif %}
+    {% if code %}<div id="code" class="max-h-[640px] overflow-auto p-5" hidden><pre class="code"><code>{{ code }}</code></pre></div>{% endif %}
+    <div id="log" class="max-h-[640px] overflow-auto p-5" hidden>
+      <ol aria-live="polite">{% include "studio/_events.html" with onwards=v.running to=last_item_event %}</ol>
+      {% if v.tokens_in and not v.running %}<p class="muted">{{ v.tokens_in }} tokens read, {{ v.tokens_out }} written</p>{% endif %}
+    </div>
+  </section>
+</div>
+
+{% if code and not v.running %}
+<section class="mt-10 max-w-3xl">
+  <h2 class="mb-1">Larger change</h2>
+  <p class="muted mb-3">{% if notable %}Individual parts are cheaper to change with notes on the 3D model above. {% endif %}Here the agent first checks the analysis, then reworks the model. It carries over unchanged subassemblies.</p>
+  <form method="post" action="{% url 'change' b.pk %}">{% csrf_token %}<input type="hidden" name="basis" value="{{ v.number }}">
+    <label class="sr-only" for="change_text">Change request</label>
+    <textarea class="entry" id="change_text" name="change_text" rows="3" required placeholder="For example: add a rib in the middle, increase the load to 400 N."></textarea>
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3"><label class="inline-flex items-center gap-2"><input type="checkbox" name="release"> Show the analysis first, then write code</label>
+    <button class="btn main" {% if not key %}disabled{% endif %}>New version from v{{ v.number }}</button></div>
+    {% if not key %}<p class="muted">This requires the agent to be connected with an API key.</p>{% endif %}
+  </form>
+</section>
+{% endif %}
+<details class="mt-8 text-muted"><summary>Delete design</summary><form method="post" action="{% url 'delete' b.pk %}">{% csrf_token %}<p class="my-2">Deletes all {{ versions|length }} versions with their files. This cannot be undone.</p><button class="btn danger">Delete permanently</button></form></details>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

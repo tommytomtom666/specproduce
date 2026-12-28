@@ -1,0 +1,1106 @@
+{
+  "designation": "Ventilation unit 2500 m³/h",
+  "dest": "Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance doors and thermally broken frame",
+  "material": "see bill of materials",
+  "density_kg_m3": 2700,
+  "production": "Extrusion, laser cutting, bending, assembly",
+  "stock": "Profiles, thin sheet",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "Filter, heat exchanger and fan are installed in this order",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "image",
+        "description": "In the longitudinal section, filter, heat exchanger and fan lie one behind the other in air direction."
+      },
+      "check_spec": null
+    },
+    {
+      "id": "A-02",
+      "text": "Doors for opening the filter and fan section",
+      "kind": "F",
+      "source": "User",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "measurement",
+        "description": "doors_count is at least 2."
+      },
+      "check_spec": {
+        "metric": "doors_count",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Frame thermally broken: metal inside and outside do not touch anywhere",
+      "kind": "F",
+      "source": "User",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "measurement",
+        "description": "separation_mm is at least 4."
+      },
+      "check_spec": {
+        "metric": "separation_mm",
+        "op": ">=",
+        "limit": 4
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Thermal bridging factor kb at the corner profile",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "fem",
+        "description": "fem_heat_kb is at least 0.75."
+      },
+      "check_spec": {
+        "metric": "fem_heat_kb",
+        "op": ">=",
+        "limit": 0.75
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "Production drawings for all made parts, sheets with flat pattern",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "image",
+        "description": "Every made part in the bill of materials has a drawing sheet, every bent part also a flat pattern."
+      },
+      "check_spec": null
+    },
+    {
+      "id": "A-06",
+      "text": "All bent parts comply with the bending rules",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "sheet_metal_rule_violations is at most 0."
+      },
+      "check_spec": {
+        "metric": "sheet_metal_rule_violations",
+        "op": "<=",
+        "limit": 0
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "No interference of the parts",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "collision_mm3 is at most 1."
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1
+      }
+    },
+    {
+      "id": "A-08",
+      "text": "Air velocity at the filter in m/s",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "calculation",
+        "description": "calc_filter_velocity_ms is at most 2.5."
+      },
+      "check_spec": {
+        "metric": "calc_filter_velocity_ms",
+        "op": "<=",
+        "limit": 2.5
+      }
+    },
+    {
+      "id": "A-09",
+      "text": "Air velocity at the heat exchanger in m/s",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "calculation",
+        "description": "calc_register_velocity_ms is at most 2.5."
+      },
+      "check_spec": {
+        "metric": "calc_register_velocity_ms",
+        "op": "<=",
+        "limit": 2.5
+      }
+    },
+    {
+      "id": "A-10",
+      "text": "Post bends at most 4 mm/m at 1000 Pa, i.e. 2.7 mm at 680 mm",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "fem",
+        "description": "fem_upright_deformation_mm is at most 2.7."
+      },
+      "check_spec": {
+        "metric": "fem_upright_deformation_mm",
+        "op": "<=",
+        "limit": 2.7
+      }
+    },
+    {
+      "id": "A-11",
+      "text": "Post at 1000 Pa: safety against yielding",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "fem",
+        "description": "fem_upright_safety is at least 1.5."
+      },
+      "check_spec": {
+        "metric": "fem_upright_safety",
+        "op": ">=",
+        "limit": 1.5
+      }
+    },
+    {
+      "id": "A-12",
+      "text": "Motor bracket at 2 g: safety against yielding",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K52",
+      "test": {
+        "method": "fem",
+        "description": "fem_motor_bracket_safety is at least 2."
+      },
+      "check_spec": {
+        "metric": "fem_motor_bracket_safety",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-13",
+      "text": "Side rail during crane lifting at 2 g: safety against yielding",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K35",
+      "test": {
+        "method": "fem",
+        "description": "fem_base_frame_safety is at least 2."
+      },
+      "check_spec": {
+        "metric": "fem_base_frame_safety",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-14",
+      "text": "Filter door opens at least 90 degrees with 20 N of hand force",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "mbs",
+        "description": "mbs_filter_door_door_max_deg is at least 90."
+      },
+      "check_spec": {
+        "metric": "mbs_filter_door_door_max_deg",
+        "op": ">=",
+        "limit": 90
+      }
+    },
+    {
+      "id": "A-15",
+      "text": "Filter door does not hit anything when opening",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "mbs",
+        "description": "mbs_filter_door_collision_mm3 is at most 1."
+      },
+      "check_spec": {
+        "metric": "mbs_filter_door_collision_mm3",
+        "op": "<=",
+        "limit": 1
+      }
+    },
+    {
+      "id": "A-16",
+      "text": "Force per hinge in N",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "mbs",
+        "description": "mbs_filter_door_door_hinge_n is at most 500."
+      },
+      "check_spec": {
+        "metric": "mbs_filter_door_door_hinge_n",
+        "op": "<=",
+        "limit": 500
+      }
+    },
+    {
+      "id": "A-17",
+      "text": "Vibration force in the dampers at most 20 % of the unbalance force of 6.3 N",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B6",
+      "test": {
+        "method": "mbs",
+        "description": "mbs_fan_drive_unit_high_spring_force_n is at most 1.27."
+      },
+      "check_spec": {
+        "metric": "mbs_fan_drive_unit_high_spring_force_n",
+        "op": "<=",
+        "limit": 1.27
+      }
+    },
+    {
+      "id": "A-18",
+      "text": "Filter can be pulled out through the door: clearance in height",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "measurement",
+        "description": "filter_removal_clearance_h_mm is at least 20."
+      },
+      "check_spec": {
+        "metric": "filter_removal_clearance_h_mm",
+        "op": ">=",
+        "limit": 20
+      }
+    },
+    {
+      "id": "A-19",
+      "text": "Filter can be pulled out through the door: clearance in width",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "measurement",
+        "description": "filter_removal_clearance_b_mm is at least 20."
+      },
+      "check_spec": {
+        "metric": "filter_removal_clearance_b_mm",
+        "op": ">=",
+        "limit": 20
+      }
+    },
+    {
+      "id": "A-20",
+      "text": "Casing fits on a pallet 800 mm wide plus fittings",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "width_y_mm is at most 900."
+      },
+      "check_spec": {
+        "metric": "width_y_mm",
+        "op": "<=",
+        "limit": 900
+      }
+    },
+    {
+      "id": "A-21",
+      "text": "Casing airtight to the desired tightness class",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "trial",
+        "description": "Leakage measurement to EN 1886 on the finished casing.",
+        "why_not_virtual": "Leakage at seal joints and corners cannot be calculated reliably."
+      },
+      "check_spec": null
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF1",
+      "name": "Filter air",
+      "solution": "Compact filter 592 × 592 × 292, clamped against the filter wall, can be pulled out sideways through the door"
+    },
+    {
+      "id": "TF2",
+      "name": "Heat or cool air",
+      "solution": "Fin block with condensate tray and drain"
+    },
+    {
+      "id": "TF3",
+      "name": "Move air",
+      "solution": "Radial impeller without housing, directly on the motor, on four dampers"
+    },
+    {
+      "id": "TF4",
+      "name": "Enclose and insulate internals",
+      "solution": "Panels 50 mm with separated sheets"
+    },
+    {
+      "id": "TF5",
+      "name": "Carry loads",
+      "solution": "Double-shell profile frame on base frame with crane holes"
+    },
+    {
+      "id": "TF6",
+      "name": "Break thermal bridges",
+      "solution": "PA strips between inner and outer profile, PA corner nodes, plastic penetrations"
+    },
+    {
+      "id": "TF7",
+      "name": "Provide access",
+      "solution": "Two doors with external hinges and two lever latches each"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Thermal separation",
+      "weight": 30
+    },
+    {
+      "name": "Stiffness",
+      "weight": 20
+    },
+    {
+      "name": "Production cost",
+      "weight": 20
+    },
+    {
+      "name": "Assembly and maintenance",
+      "weight": 20
+    },
+    {
+      "name": "Cleanability inside",
+      "weight": 10
+    }
+  ],
+  "variants": [
+    {
+      "name": "Composite profile with PA strips",
+      "description": "Inner and outer profile of aluminium, connected by glass-fibre reinforced strips, panels inserted from outside",
+      "points": [
+        3,
+        4,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "One-piece aluminium profile with plastic cap",
+      "description": "A hollow profile carries, a plastic cap covers the metal inside",
+      "points": [
+        1,
+        3,
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "name": "Self-supporting panels without frame",
+      "description": "Thick panels are glued and screwed to each other",
+      "points": [
+        4,
+        2,
+        3,
+        1,
+        4
+      ]
+    }
+  ],
+  "chosen_variant": "Composite profile with PA strips",
+  "reason": "Separates metal inside and outside completely and still stays stiff enough to open doors and panels individually. The one-piece profile is cheaper but misses the required thermal break.",
+  "parameter": [
+    {
+      "name": "l_filter",
+      "value": 620,
+      "min": 600,
+      "max": 800,
+      "unit": "mm",
+      "description": "Length of filter section"
+    },
+    {
+      "name": "l_register",
+      "value": 560,
+      "min": 520,
+      "max": 700,
+      "unit": "mm",
+      "description": "Length of coil section"
+    },
+    {
+      "name": "l_fan",
+      "value": 820,
+      "min": 790,
+      "max": 1100,
+      "unit": "mm",
+      "description": "Length of fan section"
+    },
+    {
+      "name": "cross_section",
+      "value": 800,
+      "min": 800,
+      "max": 1000,
+      "unit": "mm",
+      "description": "Width and height of the casing"
+    },
+    {
+      "name": "base_frame_h",
+      "value": 100,
+      "min": 90,
+      "max": 160,
+      "unit": "mm",
+      "description": "Height of base frame"
+    },
+    {
+      "name": "air_volume_m3h",
+      "value": 2500,
+      "min": 1000,
+      "max": 2800,
+      "unit": "m³/h",
+      "description": "Air volume"
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Outer profile lengthwise",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#b9c4c9"
+    },
+    {
+      "id": "K02",
+      "name": "Outer profile crosswise",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#b9c4c9"
+    },
+    {
+      "id": "K03",
+      "name": "Outer profile vertical",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#b9c4c9"
+    },
+    {
+      "id": "K04",
+      "name": "Inner profile lengthwise",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K05",
+      "name": "Inner profile crosswise",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K06",
+      "name": "Inner profile vertical",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K07",
+      "name": "Insulating strip",
+      "material": "PA66 GF25",
+      "density_kg_m3": 1300,
+      "kind": "Purchased part",
+      "colour": "#e2711d"
+    },
+    {
+      "id": "K08",
+      "name": "Post outside",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#b9c4c9"
+    },
+    {
+      "id": "K09",
+      "name": "Post inside",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K10",
+      "name": "Rail outside",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#b9c4c9"
+    },
+    {
+      "id": "K11",
+      "name": "Rail inside",
+      "material": "EN AW-6060 T66",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K12",
+      "name": "Corner node",
+      "material": "PA6 GF30",
+      "density_kg_m3": 1350,
+      "kind": "Made part",
+      "colour": "#c9571a",
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K13",
+      "name": "Post connector",
+      "material": "EN AW-6060",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#5f87a3"
+    },
+    {
+      "id": "K14",
+      "name": "Panel filter section, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e4e9ea"
+    },
+    {
+      "id": "K15",
+      "name": "Panel filter section, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K16",
+      "name": "Panel coil section, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e4e9ea"
+    },
+    {
+      "id": "K17",
+      "name": "Panel coil section, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K18",
+      "name": "Panel fan section, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e4e9ea"
+    },
+    {
+      "id": "K19",
+      "name": "Panel fan section, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K20",
+      "name": "Panel pipe connection, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e4e9ea"
+    },
+    {
+      "id": "K21",
+      "name": "Panel pipe connection, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K22",
+      "name": "Filter door, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#9fc3b4"
+    },
+    {
+      "id": "K23",
+      "name": "Filter door, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K24",
+      "name": "Fan door, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#9fc3b4"
+    },
+    {
+      "id": "K25",
+      "name": "Fan door, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K26",
+      "name": "End panel, outer sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e4e9ea"
+    },
+    {
+      "id": "K27",
+      "name": "End panel, inner sheet",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#c3d5de"
+    },
+    {
+      "id": "K28",
+      "name": "Insulating core",
+      "material": "Mineral wool",
+      "density_kg_m3": 80,
+      "kind": "Purchased part",
+      "colour": "#ead27a"
+    },
+    {
+      "id": "K29",
+      "name": "Edge strip",
+      "material": "PVC-U",
+      "density_kg_m3": 1400,
+      "kind": "Purchased part",
+      "colour": "#e39a5a"
+    },
+    {
+      "id": "K30",
+      "name": "Perimeter seal",
+      "material": "EPDM",
+      "density_kg_m3": 1200,
+      "kind": "Purchased part",
+      "colour": "#2b2b2b"
+    },
+    {
+      "id": "K31",
+      "name": "Panel clamp",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Made part",
+      "colour": "#8a979c",
+      "article": "DUMMY-2001"
+    },
+    {
+      "id": "K32",
+      "name": "Hinge, frame part",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#6d7b80"
+    },
+    {
+      "id": "K33",
+      "name": "Hinge, door part",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#6d7b80"
+    },
+    {
+      "id": "K34",
+      "name": "Lever latch",
+      "material": "PA6 GF30",
+      "density_kg_m3": 1350,
+      "kind": "Purchased part",
+      "colour": "#30383b",
+      "article": "DUMMY-1004"
+    },
+    {
+      "id": "K35",
+      "name": "Base frame side rail",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#4a565b"
+    },
+    {
+      "id": "K36",
+      "name": "Base frame cross member",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#4a565b"
+    },
+    {
+      "id": "K37",
+      "name": "Compact filter 592 × 592 × 292",
+      "material": "Glass fibre, plastic",
+      "density_kg_m3": 60,
+      "kind": "Purchased part",
+      "colour": "#7fae6b",
+      "article": "DUMMY-1001"
+    },
+    {
+      "id": "K38",
+      "name": "Filter wall",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#93a7b1"
+    },
+    {
+      "id": "K39",
+      "name": "Filter support",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#93a7b1"
+    },
+    {
+      "id": "K40",
+      "name": "Filter clamp",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#59676c"
+    },
+    {
+      "id": "K41",
+      "name": "Sealing strip partition",
+      "material": "EPDM",
+      "density_kg_m3": 1200,
+      "kind": "Purchased part",
+      "colour": "#2b2b2b"
+    },
+    {
+      "id": "K42",
+      "name": "Heat exchanger",
+      "material": "Cu/Al",
+      "density_kg_m3": 1100,
+      "kind": "Purchased part",
+      "colour": "#b8703c"
+    },
+    {
+      "id": "K43",
+      "name": "Coil wall",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#93a7b1"
+    },
+    {
+      "id": "K44",
+      "name": "Condensate tray",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Made part",
+      "colour": "#a9bcc6"
+    },
+    {
+      "id": "K45",
+      "name": "Tray support",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#93a7b1"
+    },
+    {
+      "id": "K46",
+      "name": "Condensate drain",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#a9bcc6"
+    },
+    {
+      "id": "K47",
+      "name": "Pipe penetration",
+      "material": "PA6",
+      "density_kg_m3": 1150,
+      "kind": "Purchased part",
+      "colour": "#c9571a"
+    },
+    {
+      "id": "K48",
+      "name": "Fan wall",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#93a7b1"
+    },
+    {
+      "id": "K49",
+      "name": "Inlet cone",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Purchased part",
+      "colour": "#5c7f94"
+    },
+    {
+      "id": "K50",
+      "name": "Impeller 355",
+      "material": "Aluminium",
+      "density_kg_m3": 2700,
+      "kind": "Purchased part",
+      "colour": "#2f5d73"
+    },
+    {
+      "id": "K51",
+      "name": "Motor",
+      "material": "Mixed",
+      "density_kg_m3": 5000,
+      "kind": "Purchased part",
+      "colour": "#27343a",
+      "article": "DUMMY-1002"
+    },
+    {
+      "id": "K52",
+      "name": "Motor bracket",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#7d8f98"
+    },
+    {
+      "id": "K53",
+      "name": "Base plate",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#7d8f98"
+    },
+    {
+      "id": "K54",
+      "name": "Vibration damper",
+      "material": "NR/steel",
+      "density_kg_m3": 1200,
+      "kind": "Purchased part",
+      "colour": "#1f1f1f",
+      "article": "DUMMY-1003"
+    },
+    {
+      "id": "K55",
+      "name": "Cross member fan",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#7d8f98"
+    },
+    {
+      "id": "K56",
+      "name": "Reveal",
+      "material": "PVC-U",
+      "density_kg_m3": 1400,
+      "kind": "Made part",
+      "colour": "#e39a5a",
+      "process": [
+        "sawing",
+        "gluing"
+      ]
+    },
+    {
+      "id": "K57",
+      "name": "Duct connection frame",
+      "material": "DX51D+Z275",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#8a979c"
+    },
+    {
+      "id": "K58",
+      "name": "Gusset plate",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#7d8f98"
+    }
+  ],
+  "assumptions": [
+    "Air volume 2500 m³/h, unit size 2000 × 800 × 800 mm plus 100 mm base frame. You had not given any values.",
+    "Test pressure 1000 Pa and limit 4 mm/m assumed as in casing class D1.",
+    "Heating from 0 to 25 °C with water, which gives about 21 kW.",
+    "Pressure rise 550 Pa and overall efficiency 0.55 for the fan.",
+    "Indoor installation, no roof, no weather protection.",
+    "Panels 50 mm with mineral wool, sheets 1 mm.",
+    "All purchased parts are placeholders in common sizes, not manufacturer models.",
+    "Material values and bending rules are common guide values from expert knowledge, not backed by data sheets."
+  ],
+  "notes": [
+    "Doors on the fan section need access protection: can only be opened with a tool or with a safety switch. Neither is modelled.",
+    "The corners of the bent parts are open. Weld the condensate tray watertight, seal partitions and panels.",
+    "The corner node is drawn as a solid body. For injection moulding it has to be cored out.",
+    "Not included: control, wiring, service switch, screws and rivets, siphon.",
+    "The thermal calculation only looks at the corner profile, not the whole unit. Doors, corners and penetrations are worse."
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Frame",
+      "task": "Carries everything and separates inside and outside thermally",
+      "interfaces": "Insulating strips connect inner and outer profile, posts divide the bays, base frame carries at the bottom",
+      "components": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "K11",
+        "K12",
+        "K13",
+        "K35",
+        "K36",
+        "K57"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Panels",
+      "task": "Close the casing, insulated and tight",
+      "interfaces": "Sit in the frame bays with a perimeter seal, panel clamps pull them tight",
+      "components": [
+        "K14",
+        "K15",
+        "K16",
+        "K17",
+        "K18",
+        "K19",
+        "K20",
+        "K21",
+        "K26",
+        "K27",
+        "K28",
+        "K29",
+        "K30",
+        "K31",
+        "K58"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "Doors",
+      "task": "Access to filter and fan",
+      "interfaces": "Hinges on the post, latches opposite, seal on the reveal",
+      "components": [
+        "K22",
+        "K23",
+        "K24",
+        "K25",
+        "K32",
+        "K33",
+        "K34",
+        "K56"
+      ]
+    },
+    {
+      "id": "B4",
+      "name": "Filter section",
+      "task": "Cleans the air, filter replaceable through the door",
+      "interfaces": "Filter wall seals against the inner profiles",
+      "components": [
+        "K37",
+        "K38",
+        "K39",
+        "K40",
+        "K41"
+      ]
+    },
+    {
+      "id": "B5",
+      "name": "Coil and condensate",
+      "task": "Heats or cools the air and drains condensate",
+      "interfaces": "Coil wall on the inner profiles, tray with drain on supports, pipes through the connection panel",
+      "components": [
+        "K42",
+        "K43",
+        "K44",
+        "K45",
+        "K46",
+        "K47"
+      ]
+    },
+    {
+      "id": "B6",
+      "name": "Fan",
+      "task": "Moves the air, isolated from vibration",
+      "interfaces": "Dampers stand on the cross members, inlet cone in the fan wall",
+      "components": [
+        "K48",
+        "K49",
+        "K50",
+        "K51",
+        "K52",
+        "K53",
+        "K54",
+        "K55"
+      ]
+    }
+  ]
+}

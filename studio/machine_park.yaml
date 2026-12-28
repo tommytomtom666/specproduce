@@ -1,0 +1,103 @@
+# Machine park: which workstations exist, what can they do, how large may a part be?
+# From this the app derives where each made part is produced.
+#
+# NOTE: All entries are sample values, not real machines. Please replace them with your own machines
+# and then set "example" to false.
+example: true
+
+# Materials are recognised by text fragments, the first matching group applies.
+# tensile_strength_mpa (upper limit) is used for the press force when bending.
+material_groups:
+  stainless:  {detection: ["1.43", "1.44", "1.45", "V2A", "V4A", "Stainless"], tensile_strength_mpa: 750}
+  aluminium:  {detection: ["EN AW", "AlMg", "Aluminium", "Aluminum"], tensile_strength_mpa: 260}
+  steel:      {detection: ["S235", "S355", "DX5", "DC01", "Steel"], tensile_strength_mpa: 510}
+  plastic:    {detection: ["PA6", "PVC", "POM", "PE-", "PP"], tensile_strength_mpa: 80}
+  wood:       {detection: ["Chipboard", "Pressboard", "Plywood", "MDF", "OSB", "Multiplex"], tensile_strength_mpa: 10}
+
+# Order = priority: the first suitable workstation is proposed, external ones always come last.
+# process: laser_cutting, water_jet_cutting, bending, sawing, milling, drilling, turning, welding, riveting, gluing,
+#           stamping_bending, injection_moulding, printing_3d, coating, provide, assembly, checking
+# limits:   thickness_max_mm (per material group, those not listed are excluded), materials (only needed without thickness_max_mm),
+#           stock_sheet_mm [long, short], length_max_mm, cross_section_max_mm [b, h], envelope_max_mm [a, b, c], diameter_max_mm,
+#           bend_length_max_mm, press_force_max_kn, flange_min_mm, mass_max_kg
+# duration:  set_up_min per step, plus per_part_min, per_meter_min (cutting length), per_contour_min, per_bend_min
+workstations:
+  - id: LASER-1
+    name: Flatbed laser 4 kW
+    site: Hall 1
+    process: [laser_cutting]
+    limits: {thickness_max_mm: {steel: 20, stainless: 10, aluminium: 10}, stock_sheet_mm: [3000, 1500]}
+    duration: {set_up_min: 8, per_part_min: 0.3, per_meter_min: 0.25, per_contour_min: 0.03}
+
+  - id: BEND-1
+    name: Press brake 50 t, 1.25 m
+    site: Hall 1
+    process: [bending]
+    limits: {thickness_max_mm: {steel: 3, stainless: 2, aluminium: 4}, bend_length_max_mm: 1250, press_force_max_kn: 500, flange_min_mm: 8}
+    duration: {set_up_min: 12, per_part_min: 0.2, per_bend_min: 0.3}
+
+  - id: BEND-2
+    name: Press brake 170 t, 3 m
+    site: Hall 1
+    process: [bending]
+    limits: {thickness_max_mm: {steel: 10, stainless: 6, aluminium: 10}, bend_length_max_mm: 3000, press_force_max_kn: 1700, flange_min_mm: 10}
+    duration: {set_up_min: 20, per_part_min: 0.4, per_bend_min: 0.5}
+
+  - id: SAW-1
+    name: Double mitre saw
+    site: Hall 2
+    process: [sawing]
+    limits: {materials: [aluminium, plastic], length_max_mm: 6000, cross_section_max_mm: [180, 150]}
+    duration: {set_up_min: 5, per_part_min: 0.8}
+
+  - id: HAND-1
+    name: Jigsaw at the workbench
+    site: Workshop
+    process: [sawing]
+    limits: {thickness_max_mm: {wood: 40}, stock_sheet_mm: [2800, 2070]}
+    duration: {set_up_min: 10, per_part_min: 5, per_meter_min: 2}
+
+  - id: BAZ-1
+    name: 3-axis machining centre
+    site: Hall 2
+    process: [milling, drilling]
+    limits: {materials: [steel, stainless, aluminium, plastic], envelope_max_mm: [1200, 600, 500]}
+    duration: {set_up_min: 25, per_part_min: 4}
+
+  - id: TURN-1
+    name: CNC lathe
+    site: Hall 2
+    process: [turning]
+    limits: {materials: [steel, stainless, aluminium, plastic], diameter_max_mm: 250, length_max_mm: 500}
+    duration: {set_up_min: 25, per_part_min: 5}
+
+  - id: WELD-1
+    name: Welding station MAG and TIG
+    site: Hall 3
+    process: [welding]
+    limits: {materials: [steel, stainless, aluminium]}
+    duration: {set_up_min: 10, per_part_min: 8}
+
+  - id: BEARING
+    name: Warehouse and picking
+    site: Hall 4
+    process: [provide]
+    duration: {per_part_min: 0.5}
+
+  - id: ASSEMBLY-1
+    name: Assembly station
+    site: Hall 4
+    process: [assembly, riveting, gluing]
+    duration: {set_up_min: 15, per_part_min: 1.5}
+
+  - id: CHECK-1
+    name: Inspection station
+    site: Hall 4
+    process: [checking]
+    duration: {set_up_min: 5, per_part_min: 20}
+
+  - id: EXTERNAL
+    name: Subcontracting
+    site: external
+    external: true
+    process: [water_jet_cutting, injection_moulding, stamping_bending, printing_3d, coating]

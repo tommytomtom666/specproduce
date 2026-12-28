@@ -1,0 +1,1 @@
+A motorised linear axis made from the purchased parts I uploaded to the parts library. The carriage should move about 3 kg over at least 150 mm. All brackets and plates should fit the uploaded parts.

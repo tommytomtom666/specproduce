@@ -1,0 +1,2 @@
+{% for e in events %}<li class="flex gap-3 py-1.5"><span class="nr size-6! text-xs! text-muted">{{ e.stage }}</span><span class="min-w-0 whitespace-pre-wrap wrap-anywhere {% if e.kind == 'error' %}text-danger{% elif e.kind == 'tool' %}text-muted{% endif %}">{{ e.text }}</span></li>{% endfor %}
+{% if onwards %}<li hx-get="{% url 'state' v.pk %}?to={{ to }}&status={{ v.status }}" hx-trigger="load delay:1500ms" hx-swap="outerHTML" class="muted py-1.5">{% if v.tokens_in %}{{ v.tokens_in }} tokens read, {{ v.tokens_out }} written. {% endif %}Running …</li>{% endif %}

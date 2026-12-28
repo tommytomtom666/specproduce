@@ -1,0 +1,638 @@
+{
+  "designation": "Linear axis from purchased parts",
+  "dest": "Move a carriage with a load of about 3 kg by motor, built around the uploaded purchased parts.",
+  "material": "EN AW-5754",
+  "density_kg_m3": 2700,
+  "production": "Laser cutting, drilling, bending, bolting",
+  "stock": "Sheet 3 and 10 mm, purchased parts",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "The uploaded purchased parts are installed and not rebuilt",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "image",
+        "description": "Motor, coupling, two flange bearings, four shaft supports, four linear bearings and flange nut can be seen in their place."
+      },
+      "check_spec": null
+    },
+    {
+      "id": "A-02",
+      "text": "Every screw hole of the made parts meets the hole in the uploaded model",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "Largest distance of the hole axes over all connections of motor, bearings, shaft supports, linear bearings and nut, at most 0.05 mm."
+      },
+      "check_spec": {
+        "metric": "hole_offset_max_mm",
+        "op": "<=",
+        "limit": 0.05,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Parts do not interfere",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "collision_mm3 is at most 1."
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Stroke at least 150 mm",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "Free travel between the shaft supports minus carriage and end position reserve."
+      },
+      "check_spec": {
+        "metric": "stroke_mm",
+        "op": ">=",
+        "limit": 150,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "The carriage travels the full stroke without hitting anything",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "mbs",
+        "description": "MuJoCo drives from end position to end position, the interference along the way is at most 1 mm³."
+      },
+      "check_spec": {
+        "metric": "mbs_trip_collision_mm3",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "Coupling bores match motor shaft and lead screw",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "measurement",
+        "description": "Sum of the diameter differences, measured on the STEP model, at most 0.05 mm."
+      },
+      "check_spec": {
+        "metric": "shaft_fit_mm",
+        "op": "<=",
+        "limit": 0.05,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "Motor shaft and lead screw sit at least 8 mm deep in the coupling",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "measurement",
+        "description": "Smaller of the two insertion depths."
+      },
+      "check_spec": {
+        "metric": "coupling_engagement_mm",
+        "op": ">=",
+        "limit": 8,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-08",
+      "text": "The motor has reserve: usable torque at least 1.2 times the requirement",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Half the holding torque from the technical data against the torque from feed, acceleration and thread friction."
+      },
+      "check_spec": {
+        "metric": "calc_motor_reserve",
+        "op": ">=",
+        "limit": 1.2,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-09",
+      "text": "The lead screw stays below 80 % of its critical speed",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Critical bending speed with hinged supports against the speed at 50 mm/s."
+      },
+      "check_spec": {
+        "metric": "calc_speed_reserve",
+        "op": ">=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-10",
+      "text": "Guide shafts bend at most 0.5 mm under load",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "calculation",
+        "description": "Beam on two supports, two bearing forces per shaft, carriage in the middle."
+      },
+      "check_spec": {
+        "metric": "calc_shaft_deflection_mm",
+        "op": "<=",
+        "limit": 0.5,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-11",
+      "text": "Linear bearings with a static safety of at least 3",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K12",
+      "test": {
+        "method": "calculation",
+        "description": "Static load rating from the technical data against weight and tilting from the feed."
+      },
+      "check_spec": {
+        "metric": "calc_linear_bearing_safety",
+        "op": ">=",
+        "limit": 3,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-12",
+      "text": "Nut bracket with safety against yielding of at least 3",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K05",
+      "test": {
+        "method": "fem",
+        "description": "Feed force on the contact face of the nut, support on the carriage fixed."
+      },
+      "check_spec": {
+        "metric": "fem_holder_safety",
+        "op": ">=",
+        "limit": 3,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-13",
+      "text": "Nut bracket gives way by at most 0.1 mm under feed",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K05",
+      "test": {
+        "method": "fem",
+        "description": "Largest deformation in the same load case."
+      },
+      "check_spec": {
+        "metric": "fem_holder_deformation_mm",
+        "op": "<=",
+        "limit": 0.1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-14",
+      "text": "Nut bracket can be bent",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "Part",
+      "reference": "K05",
+      "test": {
+        "method": "measurement",
+        "description": "No bending rule violated."
+      },
+      "check_spec": {
+        "metric": "sheet_metal_rule_violations",
+        "op": "<=",
+        "limit": 0,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-15",
+      "text": "Motor, bearings and nut stay at least 1 mm above the base plate",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "measurement",
+        "description": "Lowest point of these parts above the top of the base plate."
+      },
+      "check_spec": {
+        "metric": "ground_clearance_mm",
+        "op": ">=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-16",
+      "text": "Total mass without load at most 5 kg",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "Purchased parts with the mass from the library, made parts from volume and density."
+      },
+      "check_spec": {
+        "metric": "mass_kg",
+        "op": "<=",
+        "limit": 5,
+        "tolerance": 0.01
+      }
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF-01",
+      "name": "Create rotation",
+      "solution": "Stepper motor from the parts library"
+    },
+    {
+      "id": "TF-02",
+      "name": "Convert rotation to feed",
+      "solution": "Trapezoidal lead screw Tr8×8 with flange nut"
+    },
+    {
+      "id": "TF-03",
+      "name": "Guide carriage",
+      "solution": "two 8 mm shafts with four SC8UU linear bearings"
+    },
+    {
+      "id": "TF-04",
+      "name": "Compensate misalignment",
+      "solution": "flexible coupling between motor and lead screw"
+    },
+    {
+      "id": "TF-05",
+      "name": "Hold everything in position",
+      "solution": "three upright plates on one base plate"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Uses the uploaded parts",
+      "weight": 35
+    },
+    {
+      "name": "Feed force and self-locking",
+      "weight": 25
+    },
+    {
+      "name": "Stiffness",
+      "weight": 20
+    },
+    {
+      "name": "Effort for made parts",
+      "weight": 20
+    }
+  ],
+  "variants": [
+    {
+      "name": "Lead screw between bearing plates",
+      "description": "Two identical bearing plates carry lead screw and shafts, the motor sits outside on a plate of its own.",
+      "points": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "Timing belt with idler",
+      "description": "Motor with pulley, carriage on the belt, fast, but without lead screw, nut and coupling.",
+      "points": [
+        2,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Lead screw directly on the motor",
+      "description": "Without a bearing on the motor side, the coupling carries the lead screw and the motor the axial force.",
+      "points": [
+        3,
+        2,
+        2,
+        4
+      ]
+    }
+  ],
+  "chosen_variant": "Lead screw between bearing plates",
+  "reason": "All uploaded parts get their intended task, and the feed force goes through the lead screw bearing into the plate instead of into the motor.",
+  "parameter": [
+    {
+      "name": "stroke",
+      "value": 200,
+      "min": 150,
+      "max": 400,
+      "unit": "mm",
+      "description": "Stroke",
+      "integer": false
+    },
+    {
+      "name": "carriage_l",
+      "value": 120,
+      "min": 100,
+      "max": 200,
+      "unit": "mm",
+      "description": "Length of the carriage",
+      "integer": false
+    },
+    {
+      "name": "shaft_distance",
+      "value": 90,
+      "min": 80,
+      "max": 160,
+      "unit": "mm",
+      "description": "Distance of the guide shafts",
+      "integer": false
+    },
+    {
+      "name": "plate_d",
+      "value": 10,
+      "min": 8,
+      "max": 10,
+      "unit": "mm",
+      "description": "Thickness of the plates",
+      "integer": false
+    },
+    {
+      "name": "last_kg",
+      "value": 3,
+      "min": 0,
+      "max": 6,
+      "unit": "kg",
+      "description": "Load on the carriage",
+      "integer": false
+    },
+    {
+      "name": "feed_force",
+      "value": 60,
+      "min": 0,
+      "max": 200,
+      "unit": "N",
+      "description": "Feed force",
+      "integer": false
+    },
+    {
+      "name": "pose",
+      "value": 30,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "description": "Position of the carriage",
+      "integer": false
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Base plate",
+      "material": "EN AW-5754",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#9aa3ab",
+      "process": [
+        "laser_cutting",
+        "milling"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "Motor plate",
+      "material": "EN AW-5754",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#7f8c99",
+      "process": [
+        "laser_cutting",
+        "drilling"
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Bearing plate",
+      "material": "EN AW-5754",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#7f8c99",
+      "process": [
+        "laser_cutting",
+        "drilling"
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Carriage plate",
+      "material": "EN AW-5754",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#2f6f9f",
+      "process": [
+        "laser_cutting",
+        "drilling"
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Nut bracket",
+      "material": "S235JR",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#e08a2c",
+      "process": []
+    },
+    {
+      "id": "K06",
+      "name": "Guide shaft 8 h6, cut",
+      "material": "Cf53, hardened",
+      "density_kg_m3": 7850,
+      "kind": "Purchased part",
+      "colour": "#d5dade",
+      "process": []
+    },
+    {
+      "id": "K07",
+      "name": "Trapezoidal lead screw Tr8×8, cut",
+      "material": "1.4301",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "process": []
+    },
+    {
+      "id": "K08",
+      "name": "Stepper motor",
+      "material": "Mixed",
+      "density_kg_m3": 4400,
+      "kind": "Purchased part",
+      "colour": "#33383d",
+      "article": "17HS19-2004S1",
+      "process": []
+    },
+    {
+      "id": "K09",
+      "name": "Coupling",
+      "material": "Aluminium",
+      "density_kg_m3": 2700,
+      "kind": "Purchased part",
+      "colour": "#c9ced3",
+      "article": "COUPLING-5X8",
+      "process": []
+    },
+    {
+      "id": "K10",
+      "name": "Flange bearing",
+      "material": "Die-cast zinc, steel",
+      "density_kg_m3": 6700,
+      "kind": "Purchased part",
+      "colour": "#b08d57",
+      "article": "KFL08",
+      "process": []
+    },
+    {
+      "id": "K11",
+      "name": "Shaft support",
+      "material": "Aluminium",
+      "density_kg_m3": 2700,
+      "kind": "Purchased part",
+      "colour": "#5b6670",
+      "article": "SHF8",
+      "process": []
+    },
+    {
+      "id": "K12",
+      "name": "Linear bearing",
+      "material": "Aluminium, steel",
+      "density_kg_m3": 2700,
+      "kind": "Purchased part",
+      "colour": "#aeb6bd",
+      "article": "SC8UU",
+      "process": []
+    },
+    {
+      "id": "K13",
+      "name": "Flange nut",
+      "material": "Brass",
+      "density_kg_m3": 8400,
+      "kind": "Purchased part",
+      "colour": "#d4a72c",
+      "article": "TR8X8-NUT",
+      "process": []
+    }
+  ],
+  "assumptions": [
+    "Claude chose the product and the purchased parts for this example, the only specification was that uploaded components are installed",
+    "Axis lies horizontally, 3 kg load, 60 N feed, 50 mm/s, 1 m/s²",
+    "At 50 mm/s half the holding torque is still usable, no torque curve was available",
+    "Thread friction 0.2 (steel on brass, dry), rolling friction 0.01",
+    "Nut bracket of S235JR with 235 MPa yield strength, in aluminium it would be below safety 3 at 150 N feed",
+    "Bolt circle and flange of the nut, mounting dimensions of the NEMA 23 motor and outer dimensions of the 6.35 to 8 mm coupling are common dimensions without a data sheet",
+    "Machine park contains sample values"
+  ],
+  "notes": [
+    "The STEP models of the purchased parts are simplified and built from data sheet dimensions. Upload the manufacturer's files before production.",
+    "Swapping to the NEMA 23 motor also needs the 6.35 to 8 mm coupling. Without it A-06 reports the error.",
+    "The manufacturer gives no permissible torque for the coupling.",
+    "No load ratings are available for the flange bearing, so the bearing force is not verified.",
+    "Limit switches, cover of the lead screw and cable routing are missing. There is a crushing hazard between carriage and bearing plate."
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Frame",
+      "task": "Keeps motor, lead screw and shafts aligned",
+      "interfaces": "Plates stand on the base plate, two M5 screws each from below",
+      "components": [
+        "K01",
+        "K02",
+        "K03"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Drive",
+      "task": "Creates the feed",
+      "interfaces": "Motor flange on the motor plate, flange bearings outside on the bearing plates, nut on the bracket",
+      "components": [
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "K13"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "Guide",
+      "task": "Guides the carriage in a straight line",
+      "interfaces": "Shaft supports inside on the bearing plates, shafts at the shaft distance",
+      "components": [
+        "K06",
+        "K11",
+        "K12"
+      ]
+    },
+    {
+      "id": "B4",
+      "name": "Carriage",
+      "task": "Carries the load and takes up the feed",
+      "interfaces": "Carriage plate on four linear bearings, bracket below, four M5 threads in a 40 × 44 mm grid",
+      "components": [
+        "K04",
+        "K05"
+      ]
+    }
+  ]
+}

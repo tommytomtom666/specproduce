@@ -1,0 +1,24 @@
+{% extends "studio/basis.html" %}
+{% block title %}Interface · SpecProduce{% endblock %}
+{% block content %}
+<h1>Interface to production planning</h1>
+<div class="mt-2 max-w-[75ch] text"><p>A second application, such as the terminal on the shop floor, picks up released work steps and drawings here and reports back what is finished.</p>
+<p class="note">Version 1 is a draft and has not yet been matched with your existing app. Responsibilities, workflow and open points are in <code>interface/INTERFACE.md</code>.</p></div>
+<div class="card datatable mt-6 max-w-4xl px-5 py-2"><table><thead><tr><th>Call</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>GET /workstations</code></td><td>Workstations with number of open steps</td></tr>
+<tr><td><code>GET /steps?workstation=…&amp;status=pending,running</code></td><td>Queue of a terminal, sorted by due date</td></tr>
+<tr><td><code>GET /steps/{id}</code></td><td>Dimensions, documents with address and checksum, reports so far</td></tr>
+<tr><td><code>POST /steps/{id}/feedback</code></td><td>Start, partial quantity, interruption or end with good and scrap quantity</td></tr>
+<tr><td><code>GET /orders</code>, <code>GET /orders/{number}</code></td><td>Orders with progress</td></tr>
+<tr><td><code>GET /configurators/{design}</code></td><td>Fields, limits and presets for your own configurator</td></tr></tbody></table></div>
+<h2 class="mt-8 mb-2">Connect</h2>
+<dl class="grid max-w-4xl gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]"><dt class="text-muted">Address</dt><dd><code>{{ address }}</code></dd><dt class="text-muted">The token is in</dt><dd><code class="wrap-anywhere">{{ token_file }}</code></dd><dt class="text-muted">Description</dt><dd><a class="textlink" href="{% url 'api_description' %}">Download OpenAPI file</a></dd><dt class="text-muted">Ready-made client</dt><dd><code>interface/specproduce_client.py</code>, without further packages</dd><dt class="text-muted">Sample terminal</dt><dd><code>interface/example_terminal.py</code></dd></dl>
+<pre class="code card mt-5 max-w-4xl p-4">from specproduce_client import SpecProduce
+
+cad = SpecProduce("{{ request.scheme }}://{{ request.get_host }}", token)
+for s in cad.steps("{{ station }}"):
+    print(s["order"], s["part_name"], s["qty"])
+cad.report(s["id"], "done", good=s["qty"])</pre>
+<h2 class="mt-8 mb-2">Terminal on another computer</h2>
+<p class="max-w-[75ch]">The user interface always stays on this machine because it has no login and executes CAD code. With <code>--terminal 192.168.1.20:8001</code> at start-up you open only this interface to the company network. The transfer is unencrypted, so do not put it on the internet.</p>
+{% endblock %}

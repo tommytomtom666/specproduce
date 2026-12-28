@@ -1,0 +1,19 @@
+{% if error %}<p class="note error" role="alert">{{ error }}</p>{% endif %}
+{% if suggested %}<div class="note" role="status">Suggestion from the agent. Please check, nothing has been saved yet.{% if uncertain %}<ul class="mt-1 list-disc pl-5">{% for u in uncertain %}<li>{{ u }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
+<div class="grid gap-4 sm:grid-cols-2">
+  <label class="flex flex-col gap-1">Article number <input class="entry" name="article_number" maxlength="40" value="{{ a.article_number|default_if_none:'' }}" {% if pending %}readonly{% endif %}></label>
+  <label class="flex flex-col gap-1">Description <input class="entry" name="designation" maxlength="80" value="{{ a.designation|default_if_none:'' }}"></label>
+  <label class="flex flex-col gap-1">Type <select class="entry" name="kind"><option {% if a.kind != "MadePart" %}selected{% endif %}>Purchased part</option><option {% if a.kind == "MadePart" %}selected{% endif %}>Made part</option></select></label>
+  <label class="flex flex-col gap-1">Material <input class="entry" name="material" maxlength="80" value="{{ a.material|default_if_none:'' }}"></label>
+  <label class="flex flex-col gap-1">Mass per piece in kg <input class="entry" name="mass_kg" inputmode="decimal" value="{{ a.mass_kg|default_if_none:'' }}"></label>
+  <label class="flex flex-col gap-1">Density in kg/m³ <input class="entry" name="density_kg_m3" inputmode="decimal" value="{{ a.density_kg_m3|default_if_none:'' }}"></label>
+  <label class="flex flex-col gap-1">Manufacturer <input class="entry" name="manufacturer" maxlength="80" value="{{ a.manufacturer|default_if_none:'' }}"></label>
+  <label class="flex flex-col gap-1">Standard or type <input class="entry" name="norm" maxlength="80" value="{{ a.norm|default_if_none:'' }}"></label>
+</div>
+<label class="flex flex-col gap-1">Purpose <textarea class="entry" name="purpose" rows="2" maxlength="400">{{ a.purpose|default_if_none:'' }}</textarea></label>
+<label class="flex flex-col gap-1">Assembly note <textarea class="entry" name="assembly_note" rows="2" maxlength="600">{{ a.assembly_note|default_if_none:'' }}</textarea></label>
+<fieldset><legend>Processing in sequence, for made parts only</legend>
+  <div class="mt-1 flex flex-wrap gap-2">{% for i in "0123" %}<select name="processing" aria-label="Step {{ forloop.counter }}" class="rounded border border-margin bg-white px-2 py-1.5"><option value="">{% if forloop.first %}none{% else %}no other{% endif %}</option>{% for k, n in process %}<option value="{{ k }}" {% for b in a.processing %}{% if forloop.counter0 == forloop.parentloop.parentloop.counter0 and b == k %}selected{% endif %}{% endfor %}>{{ n }}</option>{% endfor %}</select>{% endfor %}</div></fieldset>
+<label class="flex flex-col gap-1"><span>Technical data from the data sheet, one per line <code>name: value</code>, e.g. <code>hole_spacing_mm: 31</code></span> <textarea class="entry text-sm" name="data" rows="6">{{ data_text }}</textarea></label>
+<label class="flex flex-col gap-1">Exchange group if there are alternatives, e.g. stepper motor <input class="entry" name="exchange_group" maxlength="40" value="{{ a.exchange_group|default_if_none:'' }}"></label>
+<label class="flex flex-col gap-1">Further notes in Markdown <textarea class="entry" name="text" rows="3">{{ text }}</textarea></label>

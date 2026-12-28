@@ -1,0 +1,17 @@
+django>=6.1,<6.2
+deepagents>=0.7.56,<0.8
+langchain-anthropic>=1.9.3,<2
+build123d>=0.15,<0.16
+ezdxf>=1.4.5,<2
+matplotlib
+markdown
+nh3
+pydantic>=2,<3
+pyyaml>=6,<7
+python-dotenv
+waitress
+gmsh>=5,<6
+scikit-fem>=13,<14
+pyamg>=5.4,<6
+mujoco>=4.2,<5
+pypardiso>=0.4.7; platform_machine == "x86_64" or platform_machine == "AMD64"

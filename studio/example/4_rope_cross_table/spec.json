@@ -1,0 +1,547 @@
+{
+  "designation": "Rope cross table",
+  "dest": "Build a table from pressed panels that is stabilised by visibly tensioned climbing ropes, with a saw alone.",
+  "material": "Chipboard P2",
+  "density_kg_m3": 650,
+  "production": "Sawing, slotting together, bracing with rope",
+  "stock": "Pressed panel 19 mm",
+  "general_tolerance": "±1 mm",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "Only pressed panels and climbing rope, no screws, no glue",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "image",
+        "description": "Only panels and rope can be seen, no screws or fittings."
+      },
+      "check_spec": null
+    },
+    {
+      "id": "A-02",
+      "text": "Only saw cuts from the panel edge, no drilling and no cut-out within the surface",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "bores is exactly 0."
+      },
+      "check_spec": {
+        "metric": "bores",
+        "op": "==",
+        "limit": 0,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Parts do not interfere",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "collision_mm3 is at most 1."
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Does not tip when 75 kg sit on the table end",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "calculation",
+        "description": "calc_tipping_load_kg is at least 75."
+      },
+      "check_spec": {
+        "metric": "calc_tipping_load_kg",
+        "op": ">=",
+        "limit": 75,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "50 kg on the long edge: safety against fracture at least 2",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "fem",
+        "description": "fem_edge_safety is at least 2."
+      },
+      "check_spec": {
+        "metric": "fem_edge_safety",
+        "op": ">=",
+        "limit": 2,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "50 kg on the long edge: at most 5 mm deformation",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "fem",
+        "description": "fem_edge_deformation_mm is at most 5."
+      },
+      "check_spec": {
+        "metric": "fem_edge_deformation_mm",
+        "op": "<=",
+        "limit": 5,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "Ropes visibly stabilise the table: crosses alone hold 100 N lengthwise with at most 15 mm of travel",
+      "kind": "F",
+      "source": "User, figures assumed",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "calculation",
+        "description": "calc_rope_cross_travel_mm is at most 15."
+      },
+      "check_spec": {
+        "metric": "calc_rope_cross_travel_mm",
+        "op": "<=",
+        "limit": 15,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-08",
+      "text": "Every part fits on the raw panel",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "parts_too_large is exactly 0."
+      },
+      "check_spec": {
+        "metric": "parts_too_large",
+        "op": "==",
+        "limit": 0,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-09",
+      "text": "Legroom between the sides at least 600 mm",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "measurement",
+        "description": "legroom_width_mm is at least 600."
+      },
+      "check_spec": {
+        "metric": "legroom_width_mm",
+        "op": ">=",
+        "limit": 600,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-10",
+      "text": "Everything from one raw panel",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "plates_count is at most 1."
+      },
+      "check_spec": {
+        "metric": "plates_count",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-11",
+      "text": "At most 20 m of rope",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K05",
+      "test": {
+        "method": "measurement",
+        "description": "rope_length_m is at most 20."
+      },
+      "check_spec": {
+        "metric": "rope_length_m",
+        "op": "<=",
+        "limit": 20,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-12",
+      "text": "The rope protrudes at most 13 mm above the table surface",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K05",
+      "test": {
+        "method": "measurement",
+        "description": "rope_over_plate_mm is at most 13."
+      },
+      "check_spec": {
+        "metric": "rope_over_plate_mm",
+        "op": "<=",
+        "limit": 13,
+        "tolerance": 0.01
+      }
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF-01",
+      "name": "Carry load",
+      "solution": "two sides down to the floor, narrow web under the middle of the top"
+    },
+    {
+      "id": "TF-02",
+      "name": "Hold right angle",
+      "solution": "tensioned rope crosses between the sides, strut keeps the feet apart"
+    },
+    {
+      "id": "TF-03",
+      "name": "Hold table top",
+      "solution": "four rope lashings through notches in top and side"
+    },
+    {
+      "id": "TF-04",
+      "name": "Compensate uneven floor",
+      "solution": "V-notch, each side stands on two feet"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Rope visible and load-bearing",
+      "weight": 35
+    },
+    {
+      "name": "Buildable with a saw only",
+      "weight": 25
+    },
+    {
+      "name": "Stability",
+      "weight": 25
+    },
+    {
+      "name": "Legroom",
+      "weight": 15
+    }
+  ],
+  "variants": [
+    {
+      "name": "Rope cross with strut",
+      "description": "Two sides, held apart at the bottom by a strut, with two tensioned diagonals in between.",
+      "points": [
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "Rope-tensioned floating table",
+      "description": "Two frames hang together only by tensioned ropes (tensegrity).",
+      "points": [
+        4,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "High longitudinal board, rope only at the top",
+      "description": "First design: the wood provides stiffness, the rope only holds the table top.",
+      "points": [
+        1,
+        4,
+        4,
+        4
+      ]
+    }
+  ],
+  "chosen_variant": "Rope cross with strut",
+  "reason": "The rope takes on a real task and is the eye-catcher. All notches start at the edge and can be made with the saw.",
+  "parameter": [
+    {
+      "name": "length",
+      "value": 1200,
+      "min": 800,
+      "max": 1800,
+      "unit": "mm",
+      "description": "Table length",
+      "integer": false
+    },
+    {
+      "name": "width",
+      "value": 640,
+      "min": 500,
+      "max": 900,
+      "unit": "mm",
+      "description": "Table width",
+      "integer": false
+    },
+    {
+      "name": "height",
+      "value": 740,
+      "min": 450,
+      "max": 1100,
+      "unit": "mm",
+      "description": "Table height",
+      "integer": false
+    },
+    {
+      "name": "thickness",
+      "value": 19,
+      "min": 16,
+      "max": 28,
+      "unit": "mm",
+      "description": "Panel thickness",
+      "integer": false
+    },
+    {
+      "name": "overhang",
+      "value": 140,
+      "min": 80,
+      "max": 250,
+      "unit": "mm",
+      "description": "Overhang of the top beyond the side",
+      "integer": false
+    },
+    {
+      "name": "web_height",
+      "value": 200,
+      "min": 160,
+      "max": 300,
+      "unit": "mm",
+      "description": "Height of the web",
+      "integer": false
+    },
+    {
+      "name": "web_end",
+      "value": 70,
+      "min": 50,
+      "max": 75,
+      "unit": "mm",
+      "description": "Web protrudes beyond the side",
+      "integer": false
+    },
+    {
+      "name": "slot_clearance",
+      "value": 1,
+      "min": 0.5,
+      "max": 1.5,
+      "unit": "mm",
+      "description": "Clearance in the slot",
+      "integer": false
+    },
+    {
+      "name": "rope_d",
+      "value": 10,
+      "min": 8,
+      "max": 12,
+      "unit": "mm",
+      "description": "Rope diameter",
+      "integer": false
+    },
+    {
+      "name": "crosses",
+      "value": 1,
+      "min": 1,
+      "max": 2,
+      "unit": "",
+      "description": "Rope crosses: 1 back only, 2 front and back",
+      "integer": true
+    },
+    {
+      "name": "turns",
+      "value": 2,
+      "min": 1,
+      "max": 3,
+      "unit": "",
+      "description": "Turns per corner",
+      "integer": true
+    },
+    {
+      "name": "spread",
+      "value": 80,
+      "min": 60,
+      "max": 120,
+      "unit": "mm",
+      "description": "Distance between the two rope notches",
+      "integer": false
+    },
+    {
+      "name": "rope_deep",
+      "value": 90,
+      "min": 60,
+      "max": 120,
+      "unit": "mm",
+      "description": "Rope notch of the side below the top",
+      "integer": false
+    },
+    {
+      "name": "plate_l",
+      "value": 2500,
+      "min": 1500,
+      "max": 2800,
+      "unit": "mm",
+      "description": "Raw panel length",
+      "integer": false
+    },
+    {
+      "name": "plate_b",
+      "value": 1250,
+      "min": 600,
+      "max": 2070,
+      "unit": "mm",
+      "description": "Raw panel width",
+      "integer": false
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Table top",
+      "material": "Chipboard P2",
+      "density_kg_m3": 650,
+      "kind": "Made part",
+      "colour": "#d9b98a",
+      "process": [
+        "sawing"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "Side",
+      "material": "Chipboard P2",
+      "density_kg_m3": 650,
+      "kind": "Made part",
+      "colour": "#c49a63",
+      "process": [
+        "sawing"
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Web",
+      "material": "Chipboard P2",
+      "density_kg_m3": 650,
+      "kind": "Made part",
+      "colour": "#a87b48",
+      "process": [
+        "sawing"
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Strut",
+      "material": "Chipboard P2",
+      "density_kg_m3": 650,
+      "kind": "Made part",
+      "colour": "#a87b48",
+      "process": [
+        "sawing"
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Top lashing, turn",
+      "material": "Climbing rope polyamide",
+      "density_kg_m3": 900,
+      "kind": "Purchased part",
+      "colour": "#e2502e",
+      "process": []
+    },
+    {
+      "id": "K06",
+      "name": "Cross rope",
+      "material": "Climbing rope polyamide",
+      "density_kg_m3": 900,
+      "kind": "Purchased part",
+      "colour": "#e2502e",
+      "process": []
+    }
+  ],
+  "assumptions": [
+    "Table size 1200 x 640 x 740 mm. 640 mm width so that all parts come from one raw panel",
+    "Raw panel 2500 x 1250 x 19 mm, chipboard P2 with 650 kg/m³",
+    "Bending strength 11 MPa and modulus of elasticity 1600 MPa for 13 to 20 mm, thicker panels correspondingly less, from a Kronospan data sheet for P2 chipboard. The grade of the panel at hand is unknown",
+    "Rope 10 mm in diameter, density estimated at 900 kg/m³",
+    "The saw is a jigsaw with a kerf of about 3 mm. A handsaw also works, then chisel out the bottom of the notch or saw it away in several cuts",
+    "1 m of rope per piece for knots and tensioning loop",
+    "Rope stretches by 10 % at 80 kg, the maximum for single ropes to EN 892. Old ropes differ",
+    "One cross sits at the back so that there is room for the legs at the front",
+    "Loads: 50 kg on the edge, 75 kg at the table end"
+  ],
+  "notes": [
+    "A climbing rope that has been cut up must never be used for climbing again. Only use a retired rope.",
+    "Dynamic climbing rope stretches. If it goes slack, the table wobbles. Retension after a few days.",
+    "Pressed board swells when wet: use indoors only, seal cut edges with wax or varnish.",
+    "Wear a dust mask and safety glasses when sawing.",
+    "Knots and rope ends are not modelled."
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Frame",
+      "task": "Carries the top",
+      "interfaces": "Web and struts sit in slots of the sides",
+      "components": [
+        "K02",
+        "K03",
+        "K04"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Table top",
+      "task": "Work surface",
+      "interfaces": "Rests on sides and web, notches in the edge guide the rope",
+      "components": [
+        "K01"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "Ropes",
+      "task": "Hold the top and brace the frame",
+      "interfaces": "Run through the notches in top and sides",
+      "components": [
+        "K05",
+        "K06"
+      ]
+    }
+  ]
+}

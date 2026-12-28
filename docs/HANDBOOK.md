@@ -1,0 +1,157 @@
+# SpecProduce handbook
+
+[Back to the overview](../README.md)
+
+You describe a part in words. The app develops it in three stages and saves every version.
+
+| Stage | What happens | Result |
+|---|---|---|
+| 1 Analysis | A deep agent (LangChain) with Claude Opus 5.6 works through a system design method: use, requirements with level and test, black box, function structure, three concepts, utility analysis, rough calculations. A separate review agent rates the concepts. | `analysis.md`, `spec.json` |
+| 2 Code | A second deep agent turns this into parametric build123d code, from coarse to fine: coarse model, each subassembly, final assembly. It sees pictures of its model along the way. Then two independent review agents do the acceptance. | `model.py` |
+| 3 Model | Without a language model: build from scratch, measure, export. | `model.step`, `drawing.dxf`, blanks, PDF, STL, FEM and MuJoCo results, `measurement.json` |
+
+## Starting
+
+With Docker: see the [overview](../README.md#quick-start). Settings and keys are in `.env` next to `compose.yaml`, projects in the volume `data`.
+The network terminal (`--terminal`) is only available when starting directly.
+
+Without Docker you need Python 3.12 or [uv](https://docs.astral.sh/uv/).
+
+- Windows: double-click `start.bat`
+- macOS, Linux: `./start.sh`
+
+The first start downloads the packages (several hundred MB) and asks for the API key. It comes from the
+[Claude Console](https://platform.claude.com) or [OpenRouter](https://openrouter.ai/keys) and is then stored only in `.env`. The provider bills
+the API usage, independently of a claude.ai subscription.
+The page opens at http://127.0.0.1:8000/. Another port: `start.bat --port 8080`.
+
+## V-model
+
+| Level | Develop | Test |
+|---|---|---|
+| System | Requirements, system design, coarse model from simple bodies | Final assembly with all verifications, acceptance |
+| Subassembly | Interfaces and task per subassembly, then worked out one by one | Gate of the subassembly: its requirements, no collision |
+| Part | Bent parts, hole patterns, profiles | Measurement on the part, FEM, bending rules |
+
+- Every requirement has a level and a test: measurement on the model, calculation, FEM, MuJoCo or visual check. Only what cannot be done virtually remains as a physical test, with a reason.
+- After every step the app measures for itself. The agent gets two attempts to fix things, then open points move visibly into the next step.
+- **Acceptance:** A visual reviewer and a technical reviewer look at the model with an empty memory. Critical and significant defects go back to the agent, for at most
+  three review rounds (`SPECPRODUCE_REVIEW_ROUNDS`). What is still open afterwards is listed with the design under *Check*.
+- **Speed:** The agent builds with `quick_build` in seconds, calculates FEM and MuJoCo cases one at a time and changes many places in one call. The full run comes at the end.
+- If stage 2 breaks off, for example because the OpenRouter credit is used up, a restart continues at the same point, even in the middle of a subassembly.
+- **Cost:** Each subassembly starts with a fresh conversation and an extract: its own requirements, parts and functions, and only task and interface of the others.
+
+## Assemblies
+
+If the design has several parts, the app checks for collisions and creates a bill of materials, part drawings and, if the agent
+asks for it, a detail section. The 3D view can be exploded and sectioned.
+Examples: a ventilation unit with about 310 parts, a rope cross table made of pressed panels and climbing rope,
+a linear axis from uploaded purchased parts,
+and a Spirulina unit that the agents of the app developed themselves with Claude Opus 5.6 (the log is with the design). All examples are built on first start, which
+takes several minutes depending on the machine.
+
+## FEM, motion and sheet metal
+
+- **FEM** (gmsh, scikit-fem): linear elastic strength and steady-state heat conduction. The agent describes the cases in `fem(p, parts)`,
+  the results are called `fem_<name>_…` and can be checked as requirements.
+- **MuJoCo:** doors, flaps and vibrating units as rigid bodies with masses from the CAD model. Cases in `motion(p, parts)`,
+  results `mbs_<name>_…`. The app checks for interference along the way on the real geometry.
+- **Sheet metal:** Bent parts are created from one record as a 3D part and a flat pattern. On top there is a blank sheet, a laser DXF at 1:1
+  and a check against common bending guide values. k-factor 0.4, please compare with your sheet metal shop.
+- **Panels:** With `cutting_plan(p)` in the model you get a sheet with the layout of the raw panels.
+- FEM and MuJoCo run with the nominal dimensions. The parameter test checks geometry, collision and bending rules.
+- On Linux without a desktop gmsh needs `apt install libglu1-mesa libxft2 libxcursor1 libxinerama1`.
+
+## Changing and reusing
+
+- **Notes on the model:** On the design page click a part in the 3D model, write what should change, click more places, and send everything
+  together. For each note the agent gets part, place and picture and changes only what is affected. The analysis does not run again. Then the app
+  recalculates everything, a visual reviewer looks at the result, and the page shows which parts have changed. If a wish goes beyond single parts,
+  the agent says so and asks for a new analysis.
+- **Larger change in words:** The analysis is adapted instead of rewritten. The app carries over subassemblies whose requirements do not change, without
+  a language model, if they pass the tests.
+- **Building on a project:** Choose a finished design when creating a project or design. Expert values, requirements, tests, calculations, code,
+  knowledge base and parts come along, and only what changes is checked and built.
+- **Short analysis:** Simple parts don't need three concepts. The agent decides for itself, or you set the scope with the design.
+- **Interruption:** The conversation with the agent is saved to disk after every step (`v<version>_conversations/`). Restarting continues at the same point.
+
+## Projects
+
+A project is a folder under `data/projects/<short name>/`. Nothing is lost between two runs:
+
+```
+knowledge/                 Guidelines, standards, notes (Markdown, text, CSV, YAML)
+parts/<article number>/    part.md and model.step
+rulebook.yaml              Design rules: if, then, reason
+designs/<number>/
+  configurator.yaml        Groups, limits and presets of the configurator
+  process_plan.yaml        Decisions of production planning
+  v<version>/              analysis.md, spec.json, model.py, specification.md, STEP, DXF, PDF, results
+```
+
+The agent reads knowledge, parts, machine park and the specifications of the other designs. What it knew at the time is stored with the version.
+
+- **Configurator:** opens with the project and controls the parameters. New values give a new version without a language model and without cost.
+  The *customer view* shows only the fields that are visible in `configurator.yaml`. It, too, runs on this machine only.
+- **Rulebook:** rules such as "table longer than 1500 mm, then at least one centre support", maintained in the app. The configurator sets the parameters
+  accordingly and takes the change back when the condition no longer applies. The app checks rules on metrics (mass, FEM) on the finished model. Values may be
+  formulas. The agents get the rules as `rules.json` and cannot continue if the specification violates them. Parts that only appear above a certain
+  dimension carry `optional: true` in `spec.json`. Example: *Rope cross table with rulebook*. All limits there are **assumptions**.
+- **Parts:** upload a STEP file with article number, material, purpose, processing and assembly note, as a form, as a finished `part.md`
+  or as a suggestion from the agent. The parts in the ventilation unit are **dummy values**.
+  - *Technical data* (`hole_spacing_mm: 31`) controls the design. In code: `from parts import load, data; load("K08"); data("K08")["hole_spacing_mm"]`.
+    The app compares bounding dimensions (`length_x_mm`, `width_y_mm`, `height_z_mm`) and diameters (names ending in `_d_mm`) with the STEP file.
+  - *Exchange group:* articles of the same group can be chosen in the configurator. Hole patterns and distances follow, and the check reports what does not fit.
+  - Example: linear axis, eight articles with values from data sheets. The STEP models there are simplified rebuilds.
+- **Machine park:** `data/machine_park.yaml`, editable in the app. The bundled version contains **sample values**. After entering
+  your own machines set `example: false`.
+- **Production:** process plan with a workstation per step. The release freezes it as an order.
+- **Show the analysis first:** stops after stage 1 until you release it.
+
+## Importing a finished model
+
+Under *Designs and code* a STEP file, optionally with DXF drawings, becomes a configurator:
+
+1. **Measure**, without a language model: parts, outlines, holes and positions from the STEP file, dimensions and texts from the DXF. Dimensions that don't exist on the model are reported.
+2. **Rebuild:** The agent writes parametric code and a specification. If you already have `model.py` and `spec.json`, upload them instead.
+3. **Compare:** For every version the app also builds the model with the dimensions of the original and compares it body by body, limit 0.1 mm. It compares corners,
+   edge centres, face centres and volume, not every point of the surface. Deviations can be permitted with a reason, and the comparison can be ended.
+
+No STEP or DXF file says which dimensions grow along and which loads act. That belongs in the task, otherwise it is an assumption. Everything about it is stored per version in `original/`.
+Example: *Table from STEP and DXF*, rebuilt without looking at the code of the rope cross table, then extended by centre support, second rope cross and rules.
+
+## Continuing by hand
+
+*Edit manually* on the design page:
+
+- **Hole or cut-out:** click in the 3D model and enter the distance to the edge. It is stored in `hand.json`, applied again after every build and
+  appears in drawing, flat pattern and laser DXF. Only flat faces along the axes.
+- **Inventor:** download a part as STEP, edit it, keep the origin, upload the STEP file. If the generated part changes later because of new dimensions,
+  the generated one applies again and the check reports the conflict. For sheet metal add the new flat pattern as PDF and DXF.
+- **Replace a drawing:** your own DXF or PDF, applies to this version only.
+
+## Interface to the terminal
+
+[`interface/INTERFACE.md`](../interface/INTERFACE.md) describes responsibilities, process and open points, `/api/v1/openapi.yaml` the fields. To try it out:
+
+```
+SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interface_token> .venv/bin/python interface/example_terminal.py runserver 8002
+```
+
+`./start.sh --terminal 192.168.1.20:8001` opens only this interface in the local network, unencrypted.
+
+## Limits
+
+- The drawing is a draft without geometric tolerances and surface details. The FEM knows no contact, no buckling,
+  no welds and no fatigue. It does not replace a certified verification.
+- The agent code runs in its own process with an import list and a time limit and without the API key. This is not a full sandbox. The
+  server is therefore only reachable on your own machine and has no login. Do not expose it to a network.
+- With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
+
+## Structure
+
+`studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
+`studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
+`studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park and process plan, `studio/postprocessing.py` manual work,
+`studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+Tests: `python manage.py test` (without API calls).

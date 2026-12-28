@@ -1,1 +1,142 @@
-# specproduce
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="SpecProduce: words in, parts out. Rendering of the bundled ventilation unit" width="100%">
+</p>
+
+<p align="center">
+  <b>You describe a part. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials.</b>
+</p>
+
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-0b5d5e">
+  <img alt="Django 6.1" src="https://img.shields.io/badge/Django-6.1-0b5d5e">
+  <img alt="CAD: build123d" src="https://img.shields.io/badge/CAD-build123d-0b5d5e">
+  <img alt="Agents: Claude Opus 5.6" src="https://img.shields.io/badge/Agents-Claude_Opus_5.6-c8501e">
+  <img alt="Runs in Docker" src="https://img.shields.io/badge/Docker-compose_up-18262b">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#security">Security</a> ·
+  <a href="docs/HANDBOOK.md">Handbook</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/teaser.gif" alt="The configurator rebuilds a table for new dimensions" width="860">
+</p>
+
+## Why SpecProduce?
+
+Asking a language model for a 3D model is quick. Whether the result fits, holds and can be built, nobody knows afterwards.
+So SpecProduce makes its agents work like an engineering office: requirements first, then concepts, then calculations, then geometry.
+**Every requirement gets a test from the start**, and the finished model is measured without a language model.
+
+What comes out is not a frozen mesh but readable, parametric Python code. After that, new dimensions don't cost a single token.
+
+## Quick start
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose 2.24 or later.
+
+```bash
+git clone https://github.com/tommytomtom666/specproduce.git
+cd specproduce
+cp .env.example .env        # add your API key now or later
+docker compose up --build
+```
+
+Then open **http://127.0.0.1:8000**. On first start SpecProduce builds seven examples, which takes several minutes.
+The page does not respond until that is done, `docker compose logs -f` shows the progress.
+
+| | |
+|---|---|
+| **API key** | From the [Claude Console](https://platform.claude.com) or [OpenRouter](https://openrouter.ai/keys). Only needed for new designs. Examples, configurator, checks and export work without one. After changing `.env`, run `docker compose up -d`. |
+| **Projects** | Live in the Docker volume `data` and survive restarts and updates. `docker compose down -v` deletes them. |
+| **Another port** | `SPECPRODUCE_PORT=8080` in `.env` |
+| **Apple Silicon** | Runs emulated as x86_64 and therefore slower, because gmsh for Linux only exists that way. Starting without Docker is faster there. |
+| **Without Docker** | `./start.sh`, or `start.bat` on Windows, with Python 3.12 or [uv](https://docs.astral.sh/uv/) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  T["💬 Your description"] --> A
+  subgraph KI["With a language model"]
+    A["<b>1 Analysis</b><br/>requirements, concepts,<br/>calculations"] --> C["<b>2 Code</b><br/>coarse model, subassemblies,<br/>final assembly"]
+    P["🔍 Independent<br/>review agents"] -.-> A
+    P -.-> C
+  end
+  C --> M["<b>3 Model</b><br/>build, measure,<br/>simulate, export"]
+  M -- "test failed" --> C
+  M --> E["📐 STEP · DXF · PDF<br/>bill of materials"]
+  K["🎚️ Configurator"] -- "new dimensions, no AI" --> M
+```
+
+The process follows the V-model: down the left side from coarse to fine, up the right side every level is tested against what was required on the left.
+Review agents look at the result with an empty memory and are not allowed to change anything.
+
+## What's inside
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/configurator.png" alt="Configurator with rulebook"><br>
+<b>Configurator and rulebook.</b> Drag a slider and the model rebuilds. Rules such as "a table over 1500 mm gets a centre support" apply by themselves.</td>
+<td width="50%"><img src="docs/images/explosion.png" alt="Exploded view of the ventilation unit"><br>
+<b>Large assemblies.</b> About 310 parts in the ventilation unit, with bill of materials and collision check. Explode and section it in the browser.</td>
+</tr>
+<tr>
+<td><img src="docs/images/fem.png" alt="FEM result"><br>
+<b>Strength, heat, motion.</b> FEM with gmsh and scikit-fem, doors and flaps in MuJoCo. The results count as the test of a requirement.</td>
+<td><img src="docs/images/drawing.png" alt="Assembly drawing"><br>
+<b>Drawings and cutting.</b> Sheets for the assembly and single parts, laser DXF for sheet metal, a cutting plan for panels.</td>
+</tr>
+<tr>
+<td><img src="docs/images/linear_axis.png" alt="Linear axis with swappable purchased parts"><br>
+<b>Real purchased parts.</b> Upload STEP and data sheet values, swap the motor in the configurator, and the hole pattern follows.</td>
+<td><img src="docs/images/rebuild.png" alt="Rebuild of a table from STEP and DXF"><br>
+<b>STEP becomes parametric.</b> Upload a finished model, have it rebuilt, and compare it with the original body by body.</td>
+</tr>
+</table>
+
+Also: click change requests onto the 3D model as notes, build new projects on old ones, place holes by hand, edit parts in Inventor via STEP,
+machine park and process plan, an interface for production planning. It is all in the [handbook](docs/HANDBOOK.md).
+
+### An example from a real agent run
+
+From "a spirulina factory for the home, for the garden" and a few expert values, the agents developed a unit with tank, paddle wheel, hood and
+harvest station, **in 59 minutes for 11.21 dollars**. It is included as an example together with its log (translated from German). Claude wrote the
+analysis and code of the other examples in advance.
+
+## Tech stack
+
+| Area | Building blocks |
+|---|---|
+| Agents | LangChain Deep Agents, Claude Opus 5.6 |
+| CAD | Python, build123d (Open CASCADE), ezdxf |
+| Simulation | gmsh, scikit-fem, MuJoCo |
+| Interface | Django, HTMX, Tailwind CSS, three.js |
+| Storage | Project folders and SQLite, all on your machine |
+
+Tests, without API calls:
+
+```bash
+docker compose run --rm -e SPECPRODUCE_DATA=/tmp/test specproduce python manage.py test
+```
+
+## Security
+
+> [!WARNING]
+> **Do not expose this to a network.** SpecProduce has no login and runs code written by a language model. That is why the port is
+> bound to `127.0.0.1`.
+
+The container runs without root, with a read-only file system and without Linux capabilities. The CAD process does not get the API key in its
+environment, and has an import list and a time limit. This is not a full sandbox.
+
+## Limits
+
+The results are **drafts**. Drawings have no geometric tolerances, and the FEM knows neither contact nor buckling, welds or fatigue.
+This does not replace a certified verification. Machine park, times and parts named `DUMMY-` are sample values.
+
+## Licence
+
+Not decided yet. Until then all rights are reserved. Bundled libraries: `studio/static/studio/vendor/`.

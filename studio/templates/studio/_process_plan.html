@@ -1,0 +1,33 @@
+{% if message %}<p class="note error mb-4" role="alert">{{ message }}</p>{% endif %}
+{% if plan_error %}<p class="note error" role="alert">{{ plan_error }}</p>
+{% elif not plan %}<p class="note">This version has no production data yet. Build it as a new version in the configurator, then the process plan is created.</p>
+{% else %}
+{% if plan.sample_park %}<p class="note mb-4">The <a class="textlink" href="{% url 'machine_park' %}">Machine park</a> still contains sample values. Workstations and times are therefore only an illustration.</p>{% endif %}
+<div class="mb-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  <section class="card datatable px-5 py-2"><table><thead><tr><th>Workstation</th><th>Steps</th><th>pcs</th><th>Standard time</th></tr></thead><tbody>
+    {% for x in plan.occupancy %}<tr><td>{{ x.station.name }}{% if x.station.external %} <span class="muted">external</span>{% endif %}</td><td class="num">{{ x.steps }}</td><td class="num">{{ x.piece }}</td><td class="num">{% if x.min %}{{ x.min|floatformat:"0" }} min{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+  <form class="card flex flex-col gap-3 p-5" hx-post="{% url 'order_new' v.pk %}" hx-target="#plan">{% csrf_token %}
+    <h2>Release for production</h2>
+    <label class="flex items-center justify-between gap-3">Qty <input class="entry w-28! text-right" type="number" name="qty" min="1" max="100000" value="{{ plan.qty }}" hx-get="{% url 'process_plan' v.pk %}" hx-trigger="change" hx-target="#plan"></label>
+    <label class="flex items-center justify-between gap-3">Due date <input class="entry w-40!" type="date" name="due_date"></label>
+    <button class="btn main" {% if plan.pending or plan.without_blank %}disabled{% endif %}>Release</button>
+    <p class="muted">{% if plan.pending %}Only possible once every part has a workstation.{% elif plan.without_blank %}Only possible once all laser files are available.{% else %}After that the steps and drawings are available at the terminal and no longer change.{% endif %}</p></form>
+</div>
+{% if plan.without_blank %}<p class="note error mb-4">Changed in Inventor but still without a new laser file: {% for t in plan.without_blank %}{{ t.id }} {{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a class="textlink" href="{% url 'touch_up' v.pk %}#documents">Provide file</a></p>{% endif %}
+{% if plan.pending %}<p class="note error mb-4">Without workstation: {% for t in plan.pending %}{{ t.id }} {{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<section class="card datatable px-5 py-2"><table><thead><tr><th>Part</th><th>Qty</th><th>Dimensions</th><th>Work steps</th></tr></thead><tbody>
+{% for t in plan.parts %}<tr id="part-{{ t.id|default:'overall' }}">
+  <td><strong>{{ t.id }}</strong> {{ t.name }}<span class="muted block">{{ t.material }}{% if t.article %}, article {{ t.article.number }}{% endif %}</span></td><td class="num">{% if t.id or plan.parts|length == 1 %}{{ t.qty }}{% endif %}</td><td>{{ t.mass }}{% if t.data.external_edited %}<span class="muted block">changed in Inventor, dimensions from the generated part</span>{% endif %}</td>
+  <td>{% if not t.steps %}<p class="text-danger">Process cannot be derived.</p>{% endif %}
+    <ol class="flex flex-col gap-2">{% for s in t.steps %}<li class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="w-32 flex-none">{{ s.process_name }}</span>
+      {% if not s.station %}<span class="text-danger">{{ s.reasons|join:"; "|default:"no workstation with this process" }}</span>
+      {% elif s.alternatives|length > 1 %}<select name="station" aria-label="Workstation for {{ s.process_name }}, {{ t.name }}" class="rounded border border-margin bg-white px-2 py-1 text-sm" hx-post="{% url 'process_plan_choice' v.pk %}" hx-target="#plan" hx-vals='{"part": "{{ t.id }}", "step": "{{ s.key }}", "qty": "{{ plan.qty }}"}'>{% for a in s.alternatives %}<option value="{{ a.id }}" {% if a.id == s.station.id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+      {% else %}<span>{{ s.station.name }}</span>{% endif %}
+      {% if s.guideline_min %}<span class="muted num">{{ s.guideline_min|floatformat:"0" }} min</span>{% endif %}
+      {% for d in s.documents %}<a class="textlink text-sm" href="{% url 'file' v.pk d.file %}">{{ d.title }}</a>{% endfor %}
+      {% if s.details.notes %}<details class="w-full"><summary class="muted">{{ s.details.notes|length }} Assembly notes from the parts library</summary><ul class="mt-1 text-sm">{% for h in s.details.notes %}<li class="mt-1"><strong>{{ h.part }} {{ h.name }}</strong> {{ h.text }}</li>{% endfor %}</ul></details>{% endif %}</li>{% endfor %}</ol>
+    {% if t.id or plan.parts|length == 1 %}<details class="mt-1"><summary class="muted">Change process{% if t.own_choice %} (set manually){% endif %}</summary>
+      <form class="mt-2 flex flex-wrap items-center gap-2" hx-post="{% url 'process_plan_choice' v.pk %}" hx-target="#plan"><input type="hidden" name="part" value="{{ t.id }}"><input type="hidden" name="qty" value="{{ plan.qty }}">
+        {% for i in "123" %}<select name="process" aria-label="Step {{ i }}" class="rounded border border-margin bg-white px-2 py-1 text-sm"><option value="">{% if i == "1" %}automatic{% else %}no other{% endif %}</option>{% for k, n in process %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select>{% endfor %}
+        <button class="btn small">Apply</button></form></details>{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+{% endif %}

@@ -1,0 +1,50 @@
+{% extends "studio/basis.html" %}{% load static %}
+{% block title %}{{ title }} · Configurator{% endblock %}
+{% block frame %}{% if not customer %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+  <div><h1>{{ title }}</h1>
+    {% if not customer %}<p class="muted mt-1">Based on <a class="textlink" href="{% url 'design' b.pk %}?v={{ v.number }}">Version {{ v.number }}</a>.{% if done|length > 1 %} Other design: {% for x, y in done %}{% if x.pk != b.pk %}<a class="textlink" href="?design={{ x.pk }}">{{ x.title }}</a> {% endif %}{% endfor %}{% endif %}</p>{% endif %}</div>
+  {% if not customer %}<div class="flex flex-wrap gap-2"><a class="btn small" href="{% url 'configurator_file' b.pk %}">Customise configurator</a><a class="btn small" href="{% url 'customer_view' b.pk %}">Open customer view</a></div>{% endif %}
+</div>
+{% if adopted %}<p class="note success mb-4" role="status">Applied as version {{ adopted }}. Drawings and bill of materials are being created.</p>{% endif %}
+{% if inventor and not customer %}<p class="note mb-4">Taken over from Inventor: {{ inventor|join:", " }}. The sliders do not change this version. If new dimensions change the original part, the generated one applies again, and the check reports it.</p>{% endif %}
+{% if yaml_error and not customer %}<p class="note error mb-4" role="alert">configurator.yaml is faulty, all parameters are shown:
+{{ yaml_error }}</p>{% endif %}
+{% if rule_error %}<p class="note error mb-4" role="alert">{{ rule_error }}</p>{% elif new_ruled and not customer %}<p class="note mb-4">The <a class="textlink" href="{% url 'project_rulebook' project.pk %}">Rulebook</a> has changed since version {{ v.number }}. The fields already show what it requires today, the model only after the next build.</p>{% endif %}
+<form method="post" action="{% url 'parameter' v.pk %}" class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">{% csrf_token %}
+  {% if customer %}<input type="hidden" name="customer" value="1">{% endif %}
+  <section class="card lg:sticky lg:top-4">
+    <div class="control">
+      <label>Explode <input type="range" id="explosion" min="0" max="1" step="0.01" value="0"></label>
+      <label>Cut open <input type="range" id="section_position" min="0" max="1" step="0.005" value="0"></label>
+      <label>across <select id="section_axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+    </div>
+    {% include "studio/_threed.html" %}
+    {% include "studio/_rules.html" %}
+    <div id="preview" class="border-t border-stroke p-4" aria-live="polite">{% include "studio/_preview.html" %}</div>
+  </section>
+  <section class="card p-5">
+    <div id="presets">{% include "studio/_presets.html" %}</div>
+    <div id="fields" hx-post="{% url 'preview_start_run' v.pk %}" hx-trigger="changed delay:350ms" hx-include="closest form" hx-target="#preview" hx-sync="this:replace">
+      {% if swappable %}<fieldset class="mb-6"><legend class="mb-3 font-semibold">Components from the parts library</legend>
+        <div class="flex flex-col gap-3">{% for t in swappable %}<div class="flex items-center justify-between gap-3"><label for="{{ t.input_field }}">{{ t.name }}</label>
+          <select id="{{ t.input_field }}" name="{{ t.input_field }}" data-article class="min-w-0 rounded border border-margin bg-white px-2 py-1">{% for x in t.choice %}<option value="{{ x.number }}" {% if x.number == t.article.number %}selected{% endif %}>{{ x.a.designation }}</option>{% endfor %}</select></div>{% endfor %}</div></fieldset>{% endif %}
+      {% for g in groups %}<fieldset class="mb-6"><legend class="mb-3 font-semibold">{{ g.name }}</legend>
+        <div class="flex flex-col gap-4">{% for f in g.fields %}
+        <div>
+          <div class="flex items-center justify-between gap-3"><label for="p-{{ f.name }}">{{ f.label }}{% if not f.visible %} <span class="muted">(internal only)</span>{% endif %}</label>
+          {% if f.selection %}<select id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" class="rounded border border-margin bg-white px-2 py-1">{% for a in f.selection %}<option value="{{ a|stringformat:'g' }}" {% if a == f.value %}selected{% endif %}>{{ a|floatformat:"-3" }} {{ f.unit }}</option>{% endfor %}</select>
+          {% else %}<span class="flex flex-none items-center gap-1.5"><input id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" type="number" class="w-24 rounded border border-margin bg-white px-2 py-1 text-right tabular-nums" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{% if f.integer %}1{% else %}any{% endif %}" value="{{ f.value|stringformat:'g' }}" required><span class="muted w-9">{{ f.unit }}</span></span>{% endif %}</div>
+          {% if not f.selection %}<input type="range" data-input_field="{{ f.name }}" class="mt-1.5 w-full" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{{ f.step|stringformat:'g' }}" value="{{ f.value|stringformat:'g' }}" aria-label="{{ f.label }}, slider">
+          <div class="muted flex justify-between tabular-nums"><span>{{ f.min|floatformat:"-3" }}</span><span>{{ f.max|floatformat:"-3" }}</span></div>{% endif %}
+          <p id="rule-{{ f.name }}" class="mt-1 text-sm font-semibold text-accent empty:hidden">{{ f.rule }}</p>
+        </div>{% endfor %}</div></fieldset>{% endfor %}
+    </div>
+    <button class="btn main w-full">{% if customer %}Apply this configuration{% else %}Build as new version{% endif %}</button>
+    <p class="muted mt-2">{% if customer %}Creates a new version with drawings and bill of materials.{% else %}Rebuilds everything with the same code: STEP, drawings, FEM, MuJoCo, process plan. Without a language model, a few minutes for large assemblies.{% endif %}</p>
+    {% if not customer %}<div class="mt-5 flex gap-2 border-t border-stroke pt-4"><input class="entry" name="preset" maxlength="60" placeholder="Name of the preset" aria-label="Name of the preset"><button type="button" class="btn flex-none" hx-post="{% url 'preset' v.pk %}" hx-include="closest form" hx-target="#presets">Save values</button></div>{% endif %}
+  </section>
+</form>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

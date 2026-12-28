@@ -1,0 +1,108 @@
+/* Source of the user interface. To rebuild: see frontend/README.md. The app serves studio/static/studio/app.css. */
+@import "tailwindcss" source(none);
+@source "../studio/templates";
+@source "../studio/static/studio/page.js";
+
+@theme {
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --color-ground: #eef2f1;
+  --color-ink: #17262a;
+  --color-muted: #566a6e;
+  --color-stroke: #cbd6d5;
+  --color-margin: #8ea3a5;
+  --color-accent: #0b5c63;
+  --color-accent-dark: #08474d;
+  --color-accent-hell: #dcecec;
+  --color-good: #1d6b3c;
+  --color-warn: #8a5300;
+  --color-warn-hell: #fff6e3;
+  --color-danger: #a32a1f;
+  --color-danger-hell: #fdecea;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-ground text-ink font-sans; }
+  h1 { @apply text-[1.75rem] leading-tight font-semibold text-balance; }
+  h2 { @apply text-xl font-semibold; }
+  h3 { @apply font-semibold; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #e08a1e; outline-offset: 2px; }
+  button, summary, select, label:has(input[type="checkbox"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--color-accent); }
+}
+
+@layer components {
+  .btn { @apply inline-block rounded-md border border-margin bg-white px-4 py-2 font-medium text-ink no-underline hover:border-accent disabled:border-[#dbe2e1] disabled:bg-[#dbe2e1] disabled:text-[#5d6d6f]; }
+  .main { @apply border-accent bg-accent text-white hover:bg-accent-dark; }
+  .danger { @apply border-danger bg-danger text-white; }
+  .small { @apply px-2.5 py-1 text-sm; }
+  .textlink { @apply text-accent underline underline-offset-2; }
+  .entry { @apply w-full rounded-md border border-margin bg-white px-3 py-2; }
+  input[type="file"] { @apply max-w-full text-sm text-muted; }
+  input[type="file"]::file-selector-button { @apply mr-3 cursor-pointer rounded-md border border-solid border-margin bg-white px-3 py-1.5 font-medium text-ink; }
+  .card { @apply min-w-0 overflow-hidden rounded-md border border-stroke bg-white; }
+  .note { @apply rounded-md border border-[#e6c98d] bg-warn-hell px-4 py-3; }
+  .error { @apply border-[#e3aaa3] bg-danger-hell whitespace-pre-wrap; }
+  .success { @apply border-[#a9cdb6] bg-[#e9f5ed]; }
+  .muted { @apply text-sm text-muted; }
+
+  /* Tabs inside a card, switched by page.js */
+  .choice { @apply flex overflow-x-auto border-b border-stroke; }
+  .choice button { @apply border-b-[3px] border-transparent px-4 py-2.5 whitespace-nowrap text-muted; }
+  .choice button[aria-selected="true"] { @apply border-accent text-ink; }
+  .choice button:focus-visible { outline-offset: -3px; }
+
+  .datatable { @apply overflow-x-auto; }
+  .datatable table { @apply w-full border-collapse text-[.93rem]; }
+  .datatable :is(th, td) { @apply border-b border-stroke py-2 pr-3 text-left align-top; }
+  .datatable th { @apply text-[.82rem] font-semibold text-muted; }
+  .datatable tbody tr:last-child td { @apply border-b-0; }
+  .num { @apply whitespace-nowrap tabular-nums; }
+
+  .status, .res { @apply text-sm font-semibold whitespace-nowrap text-muted; }
+  .res, .status.deviation, .status.release, .status.running, .status.interrupted { @apply text-warn; }
+  .res.met, .status.done { @apply text-good; }
+  .res.violated, .res.missing, .status.error, .status.stopped { @apply text-danger; }
+
+  .nr { @apply grid size-7 flex-none place-items-center rounded-full border-[1.5px] border-current text-sm font-semibold; }
+  .completed { @apply text-ink; }
+  .completed .nr { @apply border-accent bg-accent text-white; }
+  .active { @apply bg-accent-hell text-ink; }
+  .active .nr { @apply border-accent border-t-transparent text-[0px] motion-safe:animate-spin; }
+  .stop_now .nr { @apply text-danger; }
+
+  .area { @apply h-[340px] bg-linear-to-b from-[#f8fafa] to-[#e3eaea] md:h-[540px]; }
+  .notemarker { @apply pointer-events-none absolute z-10 grid size-6 -translate-1/2 place-items-center rounded-full border-2 border-white bg-[#c2410c] text-xs font-semibold text-white; }
+  .area canvas { @apply block; }
+  .area.empty { @apply grid place-items-center p-8 text-center; }
+  .control { @apply flex flex-wrap items-center gap-x-6 gap-y-1.5 border-b border-stroke px-4 py-2.5 text-sm; }
+  .control label, .control > span { @apply inline-flex items-center gap-2; }
+  .control > span { @apply flex-wrap gap-x-5; }
+  .control select { @apply max-w-72 rounded border border-margin bg-white px-2 py-1; }
+  .scale_bar i { @apply mx-1 inline-block h-3 w-28 rounded-sm align-middle; }
+
+  .code { @apply overflow-x-auto font-mono text-[.85rem] leading-normal; }
+  .yaml { @apply h-[36rem] w-full rounded-md border border-margin bg-white p-3 font-mono text-[.83rem] leading-relaxed; }
+
+  /* Markdown from analysis, knowledge base and specification */
+  .text { @apply leading-relaxed; }
+  .text > :first-child { @apply mt-0; }
+  .text h1 { @apply mb-3 text-2xl; }
+  .text h2 { @apply mt-7 mb-2 text-lg; }
+  .text h3 { @apply mt-5 mb-1; }
+  .text :is(p, ul, ol, .datatable, pre) { @apply my-3; }
+  .text ul { @apply list-disc pl-5; }
+  .text ol { @apply list-decimal pl-5; }
+  .text a { @apply text-accent underline; }
+  .text code { @apply font-mono text-[.9em] wrap-anywhere; }
+  .text pre { @apply overflow-x-auto; }
+  .diagram { @apply my-3 overflow-x-auto; }
+  .diagram svg { @apply h-auto max-w-full; }
+
+  /* HTMX shows progress only while a request is under way */
+  .htmx-indicator { @apply invisible opacity-0; }
+  .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { @apply visible opacity-100; }
+}

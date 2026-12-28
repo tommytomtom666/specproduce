@@ -1,0 +1,282 @@
+{
+  "designation": "Mounting bracket 80 x 60 x 40",
+  "dest": "Fasten a light device to a wall with four M6 screws.",
+  "material": "S235JR, galvanised",
+  "density_kg_m3": 7850,
+  "production": "Laser cutting and bending",
+  "stock": "Sheet 4 mm",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "Width 80 mm",
+      "kind": "F",
+      "source": "Given",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "length_x_mm is exactly 80."
+      },
+      "check_spec": {
+        "metric": "length_x_mm",
+        "op": "==",
+        "limit": 80,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-02",
+      "text": "Base leg 60 mm deep",
+      "kind": "F",
+      "source": "Given",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "width_y_mm is exactly 60."
+      },
+      "check_spec": {
+        "metric": "width_y_mm",
+        "op": "==",
+        "limit": 60,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Wall leg 40 mm high",
+      "kind": "F",
+      "source": "Given",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "height_z_mm is exactly 40."
+      },
+      "check_spec": {
+        "metric": "height_z_mm",
+        "op": "==",
+        "limit": 40,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Four through holes for M6",
+      "kind": "F",
+      "source": "Given",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "bores_count is exactly 4."
+      },
+      "check_spec": {
+        "metric": "bores_count",
+        "op": "==",
+        "limit": 4,
+        "tolerance": 0
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "Edge distance at least 1.5 times the hole diameter",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "edge_distance_ratio is at least 1.5."
+      },
+      "check_spec": {
+        "metric": "edge_distance_ratio",
+        "op": ">=",
+        "limit": 1.5
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "Mass at most 0.30 kg",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "mass_kg is at most 0.3."
+      },
+      "check_spec": {
+        "metric": "mass_kg",
+        "op": "<=",
+        "limit": 0.3
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "Carries 100 N on the base leg, lever arm 47 mm",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "trial",
+        "description": "Screw the bracket on, apply 100 N at the edge, no permanent deformation.",
+        "why_not_virtual": "This simple example contains no FEM case, the rough calculation is in the analysis."
+      },
+      "check_spec": null
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF-01",
+      "name": "Take up device",
+      "solution": "Base leg with two holes"
+    },
+    {
+      "id": "TF-02",
+      "name": "Redirect load",
+      "solution": "Bend with inner radius equal to sheet thickness"
+    },
+    {
+      "id": "TF-03",
+      "name": "Lead force into wall",
+      "solution": "Wall leg with two holes"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "Production cost",
+      "weight": 40
+    },
+    {
+      "name": "Stiffness",
+      "weight": 30
+    },
+    {
+      "name": "Mass",
+      "weight": 15
+    },
+    {
+      "name": "Ease of change",
+      "weight": 15
+    }
+  ],
+  "variants": [
+    {
+      "name": "Bent part",
+      "description": "One sheet, bent once.",
+      "points": [
+        4,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Welded bracket with rib",
+      "description": "Two sheets and a rib, welded.",
+      "points": [
+        2,
+        4,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Milled aluminium part",
+      "description": "Milled from solid, with rib.",
+      "points": [
+        1,
+        3,
+        4,
+        3
+      ]
+    }
+  ],
+  "chosen_variant": "Bent part",
+  "reason": "At 100 N the stiffness of the simple bracket is sufficient, and it needs only two operations.",
+  "parameter": [
+    {
+      "name": "width",
+      "value": 80,
+      "min": 70,
+      "max": 160,
+      "unit": "mm",
+      "description": "Width in X",
+      "integer": false
+    },
+    {
+      "name": "depth",
+      "value": 60,
+      "min": 45,
+      "max": 120,
+      "unit": "mm",
+      "description": "Depth of the base leg in Y",
+      "integer": false
+    },
+    {
+      "name": "height",
+      "value": 40,
+      "min": 40,
+      "max": 120,
+      "unit": "mm",
+      "description": "Height of the wall leg in Z",
+      "integer": false
+    },
+    {
+      "name": "thickness",
+      "value": 4,
+      "min": 2,
+      "max": 5,
+      "unit": "mm",
+      "description": "Sheet thickness",
+      "integer": false
+    },
+    {
+      "name": "bore_d",
+      "value": 6.6,
+      "min": 4.5,
+      "max": 9,
+      "unit": "mm",
+      "description": "Through hole",
+      "integer": false
+    },
+    {
+      "name": "hole_spacing",
+      "value": 50,
+      "min": 25,
+      "max": 50,
+      "unit": "mm",
+      "description": "Spacing of the holes in X",
+      "integer": false
+    },
+    {
+      "name": "edge_distance",
+      "value": 13,
+      "min": 10,
+      "max": 15,
+      "unit": "mm",
+      "description": "Hole centre to end of leg",
+      "integer": false
+    },
+    {
+      "name": "corner_radius",
+      "value": 6,
+      "min": 1,
+      "max": 8,
+      "unit": "mm",
+      "description": "Radius of the free corners",
+      "integer": false
+    }
+  ],
+  "assumptions": [
+    "Load 100 N static, introduced through two screws per leg",
+    "Dry indoor space",
+    "Permissible bending stress 235 / 1.5 = 157 MPa"
+  ],
+  "notes": [
+    "The flat pattern is not part of the drawing."
+  ]
+}

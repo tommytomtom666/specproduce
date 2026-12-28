@@ -1,0 +1,222 @@
+import json
+import re
+import shutil
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Max
+from django.utils import timezone
+from django.utils.text import slugify
+
+
+def short_name(text, length=50):
+    """File-safe name with umlauts written out."""
+    return slugify(re.sub("[äöüßÄÖÜ]", lambda m: {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}[m[0].lower()], text))[:length].strip("-")
+
+
+class Project(models.Model):
+    """A project is a folder on disk: designs with code, knowledge base, configurator. The database only holds the index to it."""
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    short_code = models.SlugField(max_length=70, unique=True, help_text="Name of the project folder, stays fixed after creation")
+    basis = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, help_text="Project this one builds on")
+    example = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created", "-pk"]
+
+    @classmethod
+    def create_new(cls, name, description="", **fields):
+        basis = short_name(name) or "project"
+        short_code, n = basis, 2
+        while cls.objects.filter(short_code=short_code).exists() or (settings.DATA_DIR / "projects" / short_code).exists():
+            short_code, n = f"{basis}-{n}", n + 1
+        p = cls.objects.create(name=name[:120], description=description, short_code=short_code, **fields)
+        (p.folder / "knowledge").mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def folder(self):
+        return settings.DATA_DIR / "projects" / self.short_code
+
+    def discard(self):
+        folder = self.folder
+        self.delete()   # fails with ProtectedError as long as production orders depend on it
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+class Design(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="designs")
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    example = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created"]
+
+    @property
+    def folder(self):
+        return self.project.folder / "designs" / str(self.pk)
+
+    @property
+    def newest(self):
+        return self.versions.last()
+
+    @property
+    def built(self):
+        """Latest version with a finished model, basis for configurator and process plan."""
+        return self.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION]).last()
+
+    def discard(self):
+        folder = self.folder
+        self.delete()
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+class Version(models.Model):
+    class Status(models.TextChoices):
+        WAITING = "waiting", "Waiting"
+        ANALYSIS = "analysis", "Analysis running"
+        RELEASE = "release", "Waiting for your approval"
+        CODE = "code", "Writing code"
+        MODEL = "model", "Building model"
+        DONE = "done", "Finished"
+        DEVIATION = "deviation", "Finished, requirement violated"
+        ERROR = "error", "Aborted with error"
+        STOPPED = "stopped", "Stopped"
+
+    class Scope(models.TextChoices):
+        AUTO = "auto", "Automatic, simple parts short"
+        SHORT = "short", "Short analysis"
+        FULL = "full", "Full analysis with variants"
+
+    ACTIVE_RUN = [Status.WAITING, Status.ANALYSIS, Status.CODE, Status.MODEL]
+
+    design = models.ForeignKey(Design, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveIntegerField()
+    predecessor = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL)
+    base_design = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="derived", help_text="Finished version of another design on which the analysis builds")
+    targeted = models.BooleanField(default=False, help_text="Notes on the model: change only the affected parts without a new analysis")
+    scope = models.CharField(max_length=12, choices=Scope.choices, default=Scope.AUTO)
+    instruction = models.TextField()
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.WAITING)
+    only_parameter = models.BooleanField(default=False)
+    release_needed = models.BooleanField(default=False)
+    web_research = models.BooleanField(default=False)
+    stop = models.BooleanField(default=False)
+    error = models.TextField(blank=True)
+    tokens_in = models.PositiveIntegerField(default=0)
+    tokens_out = models.PositiveIntegerField(default=0)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+        constraints = [models.UniqueConstraint(fields=["design", "number"], name="version_unique")]
+
+    @property
+    def folder(self):
+        return self.design.folder / f"v{self.number}"
+
+    @property
+    def running(self):
+        return self.status in self.ACTIVE_RUN
+
+    def text(self, name):
+        path = self.folder / name
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+    def data(self, name):
+        raw = self.text(name)
+        try:
+            return json.loads(raw) if raw else None
+        except ValueError:
+            return None
+
+    def has(self, name):
+        return (self.folder / name).exists()
+
+    def log(self, stage, text, kind="info"):
+        return Event.objects.create(version=self, stage=stage, kind=kind, text=text[:4000])
+
+
+class Event(models.Model):
+    version = models.ForeignKey(Version, on_delete=models.CASCADE, related_name="events")
+    stage = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=10, default="info")  # info, tool, text, error
+    text = models.TextField()
+    duration = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+
+
+class Order(models.Model):
+    """Release of a design for production. Work steps and documents are frozen from here on."""
+    number = models.CharField(max_length=20, unique=True)
+    version = models.ForeignKey(Version, on_delete=models.PROTECT, related_name="orders")
+    qty = models.PositiveIntegerField()
+    due_date = models.DateField(null=True, blank=True)
+    cancelled = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    @staticmethod
+    def following_number():
+        year_no = timezone.localdate().year
+        latest = Order.objects.filter(number__startswith=f"FA-{year_no}-").aggregate(n=Max("number"))["n"]
+        return f"FA-{year_no}-{int(latest.rsplit('-', 1)[1]) + 1 if latest else 1:04d}"
+
+    @property
+    def status(self):
+        if self.cancelled:
+            return "cancelled"
+        state = {s.status for s in self.steps.all()}
+        return "done" if state == {"done"} else "pending" if state == {"pending"} else "running"
+
+
+class WorkStep(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Open"
+        RUNNING = "running", "Running"
+        INTERRUPTED = "interrupted", "Interrupted"
+        DONE = "done", "Finished"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="steps")
+    number = models.PositiveIntegerField()
+    part = models.CharField(max_length=10, blank=True, help_text="Component, empty for the whole design")
+    part_name = models.CharField(max_length=120)
+    material = models.CharField(max_length=120, blank=True)
+    process = models.CharField(max_length=30)
+    workstation = models.CharField(max_length=30)
+    workstation_name = models.CharField(max_length=80)
+    external = models.BooleanField(default=False)
+    qty = models.PositiveIntegerField()
+    guideline_min = models.FloatField(null=True)
+    details = models.JSONField(default=dict)
+    documents = models.JSONField(default=list)
+    predecessor = models.JSONField(default=list, help_text="Numbers of the steps that should be finished first")
+    status = models.CharField(max_length=14, choices=Status.choices, default=Status.PENDING)
+    good = models.PositiveIntegerField(default=0)
+    scrap = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "number"]
+        constraints = [models.UniqueConstraint(fields=["order", "number"], name="step_unique")]
+
+
+class Feedback(models.Model):
+    step = models.ForeignKey(WorkStep, on_delete=models.CASCADE, related_name="feedback_items")
+    kind = models.CharField(max_length=14)
+    good = models.PositiveIntegerField(default=0)
+    scrap = models.PositiveIntegerField(default=0)
+    person = models.CharField(max_length=80, blank=True)
+    remark = models.TextField(blank=True)
+    key = models.CharField(max_length=80, unique=True, null=True, help_text="Assigned by the terminal so that repeats are not counted twice")
+    duration = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]

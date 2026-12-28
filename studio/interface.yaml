@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: SpecProduce, interface for production planning
+  version: "1.0"
+  description: |
+    Delivers released production orders, their work steps and documents to a terminal and accepts reports.
+
+    Draft, not yet checked against the existing app. Responsibilities and rules are in interface/INTERFACE.md.
+
+    Workflow at the terminal:
+    1. `GET /steps?workstation=LASER-1&status=pending,running,interrupted` shows the queue. `ready` says whether all preceding steps are finished.
+    2. `GET /steps/{id}` returns details and documents with address and checksum.
+    3. `POST /steps/{id}/feedback` reports start, partial quantities, interruption and end.
+
+    Released steps no longer change, even if the machine park or the design is changed later.
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+security:
+  - token: []
+paths:
+  /workstations:
+    get:
+      summary: Workstations with number of open steps
+      responses: {"200": {description: "{workstations: [...]}"}}
+  /orders:
+    get:
+      summary: Production orders
+      parameters:
+        - {name: status, in: query, schema: {enum: [pending, running, done, cancelled]}}
+      responses: {"200": {description: "{orders: [...]}"}}
+  /orders/{number}:
+    get:
+      summary: One order with all steps
+      parameters: [{$ref: "#/components/parameters/number"}]
+      responses: {"200": {description: Order}, "404": {description: Unknown}}
+  /orders/{number}/documents/{name}:
+    get:
+      summary: Drawing, laser DXF, STEP or bill of materials
+      parameters:
+        - {$ref: "#/components/parameters/number"}
+        - {name: name, in: path, required: true, schema: {type: string}}
+      responses: {"200": {description: File}, "404": {description: Does not belong to this order}}
+  /steps:
+    get:
+      summary: Work steps, sorted by due date
+      parameters:
+        - {name: workstation, in: query, schema: {type: string}, example: LASER-1}
+        - {name: status, in: query, description: Several separated by comma, schema: {type: string}, example: "pending,running"}
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema: {type: object, properties: {steps: {type: array, items: {$ref: "#/components/schemas/Step"}}}}
+  /steps/{id}:
+    get:
+      summary: One step with details, documents and reports
+      parameters: [{$ref: "#/components/parameters/id"}]
+      responses:
+        "200": {description: Step, content: {application/json: {schema: {$ref: "#/components/schemas/StepFull"}}}}
+  /steps/{id}/feedback:
+    post:
+      summary: Report start, partial quantity, interruption or end
+      description: good and scrap are increments since the last report. With the same key a repeated report counts only once.
+      parameters: [{$ref: "#/components/parameters/id"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind: {enum: [started, partial_qty, interrupted, done]}
+                good: {type: integer, minimum: 0, default: 0}
+                scrap: {type: integer, minimum: 0, default: 0}
+                person: {type: string}
+                remark: {type: string}
+                key: {type: string, description: "Assigned by the terminal, for example a UUID"}
+            example: {kind: done, good: 8, scrap: 0, person: "M12", key: "5b0c6c1e"}
+      responses:
+        "200": {description: The step after booking}
+        "400": {description: Invalid data}
+        "409": {description: Already reported as finished or order cancelled}
+  /configurators/{id}:
+    get:
+      summary: Configurator of a design as data, for your own user interface
+      parameters: [{$ref: "#/components/parameters/id"}]
+      responses: {"200": {description: "Groups with fields, limits, step sizes and presets"}}
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer}
+  parameters:
+    id: {name: id, in: path, required: true, schema: {type: integer}}
+    number: {name: number, in: path, required: true, schema: {type: string}, example: FA-2026-0001}
+  schemas:
+    Step:
+      type: object
+      properties:
+        id: {type: integer}
+        order: {type: string}
+        due_date: {type: [string, "null"], format: date}
+        number: {type: integer, description: Sequence within the order in tens}
+        part: {type: string, description: "Component such as K14, empty for the whole assembly"}
+        part_name: {type: string}
+        article_number: {type: string, description: "From the parts library, otherwise empty"}
+        material: {type: string}
+        process: {type: string}
+        process_name: {type: string}
+        workstation: {type: string}
+        workstation_name: {type: string}
+        external: {type: boolean}
+        qty: {type: integer}
+        good: {type: integer}
+        scrap: {type: integer}
+        guideline_min: {type: [number, "null"]}
+        status: {enum: [pending, running, interrupted, done]}
+        predecessor: {type: array, items: {type: integer}}
+        ready: {type: boolean}
+        mass: {type: string, description: Dimensions as a readable line}
+    StepFull:
+      allOf:
+        - {$ref: "#/components/schemas/Step"}
+        - type: object
+          properties:
+            details: {type: object, description: "Dimensions as data, e.g. thickness, blank, bends. For assembly notes [{part, article_number, name, text}], for picking article [{part, name, qty, article_number}]"}
+            documents:
+              type: array
+              items: {type: object, properties: {file: {type: string}, title: {type: string}, sha256: {type: string}, url: {type: string, format: uri}}}
+            feedback_items: {type: array, items: {type: object}}

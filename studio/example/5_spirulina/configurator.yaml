@@ -1,0 +1,23 @@
+# Configurator for this design.
+title: Spirulina system for the garden
+groups:
+- name: Tank and frame
+  fields:
+  - {parameter: culture_depth, label: Water level, step: 5}
+  - {parameter: prop_length, label: Length of the legs, step: 5}
+  - {parameter: tank_length, label: Inner tank length, visible: false, step: 1}
+  - {parameter: profile_wall, label: Wall thickness of the tubes, visible: false, step: 0.5}
+- name: Paddle wheel
+  fields:
+  - {parameter: paddle_count, label: Number of paddles, step: 1}
+  - {parameter: wheel_diameter, label: Diameter, step: 1}
+- name: Hood
+  fields:
+  - {parameter: hood_height_front, label: Height at the front, step: 5}
+  - {parameter: hood_slope, label: Roof pitch, step: 0.5}
+  - {parameter: hood_opening, label: Opening angle, step: 1}
+- name: Harvest station
+  fields:
+  - {parameter: harvest_length, label: Length of the tray, step: 10}
+  - {parameter: harvest_depth, label: Depth of the tray, step: 5}
+presets: []

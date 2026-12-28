@@ -1,0 +1,9 @@
+<details class="mt-5 border-t border-stroke pt-3"><summary class="py-1">{{ title }}</summary>
+  <form method="post" action="{% url 'rebuild_code' v.pk %}" enctype="multipart/form-data" class="mt-2 flex flex-col gap-3">{% csrf_token %}
+    <label>model.py<input class="entry" type="file" name="model" accept=".py" required></label>
+    <label>spec.json<input class="entry" type="file" name="spec" accept=".json" required></label>
+    <label>analysis.md, if available<input class="entry" type="file" name="analysis" accept=".md"></label>
+    {% if new %}<label>What is new?<input class="entry" name="was" maxlength="300"></label>{% endif %}
+    <button class="btn">Build and compare</button>
+    <p class="muted">Costs nothing. The code runs on this machine, only use files whose origin you know.</p>
+  </form></details>

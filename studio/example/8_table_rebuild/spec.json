@@ -1,0 +1,341 @@
+{
+ "designation": "Table from STEP and DXF",
+ "dest": "The finished rope cross table can be adjusted in length, width, height and material without its joints falling apart.",
+ "material": "Chipboard P2",
+ "density_kg_m3": 650,
+ "production": "Cut from panels, notches and slots sawn, ropes tied by hand",
+ "stock": "Chipboard 19 mm, climbing rope 10 mm",
+ "general_tolerance": "±1 mm",
+ "requirements": [
+  {
+   "id": "A1",
+   "text": "All parts fit into each other without collision",
+   "kind": "F",
+   "source": "STEP",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Interference of all parts on the model, passed up to 1 mm³"
+   },
+   "check_spec": {
+    "metric": "collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A2",
+   "text": "Top edge of the table top at most 800 mm",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Top edge of the top on the model"
+   },
+   "check_spec": {
+    "metric": "table_height_mm",
+    "op": "<=",
+    "limit": 800
+   }
+  },
+  {
+   "id": "A3",
+   "text": "Legroom under the web at least 200 mm",
+   "kind": "M",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Lower edge of the web above the floor"
+   },
+   "check_spec": {
+    "metric": "legroom_mm",
+    "op": ">=",
+    "limit": 200
+   }
+  },
+  {
+   "id": "A4",
+   "text": "The rope stays below 20 m",
+   "kind": "W",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Rope volume divided by cross-section, without knots"
+   },
+   "check_spec": {
+    "metric": "rope_length_m",
+    "op": "<=",
+    "limit": 20
+   }
+  },
+  {
+   "id": "A5",
+   "text": "Sides stand far enough apart for a chair to fit in between",
+   "kind": "M",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Clear width between the outer sides"
+   },
+   "check_spec": {
+    "metric": "cheek_distance_mm",
+    "op": ">=",
+    "limit": 400
+   }
+  },
+  {
+   "id": "A6",
+   "text": "Ropes lie in their notches and do not float",
+   "kind": "F",
+   "source": "STEP",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "image",
+    "description": "Passed if both cross ropes and all top lashings lie in the notches of the sides"
+   }
+  }
+ ],
+ "sub_functions": [
+  {
+   "id": "TF1",
+   "name": "Carry the load of the top",
+   "solution": "two sides with slotted-in web"
+  },
+  {
+   "id": "TF2",
+   "name": "Secure against sideways tipping",
+   "solution": "Rope cross at the back and strut"
+  },
+  {
+   "id": "TF3",
+   "name": "Hold top",
+   "solution": "Rope lashing through notches in top and side"
+  }
+ ],
+ "criteria": [
+  {
+   "name": "Matches the original exactly",
+   "weight": 40
+  },
+  {
+   "name": "Stays buildable with new dimensions",
+   "weight": 40
+  },
+  {
+   "name": "Few controls",
+   "weight": 20
+  }
+ ],
+ "variants": [
+  {
+   "name": "Main dimensions drive",
+   "description": "Eight driving dimensions. Slots, notches and rope paths follow from panel thickness and rope.",
+   "points": [
+    4,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "Every dimension individually",
+   "description": "All of about 40 dimensions are parameters. Slot and panel can drift apart.",
+   "points": [
+    4,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "Scale everything",
+   "description": "One factor per axis. Panel thickness and rope would grow along and no longer match any material.",
+   "points": [
+    4,
+    0,
+    4
+   ]
+  }
+ ],
+ "chosen_variant": "Main dimensions drive",
+ "reason": "Only here do panel and slot, rope and notch keep matching at every dimension.",
+ "parameter": [
+  {
+   "name": "length",
+   "value": 1200,
+   "min": 800,
+   "max": 2000,
+   "description": "Length of the table top"
+  },
+  {
+   "name": "width",
+   "value": 640,
+   "min": 500,
+   "max": 900,
+   "description": "Width of the table top"
+  },
+  {
+   "name": "height",
+   "value": 740,
+   "min": 450,
+   "max": 800,
+   "description": "Table height"
+  },
+  {
+   "name": "overhang",
+   "value": 140,
+   "min": 90,
+   "max": 220,
+   "description": "Overhang of the top beyond the side"
+  },
+  {
+   "name": "panel_thickness",
+   "value": 19,
+   "min": 16,
+   "max": 25,
+   "description": "Thickness of the pressed panel"
+  },
+  {
+   "name": "rope_d",
+   "value": 10,
+   "min": 8,
+   "max": 14,
+   "description": "Diameter of the rope"
+  },
+  {
+   "name": "web_height",
+   "value": 200,
+   "min": 140,
+   "max": 260,
+   "description": "Height of the web"
+  },
+  {
+   "name": "strut_depth",
+   "value": 100,
+   "min": 80,
+   "max": 140,
+   "description": "Depth of the strut"
+  },
+  {
+   "name": "centre_supports",
+   "value": 0,
+   "min": 0,
+   "max": 1,
+   "unit": "pcs",
+   "description": "Support in the table centre",
+   "integer": true
+  },
+  {
+   "name": "rope_crosses",
+   "value": 1,
+   "min": 1,
+   "max": 2,
+   "unit": "pcs",
+   "description": "Rope crosses, one or on both long sides",
+   "integer": true
+  }
+ ],
+ "components": [
+  {
+   "id": "K01",
+   "name": "Table top",
+   "material": "Chipboard P2",
+   "density_kg_m3": 650,
+   "kind": "Made part",
+   "colour": "#d9b98a"
+  },
+  {
+   "id": "K02",
+   "name": "Side",
+   "material": "Chipboard P2",
+   "density_kg_m3": 650,
+   "kind": "Made part",
+   "colour": "#c9a36a"
+  },
+  {
+   "id": "K03",
+   "name": "Web",
+   "material": "Chipboard P2",
+   "density_kg_m3": 650,
+   "kind": "Made part",
+   "colour": "#b88f55"
+  },
+  {
+   "id": "K04",
+   "name": "Strut",
+   "material": "Chipboard P2",
+   "density_kg_m3": 650,
+   "kind": "Made part",
+   "colour": "#a67c45"
+  },
+  {
+   "id": "K05",
+   "name": "Top lashing, turn",
+   "material": "Climbing rope polyamide",
+   "density_kg_m3": 900,
+   "kind": "Purchased part",
+   "colour": "#d2541b"
+  },
+  {
+   "id": "K06",
+   "name": "Cross rope",
+   "material": "Climbing rope polyamide",
+   "density_kg_m3": 900,
+   "kind": "Purchased part",
+   "colour": "#d2541b"
+  },
+  {
+   "id": "K07",
+   "name": "Centre support",
+   "material": "Chipboard P2",
+   "density_kg_m3": 650,
+   "kind": "Made part",
+   "colour": "#c9a36a",
+   "optional": true
+  }
+ ],
+ "subassemblies": [
+  {
+   "id": "B1",
+   "name": "Frame and top",
+   "task": "Carries the load and determines the table height.",
+   "interfaces": "Web and strut each sit halfway in the slots of the sides, slot 1 mm wider than the panel.",
+   "components": [
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K07"
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Ropes",
+   "task": "Holds the top and stiffens against sideways tipping.",
+   "interfaces": "Notches in side and top, 3 mm wider than the rope.",
+   "components": [
+    "K05",
+    "K06"
+   ]
+  }
+ ],
+ "assumptions": [
+  "Which dimensions drive and which grow along is not in STEP and DXF. This division was chosen.",
+  "Slot equals panel thickness plus 1 mm, notch equals rope plus 3 mm, notch depth equals twice the rope plus 15 mm. These formulas are right for the original, at other dimensions they are assumed.",
+  "Feet, height of the strut and position of the notches below the top edge of the sides stay the same at every size.",
+  "Densities from the mass in the title block and the measured volume: chipboard 650, rope 900 kg/m³.",
+  "All limits of the controls are chosen so that the model stays buildable.",
+  "Centre support and second rope cross do not exist on the original. They were added for larger tables and are switched off for the original."
+ ],
+ "notes": [
+  "Loads are not in STEP and DXF. The limits of the rules come from the rulebook and are assumptions."
+ ]
+}

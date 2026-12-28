@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SpecProduce{% endblock %}</title>
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"responseHandling":[{"code":"204","swap":false},{"code":"...","swap":true}]}'>
+<link rel="stylesheet" href="{% static 'studio/app.css' %}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 14V3h3v8h9v3z' fill='%230b5c63'/></svg>">
+<script src="{% static 'studio/vendor/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% block frame %}
+<header class="flex flex-wrap items-center gap-x-6 gap-y-1 bg-ink px-4 py-3 text-white md:px-6">
+  <a class="font-semibold" href="{% url 'start' %}">SpecProduce</a>
+  <nav class="flex gap-1 overflow-x-auto" aria-label="Sections">
+    <a class="rounded px-3 py-1 hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">Projects</a>
+    <a class="rounded px-3 py-1 hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">Machine park</a>
+    <a class="rounded px-3 py-1 hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">Interface</a>
+  </nav>
+</header>
+{% if project %}
+<div class="border-b border-stroke bg-white">
+  <div class="mx-auto flex max-w-[1320px] flex-wrap items-end gap-x-8 px-4 pt-3 md:px-6">
+    <p class="pb-2.5 font-semibold">{{ project.name }}</p>
+    <nav class="flex max-w-full overflow-x-auto" aria-label="Project">
+      {% url 'project' project.pk as u1 %}{% url 'project_designs' project.pk as u2 %}{% url 'project_knowledge' project.pk as u3 %}{% url 'project_production' project.pk as u4 %}{% url 'project_parts' project.pk as u5 %}{% url 'project_rulebook' project.pk as u6 %}
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'configurator' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u1 }}">Configurator</a>
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'designs' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u2 }}">Designs and code</a>
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'parts' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u5 }}">Parts</a>
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'knowledge' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u3 }}">Knowledge</a>
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'rulebook' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u6 }}">Rulebook</a>
+      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'production' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u4 }}">Production</a>
+    </nav>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+<main class="mx-auto max-w-[1320px] px-4 pt-7 pb-16 md:px-6">{% block content %}{% endblock %}</main>
+{% block script_code %}{% endblock %}
+</body>
+</html>

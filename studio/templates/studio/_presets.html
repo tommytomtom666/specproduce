@@ -1,0 +1,4 @@
+{% load studio_extras %}{% if error %}<p class="note error mb-4" role="alert">{{ error }}</p>{% endif %}
+{% if standard %}<div class="mb-6 flex flex-wrap items-center gap-2"><span class="muted">Presets</span>
+<button type="button" class="btn small" data-go_back data-values='{{ standard|safe_json }}'>Initial state</button>
+{% for x in presets %}<button type="button" class="btn small" data-values='{{ x.values|safe_json }}'{% if x.article %} data-article_choice='{{ x.article|safe_json }}'{% endif %}>{{ x.name }}</button>{% endfor %}</div>{% endif %}

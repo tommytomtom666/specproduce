@@ -1,0 +1,11 @@
+{% extends "studio/basis.html" %}
+{% block title %}Customise configurator · {{ b.title }}{% endblock %}
+{% block content %}
+<h1>Customise configurator</h1>
+<p class="mt-1 mb-5 max-w-[75ch]">Here you decide which dimensions of {{ b.title }} appear in the customer view, in which groups and with which limits.</p>
+<form method="post" hx-post="{% url 'configurator_file' b.pk %}" hx-target="#message" class="max-w-4xl">{% csrf_token %}
+  <label class="sr-only" for="text">configurator.yaml</label><textarea id="text" name="text" class="yaml" spellcheck="false">{{ text }}</textarea>
+  <div id="message" class="my-3">{% include "studio/_message.html" %}</div>
+  <div class="flex flex-wrap gap-2"><button class="btn main">Save</button><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}">To the configurator</a><a class="btn" href="{% url 'customer_view' b.pk %}">Customer view</a></div>
+</form>
+{% endblock %}

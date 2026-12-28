@@ -1,0 +1,26 @@
+# Rules for the rebuilt table. Limits as in the rulebook of the rule table, all assumed.
+rules:
+- id: RB-01
+  name: Centre support for long tables
+  when: [{quantity: length, op: ">", value: 1500}]
+  then: [{quantity: centre_supports, op: ">=", value: 1}]
+  reason: Without support the top sags by almost 10 mm under 50 kg on the edge, with support by 3.5 mm.
+  assumption: true
+- id: RB-02
+  name: Thicker panel for wide tables
+  when: [{quantity: width, op: ">", value: 700}]
+  then: [{quantity: panel_thickness, op: ">=", value: 22}]
+  reason: The top cantilevers freely across and needs more thickness.
+  assumption: true
+- id: RB-03
+  name: Second rope cross for low tables
+  when: [{quantity: height, op: "<", value: 650}]
+  then: [{quantity: rope_crosses, op: ">=", value: 2}]
+  reason: The cross becomes flat and holds less sideways. Two crosses limit the sideways travel to 15 mm.
+  assumption: true
+- id: RB-04
+  name: Second rope cross for widely spaced sides
+  when: [{quantity: length, op: ">", value: 1200 + 2 * overhang}]
+  then: [{quantity: rope_crosses, op: ">=", value: 2}]
+  reason: From about 1500 mm in length a single cross gives way by more than 15 mm under a lengthwise force of 100 N.
+  assumption: true

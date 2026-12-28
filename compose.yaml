@@ -1,0 +1,24 @@
+services:
+  specproduce:
+    build: .
+    image: specproduce
+    platform: linux/amd64        # gmsh for Linux is x86_64 only; on Apple Silicon it runs emulated and slower
+    ports:
+      # This machine only. The app has no login and runs code written by a language model:
+      # do not remove 127.0.0.1 here.
+      - "127.0.0.1:${SPECPRODUCE_PORT:-8000}:8000"
+    env_file:
+      - path: .env               # API key, see .env.example. Examples and configurator work without a key.
+        required: false
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    restart: unless-stopped
+
+volumes:
+  data:

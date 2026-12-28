@@ -1,0 +1,10 @@
+{% extends "studio/basis.html" %}
+{% block title %}Production · {{ project.name }}{% endblock %}
+{% block content %}
+{% if orders %}<section class="mb-10"><h2 class="mb-3">Orders</h2><div class="card datatable px-5 py-2"><table><thead><tr><th>Order</th><th>Design</th><th>Qty</th><th>Due date</th><th>Status</th></tr></thead><tbody>
+{% for a in orders %}<tr><td><a class="textlink" href="{% url 'order' a.number %}">{{ a.number }}</a></td><td>{{ a.version.design.title }}, v{{ a.version.number }}</td><td class="num">{{ a.qty }}</td><td class="num">{{ a.due_date|date:"j M Y"|default:"open" }}</td><td><span class="status {{ a.status }}">{% if a.status == "running" %}In progress{% else %}{{ a.status|capfirst }}{% endif %}</span></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% if v %}
+<div class="mb-4 flex flex-wrap items-baseline justify-between gap-4"><h1>Process plan: {{ b.title }}</h1><p class="muted">Version {{ v.number }}{% if done|length > 1 %}. Other design: {% for x, y in done %}{% if x.pk != b.pk %}<a class="textlink" href="?design={{ x.pk }}">{{ x.title }}</a> {% endif %}{% endfor %}{% endif %}</p></div>
+<div id="plan">{% include "studio/_process_plan.html" %}</div>
+{% else %}<p class="muted">The process plan is created with the first finished design.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+# Configurator for this design.
+# Here you define what can be adjusted in the customer view:
+#   visible: false     hides a parameter there
+#   min, max            tighter limits than in the CAD model
+#   step             step size
+#   selection: [600, 700] fixed values instead of a slider
+# presets: ready-made sets of values that are loaded with one click.
+title: Rope cross table with rulebook
+groups:
+- name: Table
+  fields:
+  - {parameter: length, label: Length, step: 10}
+  - {parameter: width, label: Width, step: 10}
+  - {parameter: height, label: Height, step: 10}
+  - {parameter: overhang, label: Overhang at the ends, step: 10}
+- name: Supports and ropes
+  fields:
+  - {parameter: centre_supports, label: Centre supports, step: 1}
+  - {parameter: panel_parts, label: Parts of the table top, step: 1}
+  - {parameter: crosses, label: "Rope crosses (1 back, 2 front and back)", step: 1}
+- name: My material
+  fields:
+  - {parameter: thickness, label: Panel thickness, selection: [16, 18, 19, 22, 25, 28]}
+  - {parameter: plate_l, label: Raw panel length, step: 10}
+  - {parameter: plate_b, label: Raw panel width, step: 10}
+  - {parameter: rope_d, label: Rope diameter, step: 0.1}
+  - {parameter: turns, label: Turns at the top lashing, step: 1}
+- name: Details
+  fields:
+  - {parameter: web_height, label: Height of the web, visible: false, step: 10}
+  - {parameter: web_end, label: Web beyond the side, visible: false, step: 5}
+  - {parameter: slot_clearance, label: Clearance in the slot, visible: false, step: 0.1}
+  - {parameter: spread, label: Distance of the rope notches, visible: false, step: 5}
+  - {parameter: rope_deep, label: Top lashing below the top, visible: false, step: 5}
+presets:
+- name: Desk
+  values: {length: 1200, width: 640, height: 740, thickness: 19, overhang: 140, rope_deep: 90, crosses: 1, centre_supports: 0, panel_parts: 1}
+- name: Dining table
+  values: {length: 1600, width: 800, height: 740, thickness: 22, overhang: 200, rope_deep: 60, crosses: 1, centre_supports: 0, panel_parts: 1}
+- name: Coffee table
+  values: {length: 1000, width: 600, height: 500, thickness: 19, overhang: 80, rope_deep: 90, crosses: 2, centre_supports: 0, panel_parts: 1}
+- name: Banquet table
+  values: {length: 2400, width: 800, height: 740, thickness: 19, overhang: 200, rope_deep: 60, centre_supports: 0, panel_parts: 1, crosses: 1}

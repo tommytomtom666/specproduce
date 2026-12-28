@@ -1,0 +1,26 @@
+title: Table from STEP and DXF
+groups:
+- name: Table
+  fields:
+  - {parameter: length, label: Length, step: 10}
+  - {parameter: width, label: Width, step: 10}
+  - {parameter: height, label: Height, step: 10}
+  - {parameter: overhang, label: Overhang of the top, step: 5}
+- name: Material
+  fields:
+  - {parameter: panel_thickness, label: Pressed panel, selection: [16, 19, 22, 25]}
+  - {parameter: rope_d, label: Rope, step: 0.5}
+- name: Frame
+  fields:
+  - {parameter: web_height, label: Height of the web, visible: false, step: 10}
+  - {parameter: strut_depth, label: Depth of the strut, visible: false, step: 5}
+  - {parameter: centre_supports, label: Centre support, selection: [0, 1]}
+  - {parameter: rope_crosses, label: Rope crosses, selection: [1, 2]}
+# The rulebook sets centre support, thicker panel and second rope cross by itself.
+presets:
+- name: Desk
+  values: {length: 1400, width: 700, height: 740, overhang: 140, panel_thickness: 19, rope_d: 10, centre_supports: 0, rope_crosses: 1}
+- name: Dining table
+  values: {length: 1900, width: 850, height: 740, overhang: 200, panel_thickness: 19, rope_d: 10, centre_supports: 0, rope_crosses: 1}
+- name: Coffee table
+  values: {length: 1000, width: 600, height: 450, overhang: 120, panel_thickness: 19, rope_d: 10, centre_supports: 0, rope_crosses: 1}

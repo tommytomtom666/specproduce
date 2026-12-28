@@ -1,0 +1,1 @@
+Take over the rope cross table from STEP and DXF. Length, width, height, overhang, panel thickness and rope should be adjustable.

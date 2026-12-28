@@ -1,0 +1,188 @@
+"""Core of the rulebook: Python only, without Django, so that web server and CAD process interpret the same rules the same way.
+
+A rule is a dict {"id", "name", "when": [comparison, ...], "then": [comparison, ...], ...}, a comparison is
+{"quantity": "length", "op": ">", "value": 1400}. value may be a formula such as "round_up(length / 900)".
+All conditions under when must apply, without a condition the rule always applies. A consequence on a parameter is set before the
+build, a consequence on a metric is checked on the finished model.
+"""
+import ast
+import json
+import math
+import operator
+
+COMPARISON = {"<": lambda a, b: a < b - 1e-9, "<=": lambda a, b: a <= b + 1e-9, ">": lambda a, b: a > b + 1e-9, ">=": lambda a, b: a >= b - 1e-9,
+             "==": lambda a, b: abs(a - b) <= 1e-9}
+CALCULATING = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+FUNCTION_LIST = {"round_up": lambda x: math.ceil(x - 1e-9), "round_down": lambda x: math.floor(x + 1e-9), "min": min, "max": max}
+ROUNDS = 40
+
+
+class Contradiction(ValueError):
+    """The rules cannot be satisfied with these dimensions."""
+
+
+class Unknown(LookupError):
+    """A quantity has no value because it does not exist here or is only known after the build."""
+
+
+def tree(formula):
+    try:
+        return ast.parse(str(formula), mode="eval").body
+    except SyntaxError as e:
+        raise ValueError(f"The formula {formula!r} is not readable") from e
+
+
+def names(formula):
+    """Quantities that occur in a formula. Raises ValueError if it contains anything other than basic arithmetic."""
+    def go(n):
+        if isinstance(n, ast.Constant) and type(n.value) in (int, float):
+            return set()
+        if isinstance(n, ast.Name):
+            return {n.id}
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            return go(n.operand)
+        if isinstance(n, ast.BinOp) and type(n.op) in CALCULATING:
+            return go(n.left) | go(n.right)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in FUNCTION_LIST and n.args and not n.keywords:
+            if len(n.args) != 1 and n.func.id.endswith("rounds"):
+                raise ValueError(f"{n.func.id} needs exactly one value")
+            if len(n.args) == 1 and n.func.id in ("min", "max"):
+                raise ValueError(f"{n.func.id} needs at least two values")
+            return set().union(*map(go, n.args))
+        raise ValueError(f"The formula {formula!r} may contain only numbers, quantities, + - * / and {', '.join(FUNCTION_LIST)}")
+    return go(tree(formula))
+
+
+def calculate(formula, values):
+    if isinstance(formula, (int, float)):
+        return formula
+
+    def go(n):
+        if isinstance(n, ast.Constant):
+            return n.value
+        if isinstance(n, ast.Name):
+            return lookup(n.id, values)
+        if isinstance(n, ast.UnaryOp):
+            return -go(n.operand)
+        if isinstance(n, ast.BinOp):
+            return CALCULATING[type(n.op)](go(n.left), go(n.right))
+        return FUNCTION_LIST[n.func.id](*map(go, n.args))
+    names(formula)
+    try:
+        return go(tree(formula))
+    except (ZeroDivisionError, OverflowError) as e:
+        raise Contradiction(f"The formula {formula!r} cannot be calculated with these dimensions") from e
+
+
+def lookup(name, values):
+    if not isinstance(values.get(name), (int, float)):
+        raise Unknown(name)
+    return values[name]
+
+
+def matches_(v, values):
+    return COMPARISON[v["op"]](lookup(v["quantity"], values), calculate(v["value"], values))
+
+
+def applies(rule, values):
+    """True, False, or None if a quantity in the condition has no value (yet)."""
+    try:
+        return all([matches_(b, values) for b in rule["when"]])
+    except Unknown:
+        return None
+
+
+# ---------------------------------------------------------------- Before the build: set parameters
+def solve(rules, wish, parameter, selection=None):
+    """Sets the parameters so that every applicable rule is satisfied while staying as close as possible to the request.
+
+    One rule may trigger the condition of another, so this is repeated until nothing changes any more.
+    Returns ({name: value}, applicable rules). Raises Contradiction if there is no solution.
+    """
+    values, seen = dict(wish), []
+    for _ in range(ROUNDS):
+        active = [r for r in rules if applies(r, values)]
+        new = _adjust(active, wish, values, {p["name"]: p for p in parameter}, selection or {})
+        if new == values:
+            return values, active
+        if new in seen:
+            break
+        seen.append(values)
+        values = new
+    culprit = ", ".join(f"{r['id']} {r['name']}" for r in rules if any(f["quantity"] in wish for f in r["then"]))
+    raise Contradiction(f"The rulebook finds no stable solution because rules trigger and cancel each other. Possibly involved: {culprit}. "
+                      "Write a fixed limit without a condition instead of letting a rule change its own condition.")
+
+
+def _adjust(active, wish, values, parameter, selection):
+    new = dict(wish)
+    for name, p in parameter.items():
+        bottom, top = [], []
+        for r in active:
+            for f in r["then"]:
+                if f["quantity"] != name:
+                    continue
+                try:
+                    w = calculate(f["value"], values)
+                except Unknown:   # depends on a metric, only checked on the model
+                    continue
+                if f["op"] in (">=", "=="):
+                    bottom.append((w, r))
+                if f["op"] in ("<=", "=="):
+                    top.append((w, r))
+        if not bottom and not top:
+            continue
+        title, unit = p.get("description", name), p.get("unit", "mm")
+        u, ru = max(bottom, key=lambda x: x[0], default=(p["min"], None))
+        o, ro = min(top, key=lambda x: x[0], default=(p["max"], None))
+        for w, r, word in ((u, ru, "at least"), (o, ro, "at most")):
+            if r and not p["min"] - 1e-9 <= w <= p["max"] + 1e-9 and (w > p["max"] if word == "at least" else w < p["min"]):
+                raise Contradiction(f"{r['id']} {r['name']}: requires {title} {word} {num(w)} {unit}, this model can do {num(p['min'])} to {num(p['max'])}.".replace("  ", " "))
+        if u > o + 1e-9:
+            raise Contradiction(f"{ru['id']} {ru['name']} and {ro['id']} {ro['name']} contradict each other: {title} at least {num(u)} and at most {num(o)} {unit}."
+                              if ru and ro else f"For {title} no permitted value remains under the rulebook.")
+        w = min(max(new[name], u), o)
+        if w != new[name]:
+            w = _next_one(w, u, o, p, selection.get(name))
+            if w is None:
+                raise Contradiction(f"{(ru or ro)['id']} {(ru or ro)['name']}: for {title} there is no value to choose from between {num(u)} and {num(o)} {unit}.")
+            new[name] = w
+    return new
+
+
+def _next_one(w, u, o, p, selection):
+    """Integers and fixed choices: the nearest one that still satisfies the rule."""
+    if selection:
+        return min((a for a in selection if u - 1e-9 <= a <= o + 1e-9), key=lambda a: abs(a - w), default=None)
+    if p.get("integer"):
+        return next((g for g in sorted((math.floor(w + 1e-9), math.ceil(w - 1e-9)), key=lambda g: abs(g - w)) if u - 1e-9 <= g <= o + 1e-9), None)
+    return round(w, 6)
+
+
+# ---------------------------------------------------------------- After the build: check on the model
+def check(rules, p, metrics, preview=False):
+    """One check row per consequence of every applicable rule, in the format of the requirements."""
+    values, item_rows = {**metrics, **p}, []
+    for r in rules:
+        if not applies(r, values):
+            continue
+        for f in r["then"]:
+            z = {"id": r["id"], "kind": "F", "text": f"Rulebook: {r['name']} ({f['quantity']})", "rule": True, "metric": f["quantity"], "op": f["op"], "target": None, "actual": values.get(f["quantity"])}
+            try:
+                z["target"] = round(calculate(f["value"], values), 4)
+                z["status"] = "met" if COMPARISON[f["op"]](lookup(f["quantity"], values), z["target"]) else "violated"
+            except Unknown as e:
+                # If the rule applies to all designs of the project, not every design has to know the quantity
+                z["status"] = "pending" if preview and str(e).startswith(("fem_", "mbs_", "sheet_metal_")) else "missing" if r.get("design") else "manual"
+            item_rows.append(z)
+    return item_rows
+
+
+def lies(folder):
+    """Rules that applied when this version was created."""
+    d = folder / "rules.json"
+    return json.loads(d.read_text(encoding="utf-8"))["rules"] if d.exists() else []
+
+
+def num(x):
+    return f"{x:.6g}"

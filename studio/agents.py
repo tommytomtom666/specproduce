@@ -1,0 +1,158 @@
+"""Deep Agents (LongChain) for stage 1 and stage 2, language model Claude Opus 5.6."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.request
+from importlib.metadata import version as package_version
+
+from deepagents import create_deep_agent
+from deepagents.backends import FilesystemBackend
+from deepagents.middleware.filesystem import FilesystemPermission
+from django.conf import settings
+from langchain_anthropic import ChatAnthropic
+from langchain_core.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+
+from . import prompts, rulebook, specification, parts, tools, knowledge
+
+ONLY_READING = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
+OPENROUTER = "https://openrouter.ai/api"   # speaks the same Messages API there as Anthropic
+
+
+def key_present() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENROUTER_API_KEY"))
+
+
+def over_openrouter() -> bool:
+    """A key from Anthropic takes precedence if both are set."""
+    return bool(os.environ.get("OPENROUTER_API_KEY")) and not os.environ.get("ANTHROPIC_API_KEY")
+
+
+def credit() -> float | None:
+    """What can still be spent at OpenRouter, in dollars: the smallest of deposited credit, key limit and budgets.
+    None if it cannot be determined."""
+    if not over_openrouter():
+        return None
+    basis = os.environ.get("OPENROUTER_BASE_URL", OPENROUTER)
+
+    def fetch(path):
+        query = urllib.request.Request(f"{basis}/v1/{path}", headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"})
+        try:
+            with urllib.request.urlopen(query, timeout=15) as a:
+                return json.load(a)["data"]
+        except (OSError, ValueError, KeyError):
+            return {}
+
+    key, account = fetch("key"), fetch("credits")
+    limits = [key.get("limit_remaining"), *(x.get("remaining_usd") for x in key.get("budgets") or [])]
+    if "total_credits" in account:
+        limits.append(account["total_credits"] - account["total_usage"])
+    return min((g for g in limits if g is not None), default=None)
+
+
+def web_search_() -> dict:
+    # OpenRouter only accepts the older version of the tool
+    return {"type": "web_search_20260209" if over_openrouter() else "web_search_20260318", "name": "web_search", "max_uses": 8}
+
+
+def language_model():
+    # Opus 5.6 always thinks, effort controls how much. Streaming, so that long answers do not hit a time limit.
+    access = {}
+    model = settings.SPECPRODUCE_MODEL
+    if over_openrouter():
+        access = {"base_url": os.environ.get("OPENROUTER_BASE_URL", OPENROUTER), "auth_token": os.environ["OPENROUTER_API_KEY"]}
+        if "/" not in model:   # claude-opus-5-6 is called anthropic/claude-opus-5.6 there
+            model = "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
+    return ChatAnthropic(model=model, max_tokens=64000, effort=settings.SPECPRODUCE_EFFORT, streaming=True, max_retries=4, **access)
+
+
+def _write_permissions(*files):
+    return [FilesystemPermission(operations=["write"], paths=list(files), mode="allow"),
+            FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
+
+
+def analysis_agent(version, llm=None, cache=None):
+    @tool
+    def specification_checking() -> str:
+        """Checks /spec.json against the schema and calculates the utility values of the variants. Call without arguments."""
+        try:
+            s = specification.load(version.text("spec.json") or "null")
+        except ValueError as e:
+            return "ERROR in spec.json:\n" + specification.error_text(e)
+        nw = s.utility_values()
+        t = "spec.json is valid." + (" Utility values in percent of the ideal variant: " + ", ".join(f"{n} {x:g}" for n, x in nw) if nw else "")
+        if nw and nw[0][0] != s.chosen_variant:
+            t += ". Note: the chosen variant is not the one with the highest utility value. Justify this or change the choice."
+        error, notes = parts.check(version.data("spec.json"), parts.all_items(version.design.project))
+        f, h = s.v_model()
+        f += scope_error(version, s)
+        rf, rh = rulebook.check_specification(rulebook.state(version)["rules"], version.data("spec.json"))
+        error, notes = [*f, *error, *rf], [*h, *notes, *rh]
+        t += "".join(f"\nERROR: {x}" for x in error) + "".join(f"\nNote: {x}" for x in notes)
+        if not version.text("analysis.md").strip():
+            t += " ERROR: analysis.md is still missing."
+        return t
+
+    schema = json.dumps(specification.Specification.model_json_schema(), ensure_ascii=False)
+    market = prompts.MARKET_WITH if version.web_research else prompts.MARKET_WITHOUT
+    return create_deep_agent(
+        model=llm or language_model(),
+        tools=[specification_checking, tools.change(version, "analysis.md", "spec.json", "variants.md")] + ([web_search_()] if version.web_research else []),
+        system_prompt=prompts.ANALYSIS.replace("{market}", market).replace("{scope}", prompts.SCOPE[version.scope]).replace("{schema}", schema),
+        subagents=[{"name": "concept-reviewer", "description": "Evaluates variants or reviews the concept independently. Only reads files.",
+                    "system_prompt": prompts.CONCEPT_REVIEWER, "tools": [], "permissions": ONLY_READING}],
+        backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
+        permissions=_write_permissions("/analysis.md", "/spec.json", "/variants.md"),
+        checkpointer=cache,
+        name="analysis",
+    )
+
+
+def scope_error(version, spec) -> list[str]:
+    """A short analysis chosen by the agent itself has to fit a simple part."""
+    if version.scope == "full" and spec.scope == "short":
+        return ["The user wants the full analysis, scope must be full"]
+    moved = any(a.test and a.test.method == "mbs" for a in spec.requirements)
+    if version.scope == "auto" and spec.scope == "short" and (len(spec.components) > 3 or moved):
+        return ["A short analysis only suits at most three different parts without motion. Do the full analysis"]
+    return []
+
+
+def code_agent(version, llm=None, cache=None):
+    """One conversation covers one step. The store keeps it on disk so that it can continue after an abort."""
+    return create_deep_agent(
+        model=llm or language_model(),
+        tools=tools.code_tools(version),
+        system_prompt=prompts.CODE.replace("{b3d}", package_version("build123d")),
+        backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
+        permissions=_write_permissions("/model.py"),
+        checkpointer=cache or InMemorySaver(),
+        name="code",
+    )
+
+
+def check_agent(version, role, store, llm=None):
+    """Independent reviewer with an empty conversation. Its report ends up in store."""
+    tests = [a["id"] for a in prompts.visual_tests(version.data("spec.json"))] if role == "visibility" else []
+    return create_deep_agent(
+        model=llm or language_model(),
+        tools=[tools.inspect(version), tools.trial(version), tools.reporting(store, tests)],
+        system_prompt=prompts.REVIEWER.replace("{role}", prompts.ROLES[role][1]),
+        backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
+        permissions=ONLY_READING,
+        checkpointer=InMemorySaver(),
+        name=f"reviewer_{role}",
+    )
+
+
+def part_suggestion(project, file_name, geometry, keywords, llm=None) -> parts.Suggestion:
+    """Pre-fills the details of an uploaded part. The user checks and saves them."""
+    memos = "\n\n".join(f"## {d['name']}\n{(project.folder / 'knowledge' / d['name']).read_text(encoding='utf-8', errors='replace')[:6000]}" for d in knowledge.listing(project)[:10])
+    order = (f"Project: {project.name}\n{project.description}\n\nFile name: {file_name or 'without'}\nMeasured on the STEP model (mm): "
+               f"{json.dumps(geometry, ensure_ascii=False) if geometry else 'no model'}\n\nDetails from the user or text from the data sheet:\n{keywords or 'none'}\n\n"
+               f"Knowledge base of the project:\n{memos or 'empty'}")
+    # Opus 5.6 does not allow forced tool calls, hence the JSON schema as output format
+    chain = (llm or language_model()).with_structured_output(parts.Suggestion, method="json_schema")
+    return chain.invoke([{"role": "system", "content": prompts.PART}, {"role": "user", "content": order}])

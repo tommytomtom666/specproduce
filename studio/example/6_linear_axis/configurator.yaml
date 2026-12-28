@@ -1,0 +1,29 @@
+# Configurator for this design.
+# Here you define what can be adjusted in the customer view:
+#   visible: false     hides a parameter there
+#   min, max            tighter limits than in the CAD model
+#   step             step size
+#   selection: [600, 700] fixed values instead of a slider
+# presets: ready-made sets of values that are loaded with one click.
+# Motor and coupling appear above by themselves because the parts library has alternatives with the same exchange group.
+title: Linear axis
+groups:
+- name: Task
+  fields:
+  - {parameter: stroke, label: Stroke, step: 10}
+  - {parameter: last_kg, label: Load on the carriage, step: 0.5}
+  - {parameter: feed_force, label: Feed force, step: 5}
+- name: Dimensions
+  fields:
+  - {parameter: carriage_l, label: Length of the carriage, step: 10}
+  - {parameter: shaft_distance, label: Distance of the guide shafts, step: 5}
+  - {parameter: plate_d, label: Thickness of the plates, selection: [8, 10], visible: false}
+- name: View
+  fields:
+  - {parameter: pose, label: Position of the carriage, step: 5}
+presets:
+- name: Short stroke
+  values: {stroke: 150, last_kg: 4, feed_force: 60}
+- name: High feed force (motor NEMA 23)
+  values: {stroke: 200, last_kg: 3, feed_force: 150}
+  article: {K08: 23HS22-2804S, K09: COUPLING-6.35X8}

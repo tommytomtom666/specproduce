@@ -1,0 +1,999 @@
+{
+ "designation": "Spirulina system for the garden",
+ "dest": "A system that can be set up in the garden delivers, by calculation, 10 g of dried spirulina per day in the warm months and can be assembled from ordered parts with DIY tools.",
+ "material": "Tank and wetted parts 1.4404, frame EN AW-6060 T66, hood 1.4404 with polycarbonate multiwall sheets",
+ "density_kg_m3": 8000,
+ "production": "Laser cutting, bending, TIG welding, sawing, milling, bolting during assembly",
+ "stock": "Sheet 1.4404 in 1.5 and 3 mm, square tube 50x50x3 EN AW-6060 T66, PC multiwall sheet 10 mm, round bar 20 h9, PE-HD",
+ "general_tolerance": "ISO 2768-mK",
+ "requirements": [
+  {
+   "id": "A01",
+   "text": "Assembly with frame, culture tank, driven circulation, hinged protective hood and harvest station for filtering",
+   "kind": "F",
+   "source": "User",
+   "check_spec": null
+  },
+  {
+   "id": "A02",
+   "text": "Really buildable: made parts producible on the machine park, sheet metal parts without rule violations",
+   "kind": "F",
+   "source": "User",
+   "check_spec": {
+    "metric": "sheet_metal_rule_violations",
+    "op": "<=",
+    "limit": 0
+   }
+  },
+  {
+   "id": "A03",
+   "text": "Water surface (inner length x inner width of the tank) at least 2.5 m2 for 10 g/day at 4 g/m2 day",
+   "kind": "M",
+   "source": "guidelines-spirulina.md",
+   "check_spec": {
+    "metric": "water_surface_m2",
+    "op": ">=",
+    "limit": 2.5
+   }
+  },
+  {
+   "id": "A04",
+   "text": "Culture depth at least 100 mm",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": {
+    "metric": "culture_depth_mm",
+    "op": ">=",
+    "limit": 100
+   }
+  },
+  {
+   "id": "A05",
+   "text": "Culture depth at most 200 mm",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": {
+    "metric": "culture_depth_mm",
+    "op": "<=",
+    "limit": 200
+   }
+  },
+  {
+   "id": "A06",
+   "text": "Freeboard between water level and tank rim at least 40 mm",
+   "kind": "M",
+   "source": "Assumption",
+   "check_spec": {
+    "metric": "freeboard_mm",
+    "op": ">=",
+    "limit": 40
+   }
+  },
+  {
+   "id": "A07",
+   "text": "Length of the closed system at most 2600 mm",
+   "kind": "M",
+   "source": "guidelines-spirulina.md",
+   "check_spec": {
+    "metric": "length_x_mm",
+    "op": "<=",
+    "limit": 2600
+   }
+  },
+  {
+   "id": "A08",
+   "text": "Width of the closed system at most 1400 mm",
+   "kind": "M",
+   "source": "guidelines-spirulina.md",
+   "check_spec": {
+    "metric": "width_y_mm",
+    "op": "<=",
+    "limit": 1400
+   }
+  },
+  {
+   "id": "A09",
+   "text": "Frame with tank full to the brim (6600 N on seven cross members, six foot faces fixed): safety against yielding at least 2",
+   "kind": "F",
+   "source": "User (FEM), limit assumed",
+   "check_spec": {
+    "metric": "fem_rack_safety",
+    "op": ">=",
+    "limit": 2
+   }
+  },
+  {
+   "id": "A10",
+   "text": "Frame with tank full to the brim: deformation at most 4 mm",
+   "kind": "F",
+   "source": "User (FEM), limit assumed",
+   "check_spec": {
+    "metric": "fem_rack_deformation_mm",
+    "op": "<=",
+    "limit": 4
+   }
+  },
+  {
+   "id": "A11",
+   "text": "Paddle wheel makes at least one full revolution at 25 rpm with the hood closed",
+   "kind": "F",
+   "source": "User (MuJoCo)",
+   "check_spec": {
+    "metric": "mbs_wheel_paddle_wheel_max_deg",
+    "op": ">=",
+    "limit": 360
+   }
+  },
+  {
+   "id": "A12",
+   "text": "Paddle wheel runs without collision",
+   "kind": "F",
+   "source": "User (MuJoCo)",
+   "check_spec": {
+    "metric": "mbs_wheel_collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A13",
+   "text": "Hood opens to 75 degrees, verification with 1 degree of calculation tolerance",
+   "kind": "F",
+   "source": "User (MuJoCo), angle assumed",
+   "check_spec": {
+    "metric": "mbs_hood_hood_max_deg",
+    "op": ">=",
+    "limit": 74
+   }
+  },
+  {
+   "id": "A14",
+   "text": "Hood moves without collision",
+   "kind": "F",
+   "source": "User (MuJoCo)",
+   "check_spec": {
+    "metric": "mbs_hood_collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A15",
+   "text": "Bearing force of the hood hinges at most 600 N in total",
+   "kind": "M",
+   "source": "Assumption",
+   "check_spec": {
+    "metric": "mbs_hood_hood_bearing_force_n",
+    "op": "<=",
+    "limit": 600
+   }
+  },
+  {
+   "id": "A16",
+   "text": "Hand force on the hood at most 60 N",
+   "kind": "W",
+   "source": "Assumption",
+   "check_spec": null
+  },
+  {
+   "id": "A17",
+   "text": "Parts in contact with the medium food-safe and resistant to alkali, no aluminium and no zinc in the medium",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": null
+  },
+  {
+   "id": "A18",
+   "text": "Electrics at the system with 12 V, power supply outside the splash zone, connection through RCD 30 mA",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": null
+  },
+  {
+   "id": "A19",
+   "text": "Lockable hood against leaves, insects, rain and children falling in",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": null
+  },
+  {
+   "id": "A20",
+   "text": "Hood switch stops the wheel drive when opened",
+   "kind": "F",
+   "source": "Assumption",
+   "check_spec": null
+  },
+  {
+   "id": "A21",
+   "text": "Tank rim at least 850 mm above ground",
+   "kind": "M",
+   "source": "guidelines-spirulina.md, dimension assumed",
+   "check_spec": {
+    "metric": "tank_rim_height_mm",
+    "op": ">=",
+    "limit": 850
+   }
+  },
+  {
+   "id": "A22",
+   "text": "Tank rim at most 950 mm above ground",
+   "kind": "M",
+   "source": "guidelines-spirulina.md, dimension assumed",
+   "check_spec": {
+    "metric": "tank_rim_height_mm",
+    "op": "<=",
+    "limit": 950
+   }
+  },
+  {
+   "id": "A23",
+   "text": "Heaviest single part (tank with welded baffle) at most 60 kg",
+   "kind": "M",
+   "source": "guidelines-spirulina.md, limit assumed",
+   "check_spec": {
+    "metric": "mass_tank_with_baffle_kg",
+    "op": "<=",
+    "limit": 60
+   }
+  },
+  {
+   "id": "A24",
+   "text": "Empty mass of the system at most 160 kg",
+   "kind": "W",
+   "source": "Assumption",
+   "check_spec": {
+    "metric": "mass_kg",
+    "op": "<=",
+    "limit": 160
+   }
+  },
+  {
+   "id": "A25",
+   "text": "Two-stage filtering: pre-screen 200 micrometres, then filter 30 to 50 micrometres",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": null
+  },
+  {
+   "id": "A26",
+   "text": "Control culture temperature: target 35 to 37 degrees C, never above 38 degrees C, with thermostat-controlled fan, alarm and shading net",
+   "kind": "F",
+   "source": "guidelines-spirulina.md",
+   "check_spec": null
+  },
+  {
+   "id": "A27",
+   "text": "Air inlet in the left gable large, without deducting the grille, at least 45000 mm2",
+   "kind": "M",
+   "source": "Assumption",
+   "check_spec": {
+    "metric": "air_inlet_brutto_mm2",
+    "op": ">=",
+    "limit": 45000
+   }
+  },
+  {
+   "id": "A28",
+   "text": "Ground clearance of the paddles at least 15 mm",
+   "kind": "M",
+   "source": "Assumption",
+   "check_spec": {
+    "metric": "paddle_ground_clearance_mm",
+    "op": ">=",
+    "limit": 15
+   }
+  },
+  {
+   "id": "A29",
+   "text": "Roof pitch of the hood at least 7 degrees",
+   "kind": "M",
+   "source": "https://deutsche-kunststoffbedachungen.de/collections/10mm",
+   "check_spec": {
+    "metric": "hood_slope_deg",
+    "op": ">=",
+    "limit": 7
+   }
+  },
+  {
+   "id": "A30",
+   "text": "Tank can be emptied through a drain valve, a remainder for wiping out is allowed",
+   "kind": "M",
+   "source": "Assumption",
+   "check_spec": null
+  },
+  {
+   "id": "A31",
+   "text": "Parts do not interfere",
+   "kind": "F",
+   "source": "Project rule",
+   "check_spec": {
+    "metric": "collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A32",
+   "text": "Rotating parts outside the hood firmly covered, motor and control box in IP65",
+   "kind": "F",
+   "source": "Assumption",
+   "check_spec": null
+  },
+  {
+   "id": "A33",
+   "text": "Frame with load on the harvest station (6000 N on seven cross members, 600 N on two harvest brackets, six foot faces fixed): safety against yielding at least 2",
+   "kind": "F",
+   "source": "User (FEM), limit assumed",
+   "check_spec": {
+    "metric": "fem_harvest_safety",
+    "op": ">=",
+    "limit": 2
+   }
+  },
+  {
+   "id": "A34",
+   "text": "Frame with load on the harvest station: deformation at most 5 mm",
+   "kind": "F",
+   "source": "User (FEM), limit assumed",
+   "check_spec": {
+    "metric": "fem_harvest_deformation_mm",
+    "op": "<=",
+    "limit": 5
+   }
+  }
+ ],
+ "sub_functions": [
+  {
+   "id": "T1",
+   "name": "Carry load",
+   "solution": "Tubes 50x50x3 lying on top of each other on six legs with adjustable feet. Legs x = 0 and +-1220, y = +-520, z 40 to 600. Side rails z 600 to 650, length 2490, outer faces y = +-545. Seven cross members z 650 to 700, length 1090, pitch 406.7. Six gusset plates lengthwise outside, one per leg. Four gusset plates crosswise only on the end faces x = +-1245 of the corner legs, none at x = 0. Four anchor lugs inside on the corner legs, foot legs at z 0 to 3 next to the adjustable feet."
+  },
+  {
+   "id": "T2",
+   "name": "Hold culture",
+   "solution": "Tank inside 2440x1030x200, sheet 1.5 mm, rim flange 25 mm outwards, z 703 to 904.5, corners welded watertight. Baffle centred at y = 0, 1410 long, 195 high, with foot 30 welded watertight. Drain valve at x = 1015, y = 400."
+  },
+  {
+   "id": "T3",
+   "name": "Circulate culture",
+   "solution": "Paddle wheel 400 mm in the front channel, centre x = -450, y = -258, axis z = 924.5 parallel to y. Two spiders, six paddles 460x130. Shaft 20 mm from y = 12 to -575 in PE blocks on baffle and front rim. Coupling, gear motor 12 V, 8 Nm, IP65, 25 rpm on Z-bracket with motor plate at y = -608. Fixed cover sheet over coupling and shaft between y = -606 and -548."
+  },
+  {
+   "id": "T4",
+   "name": "Protect, warm and ventilate culture",
+   "solution": "Hinged hood of two gable sheets, middle rib at x = 0, four longitudinal angles and six multiwall sheets. Lower edge z = 907.5, 270 high at the front, 7 degrees pitch. Pivot axis y = 556, z = 912 parallel to x, opening 75 degrees. Two gas springs outside on the gables: bottom y = 356, z = 675, top on the closed hood y = 141, z = 1023. Left gable (x = -1240): air inlet 400x120, y -300 to 100, z 950 to 1070, with grille and removable cover. Right gable (x = 1240): opening 110x110 with grille and 12 V fan 120x120x25 screwed on inside, centre y = -50, z = 1150, thermostat."
+  },
+  {
+   "id": "T5",
+   "name": "Pump culture",
+   "solution": "Submersible pump 12 V, about 5 l/min, in the tank at x = 900 at the front, runs only for harvesting, timer 10 minutes. Delivery line at z = 879 through the front tank wall and into the harvest tray from above."
+  },
+  {
+   "id": "T6",
+   "name": "Separate biomass",
+   "solution": "Harvest tray x 250 to 850, y -825 to -560, bottom z = 950, wall 110 high, on two brackets on the front side rail. On two PE strips lies the filter frame with cloth 40 micrometres, on top of it the same frame with pre-screen 200 micrometres, upper edge z = 1047. All round a 20 mm gap to the tray wall as an overflow to the return if a cloth clogs."
+  },
+  {
+   "id": "T7",
+   "name": "Return filtrate",
+   "solution": "Return pipe 1/2 inch from the tray bottom downwards and at z = 879 through the front tank wall above the water level, fitting at most 34 mm in diameter."
+  }
+ ],
+ "criteria": [
+  {
+   "name": "Hygiene and durability",
+   "weight": 25
+  },
+  {
+   "name": "Yield and gentle circulation",
+   "weight": 25
+  },
+  {
+   "name": "Buildability and assembly",
+   "weight": 20
+  },
+  {
+   "name": "Cost",
+   "weight": 15
+  },
+  {
+   "name": "Operation and harvest",
+   "weight": 15
+  }
+ ],
+ "variants": [
+  {
+   "name": "V1 Liner pond with pump",
+   "description": "Wooden frame with plywood floor and food-safe liner, two submersible pumps for circulation, loose sieve on the rim.",
+   "points": [
+    1,
+    2,
+    3,
+    4,
+    1
+   ]
+  },
+  {
+   "name": "V2 Stainless steel raceway tank with paddle wheel",
+   "description": "Bent tank of 1.4404 with baffle on an aluminium frame, slow paddle wheel with 12 V motor, fixed filter tray with free return.",
+   "points": [
+    3,
+    3,
+    2,
+    1,
+    3
+   ]
+  },
+  {
+   "name": "V3 Cascade of three shallow trays",
+   "description": "Three stainless steel trays arranged like stairs, a continuous pump lifts the culture back, filter in a switchable bypass.",
+   "points": [
+    2,
+    1,
+    2,
+    1,
+    2
+   ]
+  }
+ ],
+ "chosen_variant": "V2 Stainless steel raceway tank with paddle wheel",
+ "reason": "Highest utility value in the independent evaluation (2.50 against 2.10 and 1.60 out of 4). Smooth stainless steel surfaces and gentle circulation matter most for a food product. V1 remains the fallback solution if cost decides.",
+ "parameter": [
+  {
+   "name": "tank_length",
+   "value": 2440,
+   "min": 2430,
+   "max": 2440,
+   "description": "Inner length of the tank, frame length = value + 50, baffle length = value - 1030. Inner width 1030 and depth 200 are fixed"
+  },
+  {
+   "name": "culture_depth",
+   "value": 150,
+   "min": 120,
+   "max": 150,
+   "description": "Water level in operation, not modelled as a body"
+  },
+  {
+   "name": "prop_length",
+   "value": 560,
+   "min": 530,
+   "max": 600,
+   "description": "Length of the legs, determines the rim height"
+  },
+  {
+   "name": "profile_wall",
+   "value": 3,
+   "min": 3,
+   "max": 5,
+   "description": "Wall thickness of the 50x50 square tubes"
+  },
+  {
+   "name": "wheel_diameter",
+   "value": 400,
+   "min": 400,
+   "max": 410,
+   "description": "Outer diameter of the paddle wheel, axis height above tank bottom = 20 + half the diameter, recess height of the hood = axis height - 170"
+  },
+  {
+   "name": "paddle_count",
+   "value": 6,
+   "min": 4,
+   "max": 6,
+   "unit": "pcs",
+   "description": "Number of paddles and spider arms",
+   "integer": true
+  },
+  {
+   "name": "hood_height_front",
+   "value": 270,
+   "min": 270,
+   "max": 300,
+   "description": "Height of the hood at the front edge"
+  },
+  {
+   "name": "hood_slope",
+   "value": 7,
+   "min": 7,
+   "max": 10,
+   "unit": "degrees",
+   "description": "Roof pitch towards the front"
+  },
+  {
+   "name": "hood_opening",
+   "value": 75,
+   "min": 70,
+   "max": 75,
+   "unit": "degrees",
+   "description": "Opening angle at the stop"
+  },
+  {
+   "name": "harvest_length",
+   "value": 600,
+   "min": 500,
+   "max": 600,
+   "description": "Outer length of the harvest tray, frame 40 mm shorter"
+  },
+  {
+   "name": "harvest_depth",
+   "value": 265,
+   "min": 240,
+   "max": 265,
+   "description": "Outer depth of the harvest tray, frame 40 mm narrower"
+  }
+ ],
+ "components": [
+  {
+   "id": "K01",
+   "name": "Side rail 50x50x3",
+   "material": "EN AW-6060 T66",
+   "density_kg_m3": 2700,
+   "kind": "Made part",
+   "colour": "#8fa1ab"
+  },
+  {
+   "id": "K02",
+   "name": "Cross member 50x50x3",
+   "material": "EN AW-6060 T66",
+   "density_kg_m3": 2700,
+   "kind": "Made part",
+   "colour": "#8fa1ab"
+  },
+  {
+   "id": "K03",
+   "name": "Leg 50x50x3",
+   "material": "EN AW-6060 T66",
+   "density_kg_m3": 2700,
+   "kind": "Made part",
+   "colour": "#8fa1ab"
+  },
+  {
+   "id": "K04",
+   "name": "Gusset plate lengthwise",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K05",
+   "name": "Gusset plate crosswise",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K06",
+   "name": "Bracket cross member",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K07",
+   "name": "Adjustable foot",
+   "material": "Stainless steel 1.4301",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K08",
+   "name": "Support strip 3 mm",
+   "material": "EPDM",
+   "density_kg_m3": 1200,
+   "kind": "Purchased part",
+   "colour": "#3b3b3b"
+  },
+  {
+   "id": "K09",
+   "name": "Culture tank",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "process": [
+    "laser_cutting",
+    "bending",
+    "welding",
+    "checking"
+   ],
+   "colour": "#a9bcc4"
+  },
+  {
+   "id": "K10",
+   "name": "Baffle",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "process": [
+    "laser_cutting",
+    "bending",
+    "welding"
+   ],
+   "colour": "#a9bcc4"
+  },
+  {
+   "id": "K11",
+   "name": "Drain valve",
+   "material": "Stainless steel 1.4408",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K12",
+   "name": "Wheel shaft 20 h9",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K13",
+   "name": "Wheel spider",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "process": [
+    "laser_cutting",
+    "welding"
+   ],
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K14",
+   "name": "Paddle",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#0f766e"
+  },
+  {
+   "id": "K15",
+   "name": "Bearing block tank rim",
+   "material": "PE-HD",
+   "density_kg_m3": 950,
+   "kind": "Made part",
+   "process": [
+    "milling",
+    "drilling"
+   ],
+   "colour": "#e8e4d8"
+  },
+  {
+   "id": "K16",
+   "name": "Bearing block baffle",
+   "material": "PE-HD",
+   "density_kg_m3": 950,
+   "kind": "Made part",
+   "process": [
+    "milling",
+    "drilling"
+   ],
+   "colour": "#e8e4d8"
+  },
+  {
+   "id": "K17",
+   "name": "Shaft coupling",
+   "material": "Stainless steel 1.4305",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K18",
+   "name": "Gear motor 12 V 8 Nm IP65",
+   "material": "Steel and copper, averaged",
+   "density_kg_m3": 7000,
+   "kind": "Purchased part",
+   "colour": "#2f3b42"
+  },
+  {
+   "id": "K19",
+   "name": "Motor bracket",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K20",
+   "name": "Control box 12 V IP65",
+   "material": "Plastic housing, averaged",
+   "density_kg_m3": 420,
+   "kind": "Purchased part",
+   "colour": "#2f3b42"
+  },
+  {
+   "id": "K21",
+   "name": "Hood gable left with air inlet",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K22",
+   "name": "Middle rib",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K23",
+   "name": "Hood angle front bottom 70x25",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K24",
+   "name": "Hood angle rear bottom 25x25",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K25",
+   "name": "Hood angle front top 25x25",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K26",
+   "name": "Hood angle rear top 25x25",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K27",
+   "name": "Roof sheet multiwall 10 mm",
+   "material": "Polycarbonate multiwall sheet",
+   "density_kg_m3": 170,
+   "kind": "Purchased part",
+   "colour": "#a8d8e6",
+   "transparent": true
+  },
+  {
+   "id": "K28",
+   "name": "Front panel multiwall 10 mm",
+   "material": "Polycarbonate multiwall sheet",
+   "density_kg_m3": 170,
+   "kind": "Purchased part",
+   "colour": "#a8d8e6",
+   "transparent": true
+  },
+  {
+   "id": "K29",
+   "name": "Rear panel multiwall 10 mm",
+   "material": "Polycarbonate multiwall sheet",
+   "density_kg_m3": 170,
+   "kind": "Purchased part",
+   "colour": "#a8d8e6",
+   "transparent": true
+  },
+  {
+   "id": "K30",
+   "name": "Hood seal 3 mm",
+   "material": "EPDM",
+   "density_kg_m3": 1200,
+   "kind": "Purchased part",
+   "colour": "#3b3b3b"
+  },
+  {
+   "id": "K31",
+   "name": "Insect screen air inlet",
+   "material": "Stainless steel 1.4401 mesh",
+   "density_kg_m3": 3000,
+   "kind": "Purchased part",
+   "colour": "#7c8a91"
+  },
+  {
+   "id": "K32",
+   "name": "Ventilation cover",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K33",
+   "name": "Hinge bracket U-shape",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K34",
+   "name": "Hinge",
+   "material": "Stainless steel 1.4301",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K35",
+   "name": "Gas spring stroke 300 mm 150 N",
+   "material": "Stainless steel V4A, averaged",
+   "density_kg_m3": 4000,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K36",
+   "name": "Hood handle",
+   "material": "Stainless steel 1.4301",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K37",
+   "name": "Toggle latch lockable",
+   "material": "Stainless steel 1.4301",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#6f7f88"
+  },
+  {
+   "id": "K38",
+   "name": "Harvest tray",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "process": [
+    "laser_cutting",
+    "bending",
+    "welding"
+   ],
+   "colour": "#b9c8ce"
+  },
+  {
+   "id": "K39",
+   "name": "Harvest bracket",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K40",
+   "name": "Sieve frame",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#b9c8ce"
+  },
+  {
+   "id": "K41",
+   "name": "Filter cloth 40 micrometres",
+   "material": "PA6.6 cloth",
+   "density_kg_m3": 600,
+   "kind": "Purchased part",
+   "colour": "#4d9a57"
+  },
+  {
+   "id": "K42",
+   "name": "Pre-screen 200 micrometres",
+   "material": "PA6.6 cloth",
+   "density_kg_m3": 600,
+   "kind": "Purchased part",
+   "colour": "#4d9a57"
+  },
+  {
+   "id": "K43",
+   "name": "Support strip 15 mm",
+   "material": "PE-HD",
+   "density_kg_m3": 950,
+   "kind": "Made part",
+   "process": [
+    "milling"
+   ],
+   "colour": "#e8e4d8"
+  },
+  {
+   "id": "K44",
+   "name": "Submersible pump 12 V",
+   "material": "Plastic housing, averaged",
+   "density_kg_m3": 1700,
+   "kind": "Purchased part",
+   "colour": "#2f3b42"
+  },
+  {
+   "id": "K45",
+   "name": "Delivery line",
+   "material": "Silicone hose food-safe",
+   "density_kg_m3": 1150,
+   "kind": "Purchased part",
+   "colour": "#e0a53a"
+  },
+  {
+   "id": "K46",
+   "name": "Return line 1/2 inch",
+   "material": "PP pipe food-safe",
+   "density_kg_m3": 910,
+   "kind": "Purchased part",
+   "colour": "#e0a53a"
+  },
+  {
+   "id": "K47",
+   "name": "Hood gable right with fan opening",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#9db2bb"
+  },
+  {
+   "id": "K48",
+   "name": "Fan 12 V 120x120x25",
+   "material": "Plastic housing, averaged",
+   "density_kg_m3": 600,
+   "kind": "Purchased part",
+   "colour": "#2f3b42"
+  },
+  {
+   "id": "K49",
+   "name": "Insect screen fan",
+   "material": "Stainless steel 1.4401 mesh",
+   "density_kg_m3": 3000,
+   "kind": "Purchased part",
+   "colour": "#7c8a91"
+  },
+  {
+   "id": "K50",
+   "name": "Coupling cover",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  },
+  {
+   "id": "K51",
+   "name": "Anchor lug",
+   "material": "1.4404",
+   "density_kg_m3": 8000,
+   "kind": "Made part",
+   "colour": "#5b7683"
+  }
+ ],
+ "assumptions": [
+  "Two people with 5 g of dry mass each per day, floor space 2.6 x 1.4 m and operation only in warm months come from the assumed framework in guidelines-spirulina.md, not from the user.",
+  "Yield 4 g/m2 day is the upper source value without added CO2. 10 g/day hold under good conditions, cool or cloudy days deliver less.",
+  "The machine park contains sample values (example: true). Producibility is only certain with real data.",
+  "Density of the culture 1020 kg/m3, efficiency of the paddle wheel 0.2, flow 0.2 m/s.",
+  "FEM case rack, load 6600 N: water full to the brim 5030, tank 520, hood 275, wheel and drive 110, harvest station with a person leaning on it 600, rounded. Vertical and even on the top faces of the seven cross members, six foot faces fixed.",
+  "FEM case harvest: 6000 N evenly on the seven cross members and 600 N vertically on the top faces of the two harvest brackets, supports as in the case rack.",
+  "Limits for safety, deformation, bearing force, hand force, mass, freeboard and rim height are engineering assumptions.",
+  "Dimensions, masses and mean densities of the purchased parts are placeholders and must be matched when ordering.",
+  "The multiwall sheet is treated as a solid body with a mean density of 170 kg/m3 (1.7 kg/m2 at 10 mm).",
+  "Fan chosen with at least 150 m3/h. Calculated requirement about 76 m3/h in full sun, outdoor air 28 degrees C with 50 percent humidity and 70 percent saturation.",
+  "MuJoCo case hood: rotation about the rear axis from 0 to 75 degrees with its own weight, two gas springs with 150 N extended and about 42 percent force increase over 300 mm stroke, length with joints extended 700 mm, stop at 75 degrees.",
+  "MuJoCo case wheel: 25 rpm, at least one revolution, counter-torque 3.2 Nm, hood closed.",
+  "The parts library is empty, so no component has an article number."
+ ],
+ "notes": [
+  "Food safety: only use starter culture Arthrospira platensis from a tested source and have the harvest tested for microcystins in a laboratory before eating any of it.",
+  "Overheating is the greatest operating danger. In full sun the culture rises by about 2.9 K per hour without losses. The fan is only sized by calculation, A26 only counts as met after a trial run with water on a hot day. Remove the air inlet cover in warm weather and top up evaporation of up to about 1.8 litres per hour.",
+  "Polycarbonate is not permanently resistant to aqueous alkalis. It lies outside the medium, rinse off splashes and treat the sheets as wear parts.",
+  "Wind: do not open the hood above 6.5 m/s. With an empty tank the system must be anchored, otherwise it can tip at 25 m/s. Every anchor lug must hold 500 N, hinges and latches at least 500 N each.",
+  "When open, the hood protrudes about 400 mm to the back. Keep 500 mm clear there. A pull strap on the handle is used for closing.",
+  "The paddle wheel has a diameter of 400 instead of the 700 mm named in the knowledge base because it has to fit under the hood. The speed is adjustable from 10 to 30 rpm, operating point 25 rpm.",
+  "The tank blank of about 2888 x 1478 mm almost fills the 3000 x 1500 mm sheet in width. Box tooling is needed for 200 mm deep walls.",
+  "Pickle and passivate weld seams in the tank and on the wheel. This is done externally and is not in the machine park.",
+  "Long tubes do not fit on the machining centre. Make holes by hand during assembly, the gusset plates serve as a template. Separate stainless steel and aluminium with intermediate layers.",
+  "Shaft and multiwall sheets are bought cut to size because the machine park has no suitable machine for them.",
+  "Roof sheets, front panels and rear panels are split at x = 0. The webs run along the slope or vertically.",
+  "The front wall of the hood has a recess open at the bottom at x = -450 for bearing block and shaft, in angle and front panel. Width 70 mm, height up to 33 mm above the shaft axis, nominally 50 mm.",
+  "Not modelled are water, screws, cables, hood switch, thermostat with alarm, pump timer, shading net, safety strap and pull strap. Apart from the water, they have to be procured for operation or safety.",
+  "The throughput of the 40 micrometre cloth is not documented and must be determined in a test."
+ ]
+}

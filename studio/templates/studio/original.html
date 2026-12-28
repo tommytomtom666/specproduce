@@ -1,0 +1,60 @@
+{% extends "studio/basis.html" %}{% load static %}
+{% block title %}{{ b.title }}, original · SpecProduce{% endblock %}
+{% block content %}
+<div class="mb-5">
+  <h1>{{ b.title }}: original</h1>
+  <p class="mt-1">{{ findings.solid }} bodies, {{ findings.parts|length }} different parts, {{ findings.envelope.0|floatformat }} × {{ findings.envelope.1|floatformat }} × {{ findings.envelope.2|floatformat }} mm. {% if findings.dxf %}{{ mass }} dimensions from {{ findings.dxf|length }} drawing{{ findings.dxf|length|pluralize }} read.{% else %}Uploaded without a drawing.{% endif %}</p>
+</div>
+{% if error %}<p class="note error mb-4 whitespace-pre-line" role="alert">{{ error }}</p>{% endif %}
+{% if findings.dxf %}{% if findings.without_hits %}<p class="note error mb-4">Drawing and model do not match. Not found on the model: {% for x in findings.without_hits %}{{ x.value|floatformat:"-2" }} mm ({{ x.file }}){% if not forloop.last %}, {% endif %}{% endfor %}. The rebuild follows the model.</p>{% endif %}{% endif %}
+
+<div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+  <section class="card">
+    <div class="control">
+      <label>Explode <input type="range" id="explosion" min="0" max="1" step="0.01" value="0"></label>
+      <label>Cut open <input type="range" id="section_position" min="0" max="1" step="0.005" value="0"></label>
+      <label>across <select id="section_axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+    </div>
+    {{ colours3d|json_script:"colours3d" }}
+    <div id="space" class="area" data-stl="" data-basis="/version/{{ v.pk }}/original/" data-scene="1"></div>
+    <p class="flex flex-wrap gap-x-4 border-t border-stroke px-4 py-3"><a class="textlink" href="{% url 'original_file' v.pk 'original.step' %}?download">STEP</a>{% for d in findings.dxf %}<a class="textlink" href="{% url 'original_file' v.pk d.file %}?download">{{ d.file }}</a>{% endfor %}</p>
+  </section>
+  <div class="flex flex-col gap-5">
+    {% if waiting %}
+    <section class="card p-5">
+      <h2 class="mb-3">Make adjustable</h2>
+      <form method="post" action="{% url 'rebuild_start_run' v.pk %}">{% csrf_token %}
+        <label for="wish">What should be adjustable?</label>
+        <textarea class="entry mt-1" id="wish" name="wish" rows="4">{{ v.instruction }}</textarea>
+        <label class="mt-3 flex items-center gap-2"><input type="checkbox" name="release" checked> First show which dimensions drive and which follow</label>
+        <button class="btn main mt-4 w-full" {% if not key %}disabled{% endif %}>Have the agent rebuild it</button>
+        <p class="muted mt-2">From here on the agent uses credit.{% if not key %} The API key in the .env file is still missing for this.{% endif %}</p>
+      </form>
+      {% include "studio/_code_upload.html" with title="Code already exists" %}
+    </section>
+    {% endif %}
+    {% if finished %}<p class="note">The comparison has ended: {{ finished.cause }}</p>{% endif %}
+    {% if item_rows %}
+    <section class="card p-5">
+      <h2 class="mb-1">Rebuild versus original</h2>
+      <p class="muted mb-3">Version {{ v.number }}, built with the dimensions of the original. Limit 0.1 mm.</p>
+      <div class="datatable"><table><thead><tr><th>Part</th><th>Deviation</th><th>Result</th></tr></thead><tbody>
+      {% for z in item_rows %}<tr><td>{{ z.text }}{% if z.reference %} <small class="muted">{{ z.reference }}</small>{% endif %}
+        {% if done and z.metric %}{% if z.exception %}<form method="post" action="{% url 'rebuild_exception' v.pk %}" class="mt-1">{% csrf_token %}<input type="hidden" name="part" value="{{ z.reference|default:'' }}"><button class="btn small" name="go_back" value="1">Withdraw exception</button></form>
+        {% elif z.status == 'violated' %}<details class="mt-1"><summary>Permit deviation</summary><form method="post" action="{% url 'rebuild_exception' v.pk %}" class="mt-2 flex flex-col gap-2">{% csrf_token %}<input type="hidden" name="part" value="{{ z.reference|default:'' }}"><label>up to mm<input class="entry" name="mm" inputmode="decimal" required></label><label>Reason<input class="entry" name="cause" maxlength="200" required></label><button class="btn small">Permit</button></form></details>{% endif %}{% endif %}</td>
+        <td class="num">{% if z.metric %}{{ z.actual|floatformat:2 }} mm{% endif %}</td><td><span class="res {{ z.status }}">{{ z.status }}</span></td></tr>{% endfor %}
+      </tbody></table></div>
+      {% if done %}<details class="mt-3 text-muted"><summary>End comparison</summary><form method="post" action="{% url 'rebuild_exception' v.pk %}" class="mt-2 flex flex-col gap-2">{% csrf_token %}<input type="hidden" name="part" value="*"><p>Useful if the part is deliberately meant to differ from the original.</p><label>Reason<input class="entry" name="cause" maxlength="200" required></label><button class="btn small">End</button></form></details>
+      {% include "studio/_code_upload.html" with title="Upload a new version of the code" new=True %}{% endif %}
+    </section>{% endif %}
+    <section class="card p-5">
+      <h2 class="mb-3">Parts in the STEP file</h2>
+      <div class="datatable"><table><thead><tr><th>No.</th><th>Name</th><th>Qty</th><th>Bounding box in mm</th></tr></thead><tbody>
+      {% for t in findings.parts %}<tr><td class="whitespace-nowrap"><span class="mr-1.5 inline-block size-3.5 border border-black/25 align-middle" style="background:{{ t.colour }}"></span>{{ t.nr }}</td><td>{{ t.name|default:"unnamed" }}</td><td class="num">{{ t.qty }}</td><td class="num">{{ t.envelope.0|floatformat }} × {{ t.envelope.1|floatformat }} × {{ t.envelope.2|floatformat }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <details class="mt-3"><summary>Everything that was measured</summary><div class="text mt-3 max-h-[640px] overflow-auto">{{ report }}</div></details>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

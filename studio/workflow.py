@@ -1,0 +1,555 @@
+"""The three stages. Runs in a background thread, the state is kept in the database and the version folder."""
+import hashlib
+import json
+import logging
+import queue
+import re
+import shutil
+import threading
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from typing import NamedTuple
+
+from django.conf import settings
+from django.db import close_old_connections, transaction
+from django.db.models import F, Max
+
+from . import agents, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, parts, tools, knowledge
+from .models import Design, Version
+
+log = logging.getLogger(__name__)
+S = Version.Status
+_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="specproduce")
+TAKEOVER = ("analysis.md", "spec.json", "model.py")
+TOOLS = {"write_file": "writes", "edit_file": "revises", "read_file": "reads", "model_build": "builds and measures the model",
+             "specification_checking": "checks the specification", "web_search": "searches the web", "task": "commissioned",
+             "spots_change": "revises", "blocks_replace": "revises model.py:", "quick_build": "does a quick build and looks at the pictures", "verification_calculating": "calculates",
+             "model_inspect": "looks at the model", "trial": "tries something out", "component_add_missing": "adds a component",
+             "look_up": "looks something up", "parameter_set_value": "sets the parameter", "component_remove": "removes a component", "adapt_limit": "adjusts a requirement",
+             "needs_new_analysis": "considers a new analysis necessary", "review_report_submit": "submits the review report", "write_todos": "plans the steps", "glob": "searches for files", "ls": "looks at the folder", "grep": "searches files"}
+REVIEWER = {"concept-reviewer": "Concept reviewer", "general-purpose": "Helper agent"}
+CREDIT_MIN = 2.5   # Dollars, below this no new step starts. For each request OpenRouter requires cover for the longest possible answer
+
+
+class Stopped(Exception):
+    pass
+
+
+class StageError(Exception):
+    """Error with a message the user understands."""
+
+
+# ---------------------------------------------------------------- Creating
+def create_version(design: Design, instruction: str, predecessor=None, **fields) -> Version:
+    with transaction.atomic():
+        nr = (design.versions.aggregate(n=Max("number"))["n"] or 0) + 1
+        v = Version.objects.create(design=design, number=nr, instruction=instruction, predecessor=predecessor, **fields)
+    v.folder.mkdir(parents=True, exist_ok=True)
+    if predecessor:
+        dest = v.folder if v.only_parameter else v.folder / "previous"
+        dest.mkdir(exist_ok=True)
+        for name in TAKEOVER:
+            if predecessor.has(name):
+                shutil.copy2(predecessor.folder / name, dest / name)
+        postprocessing.adopt(predecessor.folder, v.folder)
+        rebuild.adopt(predecessor.folder, v.folder)
+    elif v.base_design:
+        (v.folder / "previous").mkdir(exist_ok=True)
+        for name in TAKEOVER:
+            if v.base_design.has(name):
+                shutil.copy2(v.base_design.folder / name, v.folder / "previous" / name)
+        knowledge.base_design_pass_along(v, v.base_design)
+    if not v.only_parameter:
+        knowledge.pass_along(v)
+        parts.pass_along(v)
+        tools.presets_pass_along(v)
+        if v.targeted:   # without a new analysis the rules of the previous version still apply
+            rulebook.write(v.folder, rulebook.state(predecessor)["rules"])
+    else:   # only new dimensions: same parts and rules as before
+        if predecessor.has("parts"):
+            shutil.copytree(predecessor.folder / "parts", v.folder / "parts", dirs_exist_ok=True)
+        if predecessor.has("rules.json"):
+            shutil.copy2(predecessor.folder / "rules.json", v.folder / "rules.json")
+    return v
+
+
+def launch(version: Version, ab: int = 1):
+    Version.objects.filter(pk=version.pk).update(status=S.WAITING, stop=False, error="")
+    _pool.submit(_in_thread, version.pk, ab)
+
+
+def _in_thread(pk, ab):
+    close_old_connections()
+    try:
+        run_pass(Version.objects.get(pk=pk), ab)
+    except Version.DoesNotExist:
+        pass  # The design has been deleted in the meantime
+    finally:
+        close_old_connections()
+
+
+# ---------------------------------------------------------------- Run
+def _prepare(v, ab):
+    """Clears away what is left of an earlier attempt and provides the version the work builds on.
+    An interrupted conversation stays in place with its files and continues at the same point."""
+    pending = conversation.open_items(v)
+    if ab == 3 or (ab == 1 and "analysis" in pending) or (ab == 2 and pending - {"analysis"}):
+        return
+    if ab == 1:
+        for name in (*TAKEOVER, "progress.json", "acceptance.json"):
+            (v.folder / name).unlink(missing_ok=True)
+        conversation.forget(v)
+        for name in TAKEOVER[:2]:
+            if v.has(f"previous/{name}"):
+                shutil.copyfile(v.folder / "previous" / name, v.folder / name)
+        if v.has("analysis.md"):
+            (v.folder / "analysis.md").write_text(specification.tables_remove(v.text("analysis.md")), encoding="utf-8")
+    elif not v.has("progress.json"):
+        for name in (TAKEOVER[2], "acceptance.json"):
+            (v.folder / name).unlink(missing_ok=True)
+        for name in TAKEOVER if v.targeted else TAKEOVER[2:]:
+            if v.has(f"previous/{name}"):
+                shutil.copyfile(v.folder / "previous" / name, v.folder / name)
+
+
+def run_pass(v: Version, ab: int = 1, llm=None):
+    stage = ab
+    _prepare(v, ab)
+    try:
+        if ab == 1:
+            _status(v, S.ANALYSIS)
+            stage_analysis(v, llm)
+            if v.release_needed:
+                v.log(1, "Analysis finished. Work continues as soon as you approve it.")
+                return _status(v, S.RELEASE)
+        if ab <= 2:
+            stage = 2
+            _status(v, S.CODE)
+            stage_code(v, llm)
+        stage = 3
+        _status(v, S.MODEL)
+        stage_model(v)
+    except Stopped:
+        if not Version.objects.filter(pk=v.pk).exists():
+            return  # The design was deleted during the run
+        v.log(stage, "Stopped by the user.")
+        _status(v, S.STOPPED, check=False)
+    except Exception as e:
+        if not Version.objects.filter(pk=v.pk).exists():
+            return
+        if not isinstance(e, StageError):
+            log.exception("Version %s, stage %s", v.pk, stage)
+        if {k.__name__ for k in type(e).__mro__} & {"BadRequestError", "GraphRecursionError"}:
+            conversation.forget(v)   # this conversation cannot be continued, the step starts fresh next time
+        message = _message(e)
+        v.log(stage, message, "error")
+        _status(v, S.ERROR, error=message, check=False)
+
+
+def _work(v, build_agent, name, stage, order, check, before=lambda: None, to=lambda reply: None):
+    """One step with its own saved conversation. order() returns the text, check() the defects as text or "".
+    The agent has two attempts to fix things. Returns (open defects, last answer)."""
+    agent = build_agent(conversation.Conversation(conversation.file(v, name)))
+    state, reply = conversation.state(agent, name)
+
+    def sage(text):
+        before()
+        latest = _drive(agent, text, v, stage, name)
+        to(latest)
+        return latest
+
+    if state == "new":
+        reply = sage(order())
+    elif state == "pending":
+        v.log(stage, "The interrupted conversation continues at the same point")
+        reply = sage(None)
+    for _ in range(2):
+        if not (flaws := check()):
+            return "", reply
+        reply = sage(flaws)
+    return check(), reply
+
+
+def stage_analysis(v, llm=None):
+    v.log(1, "Stage 1: " + ("analysis based on the previous version" if v.has("previous/spec.json") else "systematic analysis"))
+    _rules_pass_along(v)
+
+    def check():
+        error = _analysis_error(v)
+        return error and "The app has checked the files and cannot continue like this. Please correct:\n\n" + error
+
+    error, _ = _work(v, lambda s: agents.analysis_agent(v, llm, s), "analysis", 1, lambda: rebuild.order_analysis(v) if rebuild.first(v) else prompts.order_analysis(v) + rebuild.note(v), check, before=lambda: _check_credit(v))
+    conversation.forget(v, "analysis")
+    if error:
+        raise StageError(_analysis_error(v))
+    spec = specification.load(v.text("spec.json"))
+    v.log(1, ("Short analysis. " if spec.scope == "short" else "") + spec.v_model()[1][0])
+    if not v.predecessor_id:
+        Design.objects.filter(pk=v.design_id).update(title=spec.designation)
+
+
+def _analysis_error(v) -> str:
+    if not v.text("analysis.md").strip() or not v.has("spec.json"):
+        return "The analysis is incomplete: analysis.md or spec.json is missing."
+    try:
+        spec = specification.load(v.text("spec.json"))
+    except ValueError as e:
+        return "The specification is invalid:\n" + specification.error_text(e)
+    if missing := [*spec.v_model()[0], *agents.scope_error(v, spec)]:
+        return "The requirements are not fully covered by levels and tests:\n" + "\n".join(missing)
+    if missing := parts.check(v.data("spec.json"), parts.all_items(v.design.project))[0]:
+        return "The specification refers to unknown parts:\n" + "\n".join(missing)
+    if rebuild.first(v):   # the original may violate the rulebook, the check on the model shows it
+        return ""
+    if missing := rulebook.check_specification(rulebook.state(v)["rules"], v.data("spec.json"))[0]:
+        return "The specification does not comply with the rulebook:\n" + "\n".join(missing)
+    return ""
+
+
+def _rules_pass_along(v):
+    try:
+        rulebook.pass_along(v)
+    except ValueError as e:
+        raise StageError(str(e)) from e
+
+
+# ---------------------------------------------------------------- Stage 2: from coarse to fine, then acceptance
+class Step(NamedTuple):
+    name: str
+    title: str
+    order: Callable[[], str | list]
+    group: dict | None   # their requirements count at the gate
+    full: bool            # with FEM, MuJoCo and parameter test
+    unchanged: bool    # since the previous version, then the check by the app is enough
+
+
+def stage_code(v, llm=None):
+    """llm may be a dictionary: {"code": ..., "visibility": ..., "technical": ...}."""
+    llm = llm if isinstance(llm, dict) else {"code": llm}
+    v.log(2, "Stage 2: implementing the notes on the model" if v.targeted else "Stage 2: build123d code from coarse to fine")
+    state = {"done": [], "memos": {}} | (v.data("progress.json") or {})
+    rebuild.remember_values(v)
+    listing = _steps(v, state)
+    for nr, s in enumerate(listing, 1):
+        if s.name in state["done"]:
+            continue
+        if s.unchanged and execution.passed(_measure(v, s.full), s.group):
+            v.log(2, f"Step {nr} of {len(listing)}: {s.title} is carried over unchanged, the tests pass")
+            _remember(v, state, s.name)
+            continue
+        v.log(2, f"Step {nr} of {len(listing)}: {s.title}")
+        m, reply = _process(v, llm, s.name, s.title, s.order, s.group, s.full)
+        if not m["ok"]:
+            raise StageError(f"The step “{s.title}” does not yield a buildable model.\n" + m["error"])
+        good = execution.passed(m, s.group)
+        v.log(2, f"Gate “{s.title}” " + ("passed" if good else "not passed, the open points move on to the next step"))
+        _remember(v, state, s.name, reply)
+    _acceptance(v, llm)
+
+
+def _process(v, llm, name, title, order, group, full):
+    """Lets the code agent work on a step until the gate passes or the attempts are used up. Returns (measurement, answer)."""
+    fixed_requirements = v.data("spec.json")["requirements"]
+    # What was already violated before the notes does not have to be fixed along the way
+    old = v.predecessor.data("measurement.json") if v.targeted and v.predecessor else None
+    tolerated = {p["id"] for p in execution.violated(old)} if old else set()
+
+    def check():
+        m = _measure(v, full)
+        if execution.passed(m, group, tolerated):
+            return ""
+        v.log(2, f"Gate “{title}” not passed yet")
+        return "The step has not passed yet. The app measured:\n\n" + execution.report(m, group)
+
+    def to(_):
+        if v.has("zu_large.txt"):
+            cause = v.text("zu_large.txt")
+            (v.folder / "zu_large.txt").unlink()
+            conversation.forget(v)
+            raise StageError("The notes change more than individual parts, this needs a new analysis: " + cause)
+        if not v.targeted and v.data("spec.json")["requirements"] != fixed_requirements:
+            raise StageError("The code agent changed the requirements.")
+        if not v.has("model.py"):
+            raise StageError("The agent did not write any code.")
+
+    _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: rebuild.with_note(v, order()), check, before=lambda: _check_credit(v), to=to)
+    conversation.forget(v, name)
+    return _measure(v, full), reply
+
+
+def _steps(v, state) -> list[Step]:
+    """Single parts need no coarse model. Whatever has not changed since the previous version passes without agents if it passes the tests."""
+    spec, groups = v.data("spec.json"), tools.groups(v)
+    old = v.data("previous/spec.json") if v.has("previous/model.py") else None
+    if v.targeted:
+        return [Step("memos", "Notes on the model", lambda: memos.order(v), None, True, False)]
+    if rebuild.first(v):   # the shape is already measured, going from coarse to fine would be a detour
+        return [Step("rebuild", "Rebuild of the original", lambda: rebuild.order_code(v) + extract.whole(v), None, True, False)]
+    if not groups:
+        return [Step("part", "Design", lambda: prompts.order_part(v) + extract.whole(v), None, True, False)]
+    if old:
+        equal = {g["id"] for g in groups if extract.identifier(spec, g) == extract.identifier(old, g)}
+        diff = "\n".join(filter(None, [extract.difference(old, spec), extract.rules_difference(v.predecessor or v.base_design, v)]))
+        affected = [k for g in groups if g["id"] not in equal for k in g["components"]]
+        first = Step("coarse", "Rework of the previous version", lambda: prompts.order_conversion(v, diff) + extract.for_whole(v, state, None, affected), execution.SYSTEM, False, not diff)
+    else:
+        equal, first = set(), Step("coarse", "Coarse model of the whole system", lambda: prompts.order_coarse(v) + extract.whole(v), execution.SYSTEM, False, False)
+    return [first,
+            *[Step(g["id"], f"Subassembly {g['id']} {g['name']}", lambda g=g: prompts.order_subassembly(g) + extract.for_group(v, g, state, _measure(v, False)), g, False, g["id"] in equal)
+              for g in groups],
+            Step("overall", "Final assembly with all verifications", lambda: prompts.ORDER_OVERALL + extract.for_whole(v, state, _measure(v, False)), None, True, bool(old))]
+
+
+def _acceptance(v, llm):
+    """Independent reviewers look at the model with no prior memory. Defects go back until nothing significant remains or the rounds are used up.
+    After notes on the model only the visual reviewer checks, the app has already calculated everything."""
+    roles, at_most = (["visibility"], min(2, settings.SPECPRODUCE_REVIEW_ROUNDS)) if v.targeted else (list(prompts.ROLES), settings.SPECPRODUCE_REVIEW_ROUNDS)
+    old = v.data("acceptance.json") or {}
+    rounds = old.get("rounds") or []
+    if rounds and (not rounds[-1]["pending"] or len(rounds) >= at_most):
+        if old["model"] == _identifier(v):
+            return   # after an abort in stage 3
+        rounds = []
+    while True:
+        reply, prior = "", []
+        if rounds:
+            prior = rounds[-1]["pending"]
+            defects, images = [b for b in prior if "severity" in b], [b for b in prior if "severity" not in b]
+            places = {k for b in defects for k in re.findall(r"\bK\d\d\b", b["site"])}
+            for g in tools.groups(v):
+                if any(re.search(rf"\b{g['id']}\b", b["site"]) for b in defects):
+                    places |= set(g["components"])
+            _, reply = _process(v, llm, f"improve{len(rounds)}", "Rework", lambda: prompts.order_improve(defects, images)
+                                    + extract.for_whole(v, {}, _measure(v, True), places), None, True)
+        m = _measure(v, True)
+        if not m["ok"]:
+            raise StageError("The model cannot be built.\n" + m["error"])
+        nr = len(rounds) + 1
+        v.log(2, f"Acceptance, round {nr} of at most {at_most}")
+        _check_credit(v)
+        reports = _check(v, llm, roles, prior, reply)
+        defects = [b | {"reviewer": prompts.ROLES[role][0]} for role, x in reports.items() for b in x["defects"]]
+        verdicts = reports["visibility"]["visual_verdicts"]
+        texts = {a["id"]: a for a in prompts.visual_tests(v.data("spec.json"))}
+        failed = [u | {"text": texts[u["id"]]["text"]} for u in verdicts if not u["met"] and texts[u["id"]]["kind"] in "FM"]
+        pending = [b for b in defects if b["severity"] != "Note"]
+        rounds.append({"defects": defects, "visual_verdicts": verdicts, "pending": pending + failed})
+        acceptance = {"model": _identifier(v), "rounds": rounds} | ({"start": prompts.ROLES["visibility"][0]} if v.targeted else {})
+        (v.folder / "acceptance.json").write_text(json.dumps(acceptance, ensure_ascii=False, indent=1), encoding="utf-8")
+        v.log(2, f"Acceptance round {nr}: {len(pending)} critical or significant defects, {len(failed)} visual checks not met")
+        if not pending and not failed or nr >= at_most:
+            return
+
+
+def _check(v, llm, roles, prior, reply):
+    """All reviewers at the same time. Returns {role: report}."""
+    spec, jobs, reports = v.data("spec.json"), [], {}
+    for role in roles:
+        name = prompts.ROLES[role][0]
+        reports[role] = {}
+        text = prompts.order_reviewer(role, v, prior, reply)
+        order = tools.image_content(tools.image.overview(v.folder, spec), text) if role == "visibility" else text
+        jobs.append((agents.check_agent(v, role, reports[role], llm.get(role) or llm["code"]), order, name))
+    _run_all(jobs, v, 2)
+    missing = [x for x, role in zip(jobs, reports) if not reports[role]]
+    if missing:
+        _run_all([(a, "You have not submitted a report yet. Call review_report_submit now.", n) for a, _, n in missing], v, 2)
+    if without := [prompts.ROLES[r][0] for r, x in reports.items() if not x]:
+        raise StageError(f"No review report from: {', '.join(without)}. Start stage 2 again, the finished steps are kept.")
+    return reports
+
+
+def _measure(v, full):
+    """Measures the model if it has changed since the last measurement."""
+    dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json"]
+    if dest.exists() and all(dest.stat().st_mtime > e.stat().st_mtime for e in entry):
+        return json.loads(dest.read_text(encoding="utf-8"))
+    return execution.build_version(v.folder) if full else execution.quick_build(v.folder)
+
+
+def _identifier(v):
+    return hashlib.sha256((v.text("model.py") + v.text("spec.json")).encode()).hexdigest()
+
+
+def _remember(v, state, name, reply=""):
+    state["done"].append(name)
+    if reply:   # the next step does not know the conversation, only this summary
+        state["memos"][name] = reply[:700]
+    (v.folder / "progress.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+
+def _check_credit(v):
+    rest = agents.credit()
+    if rest is not None and rest < CREDIT_MIN:
+        raise StageError(f"OpenRouter only has {rest:.2f} $ left. Please top up or raise the limit and restart the stage, "
+                           "it continues at the same point.")
+
+
+# ---------------------------------------------------------------- Stage 3
+def stage_model(v):
+    """Without a language model: build fresh, measure, write STEP and DXF."""
+    v.log(3, "Stage 3: build and measure the model, export STEP and DXF")
+    rebuild.remember_values(v)
+    m = execution.build_version(v.folder, export=True)
+    if not m["ok"]:
+        raise StageError("The model cannot be built.\n" + m["error"])
+    critical = _adopt_acceptance(v, m)
+    st, pending = m["stress_test"], execution.violated(m)
+    v.log(3, f"Parameter test {st['passed']} of {st['cases']} passed, violated requirements: {len(pending)}")
+    if m["export_error"]:
+        raise StageError("Export incomplete.\n" + "\n".join(m["export_error"]))
+    if not m["valid"]:
+        raise StageError("The geometry is invalid. Please do not use the files.")
+    try:
+        (v.folder / "analysis.md").write_text(specification.tables_insert_into(v.text("analysis.md"), specification.load(v.text("spec.json"))), encoding="utf-8")
+    except ValueError:   # very old specification, the analysis stays as it is
+        pass
+    knowledge.write_specification(v)
+    configurator.place_an(v)
+    rebuild.supplement_preset(v)
+    if v.targeted:
+        memos.evaluate(v)
+    conversation.forget(v)
+    shutil.rmtree(v.folder / "fem_cache", ignore_errors=True)
+    (v.folder / "check_cache.json").unlink(missing_ok=True)
+    _status(v, S.DEVIATION if pending or critical else S.DONE)
+
+
+def _adopt_acceptance(v, m) -> int:
+    """Enters the visual verdicts into measurement.json if they belong to exactly this model. Returns the number of critical open defects."""
+    a = v.data("acceptance.json")
+    if not a or a["model"] != _identifier(v):
+        return 0
+    latest = a["rounds"][-1]
+    verdicts = {u["id"]: u for u in latest["visual_verdicts"]}
+    for p in m["checks"]:
+        if p["status"] == "visual check" and p["id"] in verdicts:
+            u = verdicts[p["id"]]
+            p.update(status="met" if u["met"] else "violated", verdict=u["reason"])
+    (v.folder / "measurement.json").write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
+    return sum(b["severity"] == "critical" for b in latest["defects"])
+
+
+# ---------------------------------------------------------------- Helpers
+def _status(v, status, error="", check=True):
+    if check:
+        _check_stop(v)
+    v.status, v.error = status, error
+    Version.objects.filter(pk=v.pk).update(status=status, error=error)
+
+
+def _check_stop(v):
+    # Deleted designs count as stopped
+    if Version.objects.filter(pk=v.pk).values_list("stop", flat=True).first() is not False:
+        raise Stopped
+
+
+def _steps_start(agent, order, worker_thread):
+    entry = None if order is None else {"messages": [{"role": "user", "content": order}]}   # None continues an interrupted conversation
+    for ns, step in agent.stream(entry, stream_mode="updates", subgraphs=True, **({"durability": "sync"} if agent.checkpointer else {}),
+                                    config={"recursion_limit": 250, "configurable": {"thread_id": worker_thread},
+                                            "max_concurrency": 1}):   # Tools one after another, otherwise changes overwrite each other
+        for node_set in step.values():
+            messages = node_set.get("messages") if isinstance(node_set, dict) else None
+            yield bool(ns), messages if isinstance(messages, list) else []
+
+
+def _drive(agent, order, v, stage, worker_thread="1") -> str:
+    """Runs the agent and logs every step. Returns its last text."""
+    last_one = ""
+    for under, messages in _steps_start(agent, order, worker_thread):
+        _check_stop(v)
+        for n in messages:
+            text = _log_entry(v, stage, n, "Reviewer" if under else "Agent")
+            last_one = text if text and not under else last_one
+    return last_one
+
+
+def _run_all(jobs, v, stage):
+    """[(agent, task, name)] at the same time. Only this thread writes to the database."""
+    post, stop_now = queue.Queue(), threading.Event()
+
+    def job(agent, order, name):
+        try:
+            for _, messages in _steps_start(agent, order, name):
+                post.put((name, messages))
+                if stop_now.is_set():
+                    return
+        except Exception as e:
+            post.put((name, e))
+        finally:
+            post.put((name, None))
+
+    for x in jobs:
+        threading.Thread(target=job, args=x, daemon=True).start()
+    pending = len(jobs)
+    try:
+        while pending:
+            _check_stop(v)
+            try:
+                name, content = post.get(timeout=2)
+            except queue.Empty:
+                continue
+            if content is None:
+                pending -= 1
+            elif isinstance(content, Exception):
+                raise content
+            else:
+                for n in content:
+                    _log_entry(v, stage, n, name)
+    finally:
+        stop_now.set()
+
+
+def _log_entry(v, stage, n, who) -> str:
+    if getattr(n, "type", "") != "ai":
+        return ""
+    u = getattr(n, "usage_metadata", None) or {}
+    if u:
+        Version.objects.filter(pk=v.pk).update(tokens_in=F("tokens_in") + u.get("input_tokens", 0),
+                                               tokens_out=F("tokens_out") + u.get("output_tokens", 0))
+    text = (n.text if isinstance(n.text, str) else n.text()).strip()
+    if text:
+        v.log(stage, f"{who}: {text}", "text")
+    for c in n.tool_calls:
+        v.log(stage, f"{who} {TOOLS.get(c['name'], c['name'])} {_dest(c['args'])}".strip(), "tool")
+    return text
+
+
+def _dest(a) -> str:
+    names = lambda listing, input_field: ", ".join(str(x.get(input_field, "")) for x in listing if isinstance(x, dict))  # noqa: E731
+    if isinstance(a.get("blocks"), list):
+        return names(a["blocks"], "name")
+    if isinstance(a.get("cases"), list):
+        return ", ".join(map(str, a["cases"]))
+    if isinstance(a.get("names"), list):
+        return ", ".join(map(str, a["names"]))
+    if isinstance(a.get("parameter"), dict):
+        return str(a["parameter"].get("name", ""))
+    if isinstance(a.get("component"), dict):
+        return f"{a['component'].get('id', '')} {a['component'].get('name', '')}"
+    dest = a.get("file_path") or a.get("file") or REVIEWER.get(a.get("subagent_type"), a.get("subagent_type")) or a.get("query") or a.get("subassembly") or ""
+    return str(dest).lstrip("/")
+
+
+def _message(e: Exception) -> str:
+    text = str(e)
+    if isinstance(e, StageError):
+        return text
+    fixed = {"AuthenticationError": "The API key is not accepted. Please check it in the .env file and restart the server.",
+            "PaymentRequiredError": "The credit or limit at OpenRouter is used up. Please raise it and restart the stage, it continues at the same point.",
+            "RateLimitError": "The rate limit of the Claude API has been reached. Please try again later.",
+            "APIConnectionError": "The Claude API cannot be reached. Please check the internet connection and proxy.",
+            "ModelRefusalError": "The language model declined the request.",
+            "GraphRecursionError": "The agent did not find a result after 250 steps."}
+    # LongChain derives its own classes such as AnthropicAuthenticationError from those of the SDK
+    for class_ in type(e).__mro__:
+        if class_.__name__ in fixed:
+            return f"{fixed[class_.__name__]}\n({text[:300]})"
+    return f"{type(e).__name__}: {text[:1500]}"
+
+
+def clean_up():
+    """After a restart: whatever is still marked as running is no longer running."""
+    return Version.objects.filter(status__in=Version.ACTIVE_RUN).update(
+        status=S.ERROR, error="The server was stopped during the run. You can restart the stage.")

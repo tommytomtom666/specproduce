@@ -1,0 +1,47 @@
+{% extends "studio/basis.html" %}
+{% block title %}Parts · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+  <nav aria-label="Parts library"><h2 class="mb-2">Parts library</h2>
+    <ul class="flex flex-col">{% for t in parts %}<li><a class="block rounded px-2.5 py-1.5 hover:bg-white {% if t.number == pending.number %}bg-white font-semibold{% endif %}" href="?part={{ t.number }}">{{ t.a.designation }}<span class="muted block font-normal">{{ t.number }}{% if t.in_use %}, in use{% endif %}{% if t.error %} <span class="text-danger">Details faulty</span>{% endif %}</span></a></li>{% empty %}<li class="muted px-2.5">Still empty</li>{% endfor %}</ul>
+    <a class="btn small mt-3" href="?new">Upload part</a>
+    <p class="muted mt-6">Every part is a folder with <code>part.md</code> and <code>model.step</code> in <code class="wrap-anywhere">{{ folder }}</code>.</p></nav>
+  <div>
+    {% if pending %}
+    <div class="mb-5"><h1>{{ pending.a.designation }}</h1><p class="muted">Article {{ pending.number }}{% for b, k in in_use %}{% if forloop.first %}, used in {% else %}, {% endif %}<a class="textlink" href="{% url 'design' b.pk %}">{{ b.title }}</a> as {{ k }}{% endfor %}</p></div>
+    {% if pending.error %}<p class="note error mb-4" role="alert">Something is wrong in part.md. When you save, the app replaces the header of the file.
+{{ pending.error }}</p>{% endif %}
+    {% if pending.deviations %}<div class="note error mb-4" role="alert">Technical data and STEP model do not match.<ul class="mt-1 list-disc pl-5">{% for x in pending.deviations %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="mb-6 grid items-start gap-5 {% if pending.step %}xl:grid-cols-2{% endif %}">
+      {% if pending.step %}<section class="card">{{ colours3d|json_script:"colours3d" }}<div id="space" class="area h-[320px]!" data-basis="/project/{{ project.pk }}/parts/{{ pending.number }}/" data-scene="1"></div>
+        <p class="border-t border-stroke px-4 py-3">{% with g=pending.geometry %}{{ g.envelope.0|floatformat }} × {{ g.envelope.1|floatformat }} × {{ g.envelope.2|floatformat }} mm{% if g.cylinder %}, round faces Ø {% for d, n in g.cylinder.items %}{{ d }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %} <a class="textlink ml-3" href="{% url 'part_file' project.pk pending.number 'model.step' %}?download">Download STEP</a></p></section>{% endif %}
+      <section class="card p-5"><dl class="grid gap-x-5 gap-y-2 wrap-anywhere sm:grid-cols-[9rem_1fr] [&_dt]:text-muted">
+        <dt>Type</dt><dd>{{ pending.a.kind }}</dd><dt>Material</dt><dd>{{ pending.a.material|default:"not specified" }}</dd>
+        {% if pending.a.mass_kg %}<dt>Mass per piece</dt><dd>{{ pending.a.mass_kg|floatformat:"-3" }} kg</dd>{% endif %}
+        {% if pending.a.manufacturer %}<dt>Manufacturer</dt><dd>{{ pending.a.manufacturer }}</dd>{% endif %}{% if pending.a.norm %}<dt>Standard or type</dt><dd>{{ pending.a.norm }}</dd>{% endif %}
+        {% if pending.a.processing %}<dt>Processing</dt><dd>{{ pending.processing_names|join:", then " }}</dd>{% endif %}
+        {% if pending.a.purpose %}<dt>Purpose</dt><dd>{{ pending.a.purpose }}</dd>{% endif %}{% if pending.a.assembly_note %}<dt>Assembly</dt><dd>{{ pending.a.assembly_note }}</dd>{% endif %}
+        {% if pending.a.exchange_group %}<dt>Exchange group</dt><dd>{{ pending.a.exchange_group }}</dd>{% endif %}
+        {% if pending.text %}<dt>Notes</dt><dd class="text wrap-anywhere">{{ memos }}</dd>{% endif %}</dl>
+        <p class="mt-4"><a class="textlink" href="{% url 'part_file' project.pk pending.number 'part.md' %}?download">Download part.md</a></p></section>
+    </div>
+    {% if pending.a.data %}<section class="card datatable mb-6 px-5 py-4"><h2 class="mb-1">Technical data</h2><p class="muted mb-2">The code calculates with these values: <code>data("{{ pending.number }}")["…"]</code></p>
+      <table><tbody>{% for n, w in pending.a.data.items %}<tr><td><code>{{ n }}</code></td><td class="num">{{ w|floatformat:"-4"|default:w }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+    {% endif %}
+    {% if pending or new %}
+    {% if pending %}<details {% if error %}open{% endif %}><summary class="textlink mb-3">Edit</summary>{% else %}<h1 class="mb-1">Upload part</h1><p class="mb-5 max-w-[70ch]">Material, purpose and processing flow into bill of materials, process plan and assembly. The agent installs the part instead of rebuilding it.</p>{% endif %}
+    <form method="post" action="{% url 'part_store' project.pk %}" enctype="multipart/form-data" class="flex max-w-3xl flex-col gap-4" id="partform">{% csrf_token %}
+      {% if pending %}<input type="hidden" name="so_far" value="{{ pending.number }}">{% endif %}
+      <div class="grid gap-4 sm:grid-cols-2"><label class="flex flex-col gap-1">{% if pending %}New STEP file{% else %}STEP file{% endif %} <input type="file" name="step" accept=".step,.stp"></label>
+        <label class="flex flex-col gap-1">Details as Markdown, if available <input type="file" name="md" accept=".md"></label></div>
+      <div class="card flex flex-col gap-3 bg-accent-hell! p-4"><label class="flex flex-col gap-1">Keywords or text from the data sheet for the agent <textarea class="entry" name="keywords" rows="2"></textarea></label>
+        <div class="flex flex-wrap items-center gap-3"><button type="button" class="btn" {% if not key %}disabled{% endif %} hx-post="{% url 'part_suggestion' project.pk %}" hx-include="closest form" hx-encoding="multipart/form-data" hx-target="#part_fields" hx-indicator="#thinking" hx-disabled-elt="this">Have details suggested</button><span id="thinking" class="htmx-indicator muted">The agent is reading the part.</span>{% if not key %}<span class="muted">The agent needs an API key for this.</span>{% endif %}</div></div>
+      <div id="part_fields" class="flex flex-col gap-4">{% include "studio/_part_fields.html" %}</div>
+      <button class="btn main self-start">Save</button></form>
+    {% if pending %}<form method="post" action="{% url 'part_delete' project.pk %}" class="mt-6">{% csrf_token %}<input type="hidden" name="number" value="{{ pending.number }}"><button class="btn small">Delete part permanently</button></form></details>{% endif %}
+    {% else %}<p class="max-w-[70ch]">Purchased parts and finished made parts with STEP file, article number, material, purpose and processing. Choose a part on the left or upload a new one.</p>
+    <div class="card datatable mt-5 px-5 py-2"><table><thead><tr><th>Article</th><th>Description</th><th>Material</th><th>Processing</th><th>Used as</th></tr></thead><tbody>{% for t in parts %}<tr><td><a class="textlink whitespace-nowrap" href="?part={{ t.number }}">{{ t.number }}</a></td><td>{{ t.a.designation }}<span class="muted block">{{ t.a.purpose }}</span></td><td>{{ t.a.material }}</td><td>{{ t.processing_names|join:", "|default:t.a.kind }}</td><td>{% for b, k in t.in_use %}{{ k }} {% endfor %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

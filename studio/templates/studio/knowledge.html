@@ -1,0 +1,38 @@
+{% extends "studio/basis.html" %}
+{% block title %}Knowledge · {{ project.name }}{% endblock %}
+{% block content %}
+<div class="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+  <nav aria-label="Knowledge base" class="flex flex-col gap-6">
+    <div><h2 class="mb-2">Notes and requirements</h2>
+      <ul class="flex flex-col">{% for d in files %}<li><a class="block rounded px-2.5 py-1.5 hover:bg-white {% if d.name == pending %}bg-white font-semibold{% endif %}" href="?file={{ d.name }}">{{ d.title }}<span class="muted block font-normal">{{ d.name }}, {{ d.changed|date:"j M Y" }}</span></a></li>{% empty %}<li class="muted px-2.5">Still empty</li>{% endfor %}</ul>
+      <a class="btn small mt-3" href="?new">New note</a></div>
+    <div><h2 class="mb-2">Design specifications</h2>
+      <ul class="flex flex-col">{% for b, v in specifications %}<li><a class="block rounded px-2.5 py-1.5 hover:bg-white {% if b.pk == specif.pk %}bg-white font-semibold{% endif %}" href="?design={{ b.pk }}">{{ b.title }}<span class="muted block font-normal">generated from version {{ v.number }}</span></a></li>{% empty %}<li class="muted px-2.5">Created with the first finished design</li>{% endfor %}</ul></div>
+    <form method="post" action="{% url 'knowledge_store' project.pk %}" enctype="multipart/form-data" hx-post="{% url 'knowledge_store' project.pk %}" hx-encoding="multipart/form-data" hx-target="#message" class="flex flex-col gap-2">{% csrf_token %}
+      <label class="font-semibold" for="upload">Upload file</label><input id="upload" class="w-full text-sm" type="file" name="upload" accept=".md,.txt,.csv,.yaml" required><button class="btn small self-start">Upload</button></form>
+  </nav>
+  <div>
+    <div id="message" class="mb-3 empty:hidden text-danger" role="alert"></div>
+    {% if pending %}
+    <section class="card p-6">{% if html %}<div class="text">{{ html }}</div>{% else %}<pre class="code">{{ text }}</pre>{% endif %}</section>
+    <details class="mt-4"><summary class="textlink">Edit</summary>
+      <form method="post" action="{% url 'knowledge_store' project.pk %}" class="mt-3">{% csrf_token %}<input type="hidden" name="name" value="{{ pending }}">
+        <label class="sr-only" for="text">Content</label><textarea id="text" name="text" class="yaml">{{ text }}</textarea><button class="btn main mt-2">Save</button></form>
+      <form method="post" action="{% url 'knowledge_delete' project.pk %}" class="mt-4">{% csrf_token %}<input type="hidden" name="name" value="{{ pending }}"><button class="btn small">Delete file permanently</button></form></details>
+    {% elif specif %}
+    <p class="muted mb-3">The app generates this file from specification, measurement and process plan. <a class="textlink" href="{% url 'file' specif_v.pk 'specification.md' %}?download">Download as Markdown</a></p>
+    <section class="card p-6"><div class="text">{{ html }}</div></section>
+    {% elif new %}
+    <h1 class="mb-1">New note</h1><p class="mb-4 max-w-[70ch]">Requirements, standards, customer wishes or experience. The agent reads them before developing a design.</p>
+    <form method="post" action="{% url 'knowledge_store' project.pk %}" hx-post="{% url 'knowledge_store' project.pk %}" hx-target="#message" class="flex flex-col gap-4">{% csrf_token %}
+      <label class="flex flex-col gap-1">Title <input class="entry max-w-xl" name="title" required maxlength="60"></label>
+      <label class="flex flex-col gap-1">Content in Markdown <textarea name="text" class="yaml h-80!" required></textarea></label><button class="btn main self-start">Save</button></form>
+    {% else %}
+    <h1 class="mb-2">Knowledge base</h1>
+    <p class="max-w-[70ch]">The agent gets all notes, the specifications of the other designs and the machine park. Each version keeps the state it knew.</p>
+    <p class="muted mt-3">Folder: <code class="wrap-anywhere">{{ folder }}</code>. Files you put there appear here immediately.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}
