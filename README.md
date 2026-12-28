@@ -140,4 +140,4 @@ This does not replace a certified verification. Machine park, times and parts na
 
 ## Licence
 
-Not decided yet. Until then all rights are reserved. Bundled libraries: `studio/static/studio/vendor/`.
+[MIT](LICENSE). The bundled libraries in `studio/static/studio/vendor/` keep their own licences.
