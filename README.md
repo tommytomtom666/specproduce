@@ -23,7 +23,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/teaser.gif" alt="The configurator rebuilds a table for new dimensions" width="860">
+  <a href="docs/video/specproduce.mp4"><img src="docs/images/teaser.gif" alt="The configurator rebuilds a table for new dimensions" width="860"></a><br>
+  <a href="docs/video/specproduce.mp4"><b>▶ Watch the tour</b></a> (2:33 min, with sound and subtitles)
 </p>
 
 ## Why SpecProduce?

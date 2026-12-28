@@ -103,7 +103,7 @@
     {% if verifications or sheet_metal %}<div id="verifications" class="max-h-[640px] overflow-auto p-5" hidden>
       {% for n in verifications %}<section class="mb-5 border-b border-stroke pb-5"><h3 class="mt-5 mb-1"><span class="mr-2 rounded border border-current px-1.5 py-0.5 text-xs">{% if n.kind == "fem" %}FEM{% else %}MuJoCo{% endif %}</span>{{ n.title }}</h3>
         <div class="datatable"><table><tbody>{% for k, w in n.values %}<tr><td>{{ k }}</td><td class="num">{{ w }}</td></tr>{% endfor %}</tbody></table></div>
-        <p class="muted">{{ n.assumption }}{% if n.mesh %}. Mesh: {{ n.mesh.elements }} tetrahedra, {{ n.mesh.degrees_of_freedom }} degrees of freedom{% endif %}</p>
+        <p class="muted">{{ n.assumption }}{% if n.mesh %}{% if n.assumption|last != "." %}.{% endif %} Mesh: {{ n.mesh.elements }} tetrahedra, {{ n.mesh.degrees_of_freedom }} degrees of freedom{% endif %}</p>
         {% for k in n.collisions %}<p class="res violated">{{ k }}</p>{% endfor %}
         <button class="btn small mt-2" type="button" data-show="{{ n.file }}">Show in 3D</button></section>{% endfor %}
       {% if sheet_metal %}<section class="mb-5 border-b border-stroke pb-5"><h3 class="mt-5 mb-1"><span class="mr-2 rounded border border-current px-1.5 py-0.5 text-xs">Sheet</span>Bending rules of the bent parts</h3><div class="datatable"><table><tbody>
