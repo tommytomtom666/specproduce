@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpecProduce: words in, parts out</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open source text-to-CAD. You describe a part, AI agents engineer it, and you get STEP, DXF, drawings and a bill of materials.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpecProduce: words in, parts out">
+<meta property="og:description" content="You describe a part. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials.">
+<meta property="og:url" content="https://tommytomtom666.github.io/specproduce/">
+<meta property="og:image" content="https://tommytomtom666.github.io/specproduce/images/banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tommytomtom666.github.io/specproduce/">
+<link rel="icon" href="site/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="site/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(site/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--deep:#14262b;--teal:#0b5d5e;--orange:#ff8a5b;--ink:#18262b;--soft:#51646a;--mist:#e6efee;--line:#cddada}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2{letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(38px,5.2vw,68px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:750}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.01em}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+.band{padding-block:clamp(56px,8vw,112px)}
+.band,header{padding-inline:max(5vw,18px)}
+.in{max-width:1200px;margin-inline:auto}
+.lead{color:var(--soft);font-size:19px;max-width:62ch;margin-top:18px}
+
+.top{background:linear-gradient(#15252a,#1b343b 70%,#20383f);color:#fff;position:relative;overflow:hidden}
+.top a{color:#fff}
+header nav{display:flex;align-items:center;gap:6px 28px;padding-block:18px}
+header nav a{text-decoration:none;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+header nav a:hover{text-decoration:underline}
+.brand{font-weight:800;font-size:20px!important;letter-spacing:-.02em;gap:10px;margin-right:auto}
+.brand img{width:32px;height:32px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;padding-inline:max(5vw,18px,calc((100vw - 1200px)/2)) 0}
+.hero>div{padding-block:48px 72px;position:relative;z-index:1}
+.hero p{font-size:20px;color:#cfdedd;margin-top:22px;max-width:34em}
+.hero>img{width:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 12%,#000 86%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 12%,#000 86%,#0000);mask-composite:intersect}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:10px;font-weight:650;text-decoration:none;border:1.5px solid #6d8a8e}
+.btn:hover{border-color:#fff}
+.top .main{background:var(--orange);border-color:var(--orange);color:#1c1410}
+.top .main:hover{background:#ffa07a}
+
+.flow{list-style:none;padding:0;margin-top:52px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--teal)}
+.flow li{padding:24px 28px 0 0;position:relative}
+.flow li::before{content:"";position:absolute;top:-10px;left:0;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--teal)}
+.flow li:last-child::before{background:var(--orange);border-color:var(--orange)}
+.flow p{color:var(--soft);margin-top:8px}
+.note{margin-top:44px;padding:22px 26px;background:var(--mist);border-radius:12px;max-width:none}
+
+.mist{background:var(--mist)}
+.film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:center}
+.film video{width:100%;border-radius:12px;background:#14262b}
+
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 40px;margin-top:52px}
+.feat img{width:100%;border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.feat p{color:var(--soft);margin-top:8px;max-width:56ch}
+
+.run{background:var(--orange);color:#1c1410}
+.run .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.run p{margin-top:18px;font-size:18px;max-width:56ch}
+.run dl{display:grid;gap:22px}
+.run dt{font-size:17px}
+.run dd{font-size:clamp(46px,6vw,80px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.run dl div{display:flex;flex-direction:column-reverse}
+
+.start{background:var(--deep);color:#fff}
+.start .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px 64px;align-items:start}
+.start p{color:#cfdedd;margin-top:18px}
+.start a{color:#ffb595}
+.code{background:#0b181b;border-radius:12px;border:1px solid #2f484e}
+.code button{float:right;margin:10px;min-height:44px;padding:0 16px;font:600 15px Inter,sans-serif;color:#fff;background:#24414a;border:0;border-radius:8px;cursor:pointer}
+.code button:hover{background:#31555f}
+pre{margin:0;padding:24px;overflow-x:auto;clear:both;font:15px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
+.two p{color:var(--soft);margin-top:14px}
+.two h2{font-size:30px}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,18px)}
+footer .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;font-size:16px}
+footer span{margin-right:auto}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:860px){
+.hero,.film,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
+.hero{padding-right:0}.hero>div{padding:28px 18px 0 0}
+.hero>img{margin-top:8px}
+.flow{grid-template-columns:minmax(0,1fr);border-top:0;border-left:3px solid var(--teal);margin-left:8px;gap:32px}
+.flow li{padding:0 0 0 28px}.flow li::before{top:5px;left:-10px}
+}
+@media(max-width:640px){.feat{grid-template-columns:minmax(0,1fr);gap:44px}header nav a:not(.brand,.keep){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+<header><nav class="in" aria-label="Main">
+<!-- Logo: replace site/favicon.svg to change the mark here and in the browser tab. -->
+<a class="brand" href="#top" id="top"><img src="site/favicon.svg" alt="" width="32" height="32">SpecProduce</a>
+<a href="#how">How it works</a><a href="#features">Features</a><a href="#start">Quick start</a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
+</nav></header>
+<main>
+<section class="hero">
+<div>
+<h1>Words in, parts out.</h1>
+<p>You describe a part. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials, plus Python code you can keep changing.</p>
+<div class="cta"><a class="btn main" href="#start">Run it yourself</a><a class="btn" href="#video">Watch the video</a></div>
+</div>
+<img src="site/hero.jpg" width="1370" height="960" alt="Rendering of a ventilation unit with open doors, showing filter and fan. It is one of the bundled examples.">
+</section>
+</div>
+
+<section class="band" id="how"><div class="in">
+<h2>It works like an engineering office</h2>
+<p class="lead">Asking a language model for a 3D model is quick. Whether the result fits, holds and can be built is another matter. So here the requirements come first, and the geometry comes last.</p>
+<ol class="flow">
+<li><h3>Analysis</h3><p>Agents turn your description into requirements, compare concepts and do the rough calculations. Every requirement gets a test.</p></li>
+<li><h3>Code</h3><p>They write parametric build123d code, from a coarse model through the subassemblies to the final assembly.</p></li>
+<li><h3>Test</h3><p>The app builds, measures and simulates the model without a language model. If a test fails, the agent gets it back.</p></li>
+<li><h3>Files</h3><p>STEP, DXF, PDF drawings and a bill of materials, ready for your CAD system and for checking.</p></li>
+</ol>
+<p class="note">Separate review agents look at the result with an empty memory and are not allowed to change anything. What is still open after the review is listed with the design.</p>
+</div></section>
+
+<section class="band mist" id="video"><div class="in film">
+<div><h2>See it in two and a half minutes</h2><p class="lead">A tour through the app, with sound and subtitles.</p></div>
+<video controls preload="none" playsinline poster="site/poster.jpg" width="1280" height="720"><source src="video/specproduce.mp4" type="video/mp4"><a href="video/specproduce.mp4">Download the video</a></video>
+</div></section>
+
+<section class="band" id="features"><div class="in">
+<h2>After the first design, new sizes cost no tokens</h2>
+<p class="lead">The result is readable code with parameters, not a frozen mesh. The configurator, checks and exports all run without AI.</p>
+<div class="feat">
+<article><img loading="lazy" src="images/configurator.png" width="1700" height="1063" alt="Configurator with sliders for a rope cross table"><h3>Configurator and rulebook</h3><p>Drag a slider and the model rebuilds. Rules such as “a table over 1500 mm gets a centre support” apply by themselves.</p></article>
+<article><img loading="lazy" src="images/explosion.png" width="1700" height="1063" alt="Exploded view of the ventilation unit beside its bill of materials"><h3>Large assemblies</h3><p>The ventilation unit has about 310 parts, with bill of materials and collision check. Explode and section it in the browser.</p></article>
+<article><img loading="lazy" src="images/fem.png" width="1700" height="1063" alt="Result of a finite element calculation in the app"><h3>Strength, heat and motion</h3><p>FEM with gmsh and scikit-fem, doors and flaps in MuJoCo. The results count as the test of a requirement.</p></article>
+<article><img loading="lazy" src="images/drawing.png" width="1700" height="1063" alt="Assembly drawing of the table beside its list of checked requirements"><h3>Drawings and cutting</h3><p>Sheets for the assembly and single parts, laser DXF for sheet metal, and a cutting plan for panels.</p></article>
+<article><img loading="lazy" src="images/linear_axis.png" width="1700" height="1063" alt="Linear axis with swappable purchased parts"><h3>Real purchased parts</h3><p>Upload STEP and data sheet values, swap the motor in the configurator, and the hole pattern follows.</p></article>
+<article><img loading="lazy" src="images/rebuild.png" width="1700" height="1063" alt="Rebuild of a table compared with the original STEP model"><h3>STEP becomes parametric</h3><p>Upload a finished model, have it rebuilt, and compare it with the original body by body.</p></article>
+</div>
+</div></section>
+
+<section class="band run"><div class="in">
+<div><h2>A spirulina unit for the garden, from one short description</h2>
+<p>The agents developed a unit with tank, paddle wheel, hood and harvest station from a few words and some expert values. It is included as an example together with its log. The analysis and code of the other examples were written by Claude in advance.</p></div>
+<dl><div><dt>from description to complete draft</dt><dd>59 min</dd></div><div><dt>API cost of the run</dt><dd>$11.21</dd></div></dl>
+</div></section>
+
+<section class="band start" id="start"><div class="in">
+<div><h2>Run it on your machine</h2>
+<p>You need <a href="https://docs.docker.com/get-docker/">Docker</a> with Compose 2.24 or later. Then open http://127.0.0.1:8000.</p>
+<p>The first start builds seven examples and takes several minutes. You only need an API key from the <a href="https://platform.claude.com">Claude Console</a> or <a href="https://openrouter.ai/keys">OpenRouter</a> for new designs.</p>
+<p>Without Docker, on Windows or on Apple Silicon: see the <a href="https://github.com/tommytomtom666/specproduce#quick-start">quick start on GitHub</a>.</p></div>
+<div class="code"><button id="copy" type="button">Copy</button><pre tabindex="0" aria-label="Commands"><code id="cmd">git clone https://github.com/tommytomtom666/specproduce.git
+cd specproduce
+cp .env.example .env
+docker compose up --build</code></pre></div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Results are drafts</h2><p>Drawings have no geometric tolerances, and the FEM knows neither contact nor buckling, welds or fatigue. This does not replace a certified verification. Have an engineer check a design before you build it.</p></div>
+<div><h2>Keep it off the network</h2><p>SpecProduce has no login and runs code written by a language model, so its port is bound to your own machine. The container runs without root and with a read-only file system, but it is not a full sandbox.</p></div>
+</div></section>
+</main>
+<footer><div class="in"><span>SpecProduce is open source under the MIT licence.</span>
+<a href="https://github.com/tommytomtom666/specproduce">Source code</a><a href="https://github.com/tommytomtom666/specproduce/blob/main/docs/HANDBOOK.md">Handbook</a><a href="https://github.com/tommytomtom666/specproduce/issues">Report a problem</a></div></footer>
+<script>
+{const b=document.getElementById('copy');b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(document.getElementById('cmd'));b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',2000)}}
+</script>
+</body>
+</html>
