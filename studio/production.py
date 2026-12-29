@@ -15,7 +15,7 @@ from django.conf import settings
 from django.db import transaction
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from . import postprocessing
+from . import execution, postprocessing
 from . import parts as library
 from .models import WorkStep, Order, Version
 from .specification import PROCESS, error_text
@@ -379,15 +379,41 @@ class NotReleasable(ValueError):
     pass
 
 
-def release_version(v: Version, qty: int, due_date: date | None = None) -> Order:
-    """Freezes the process plan as a production order. From here on the terminal sees it."""
+def obstacles(v: Version) -> dict:
+    """What stands in the way of a release: {"blocked": [...], "confirm": [...]}, each a list of {"id", "text"}.
+    blocked has to be solved on the model. confirm are fixed and minimum requirements that no virtual test verifies, a person has to answer for them."""
+    m = v.data("measurement.json") or {}
+    blocked = []
+    if v.status not in (Version.Status.DONE, Version.Status.DEVIATION) or not m.get("ok"):
+        blocked.append({"id": "", "text": "The version is not finished"})
+    if m.get("valid") is False:
+        blocked.append({"id": "", "text": "The geometry is invalid: " + (", ".join(m.get("invalid_parts") or []) or "unknown part")})
+    for p in execution.violated(m):
+        value = f" (actual {_z(p['actual'])}, target {p['op']} {_z(p['target'])})" if isinstance(p.get("actual"), (int, float)) else " (no measured value)" if p["status"] == "missing" else ""
+        blocked.append({"id": p["id"], "text": p["text"] + value})
+    a = v.data("acceptance.json")
+    if a and a.get("rounds") and a.get("model") == v.fingerprint():
+        blocked += [{"id": b["site"], "text": f"Critical defect from the acceptance: {b['findings']}"} for b in a["rounds"][-1]["defects"] if b["severity"] == "critical"]
+    # Rows of manual changes have their own hint in the process plan (missing laser file)
+    confirm = [{"id": p["id"], "text": p["text"]} for p in m.get("checks", []) if p["kind"] in "FM" and not p.get("hand") and p["status"] not in ("met", "violated", "missing")]
+    return {"blocked": blocked, "confirm": confirm}
+
+
+def release_version(v: Version, qty: int, due_date: date | None = None, confirmed=False) -> Order:
+    """Freezes the process plan as a production order. From here on the terminal sees it. Only possible if every mandatory requirement is met
+    and a person has confirmed those that cannot be verified virtually."""
     plan = plane(v, qty)
     if not plan:
         raise NotReleasable("This version has no production data yet. Please rebuild it first.")
+    pending = obstacles(v)
+    if pending["blocked"]:
+        raise NotReleasable("Mandatory requirements are not met: " + "; ".join(f"{x['id']} {x['text']}".strip() for x in pending["blocked"]))
     if plan["pending"]:
         raise NotReleasable("These parts still need a workstation: " + ", ".join(t["id"] or t["name"] for t in plan["pending"]))
     if plan["without_blank"]:
         raise NotReleasable("Changed in Inventor but still without a new laser file: " + ", ".join(t["id"] for t in plan["without_blank"]))
+    if pending["confirm"] and not confirmed:
+        raise NotReleasable("Please confirm the requirements that the app cannot verify: " + ", ".join(x["id"] for x in pending["confirm"]))
     checksum = {}
 
     def doc(x):
@@ -396,7 +422,7 @@ def release_version(v: Version, qty: int, due_date: date | None = None) -> Order
         return x | {"sha256": checksum[x["file"]]}
 
     with transaction.atomic():
-        a = Order.objects.create(number=Order.following_number(), version=v, qty=qty, due_date=due_date)
+        a = Order.objects.create(number=Order.following_number(), version=v, qty=qty, due_date=due_date, confirmed=pending["confirm"])
         WorkStep.objects.bulk_create(WorkStep(
             order=a, number=s["number"], part=s["part"], part_name=s["part_name"][:120], material=s["material"][:120], process=s["process"],
             workstation=s["station"].id, workstation_name=s["station"].name, external=s["station"].external, qty=s["piece"], guideline_min=s["guideline_min"],

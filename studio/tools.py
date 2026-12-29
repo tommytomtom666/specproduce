@@ -230,6 +230,20 @@ def code_tools(version):
         return "ERROR, nothing changed:\n" + error if error else was
 
     @tool
+    def main_dimension_set(dimension: specification.MainDimension, memo: int, cause: str) -> str:
+        """Changes a main dimension or creates one because a note from the user demands it. Every subassembly under used_by then has to match it."""
+        spec, new = version.data("spec.json"), dimension.model_dump()
+        old = next((d for d in spec.get("main_dimensions") or [] if d["name"] == dimension.name), None)
+        was = f"Main dimension {dimension.name} " + (f"from {old['value']} to {dimension.value}" if old else f"= {dimension.value}") + f", affects {', '.join(dimension.used_by)}"
+        if old:
+            old.update(new)
+        else:
+            spec.setdefault("main_dimensions", []).append(new)
+        spec.setdefault("notes", []).append(f"Note {memo}: {was}. {cause}")
+        error = write_spec(spec)
+        return "ERROR, nothing changed:\n" + error if error else was
+
+    @tool
     def adapt_limit(requirement: str, limit: float, memo: int, cause: str) -> str:
         """Adjusts the limit of a requirement, but only if the user's note explicitly contradicts it. Never to pass a check."""
         spec = version.data("spec.json")
@@ -264,7 +278,7 @@ def code_tools(version):
         return "Noted. Finish your work now with one sentence and change nothing more."
 
     return [blocks_replace, change(version, "model.py"), look_up, quick_build, verification_calculating, model_build, component_add_missing, inspect(version), trial(version),
-            *([parameter_set_value, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
+            *([parameter_set_value, main_dimension_set, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
 
 
 def inspect(version):

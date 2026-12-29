@@ -166,7 +166,7 @@ docker compose up --build</code></pre></div>
 
 <section class="band"><div class="in two">
 <div><h2>Results are drafts</h2><p>Drawings have no geometric tolerances, and the FEM knows neither contact nor buckling, welds or fatigue. This does not replace a certified verification. Have an engineer check a design before you build it.</p></div>
-<div><h2>Keep it off the network</h2><p>SpecProduce has no login and runs code written by a language model, so its port is bound to your own machine. The container runs without root and with a read-only file system, but it is not a full sandbox.</p></div>
+<div><h2>Keep it off the network</h2><p>SpecProduce has no login and runs code written by a language model, so its port is bound to your own machine. The container runs without root and with a read-only file system, and the generated CAD code gets neither network nor other files. Started directly on Windows or macOS that lock is missing.</p></div>
 </div></section>
 </main>
 <footer><div class="in"><span>SpecProduce is open source under the MIT licence.</span>

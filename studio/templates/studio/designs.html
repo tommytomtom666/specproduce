@@ -19,6 +19,7 @@
 <section class="max-w-3xl">
   <h2 class="mb-3">Develop a new design</h2>
   {% if message %}<p class="note error mb-3" role="alert">{{ message }}</p>{% endif %}
+  {% if not isolated %}<p class="note mb-4">On this system generated CAD code runs with your user rights and could read your files. With Docker it is locked in: no network, no other files. See the handbook, section Limits.</p>{% endif %}
   {% if not key %}<p class="note mb-4">The agent is not connected yet. Enter your Claude API key as <code>ANTHROPIC_API_KEY=…</code> or an OpenRouter key as <code>OPENROUTER_API_KEY=…</code> in the file <code class="wrap-anywhere">{{ env_file }}</code> and restart the server. Until then configurator, knowledge and production work with the existing designs.</p>{% endif %}
   <form method="post" action="{% url 'new' project.pk %}">{% csrf_token %}
     <label class="sr-only" for="description">Description of the design</label>

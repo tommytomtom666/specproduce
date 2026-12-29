@@ -293,7 +293,14 @@ def metrics(p, parts):
     # Critical speed of the lead screw, both ends hinged: n = 12.1 * d / L² * 1e7 (d, L in mm)
     span_width = box["K10"][1].min.X - box["K10"][0].max.X
     n_critical = 12.1 * LEAD_SCREW_CORE / span_width ** 2 * 1e7
+    shafts, plates, supports, nut_, screw = (box[k] for k in ("K06", "K03", "K11", "K13", "K07"))
+    centre = lambda b: ((b[0].min.Y + b[0].max.Y) / 2, (b[0].min.Z + b[0].max.Z) / 2)  # noqa: E731
     return {
+        "shaft_spacing": abs((shafts[1].min.Y + shafts[1].max.Y) - (shafts[0].min.Y + shafts[0].max.Y)) / 2,
+        "bearing_plate_gap": plates[1].min.X - plates[0].max.X,
+        "travel_space": min(b.min.X for b in supports[2:]) - max(b.max.X for b in supports[:2]),
+        "plate_thickness": max([q.size.X for q in box["K02"] + plates], key=lambda x: abs(x - p["plate_d"])),
+        "screw_nut_offset": math.dist(centre(nut_), centre(screw)),
         "stroke_mm": free - 2 * END_POSITION,
         "end_reserve_mm": min(carriage.min.X - max(q.max.X for q in box["K11"][:2]), min(q.min.X for q in box["K11"][2:]) - carriage.max.X),
         "hole_offset_max_mm": round(max(offset_), 4),

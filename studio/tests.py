@@ -303,17 +303,18 @@ def b2(p):
 def build(p):
     return b1(p) | b2(p)
 def metrics(p, parts):
-    return {"calc_last_n": sum(t.volume for t in parts["K01"]) * 0.01}
+    return {"calc_last_n": sum(t.volume for t in parts["K01"]) * 0.01, "seat_z": parts["K01"][0].bounding_box().max.Z}
 """
     FINE = [{"name": "b2", "code": "def b2(p):\n    return {\"K02\": Pos(0, 0, 10) * (Box(20, 20, 10) - Cylinder(p[\"d\"] / 2, 30))}"},
             {"name": "metrics", "code": "def metrics(p, parts):\n    k = [e.radius * 2 for t in parts[\"K02\"] for e in t.edges() if e.geom_type == GeomType.CIRCLE]\n"
-             "    return {\"calc_last_n\": sum(t.volume for t in parts[\"K01\"]) * 0.01, \"hole_mm\": max(k, default=0)}"}]
+             "    return {\"calc_last_n\": sum(t.volume for t in parts[\"K01\"]) * 0.01, \"hole_mm\": max(k, default=0), \"seat_z\": parts[\"K01\"][0].bounding_box().max.Z}"}]
     IMPORT = {"file": "model.py", "spots": [{"old": "import Box, Pos", "new": "import Box, Cylinder, GeomType, Pos"}]}
 
     def spec(self):
         s = json.loads(SPEC)
         s["parameter"] = [{"name": n, "value": w, "min": w - 1, "max": w + 1, "description": n} for n, w in (("l", 100), ("d", 8))]
-        s["components"] = [{"id": k, "name": k, "material": "x", "density_kg_m3": 1000, "kind": "Made part", "process": ["milling"]} for k in ("K01", "K02")]
+        s["components"] = [{"id": k, "name": k, "material": "x", "density_kg_m3": 1000, "kind": "Made part", "process": ["milling"], "qty": 1, "envelope_mm": e} for k, e in (("K01", ["l", 40, 10]), ("K02", [20, 20, 10]))]
+        s["main_dimensions"] = [{"name": "seat_z", "value": 5, "description": "Origin to the seat of the block", "used_by": ["B1", "B2"]}]
         s["subassemblies"] = [{"id": f"B{i}", "name": f"Group {i}", "task": "carries", "interfaces": "z = 5", "components": [f"K0{i}"]} for i in (1, 2)]
         t = lambda m: {"method": m, "description": "fits"}  # noqa: E731
         s["requirements"] = [
@@ -338,12 +339,13 @@ def metrics(p, parts):
             return " ".join(specification.load(json.dumps(s)).v_model()[0])
         self.assertIn("test missing", error(lambda s: s["requirements"][0].update(test=None)))
         self.assertIn("does not match the level", error(lambda s: s["requirements"][2].update(reference="K09")))
-        self.assertIn("without subassembly: K02", error(lambda s: s["subassemblies"].pop()))
+        self.assertIn("without subassembly: K02", error(lambda s: (s["subassemblies"].pop(), s["main_dimensions"].clear())))
         self.assertIn("why_not_virtual", error(lambda s: s["requirements"][3]["test"].update(method="trial")))
         self.assertIn("belongs to the method measurement", error(lambda s: s["requirements"][0]["test"].update(method="fem")))
         self.assertIn("needs a check_spec", error(lambda s: s["requirements"][1].update(check_spec=None)))
         for n in sorted(p.name for p in EX.parent.iterdir() if p.name in tools.PRESETS):
             self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).v_model()[0], [], n)
+            self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).interfaces(), [], n)
 
     def test_strong_zoom_rastert_only_was_im_image_lies(self):
         # When zooming to a small part, the other triangles are thousands of picture widths large. That once blocked a run.
@@ -399,7 +401,7 @@ def metrics(p, parts):
         self.assertIn("Block too high", str(visibility.seen[2][-1].content[0]))    # second round knows the old defect
         self.assertIn("Cover added.", str(visibility.seen[2][-1].content[0]))
         m = v.data("measurement.json")
-        self.assertEqual({p["id"]: p["status"] for p in m["checks"]}, dict.fromkeys(("A1", "A2", "A3", "A4"), "met"))
+        self.assertEqual({p["id"]: p["status"] for p in m["checks"]}, dict.fromkeys(("A1", "A2", "A3", "A4", "D-seat_z", "D-parts"), "met"))
         self.assertEqual([len(r["pending"]) for r in v.data("acceptance.json")["rounds"]], [2, 0])
         self.assertIn("| A3 | Hole 8 mm | F | Part K02 | Measurement on the model |", v.text("analysis.md"))
         side = self.client.get(f"/design/{v.design_id}/").content.decode()
@@ -867,9 +869,9 @@ class Code(Basis):
         self.assertEqual(check(CODE), [])
 
     def test_process_sees_not_any_key(self):
-        with mock.patch("subprocess.run") as job:
+        with mock.patch("studio.execution.run", return_value=(0, "")) as job:
             execution.build_version(self.filled().folder)
-        self.assertFalse([k for k in job.call_args.kwargs["env"] if "ANTHROPIC" in k or "KEY" in k])
+        self.assertFalse([k for k in job.call_args.args[2] if "ANTHROPIC" in k or "KEY" in k])
 
     def test_utility_value(self):
         self.assertEqual(specification.load(SPEC).utility_values()[0], ("Bent part", 81.2))
@@ -1124,7 +1126,7 @@ class LinearAxis(Basis):
             dest = self.tmp / name
             shutil.copytree(v.folder, dest)
             (dest / "spec.json").write_text(json.dumps(parts.swap_article(spec, choice, bib)[0]), encoding="utf-8")
-            jobs[dest] = subprocess.Popen([sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"])
+            jobs[dest] = subprocess.Popen([sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], env=execution.environment(dest))
         res = {}
         for dest, job in jobs.items():
             job.wait()
@@ -1203,13 +1205,15 @@ def metrics(p, parts):
         n = v.design.versions.get(number=2)
         self.assertEqual((start.call_args[0][0].pk, postprocessing.listing(n)[0]["file"]), (n.pk, "H1_K01.step"))
         m = execution.build_version(n.folder)
+        Version.objects.filter(pk=n.pk).update(status="done")
+        n.refresh_from_db()
         self.assertEqual([(p["id"], p["status"]) for p in m["checks"][1:]], [("H1", "met"), ("H-K01", "manual")])
         self.assertTrue(n.data("production.json")["K01"]["external_edited"])
         production.put_choice(n.design, "K02", process=["milling"])
         with self.assertRaisesMessage(ValueError, "without a new laser file: K01"):
             production.release_version(n, 1)
         postprocessing.replace_document(n, "flat_pattern_K01_laser.dxf", b"0\nSECTION", "")
-        self.assertEqual(production.release_version(n, 3).steps.get(process="assembly").qty, 3)
+        self.assertEqual(production.release_version(n, 3, confirmed=True).steps.get(process="assembly").qty, 3)
         s["parameter"][0]["value"] = 250   # new dimension: the Inventor version no longer fits and is not silently installed
         (n.folder / "spec.json").write_text(json.dumps(s))
         m = execution.build_version(n.folder)

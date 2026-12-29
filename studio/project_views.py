@@ -12,7 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import workflow, agents, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .views import _html, three_d
@@ -208,7 +208,7 @@ def designs_page(request, p, status=200, **extra):
     done = [(b, v) for b in Design.objects.select_related("project") if (v := b.built)]
     preselection = next((v.pk for b, v in done if b.project_id == p.basis_id), None) if p.basis_id and not p.designs.exists() else None
     return render(request, "studio/designs.html", {"done": done, "base_design": preselection, "scopes": Version.Scope.choices, "project": p, "tab": "designs", "designs": p.designs.prefetch_related("versions"),
-                                                    "key": agents.key_present(), "env_file": settings.ENV_LOCATION,
+                                                    "key": agents.key_present(), "env_file": settings.ENV_LOCATION, "isolated": all(execution.isolation().values()),
                                                     "knowledge": len(knowledge.listing(p))} | extra, status=status)
 
 
@@ -556,6 +556,7 @@ def _plan(request, v, preset_name="studio/_process_plan.html", **extra):
     except ValueError as e:
         context["plan_error"] = f"The machine park is faulty: {e}"
     if context.get("plan"):
+        context["obstacles"] = production.obstacles(v)
         for t in context["plan"]["parts"]:
             t["mass"] = production.description(t["data"])
     return render(request, preset_name, context | extra)
@@ -601,7 +602,7 @@ def order_new(request, pk):
     except ValueError:
         return _plan(request, v, message="Quantity or due date is invalid.")
     try:
-        a = production.release_version(v, qty, due_date)
+        a = production.release_version(v, qty, due_date, confirmed="confirmed" in request.POST)
     except ValueError as e:
         return _plan(request, v, message=str(e))
     r = HttpResponse()

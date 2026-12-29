@@ -5,7 +5,7 @@ Dimensions without the comment "from STEP" are in p. Relations that the original
 original value behind it. The parts slot into each other: web from above, strut from the side into the sides, ropes hold top and cross.
 Added compared with the original, both switched off there: a centre support for long tables and a second rope cross on the -y side.
 """
-from build123d import Circle, FilletPolyline, Plane, Polygon, Pos, extrude, sweep
+from build123d import Axis, Circle, FilletPolyline, Plane, Polygon, Pos, extrude, sweep
 
 CLEARANCE = 1            # Slot wider than the panel (20 instead of 19)
 NOTCH_AIR = 3       # Rope notch wider than the rope (13 instead of 10)
@@ -144,7 +144,10 @@ def build(p):
 def metrics(p, part):
     """Everything measured on the finished model."""
     plate, (w1, w2), s = part["K01"][0].bounding_box(), [w.bounding_box() for w in part["K02"]], part["K03"][0].bounding_box()
-    return {"table_height_mm": plate.max.Z, "legroom_mm": s.min.Z, "cheek_distance_mm": w2.min.X - w1.max.X,
+    # Underside faces of the side: the highest one is the upper edge of the notch for the top lashing
+    notch = max(f.center().Z for f in part["K02"][0].faces().filter_by(Axis.Z) if f.normal_at().Z < 0)
+    return {"side_clear_width": w2.min.X - w1.max.X, "side_height": min(w1.max.Z, w2.max.Z), "lashing_notch": notch,
+            "table_height_mm": plate.max.Z, "legroom_mm": s.min.Z, "cheek_distance_mm": w2.min.X - w1.max.X,
             "rope_length_m": sum(k.volume for n in ("K05", "K06") for k in part[n]) / (3.14159265 * p["rope_d"] ** 2 / 4) / 1000}
 
 

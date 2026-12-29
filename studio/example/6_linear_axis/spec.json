@@ -446,6 +446,12 @@
       "process": [
         "laser_cutting",
         "milling"
+      ],
+      "qty": 1,
+      "envelope_mm": [
+        "stroke + carriage_l + 2 * plate_d + 80.25",
+        "shaft_distance + 36",
+        10
       ]
     },
     {
@@ -458,6 +464,12 @@
       "process": [
         "laser_cutting",
         "drilling"
+      ],
+      "qty": 1,
+      "envelope_mm": [
+        "plate_d",
+        54.3,
+        51.15
       ]
     },
     {
@@ -470,6 +482,12 @@
       "process": [
         "laser_cutting",
         "drilling"
+      ],
+      "qty": 2,
+      "envelope_mm": [
+        "plate_d",
+        "shaft_distance + 36",
+        59.01
       ]
     },
     {
@@ -482,6 +500,12 @@
       "process": [
         "laser_cutting",
         "drilling"
+      ],
+      "qty": 1,
+      "envelope_mm": [
+        "carriage_l",
+        "shaft_distance + 34",
+        "plate_d"
       ]
     },
     {
@@ -491,7 +515,13 @@
       "density_kg_m3": 7850,
       "kind": "Made part",
       "colour": "#e08a2c",
-      "process": []
+      "process": [],
+      "qty": 1,
+      "envelope_mm": [
+        25,
+        40,
+        33
+      ]
     },
     {
       "id": "K06",
@@ -500,7 +530,13 @@
       "density_kg_m3": 7850,
       "kind": "Purchased part",
       "colour": "#d5dade",
-      "process": []
+      "process": [],
+      "qty": 2,
+      "envelope_mm": [
+        "stroke + carriage_l + 30",
+        8,
+        8
+      ]
     },
     {
       "id": "K07",
@@ -509,7 +545,13 @@
       "density_kg_m3": 7900,
       "kind": "Purchased part",
       "colour": "#b9c0c6",
-      "process": []
+      "process": [],
+      "qty": 1,
+      "envelope_mm": [
+        "stroke + carriage_l + 2 * plate_d + 68.75",
+        8,
+        8
+      ]
     },
     {
       "id": "K08",
@@ -519,7 +561,13 @@
       "kind": "Purchased part",
       "colour": "#33383d",
       "article": "17HS19-2004S1",
-      "process": []
+      "process": [],
+      "qty": 1,
+      "envelope_mm": [
+        72,
+        42.3,
+        48.3
+      ]
     },
     {
       "id": "K09",
@@ -529,7 +577,13 @@
       "kind": "Purchased part",
       "colour": "#c9ced3",
       "article": "COUPLING-5X8",
-      "process": []
+      "process": [],
+      "qty": 1,
+      "envelope_mm": [
+        24.5,
+        18,
+        18
+      ]
     },
     {
       "id": "K10",
@@ -539,7 +593,13 @@
       "kind": "Purchased part",
       "colour": "#b08d57",
       "article": "KFL08",
-      "process": []
+      "process": [],
+      "qty": 2,
+      "envelope_mm": [
+        11.5,
+        27,
+        48
+      ]
     },
     {
       "id": "K11",
@@ -549,7 +609,13 @@
       "kind": "Purchased part",
       "colour": "#5b6670",
       "article": "SHF8",
-      "process": []
+      "process": [],
+      "qty": 4,
+      "envelope_mm": [
+        10,
+        24,
+        43
+      ]
     },
     {
       "id": "K12",
@@ -559,7 +625,13 @@
       "kind": "Purchased part",
       "colour": "#aeb6bd",
       "article": "SC8UU",
-      "process": []
+      "process": [],
+      "qty": 4,
+      "envelope_mm": [
+        30,
+        34,
+        22
+      ]
     },
     {
       "id": "K13",
@@ -569,7 +641,74 @@
       "kind": "Purchased part",
       "colour": "#d4a72c",
       "article": "TR8X8-NUT",
-      "process": []
+      "process": [],
+      "qty": 1,
+      "envelope_mm": [
+        15,
+        22,
+        22
+      ]
+    }
+  ],
+  "main_dimensions": [
+    {
+      "name": "shaft_spacing",
+      "value": "shaft_distance",
+      "unit": "mm",
+      "description": "Centre to centre of the two guide shafts",
+      "used_by": [
+        "B1",
+        "B3",
+        "B4"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "bearing_plate_gap",
+      "value": "stroke + carriage_l + 30",
+      "unit": "mm",
+      "description": "Clear distance between the two bearing plates, 10 mm per shaft support and 5 mm of reserve on each side",
+      "used_by": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "travel_space",
+      "value": "bearing_plate_gap - 20",
+      "unit": "mm",
+      "description": "Clear distance between the shaft supports in which the carriage travels",
+      "used_by": [
+        "B1",
+        "B3",
+        "B4"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "plate_thickness",
+      "value": "plate_d",
+      "unit": "mm",
+      "description": "Thickness of motor plate and bearing plates that shaft, lead screw and screws pass through",
+      "used_by": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "screw_nut_offset",
+      "value": 0,
+      "unit": "mm",
+      "description": "Distance of the nut axis from the lead screw axis, measured across the axis",
+      "used_by": [
+        "B2",
+        "B4"
+      ],
+      "tolerance": 0.1
     }
   ],
   "assumptions": [

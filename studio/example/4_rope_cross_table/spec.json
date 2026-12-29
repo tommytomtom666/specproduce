@@ -440,6 +440,12 @@
       "colour": "#d9b98a",
       "process": [
         "sawing"
+      ],
+      "qty": 1,
+      "envelope_mm": [
+        "length",
+        "width",
+        "thickness"
       ]
     },
     {
@@ -451,6 +457,12 @@
       "colour": "#c49a63",
       "process": [
         "sawing"
+      ],
+      "qty": 2,
+      "envelope_mm": [
+        "thickness",
+        "width",
+        "side_height"
       ]
     },
     {
@@ -462,6 +474,12 @@
       "colour": "#a87b48",
       "process": [
         "sawing"
+      ],
+      "qty": 1,
+      "envelope_mm": [
+        "length - 2 * overhang + 2 * web_end",
+        "thickness",
+        "web_height"
       ]
     },
     {
@@ -473,6 +491,12 @@
       "colour": "#a87b48",
       "process": [
         "sawing"
+      ],
+      "qty": "crosses",
+      "envelope_mm": [
+        "length - 2 * overhang + 100",
+        100,
+        "thickness"
       ]
     },
     {
@@ -482,7 +506,13 @@
       "density_kg_m3": 900,
       "kind": "Purchased part",
       "colour": "#e2502e",
-      "process": []
+      "process": [],
+      "qty": "4 * turns",
+      "envelope_mm": [
+        "spread + rope_d",
+        "rope_d",
+        "height - lashing_notch + 2 * rope_d + 1"
+      ]
     },
     {
       "id": "K06",
@@ -491,7 +521,60 @@
       "density_kg_m3": 900,
       "kind": "Purchased part",
       "colour": "#e2502e",
-      "process": []
+      "process": [],
+      "qty": "2 * crosses",
+      "envelope_mm": [
+        "length - 2 * overhang + 2 * rope_d + 1",
+        "rope_d",
+        "lashing_notch - rope_d - 86"
+      ]
+    }
+  ],
+  "main_dimensions": [
+    {
+      "name": "top_underside",
+      "value": "height - thickness",
+      "unit": "mm",
+      "description": "Floor to the underside of the table top",
+      "used_by": [
+        "B1",
+        "B2"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "side_height",
+      "value": "top_underside",
+      "unit": "mm",
+      "description": "Floor to the upper edge of the sides, on which the top rests",
+      "used_by": [
+        "B1",
+        "B2"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "side_clear_width",
+      "value": "length - 2 * overhang - 2 * thickness",
+      "unit": "mm",
+      "description": "Clear width between the two sides, inner face to inner face",
+      "used_by": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "lashing_notch",
+      "value": "max(height - thickness - rope_deep, 245 + 2 * thickness + 2 * slot_clearance + 5 * rope_d)",
+      "unit": "mm",
+      "description": "Floor to the upper edge of the side notch that holds the top lashing",
+      "used_by": [
+        "B1",
+        "B3"
+      ],
+      "tolerance": 0.1
     }
   ],
   "assumptions": [

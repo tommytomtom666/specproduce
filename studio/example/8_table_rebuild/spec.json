@@ -250,7 +250,13 @@
    "material": "Chipboard P2",
    "density_kg_m3": 650,
    "kind": "Made part",
-   "colour": "#d9b98a"
+   "colour": "#d9b98a",
+   "qty": 1,
+   "envelope_mm": [
+    "length",
+    "width",
+    "panel_thickness"
+   ]
   },
   {
    "id": "K02",
@@ -258,7 +264,13 @@
    "material": "Chipboard P2",
    "density_kg_m3": 650,
    "kind": "Made part",
-   "colour": "#c9a36a"
+   "colour": "#c9a36a",
+   "qty": 2,
+   "envelope_mm": [
+    "panel_thickness",
+    "width",
+    "side_height"
+   ]
   },
   {
    "id": "K03",
@@ -266,7 +278,13 @@
    "material": "Chipboard P2",
    "density_kg_m3": 650,
    "kind": "Made part",
-   "colour": "#b88f55"
+   "colour": "#b88f55",
+   "qty": 1,
+   "envelope_mm": [
+    "length - 2 * overhang + 140",
+    "panel_thickness",
+    "web_height"
+   ]
   },
   {
    "id": "K04",
@@ -274,7 +292,13 @@
    "material": "Chipboard P2",
    "density_kg_m3": 650,
    "kind": "Made part",
-   "colour": "#a67c45"
+   "colour": "#a67c45",
+   "qty": 1,
+   "envelope_mm": [
+    "length - 2 * overhang + 100",
+    "strut_depth",
+    "panel_thickness"
+   ]
   },
   {
    "id": "K05",
@@ -282,7 +306,13 @@
    "material": "Climbing rope polyamide",
    "density_kg_m3": 900,
    "kind": "Purchased part",
-   "colour": "#d2541b"
+   "colour": "#d2541b",
+   "qty": 8,
+   "envelope_mm": [
+    "80 + rope_d",
+    "rope_d",
+    "panel_thickness + 96 + 1.5 * rope_d"
+   ]
   },
   {
    "id": "K06",
@@ -290,7 +320,13 @@
    "material": "Climbing rope polyamide",
    "density_kg_m3": 900,
    "kind": "Purchased part",
-   "colour": "#d2541b"
+   "colour": "#d2541b",
+   "qty": "2 * rope_crosses",
+   "envelope_mm": [
+    "length - 2 * overhang + 2 * rope_d + 1",
+    "rope_d",
+    "side_height - 196 + rope_d"
+   ]
   },
   {
    "id": "K07",
@@ -299,7 +335,13 @@
    "density_kg_m3": 650,
    "kind": "Made part",
    "colour": "#c9a36a",
-   "optional": true
+   "optional": true,
+   "qty": "centre_supports",
+   "envelope_mm": [
+    "panel_thickness",
+    "width - 4 * rope_d - 30",
+    "side_height"
+   ]
   }
  ],
  "subassemblies": [
@@ -325,6 +367,41 @@
     "K05",
     "K06"
    ]
+  }
+ ],
+ "main_dimensions": [
+  {
+   "name": "side_clear_width",
+   "value": "length - 2 * overhang - 2 * panel_thickness",
+   "unit": "mm",
+   "description": "Clear width between the two sides, inner face to inner face",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "side_height",
+   "value": "height - panel_thickness",
+   "unit": "mm",
+   "description": "Floor to the upper edge of the sides, reference for all rope notches",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "lashing_notch",
+   "value": "side_height - 96.5 + (rope_d + 3) / 2",
+   "unit": "mm",
+   "description": "Floor to the upper edge of the side notch that holds the top lashing",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
   }
  ],
  "assumptions": [

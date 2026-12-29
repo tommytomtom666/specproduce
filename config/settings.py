@@ -39,4 +39,5 @@ STATIC_URL = "/static/"
 
 SPECPRODUCE_MODEL = os.environ.get("SPECPRODUCE_MODEL", "claude-opus-5-6")
 SPECPRODUCE_EFFORT = os.environ.get("SPECPRODUCE_EFFORT", "medium")
+SPECPRODUCE_PRICES = os.environ.get("SPECPRODUCE_PRICES", "")   # dollars per million tokens: new input, cache write, cache read, output. Empty: list in studio/costs.py
 SPECPRODUCE_REVIEW_ROUNDS = int(os.environ.get("SPECPRODUCE_REVIEW_ROUNDS", "3"))   # maximum number of rounds in which independent agents review the model

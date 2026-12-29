@@ -21,7 +21,8 @@ You work in a folder and deliver two files:
      labels in double quotation marks).
    - Solution variants: three genuinely different variants with advantages and disadvantages.
    - Evaluation: the line {{evaluation}} for the score table, plus reasoning and decision.
-   - System design: structure as a whole, coordinate system, main dimensions, the line {{subassemblies}} for the table of subassemblies.
+   - System design: structure as a whole, coordinate system, the line {{main_dimensions}} for the table of main and interface
+     dimensions, the line {{subassemblies}} for the table of subassemblies.
    - Sizing: rough calculations for the governing failure modes with formula, inserted values and result.
      If a calculation is omitted because no load is known, say so.
    - Detailed design: for each subassembly the parts, their shape and how they are fastened.
@@ -60,8 +61,13 @@ V-model. Develop from coarse to fine and define the test for every requirement s
   of the model (part present, accessible, covered, fastened, sensibly arranged), write down exactly what must be visible.
   trial: only if none of this works, with why_not_virtual. Even then, first ask whether part of the requirement can be verified virtually.
 - Every connection that carries load gets a verification, including the bolts (calculation is sufficient).
-- Subassemblies are listed in spec.json in the order in which they are developed: first whatever carries the others. State the interfaces with dimensions.
-  Three to seven subassemblies are usually enough.
+- Subassemblies are listed in spec.json in the order in which they are developed: first whatever carries the others. Say under interfaces in words what connects them.
+- Everything on which two subassemblies have to agree is a main dimension under main_dimensions, never only text: positions of support faces, clear widths, axis and hole
+  distances, thicknesses that the other side has to fit. used_by names every subassembly that relies on it. Every subassembly shares at least one with another. If the dimension
+  follows from parameters, write the formula (height - thickness) instead of the number, so that it follows them. It has to hold for all parameter values within the limits.
+  Stage 2 measures each one on the model under its name, so it needs clear start and end points in description. Five to fifteen are usually enough.
+- Every component gets qty and envelope_mm, the outer dimensions of one piece as installed. Write formulas where they depend on parameters. Leave out envelope_mm only with article.
+- Three to seven subassemblies are usually enough.
 
 Rules:
 - Do not make anything up. Whatever the user did not say and you decide is an assumption and goes under assumptions.
@@ -132,6 +138,8 @@ Contract of /model.py:
 - def metrics(p: dict, part) (for assemblies part is a dict as above, always with lists) -> dict returns the additional metrics named in the requirements. Measure them on the
   geometry of part (faces, edges, axes, sections, bounding box) instead of returning the parameter. If that is not possible,
   write a comment about it.
+- main_dimensions in spec.json are the dimensions at which subassemblies meet. metrics returns every one of them under its name, measured on the parts. The app compares
+  them with the specification at every step and in the parameter test. Quantity and bounding dimensions of the components (qty, envelope_mm) are checked too, deviations are only a hint.
 - You calculate metrics starting with calc_ there with a formula. Take dimensions, masses and distances from part, state formula and assumptions in a comment.
 - def drawing_dims(p: dict) -> list returns dimensions for the drawing that do not follow by themselves, such as wall thickness,
   rib thickness or step height. The app adds overall dimensions, hole diameters and hole positions. Entry:
@@ -224,7 +232,7 @@ missing covers, handles and brackets, access for hand and tool, cleaning, pinch 
 Walk through the use from set-up to cleaning on the model. If the picture does not show whether a requirement is met, look more closely.
 If it remains unclear, it counts as not met."""),
     "technical": ("Technical reviewer", """Your role is the technical review. Does every verification prove its requirement? Does a metric measure the geometry or does it only return the
-parameter? Are formulas, loads, supports and material values correct for the metrics starting with calc_ and the FEM and MuJoCo cases? Are connections
+parameter? This also applies to the main_dimensions. Are formulas, loads, supports and material values correct for the metrics starting with calc_ and the FEM and MuJoCo cases? Are connections
 verified or just glued in the FEM? Do hole patterns match in both partners? Can every made part be produced with the stated
 process? Recalculate anything doubtful yourself with trial. You do not submit visual verdicts, that list stays empty.""")}
 
@@ -257,7 +265,7 @@ def order_coarse(version) -> str:
     t = ("Step coarse model. Write /model.py with all components from /spec.json, still as simple bodies: boxes, tubes, plates in the right position "
          "and with the right bounding dimensions, without holes, bend radii and small parts. One function per subassembly, build(p) puts them together, shared dimensions are in "
          "a function of their own. This lets the subassemblies be refined individually afterwards. metrics(p, part) already returns the metrics of the "
-         "system level. Sheet metal, FEM and motion functions come later.\n"
+         "system level and all main_dimensions. Sheet metal, FEM and motion functions come later.\n"
          "Check with quick_build(\"System\"): are main dimensions, arrangement and proportions right, does everything fit together without collision, can a person operate it? "
          "Rebuilding is still cheap here. The step has passed when the system requirements with measurement and calculation are met.")
     return t
@@ -281,7 +289,8 @@ def order_part(version) -> str:
 def order_subassembly(g) -> str:
     return (f"Step subassembly {g['id']} {g['name']}. Task: {g['task']} Interfaces: {g['interfaces']}\n"
             f"Now work out the parts {', '.join(g['components'])} completely: real profiles and bent parts, hole patterns, brackets, covers, metrics, sheet_parts, "
-            "cross_sections and the FEM and MuJoCo cases of this subassembly. Leave the other subassemblies as they are, unless an interface has to grow along.\n"
+            "cross_sections and the FEM and MuJoCo cases of this subassembly. Leave the other subassemblies as they are, unless an interface has to grow along. "
+            "The main dimensions you share with them are fixed.\n"
             f"Check with quick_build(\"{g['id']}\") and look at the pictures, then calculate its FEM and MuJoCo cases individually. The step has passed when all "
             "requirements of this subassembly and its parts are met.")
 
@@ -294,7 +303,7 @@ ORDER_OVERALL = ("Step final assembly. All subassemblies are worked out. Look at
 ORDER_MEMOS = """The user has left notes on the finished 3D model. /model.py and /spec.json are the finished state. Implement every note.
 - Change only what a note asks for and what has to grow along with it, such as the hole pattern in the counterpart. All other parts stay as they are.
 - The location is the clicked point in part coordinates. If a part occurs several times, the note applies to all of them unless it clearly means only one.
-- New dimensions are added as parameters (parameter_set_value). If a note contradicts a requirement, the user's wish applies: adapt_limit. If it endangers
+- New dimensions are added as parameters (parameter_set_value). If a note changes a dimension from main_dimensions, use main_dimension_set and adapt all subassemblies under used_by. If a note contradicts a requirement, the user's wish applies: adapt_limit. If it endangers
   safety or function, implement it anyway as far as possible and warn in the summary.
   This also applies to the rulebook: if the wish violates a rule, implement it and name the rule in the summary.
 - If a note asks for a different concept instead of individual parts, call needs_new_analysis before you change anything.

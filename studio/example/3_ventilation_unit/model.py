@@ -439,7 +439,12 @@ def metrics(p, parts):
     clear_width_h = parts["K04"][2].bounding_box().min.Z - parts["K04"][0].bounding_box().max.Z
     q = p["air_volume_m3h"] / 3600
     hole = lambda k: max(w.bounding_box().size.Y * w.bounding_box().size.Z for f in parts[k][0].faces() for w in f.inner_wires()) * 1e-6  # noqa: E731
-    return {"separation_mm": separation_line(parts),
+    middle = lambda b: (b.min.X + b.max.X) / 2  # noqa: E731
+    walls = [bb(k).size.Y for k in ("K38", "K43", "K48")]
+    return {"casing_length": max(f.bounding_box().max.X for f in parts["K12"]) - min(f.bounding_box().min.X for f in parts["K12"]),
+            "filter_post": middle(bb("K08", 0)), "fan_post": middle(bb("K08", 2)), "clear_width": bb("K17", 2).min.Y - bb("K21").max.Y,
+            "partition_width": max(walls, key=lambda x: abs(x - (p["cross_section"] - 114))),   # the one that is furthest off
+            "separation_mm": separation_line(parts),
             "filter_removal_clearance_b_mm": clear_width_b - filt.size.X, "filter_removal_clearance_h_mm": clear_width_h - filt.size.Z,
             "calc_filter_velocity_ms": q / (filt.size.Y * filt.size.Z * 1e-6), "calc_register_velocity_ms": q / hole("K43"),
             "register_distance_door_mm": reg.min.X - filt.max.X,

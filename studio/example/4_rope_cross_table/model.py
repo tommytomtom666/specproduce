@@ -7,7 +7,7 @@ Assumptions: rope shown as closed loops, knots and rope ends are missing in the 
 import math
 from itertools import permutations, product
 
-from build123d import Align, Box, Circle, Line, Plane, Polyline, Pos, ThreePointArc, Vector, Wire, extrude, make_face, sweep
+from build123d import Align, Axis, Box, Circle, Line, Plane, Polyline, Pos, ThreePointArc, Vector, Wire, extrude, make_face, sweep
 
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
 AIR = 0.5            # mm between rope and panel so that the bodies in the model do not touch
@@ -259,7 +259,11 @@ def metrics(p, parts):
     # Rope length from the volume of the loops plus an allowance for every knot
     rope, cross = (sum(s.volume for t in parts[k] for s in t.solids()) / (math.pi * p["rope_d"] ** 2 / 4) for k in ("K05", "K06"))
     z = blank(p)
-    return {"calc_tipping_load_kg": mass * outer / (b.max.X - outer),
+    # Underside faces of the side: the highest one is the upper edge of the notch for the top lashing
+    notch = max(f.center().Z for f in cheeks[0].faces().filter_by(Axis.Z) if f.normal_at().Z < 0)
+    return {"top_underside": b.min.Z, "side_height": min(x.max.Z for x in w), "lashing_notch": notch,
+            "side_clear_width": max(x.min.X for x in w) - min(x.max.X for x in w),
+            "calc_tipping_load_kg": mass * outer / (b.max.X - outer),
             "legroom_width_mm": max(x.min.X for x in w) - min(x.max.X for x in w),
             "legroom_depth_mm": b.max.Y - web_.bounding_box().max.Y,
             "rope_over_plate_mm": max(t.bounding_box().max.Z for t in parts["K05"]) - b.max.Z,

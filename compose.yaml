@@ -18,6 +18,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 512
+    mem_limit: ${SPECPRODUCE_MEMORY:-0}   # 0 = no limit
     restart: unless-stopped
 
 volumes:

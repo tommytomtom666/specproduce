@@ -1,11 +1,19 @@
-"""Starts the CAD process separately from the web server: without an API key in the environment, with a time limit."""
+"""Starts the CAD process separately from the web server: without an API key in the environment, with a time limit.
+On Linux and in the container cad/sandbox.py also takes network, other files and other processes away from it."""
+import atexit
 import json
 import os
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+from contextlib import nullcontext, suppress
+from functools import lru_cache
 from pathlib import Path
 
+from .cad import sandbox
 from .cad.code_check import check
 
 WORKER = Path(__file__).resolve().parent / "cad" / "worker.py"
@@ -14,9 +22,39 @@ ENVIRONMENT = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "TEMP", "TMP", "TM
 TIME_LIMIT = 900
 
 
-def environment() -> dict:
-    """The CAD process sees only these variables, the API key is not among them."""
-    return {k: os.environ[k] for k in ENVIRONMENT if k in os.environ} | {"PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg"}
+_lock = threading.Lock()
+FONTS = """import matplotlib.font_manager
+from ezdxf.fonts import fonts
+fonts.load()"""
+
+
+def environment(tmp: Path) -> dict:
+    """The CAD process sees only these variables, the API key is not among them. tmp becomes its home and temporary folder,
+    apart from the folder of the job the only place it may write to."""
+    fonts = str(_font_folder())
+    return ({k: os.environ[k] for k in ENVIRONMENT if k in os.environ}
+            | {"PYTHONIOENCODING": "utf-8", "MPLBACKEND": "Agg", "MPLCONFIGDIR": fonts, "XDG_CACHE_HOME": fonts, **dict.fromkeys(("HOME", "TMPDIR", "TEMP", "TMP"), str(tmp))})
+
+
+def _font_folder() -> Path:
+    with _lock:   # otherwise two threads would create it at the same time
+        return _fonts_once()
+
+
+@lru_cache
+def _fonts_once() -> Path:
+    """matplotlib and ezdxf keep a list of the installed fonts. Created once per server start by a process without generated code, read-only for the others."""
+    folder = Path(tempfile.mkdtemp(prefix="specproduce-fonts-"))
+    atexit.register(shutil.rmtree, folder, True)
+    env = {k: os.environ[k] for k in ENVIRONMENT if k in os.environ} | {"MPLBACKEND": "Agg", "MPLCONFIGDIR": str(folder), "XDG_CACHE_HOME": str(folder)}
+    subprocess.run([sys.executable, "-I", "-c", FONTS], env=env, capture_output=True, timeout=300)   # if it fails, each process makes its own list
+    return folder
+
+
+@lru_cache
+def isolation() -> dict:
+    """{"network": bool, "files": bool}, what this machine locks for the CAD process."""
+    return sandbox.report()
 
 
 def build_version(folder: Path, export: bool = False) -> dict:
@@ -37,7 +75,7 @@ def attempt(folder: Path, code: str) -> dict:
         return {"ok": False, "error": "model.py rejected:\n" + "\n".join(violations)}
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "probe.py").write_text(code, encoding="utf-8")
-        return _launch(folder, [f"--probe={Path(d) / 'probe.py'}"], Path(d) / "result.json", 180)
+        return _launch(folder, [f"--probe={Path(d) / 'probe.py'}"], Path(d) / "result.json", 180, d)
 
 
 def _job(folder, option_list, dest):
@@ -50,17 +88,51 @@ def _job(folder, option_list, dest):
     return _launch(folder, option_list, dest, TIME_LIMIT)
 
 
-def _launch(folder, option_list, dest, time_limit):
+def _launch(folder, option_list, dest, time_limit, job_tmp=None):
     dest.unlink(missing_ok=True)
-    try:
-        job = subprocess.run([sys.executable, "-I", str(WORKER), str(folder), *option_list, f"--dest={dest}"],
-                              cwd=folder, env=environment(), capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=time_limit)
-    except subprocess.TimeoutExpired:
+    with nullcontext(job_tmp) if job_tmp else tempfile.TemporaryDirectory(prefix="specproduce-") as tmp:
+        code, output = run([sys.executable, "-I", str(WORKER), str(folder), *option_list, f"--dest={dest}"], folder, environment(Path(tmp)), time_limit)
+    if code is None:
         return {"ok": False, "error": f"Time limit of {time_limit} s exceeded"}
     if not dest.exists():
-        return {"ok": False, "error": f"CAD process crashed (code {job.returncode}): {job.stderr[-1500:]}"}
+        reason = " The system stopped it, usually because memory ran out. In Docker SPECPRODUCE_MEMORY sets the limit." if code == -9 else ""
+        return {"ok": False, "error": f"CAD process crashed (code {code}).{reason} {output[-1500:]}".strip()}
     return json.loads(dest.read_text(encoding="utf-8"))
+
+
+_running: set[subprocess.Popen] = set()
+
+
+def _stop(job):
+    """The process and, on Linux and macOS, all its helper processes."""
+    if os.name == "posix":
+        with suppress(ProcessLookupError, PermissionError):
+            os.killpg(job.pid, signal.SIGKILL)
+    job.kill()
+    job.wait()
+
+
+@atexit.register
+def _stop_all():   # they have a session of their own, so Ctrl+C on the server does not reach them
+    for job in list(_running):
+        _stop(job)
+
+
+def run(command, cwd, env, time_limit) -> tuple[int | None, str]:
+    """Return code (None = time limit exceeded) and error output. The output goes to a file, not a pipe: if the process dies, its helper
+    processes keep a pipe open and the server would wait forever. They are stopped here together with it."""
+    with tempfile.TemporaryFile() as f:
+        job = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=f, start_new_session=True)
+        _running.add(job)
+        try:
+            code = job.wait(timeout=time_limit)
+        except subprocess.TimeoutExpired:
+            code = None
+        finally:
+            _stop(job)
+            _running.discard(job)
+        f.seek(0)
+        return code, f.read().decode("utf-8", "replace")
 
 
 def violated(measurement: dict) -> list[dict]:
@@ -77,6 +149,8 @@ def belongs_to(p: dict, group: dict | None) -> bool:
         return True
     if p.get("rule") and p["status"] == "missing":   # Metrics from the rulebook may be missing until final assembly
         return False
+    if used_by := p.get("used_by"):   # a main dimension belongs to every subassembly that meets there, and the coarse model already has to keep it
+        return group == SYSTEM or group["id"] in used_by
     return p.get("level", "System") == "System" if group == SYSTEM else p.get("reference") in (group["id"], *group["components"])
 
 

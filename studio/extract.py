@@ -4,6 +4,7 @@ import json
 import re
 
 from . import execution
+from .cad import rules
 
 CODE_MAX = 26_000   # Characters of code per extract, the rest is in the outline and can be looked up
 COMPACT = {"ensure_ascii": False, "separators": (",", ":")}
@@ -61,7 +62,7 @@ def look_up(version, names) -> str:
     except SyntaxError as e:
         code = {}
         out.append(f"model.py has a syntax error in line {e.lineno}: {e.msg}")
-    records = {r["id"]: r for r in _rules(version)} | {x.get("id") or x.get("name"): x for input_field in ("requirements", "components", "subassemblies", "parameter") for x in spec.get(input_field) or []}
+    records = {r["id"]: r for r in _rules(version)} | {x.get("id") or x.get("name"): x for input_field in ("requirements", "components", "subassemblies", "parameter", "main_dimensions") for x in spec.get(input_field) or []}
     for n in names:
         hits = [code[n]] if n in code else []
         hits += [json.dumps(records[n], **COMPACT)] if n in records else []
@@ -91,19 +92,63 @@ def analysis_for(md, identifiers) -> str:
     return "\n\n".join(out)[:14_000] + (f"\n\nFurther sections in /analysis.md: {', '.join(rest)}." if rest else "")
 
 
+def dimension_values(spec) -> dict:
+    return rules.main_dimensions(spec, {p["name"]: p["value"] for p in spec["parameter"]})
+
+
+def dimensions(spec, group=None) -> str:
+    """The main dimensions of a subassembly with their current value and the neighbours that rely on them. Empty if there are none."""
+    values = dimension_values(spec)
+    return "\n".join(f"- {d['name']} = {values[d['name']]:g} {d.get('unit', 'mm')}" + (f" = {d['value']}" if isinstance(d["value"], str) else "") + f": {d['description']}. "
+                     + ("Shared with " + ", ".join(b for b in d["used_by"] if b != group["id"]) if group and len(d["used_by"]) > 1 else "Used by " + ", ".join(d["used_by"]))
+                     for d in spec.get("main_dimensions") or [] if not group or group["id"] in d["used_by"])
+
+
+def affected(old, new) -> dict:
+    """{subassembly: [main dimension, ...]}: whose shared dimensions have a different value or definition than in the previous version?"""
+    a, b = ({d["name"]: d for d in s.get("main_dimensions") or []} for s in (old, new))
+    va, vb, out = dimension_values(old), dimension_values(new), {}
+    if not a:   # the previous version did not know main dimensions yet, so nothing can be said about changes
+        return {}
+    for name in [*b, *(n for n in a if n not in b)]:
+        if name in a and name in b and abs(va[name] - vb[name]) < 1e-6 and a[name]["used_by"] == b[name]["used_by"]:
+            continue
+        for g in dict.fromkeys([*b.get(name, {}).get("used_by", []), *a.get(name, {}).get("used_by", [])]):
+            out.setdefault(g, []).append(name)
+    return out
+
+
+def _comparable(old, new):
+    """Older specifications know neither quantity nor bounding dimensions of the parts. Stating them later is not a change of the part."""
+    known = {k["id"]: k for k in old.get("components") or []}
+    travel = lambda k: {x: w for x, w in k.items() if x not in ("qty", "envelope_mm") or known.get(k["id"], {}).get(x) is not None or k["id"] not in known}  # noqa: E731
+    return new | {"components": [travel(k) for k in new.get("components") or []]}
+
+
+def unchanged(old, new, group) -> bool:
+    """Does the code of the previous version still fit this subassembly? A main dimension that only got a different value through a parameter does not count:
+    the code calculates with the parameter, and the app measures the result."""
+    if not old.get("main_dimensions"):
+        new = {k: w for k, w in new.items() if k != "main_dimensions"}
+    return identifier(_comparable(old, new), group) == identifier(old, group)
+
+
 def identifier(spec, group) -> str:
-    """Everything that defines a subassembly. Same fingerprint means the code of the previous version still fits."""
+    """Everything that defines a subassembly, including the dimensions at which it meets its neighbours. Same fingerprint means the code of the previous version still fits."""
     g = next((b for b in spec.get("subassemblies") or [] if b["id"] == group["id"]), None)
     if not g:
         return ""
     ks = set(g["components"])
-    return json.dumps([g, [k for k in spec["components"] if k["id"] in ks], [a for a in spec["requirements"] if a.get("reference") in {g["id"], *ks}]], sort_keys=True)
+    without_empty = lambda k: {x: w for x, w in k.items() if w is not None}  # noqa: E731
+    return json.dumps([g, [without_empty(k) for k in spec["components"] if k["id"] in ks], [a for a in spec["requirements"] if a.get("reference") in {g["id"], *ks}],
+                       *([d["name"], d["value"], d["used_by"], d.get("tolerance")] for d in spec.get("main_dimensions") or [] if g["id"] in d["used_by"])],
+                      sort_keys=True)
 
 
 def difference(old, new) -> str:
     """What has changed in the specification, one entry per line. Empty if nothing."""
     z = []
-    for input_field, name in (("parameter", "Parameter"), ("subassemblies", "Subassembly"), ("components", "Component"), ("requirements", "Requirement")):
+    for input_field, name in (("parameter", "Parameter"), ("subassemblies", "Subassembly"), ("components", "Component"), ("main_dimensions", "Main dimension"), ("requirements", "Requirement")):
         a, b = ({x.get("id") or x["name"]: x for x in s.get(input_field) or []} for s in (old, new))
         z += [f"- {name} {k} dropped" for k in a if k not in b]
         z += [f"- {name} {k} new: {json.dumps(b[k], **COMPACT)}" for k in b if k not in a]
@@ -111,6 +156,11 @@ def difference(old, new) -> str:
             if k in a and a[k] != b[k]:
                 fields = [f for f in b[k] if a[k].get(f) != b[k][f]]
                 z.append(f"- {name} {k} changed: " + "; ".join(f"{f} {json.dumps(a[k].get(f), ensure_ascii=False)} → {json.dumps(b[k][f], ensure_ascii=False)}" for f in fields))
+    if z and (hits := affected(old, new)):
+        va, vb = dimension_values(old), dimension_values(new)
+        z.append("Effect on shared main dimensions, the parts of every subassembly named here have to match again:")
+        for name in dict.fromkeys(n for names in hits.values() for n in names):
+            z.append(f"- {name}: {f'{va[name]:g}' if name in va else 'new'} → {f'{vb[name]:g}' if name in vb else 'dropped'}, affects {', '.join(g for g, names in hits.items() if name in names)}")
     return "\n".join(z)
 
 
@@ -142,7 +192,7 @@ def whole(version) -> str:
             + json.dumps(_spec_short(version.data("spec.json")), **COMPACT) + "\n\n## analysis.md\n" + version.text("analysis.md") + rule_part(version))
 
 
-def for_group(version, group, state, measurement=None) -> str:
+def for_group(version, group, state, measurement=None, moved=()) -> str:
     """Extract for one subassembly: its requirements, parts and functions, for the others only task and interface."""
     spec, code = version.data("spec.json"), version.text("model.py")
     ks = set(group["components"])
@@ -152,6 +202,8 @@ def for_group(version, group, state, measurement=None) -> str:
     z = ["\n\n# Extract for this step. It contains what concerns the subassembly. If something is missing, use look_up instead of reading whole files.",
          "## Requirements of this subassembly\n" + json.dumps(own, **COMPACT),
          "## Its components\n" + json.dumps([k for k in spec["components"] if k["id"] in ks], **COMPACT),
+         *(["## Main dimensions, binding. Build them exactly, metrics() measures each one under its name\n" + own_dimensions] if (own_dimensions := dimensions(spec, group)) else []),
+         *([f"## Changed since the previous version\nThe main dimensions {', '.join(moved)} are different. Check every part that touches them."] if moved else []),
          "## All subassemblies and interfaces\n" + "\n".join(
              f"- {b['id']} {b['name']}: {b['task']} Interfaces: {b['interfaces']} Parts: "
              + ", ".join(f"{k['id']} {k['name']}" for k in spec["components"] if k["id"] in b["components"]) for b in spec["subassemblies"]),
@@ -170,6 +222,8 @@ def for_whole(version, state, measurement=None, components=()) -> str:
                                        + ", ".join(f"{k['id']} {k['name']}" for k in spec["components"] if k["id"] in b["components"]) for b in spec.get("subassemblies") or []),
          "## Requirements\n" + "\n".join(f"- {a['id']} {a.get('reference') or 'System'}: {a['text']}" for a in spec["requirements"]),
          "## Parameters\n" + ", ".join(f"{p['name']} = {p['value']:g}" for p in spec["parameter"])]
+    if all_dimensions := dimensions(spec):
+        z.append("## Main dimensions, binding. metrics() measures each one under its name\n" + all_dimensions)
     if ks:
         z.append("## Affected components\n" + json.dumps([k for k in spec.get("components") or [] if k["id"] in ks], **COMPACT))
     return "\n\n".join(z) + rule_part(version) + _code_and_state(code, ks, state, measurement, None)

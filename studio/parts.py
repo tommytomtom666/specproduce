@@ -134,7 +134,7 @@ def surveying(step: bytes, name):
         probe.mkdir()
         (probe / "model.step").write_bytes(step)
         try:
-            job = subprocess.run([sys.executable, "-I", str(SCRIPT_CODE), str(probe)], cwd=tmp, env=execution.environment(), capture_output=True, text=True, timeout=180)
+            job = subprocess.run([sys.executable, "-I", str(SCRIPT_CODE), str(probe)], cwd=tmp, env=execution.environment(Path(tmp)), capture_output=True, text=True, timeout=180)
         except subprocess.TimeoutExpired:
             raise ValueError("The STEP file could not be read within three minutes.") from None
         if job.returncode or not (probe / "geometry.json").exists():

@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from .cad import rules
+
 AUTO_METRICS = {"mass_kg", "volume_mm3", "collision_mm3", "length_x_mm", "width_y_mm", "height_z_mm", "solid_count", "sheet_metal_rule_violations"}
 AUTO_PREFIXES = ("fem_", "mbs_")   # the app calculates these from fem(p, part) and motion(p, part)
 
@@ -87,6 +89,19 @@ PROCESS = {"laser_cutting": "Laser cutting", "water_jet_cutting": "Water jet cut
              "provide": "Picking", "assembly": "Assembly", "checking": "Inspection"}
 
 
+FORMULA = "A number or a formula of parameters and main dimensions with + - * / min max round_up round_down, such as \"height - thickness\""
+
+
+class MainDimension(Strict):
+    """A dimension that several subassemblies have to agree on. The app measures it on the model at every step."""
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$", description="Also the name of the metric with which it is measured on the model. Not the name of a parameter")
+    value: float | str = Field(description=FORMULA)
+    unit: str = "mm"
+    description: str = Field(description="From where to where, such as: centre to centre of the two guide shafts")
+    used_by: list[str] = Field(min_length=1, description="All subassemblies that depend on it, such as [\"B1\", \"B3\"]. If it changes, exactly these are checked again")
+    tolerance: float = Field(default=0.1, ge=0)
+
+
 class Component(Strict):
     id: str = Field(pattern=r"^K\d{2}$")
     name: str = Field(max_length=40)
@@ -97,6 +112,9 @@ class Component(Strict):
     transparent: bool = Field(default=False, description="true for glass, multiwall sheets or clear plastic, so that one can look inside in the 3D view")
     optional: bool = Field(default=False, description="true if the component is dropped at some dimensions, such as a centre support only needed above a certain length")
     article: str | None = Field(default=None, description="Article number from the parts library /parts/ if the component comes from there")
+    qty: float | str | None = Field(default=None, description="Mandatory for new analyses. Number of pieces. " + FORMULA)
+    envelope_mm: list[float | str] | None = Field(default=None, min_length=3, max_length=3, description="Mandatory for new analyses, except with article. Outer dimensions of one "
+                                                  "piece in installed position [x, y, z], of the longest if they differ, each a number or formula as with qty")
     process: list[Literal[tuple(PROCESS)]] = Field(default=[], description="Process sequence, only if it does not follow from bent part, flat blank, "
                                                        "profile or turned part, otherwise empty")
 
@@ -127,6 +145,7 @@ class Specification(Strict):
     parameter: list[Parameter] = Field(min_length=1)
     components: list[Component] = Field(default=[], description="only for assemblies, otherwise empty")
     subassemblies: list[Subassembly] = Field(default=[], description="Mandatory as soon as there are components. The order is the development order")
+    main_dimensions: list[MainDimension] = Field(default=[], description="Mandatory with several subassemblies: the dimensions at which they meet")
     assumptions: list[str]
     notes: list[str] = []
 
@@ -143,15 +162,54 @@ class Specification(Strict):
         if self.variants and self.chosen_variant not in [v.name for v in self.variants]:
             f.append("chosen_variant must match the name of a variant exactly")
         for was, names in (("Parameter", [p.name for p in self.parameter]), ("Requirement", [a.id for a in self.requirements]),
-                           ("Component", [k.id for k in self.components]), ("Subassembly", [b.id for b in self.subassemblies])):
+                           ("Component", [k.id for k in self.components]), ("Main dimension", [d.name for d in self.main_dimensions]), ("Subassembly", [b.id for b in self.subassemblies])):
             double = {n for n in names if names.count(n) > 1}
             if double:
                 f.append(f"{was} duplicated: {', '.join(sorted(double))}")
         if not any(a.check_spec and a.kind in "FM" for a in self.requirements):
             f.append("At least one fixed requirement needs a measurable check")
+        f += self._dimensions()
         if f:
             raise ValueError("; ".join(f))
         return self
+
+    def values(self) -> dict[str, float]:
+        """Parameters and main dimensions at the nominal size."""
+        p = {x.name: x.value for x in self.parameter}
+        return p | rules.main_dimensions({"main_dimensions": [d.model_dump() for d in self.main_dimensions]}, p)
+
+    def _dimensions(self) -> list[str]:
+        f, groups = [], {b.id for b in self.subassemblies}
+        for d in self.main_dimensions:
+            if d.name in {p.name for p in self.parameter} | AUTO_METRICS or d.name.startswith((*AUTO_PREFIXES, "calc_")):
+                f.append(f"Main dimension {d.name}: the name is already taken by a parameter or a metric of the app")
+            if foreign := sorted(set(d.used_by) - groups):
+                f.append(f"Main dimension {d.name}: unknown subassembly {', '.join(foreign)}")
+        try:
+            known = self.values()
+        except (ValueError, LookupError) as e:
+            return [*f, str(e)]
+        for k in self.components:
+            for x in [k.qty, *(k.envelope_mm or [])]:
+                try:
+                    if x is not None and rules.calculate(x, known) < 0:
+                        f.append(f"{k.id}: {x!r} is negative")
+                except rules.Unknown as e:
+                    f.append(f"{k.id}: {x!r} refers to {e}, which is neither a parameter nor a main dimension")
+                except ValueError as e:
+                    f.append(f"{k.id}: {e}")
+        return f
+
+    def interfaces(self) -> list[str]:
+        """What a new analysis has to state so that subassemblies fit together and changes can be traced. Older specifications work without."""
+        f = []
+        if len(self.subassemblies) > 1:
+            shared = {b for d in self.main_dimensions if len(set(d.used_by)) > 1 for b in d.used_by}
+            if without := [b.id for b in self.subassemblies if b.id not in shared]:
+                f.append(f"Subassemblies without a main dimension that they share with another one: {', '.join(without)}. Enter it under main_dimensions")
+        if without := [k.id for k in self.components if k.qty is None or not k.envelope_mm and not k.article]:
+            f.append(f"Components without qty or envelope_mm: {', '.join(without)}")
+        return f
 
     def utility_values(self) -> list[tuple[str, float]]:
         """Utility value in percent of the ideal variant. Always calculated, never taken from the model."""
@@ -209,6 +267,14 @@ def _tab(head, item_rows):
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(cell, z)) + " |" for z in item_rows])
 
 
+def dimension_rows(s: Specification) -> list[list]:
+    values = s.values()
+    return [[f"`{d.name}`", d.description, f"{values[d.name]:g} {d.unit}", d.value if isinstance(d.value, str) else "fixed", ", ".join(d.used_by)] for d in s.main_dimensions]
+
+
+DIMENSION_HEAD = ["Main dimension", "Meaning", "Value", "Formula", "Used by"]
+
+
 def tables(s: Specification) -> dict[str, str]:
     """Tables for analysis.md. The agent only writes the placeholder, so every detail exists exactly once in spec.json."""
     num = lambda x: f"{x:g}"  # noqa: E731
@@ -222,6 +288,7 @@ def tables(s: Specification) -> dict[str, str]:
             + [["Utility value in %", "", *[num(nw[v.name]) for v in s.variants]]]) if s.variants else "Short analysis without comparison of variants.",
         "parameter": _tab(["Name", "Meaning", "Value", "start", "end", "Unit"], [
             [f"`{p.name}`", p.description, num(p.value), num(p.min), num(p.max), p.unit] for p in s.parameter]),
+        "main_dimensions": _tab(DIMENSION_HEAD, dimension_rows(s)) if s.main_dimensions else "No main dimensions stated.",
         "subassemblies": _tab(["No.", "Subassembly", "Task", "Interfaces", "Parts"], [
             [b.id, b.name, b.task, b.interfaces, ", ".join(b.components)] for b in s.subassemblies]) if s.subassemblies else "Single part without subassemblies.",
     }
@@ -233,7 +300,7 @@ def tables_insert_into(text: str, s: Specification) -> str:
     return text
 
 
-HEADS = {"requirements": "| No. | Requirement |", "evaluation": "| Criterion | Weight |", "parameter": "| Name | Meaning |", "subassemblies": "| No. | Subassembly |"}
+HEADS = {"requirements": "| No. | Requirement |", "evaluation": "| Criterion | Weight |", "parameter": "| Name | Meaning |", "main_dimensions": "| Main dimension |", "subassemblies": "| No. | Subassembly |"}
 
 
 def tables_remove(text: str) -> str:

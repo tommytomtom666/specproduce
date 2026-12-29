@@ -39,7 +39,25 @@ The page opens at http://127.0.0.1:8000/. Another port: `start.bat --port 8080`.
   three review rounds (`SPECPRODUCE_REVIEW_ROUNDS`). What is still open afterwards is listed with the design under *Check*.
 - **Speed:** The agent builds with `quick_build` in seconds, calculates FEM and MuJoCo cases one at a time and changes many places in one call. The full run comes at the end.
 - If stage 2 breaks off, for example because the OpenRouter credit is used up, a restart continues at the same point, even in the middle of a subassembly.
-- **Cost:** Each subassembly starts with a fresh conversation and an extract: its own requirements, parts and functions, and only task and interface of the others.
+- **Saving tokens:** Each subassembly starts with a fresh conversation and an extract: its own requirements, parts and functions, and only task and interface of the others.
+- **Cost:** The *Cost* tab of a design shows calls, tokens and estimated dollars per agent and per step, so you can see what is expensive. The dollars come from list
+  prices without web searches, the bill of the provider counts. Other prices go into `SPECPRODUCE_PRICES`, see `.env.example`.
+
+### Main and interface dimensions
+
+`spec.json` holds the dimensions that several subassemblies have to agree on as fixed fields, not as text:
+
+```json
+"main_dimensions": [{"name": "shaft_centre_z", "value": "tank_height + 80", "description": "Tank floor to the centre of the shaft", "used_by": ["B1", "B3"]}]
+```
+
+- `value` is a number or a formula from parameters, technical data and other main dimensions. Every part also has a quantity (`qty`) and outer dimensions (`envelope_mm`).
+- The model code measures each main dimension on the finished geometry, and the app compares it with `value`, also at the limits of the parameters. A deviation
+  counts as a violated mandatory requirement for every subassembly in `used_by`. Quantity and outer dimensions of the parts are only a hint.
+- **When something changes**, the app derives the affected neighbours from it. If the agreement itself changes, every subassembly that uses it goes back to the agent. If only
+  the size changes, because a parameter has a new value, the app checks these subassemblies again without a language model and calls the agent only if something no longer fits.
+  The log names them.
+- New analyses have to state these fields. Older versions without them keep working, but they have nothing to compare.
 
 ## Assemblies
 
@@ -105,7 +123,9 @@ The agent reads knowledge, parts, machine park and the specifications of the oth
   - Example: linear axis, eight articles with values from data sheets. The STEP models there are simplified rebuilds.
 - **Machine park:** `data/machine_park.yaml`, editable in the app. The bundled version contains **sample values**. After entering
   your own machines set `example: false`.
-- **Production:** process plan with a workstation per step. The release freezes it as an order.
+- **Production:** process plan with a workstation per step. The release freezes it as an order. It is **blocked as long as a mandatory requirement is violated or was not
+  measured**, and the page lists which ones. Requirements that only a person can judge (physical tests, visual checks without a result) have to be confirmed by hand, and the
+  order records that.
 - **Show the analysis first:** stops after stage 1 until you release it.
 
 ## Importing a finished model
@@ -144,14 +164,17 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 
 - The drawing is a draft without geometric tolerances and surface details. The FEM knows no contact, no buckling,
   no welds and no fatigue. It does not replace a certified verification.
-- The agent code runs in its own process with an import list and a time limit and without the API key. This is not a full sandbox. The
-  server is therefore only reachable on your own machine and has no login. Do not expose it to a network.
+- The agent code runs in its own process with an import list and a time limit. On Linux and in the container the process is also locked in (`studio/cad/sandbox.py`): no network,
+  no files apart from Python and its job folder, no access to other processes. Windows and macOS do not offer this lock, use Docker there.
+- The code supplies both the model and most of its measured values. The lock keeps it away from your data, but not from measuring wrongly. The formulas and load cases in `model.py`
+  are also written by the agent, so read them before you build something that has to carry a load.
+- The server has no login and is only reachable on your own machine. Do not expose it to a network.
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 
 ## Structure
 
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
-`studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park and process plan, `studio/postprocessing.py` manual work,
+`studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
 `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

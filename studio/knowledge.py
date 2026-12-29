@@ -2,7 +2,7 @@
 import re
 import shutil
 
-from . import production, parts
+from . import production, parts, specification
 from .models import short_name
 
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,60}\.(?:md|txt|csv|yaml)")
@@ -100,6 +100,8 @@ def write_specification(v):
              [p["id"], p["text"], p["kind"], " ".join(filter(None, (p.get("level"), p.get("reference")))) or "–", f"{p['op']} {_n(p['target'])}" if "metric" in p else "–", _n(p.get("actual")), result.get(p["status"], p["status"])] for p in m["checks"]]),
          "## Parameter", _tab(["Name", "Meaning", "Value", "from", "to", "Unit"], [
              [f"`{p['name']}`", p["description"], _n(p["value"]), _n(p["min"]), _n(p["max"]), p.get("unit", "mm")] for p in s["parameter"]])]
+    if s.get("main_dimensions"):
+        t += ["## Main and interface dimensions", _tab(specification.DIMENSION_HEAD, specification.dimension_rows(specification.load(v.text("spec.json"))))]
     if s.get("assumptions"):
         t += ["## Assumptions", "\n".join(f"- {a}" for a in s["assumptions"])]
     if s.get("notes"):

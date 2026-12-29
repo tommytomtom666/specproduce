@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -48,13 +47,12 @@ def first(v) -> bool:
 # ---------------------------------------------------------------- Upload and measure
 def survey(o: Path):
     """Writes findings and 3D mesh into the folder. ValueError if a file is not readable."""
-    try:
-        job = subprocess.run([sys.executable, "-I", str(SCRIPT_CODE), str(o)], cwd=o, env=execution.environment(), capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=300)
-    except subprocess.TimeoutExpired:
-        raise ValueError("The files could not be read within five minutes.") from None
-    if job.returncode or not (o / "findings.json").exists():
-        raise ValueError("The files are not readable: " + (job.stderr.strip().splitlines() or ["unknown error"])[-1][:300])
+    with tempfile.TemporaryDirectory(prefix="specproduce-") as tmp:
+        code, output = execution.run([sys.executable, "-I", str(SCRIPT_CODE), str(o)], o, execution.environment(Path(tmp)), 300)
+    if code is None:
+        raise ValueError("The files could not be read within five minutes.")
+    if code or not (o / "findings.json").exists():
+        raise ValueError("The files are not readable: " + (output.strip().splitlines() or ["unknown error"])[-1][:300])
 
 
 def create_new(project, title: str, wish: str, step, dxf=()) -> Version:

@@ -52,8 +52,10 @@ def launch(version, spec, hand=None, rules=None) -> str:
         if violations:
             (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": "Code rejected:\n" + "\n".join(violations)}), encoding="utf-8")
             return s
+        tmp = dest / "tmp"   # goes away together with the preview
+        tmp.mkdir()
         _active_run[version.design_id] = (s, subprocess.Popen(
-            [sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], cwd=dest, env=execution.environment(),
+            [sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], cwd=dest, env=execution.environment(tmp),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         return s
 

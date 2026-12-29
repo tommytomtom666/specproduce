@@ -31,7 +31,8 @@
 
 Asking a language model for a 3D model is quick. Whether the result fits, holds and can be built, nobody knows afterwards.
 So SpecProduce makes its agents work like an engineering office: requirements first, then concepts, then calculations, then geometry.
-**Every requirement gets a test from the start**, and the finished model is measured without a language model.
+**Every requirement gets a test from the start**, and the finished model is measured without a language model. As long as a mandatory requirement
+is not met, the version cannot be released for production.
 
 What comes out is not a frozen mesh but readable, parametric Python code. After that, new dimensions don't cost a single token.
 
@@ -46,7 +47,8 @@ cp .env.example .env        # add your API key now or later
 docker compose up --build
 ```
 
-Then open **http://127.0.0.1:8000**. On first start SpecProduce builds seven examples, which takes several minutes.
+Then open **http://127.0.0.1:8000**. On first start SpecProduce builds seven examples, which takes several minutes
+and needs about 11 GB of memory for the largest one.
 The page does not respond until that is done, `docker compose logs -f` shows the progress.
 
 | | |
@@ -130,8 +132,12 @@ docker compose run --rm -e SPECPRODUCE_DATA=/tmp/test specproduce python manage.
 > **Do not expose this to a network.** SpecProduce has no login and runs code written by a language model. That is why the port is
 > bound to `127.0.0.1`.
 
-The container runs without root, with a read-only file system and without Linux capabilities. The CAD process does not get the API key in its
-environment, and has an import list and a time limit. This is not a full sandbox.
+The container runs without root, with a read-only file system and without Linux capabilities. Inside it, every CAD process with generated code is
+locked in before the first line runs (Landlock and seccomp): no network, no other files than Python and its own job folder, no access to the
+server and the API key. An import list and a time limit come on top.
+
+What remains: the code can fill its own job folder, use up computing time, and it supplies the model that is measured. The lock needs Linux 5.13 or
+later. **Started directly on Windows or macOS it is missing**, the app says so under *Designs and code*. Use Docker there.
 
 ## Limits
 

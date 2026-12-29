@@ -8,7 +8,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from studio import workflow, agents, api, production
+from studio import workflow, agents, api, execution, production
 
 
 def only_interface(app):
@@ -50,6 +50,8 @@ class Command(BaseCommand):
                 os.environ[name] = key
         address = f"http://127.0.0.1:{port}/"
         self.stdout.write(f"SpecProduce is running at {address}  (stop with Ctrl+C)")
+        if not all(execution.isolation().values()):
+            self.stdout.write("Note: this system cannot lock in the generated CAD code, it runs with your user rights. Docker does that, see README.md.")
         if not (without_browser or in_container):
             threading.Timer(1.5, webbrowser.open, [address]).start()
         from waitress import serve

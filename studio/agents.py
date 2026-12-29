@@ -15,7 +15,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import prompts, rulebook, specification, parts, tools, knowledge
+from . import prompts, rebuild, rulebook, specification, parts, tools, knowledge
 
 ONLY_READING = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
 OPENROUTER = "https://openrouter.ai/api"   # speaks the same Messages API there as Anthropic
@@ -87,7 +87,7 @@ def analysis_agent(version, llm=None, cache=None):
             t += ". Note: the chosen variant is not the one with the highest utility value. Justify this or change the choice."
         error, notes = parts.check(version.data("spec.json"), parts.all_items(version.design.project))
         f, h = s.v_model()
-        f += scope_error(version, s)
+        f += scope_error(version, s) + ([] if rebuild.first(version) else s.interfaces())
         rf, rh = rulebook.check_specification(rulebook.state(version)["rules"], version.data("spec.json"))
         error, notes = [*f, *error, *rf], [*h, *notes, *rh]
         t += "".join(f"\nERROR: {x}" for x in error) + "".join(f"\nNote: {x}" for x in notes)

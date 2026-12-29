@@ -1,5 +1,4 @@
 """The three stages. Runs in a background thread, the state is kept in the database and the version folder."""
-import hashlib
 import json
 import logging
 import queue
@@ -14,7 +13,7 @@ from django.conf import settings
 from django.db import close_old_connections, transaction
 from django.db.models import F, Max
 
-from . import agents, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, parts, tools, knowledge
+from . import agents, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, parts, tools, knowledge
 from .models import Design, Version
 
 log = logging.getLogger(__name__)
@@ -25,9 +24,10 @@ TOOLS = {"write_file": "writes", "edit_file": "revises", "read_file": "reads", "
              "specification_checking": "checks the specification", "web_search": "searches the web", "task": "commissioned",
              "spots_change": "revises", "blocks_replace": "revises model.py:", "quick_build": "does a quick build and looks at the pictures", "verification_calculating": "calculates",
              "model_inspect": "looks at the model", "trial": "tries something out", "component_add_missing": "adds a component",
-             "look_up": "looks something up", "parameter_set_value": "sets the parameter", "component_remove": "removes a component", "adapt_limit": "adjusts a requirement",
+             "look_up": "looks something up", "parameter_set_value": "sets the parameter", "main_dimension_set": "sets the main dimension", "component_remove": "removes a component", "adapt_limit": "adjusts a requirement",
              "needs_new_analysis": "considers a new analysis necessary", "review_report_submit": "submits the review report", "write_todos": "plans the steps", "glob": "searches for files", "ls": "looks at the folder", "grep": "searches files"}
 REVIEWER = {"concept-reviewer": "Concept reviewer", "general-purpose": "Helper agent"}
+AGENTS = {1: "Analysis agent", 2: "Code agent"}
 CREDIT_MIN = 2.5   # Dollars, below this no new step starts. For each request OpenRouter requires cover for the longest possible answer
 
 
@@ -197,6 +197,8 @@ def _analysis_error(v) -> str:
         return "The specification is invalid:\n" + specification.error_text(e)
     if missing := [*spec.v_model()[0], *agents.scope_error(v, spec)]:
         return "The requirements are not fully covered by levels and tests:\n" + "\n".join(missing)
+    if missing := [] if rebuild.first(v) else spec.interfaces():
+        return "The dimensions that hold the design together are missing:\n" + "\n".join(missing)
     if missing := parts.check(v.data("spec.json"), parts.all_items(v.design.project))[0]:
         return "The specification refers to unknown parts:\n" + "\n".join(missing)
     if rebuild.first(v):   # the original may violate the rulebook, the check on the model shows it
@@ -280,6 +282,7 @@ def _process(v, llm, name, title, order, group, full):
 def _steps(v, state) -> list[Step]:
     """Single parts need no coarse model. Whatever has not changed since the previous version passes without agents if it passes the tests."""
     spec, groups = v.data("spec.json"), tools.groups(v)
+    names, moved = {g["id"]: g["name"] for g in groups}, {}
     old = v.data("previous/spec.json") if v.has("previous/model.py") else None
     if v.targeted:
         return [Step("memos", "Notes on the model", lambda: memos.order(v), None, True, False)]
@@ -288,14 +291,16 @@ def _steps(v, state) -> list[Step]:
     if not groups:
         return [Step("part", "Design", lambda: prompts.order_part(v) + extract.whole(v), None, True, False)]
     if old:
-        equal = {g["id"] for g in groups if extract.identifier(spec, g) == extract.identifier(old, g)}
+        equal, moved = {g["id"] for g in groups if extract.unchanged(old, spec, g)}, extract.affected(old, spec)
+        if moved and not state["done"]:
+            v.log(2, "Changed main dimensions: " + "; ".join(f"{g} {names[g]} ({', '.join(m)})" for g, m in moved.items() if g in names) + ". The app checks these subassemblies again")
         diff = "\n".join(filter(None, [extract.difference(old, spec), extract.rules_difference(v.predecessor or v.base_design, v)]))
-        affected = [k for g in groups if g["id"] not in equal for k in g["components"]]
-        first = Step("coarse", "Rework of the previous version", lambda: prompts.order_conversion(v, diff) + extract.for_whole(v, state, None, affected), execution.SYSTEM, False, not diff)
+        concerned = [k for g in groups if g["id"] not in equal for k in g["components"]]
+        first = Step("coarse", "Rework of the previous version", lambda: prompts.order_conversion(v, diff) + extract.for_whole(v, state, None, concerned), execution.SYSTEM, False, not diff)
     else:
         equal, first = set(), Step("coarse", "Coarse model of the whole system", lambda: prompts.order_coarse(v) + extract.whole(v), execution.SYSTEM, False, False)
     return [first,
-            *[Step(g["id"], f"Subassembly {g['id']} {g['name']}", lambda g=g: prompts.order_subassembly(g) + extract.for_group(v, g, state, _measure(v, False)), g, False, g["id"] in equal)
+            *[Step(g["id"], f"Subassembly {g['id']} {g['name']}", lambda g=g: prompts.order_subassembly(g) + extract.for_group(v, g, state, _measure(v, False), moved.get(g["id"], ())), g, False, g["id"] in equal)
               for g in groups],
             Step("overall", "Final assembly with all verifications", lambda: prompts.ORDER_OVERALL + extract.for_whole(v, state, _measure(v, False)), None, True, bool(old))]
 
@@ -307,7 +312,7 @@ def _acceptance(v, llm):
     old = v.data("acceptance.json") or {}
     rounds = old.get("rounds") or []
     if rounds and (not rounds[-1]["pending"] or len(rounds) >= at_most):
-        if old["model"] == _identifier(v):
+        if old["model"] == v.fingerprint():
             return   # after an abort in stage 3
         rounds = []
     while True:
@@ -327,21 +332,21 @@ def _acceptance(v, llm):
         nr = len(rounds) + 1
         v.log(2, f"Acceptance, round {nr} of at most {at_most}")
         _check_credit(v)
-        reports = _check(v, llm, roles, prior, reply)
+        reports = _check(v, llm, roles, prior, reply, nr)
         defects = [b | {"reviewer": prompts.ROLES[role][0]} for role, x in reports.items() for b in x["defects"]]
         verdicts = reports["visibility"]["visual_verdicts"]
         texts = {a["id"]: a for a in prompts.visual_tests(v.data("spec.json"))}
         failed = [u | {"text": texts[u["id"]]["text"]} for u in verdicts if not u["met"] and texts[u["id"]]["kind"] in "FM"]
         pending = [b for b in defects if b["severity"] != "Note"]
         rounds.append({"defects": defects, "visual_verdicts": verdicts, "pending": pending + failed})
-        acceptance = {"model": _identifier(v), "rounds": rounds} | ({"start": prompts.ROLES["visibility"][0]} if v.targeted else {})
+        acceptance = {"model": v.fingerprint(), "rounds": rounds} | ({"start": prompts.ROLES["visibility"][0]} if v.targeted else {})
         (v.folder / "acceptance.json").write_text(json.dumps(acceptance, ensure_ascii=False, indent=1), encoding="utf-8")
         v.log(2, f"Acceptance round {nr}: {len(pending)} critical or significant defects, {len(failed)} visual checks not met")
         if not pending and not failed or nr >= at_most:
             return
 
 
-def _check(v, llm, roles, prior, reply):
+def _check(v, llm, roles, prior, reply, nr):
     """All reviewers at the same time. Returns {role: report}."""
     spec, jobs, reports = v.data("spec.json"), [], {}
     for role in roles:
@@ -350,10 +355,10 @@ def _check(v, llm, roles, prior, reply):
         text = prompts.order_reviewer(role, v, prior, reply)
         order = tools.image_content(tools.image.overview(v.folder, spec), text) if role == "visibility" else text
         jobs.append((agents.check_agent(v, role, reports[role], llm.get(role) or llm["code"]), order, name))
-    _run_all(jobs, v, 2)
+    _run_all(jobs, v, 2, f"acceptance{nr}")
     missing = [x for x, role in zip(jobs, reports) if not reports[role]]
     if missing:
-        _run_all([(a, "You have not submitted a report yet. Call review_report_submit now.", n) for a, _, n in missing], v, 2)
+        _run_all([(a, "You have not submitted a report yet. Call review_report_submit now.", n) for a, _, n in missing], v, 2, f"acceptance{nr}")
     if without := [prompts.ROLES[r][0] for r, x in reports.items() if not x]:
         raise StageError(f"No review report from: {', '.join(without)}. Start stage 2 again, the finished steps are kept.")
     return reports
@@ -365,10 +370,6 @@ def _measure(v, full):
     if dest.exists() and all(dest.stat().st_mtime > e.stat().st_mtime for e in entry):
         return json.loads(dest.read_text(encoding="utf-8"))
     return execution.build_version(v.folder) if full else execution.quick_build(v.folder)
-
-
-def _identifier(v):
-    return hashlib.sha256((v.text("model.py") + v.text("spec.json")).encode()).hexdigest()
 
 
 def _remember(v, state, name, reply=""):
@@ -418,7 +419,7 @@ def stage_model(v):
 def _adopt_acceptance(v, m) -> int:
     """Enters the visual verdicts into measurement.json if they belong to exactly this model. Returns the number of critical open defects."""
     a = v.data("acceptance.json")
-    if not a or a["model"] != _identifier(v):
+    if not a or a["model"] != v.fingerprint():
         return 0
     latest = a["rounds"][-1]
     verdicts = {u["id"]: u for u in latest["visual_verdicts"]}
@@ -456,16 +457,18 @@ def _steps_start(agent, order, worker_thread):
 
 def _drive(agent, order, v, stage, worker_thread="1") -> str:
     """Runs the agent and logs every step. Returns its last text."""
-    last_one = ""
+    last_one, commissioned = "", "Reviewer"
     for under, messages in _steps_start(agent, order, worker_thread):
         _check_stop(v)
         for n in messages:
-            text = _log_entry(v, stage, n, "Reviewer" if under else "Agent")
+            text = _log_entry(v, stage, n, "Reviewer" if under else "Agent", worker_thread, commissioned if under else AGENTS[stage])
+            if not under:   # which sub-agent works next
+                commissioned = next((REVIEWER.get(c["args"].get("subagent_type"), "Reviewer") for c in getattr(n, "tool_calls", None) or [] if c["name"] == "task"), commissioned)
             last_one = text if text and not under else last_one
     return last_one
 
 
-def _run_all(jobs, v, stage):
+def _run_all(jobs, v, stage, step):
     """[(agent, task, name)] at the same time. Only this thread writes to the database."""
     post, stop_now = queue.Queue(), threading.Event()
 
@@ -496,18 +499,19 @@ def _run_all(jobs, v, stage):
                 raise content
             else:
                 for n in content:
-                    _log_entry(v, stage, n, name)
+                    _log_entry(v, stage, n, name, step)
     finally:
         stop_now.set()
 
 
-def _log_entry(v, stage, n, who) -> str:
+def _log_entry(v, stage, n, who, step, agent=None) -> str:
     if getattr(n, "type", "") != "ai":
         return ""
     u = getattr(n, "usage_metadata", None) or {}
     if u:
         Version.objects.filter(pk=v.pk).update(tokens_in=F("tokens_in") + u.get("input_tokens", 0),
                                                tokens_out=F("tokens_out") + u.get("output_tokens", 0))
+        costs.record(v, stage, step, agent or who, u)
     text = (n.text if isinstance(n.text, str) else n.text()).strip()
     if text:
         v.log(stage, f"{who}: {text}", "text")
@@ -526,6 +530,8 @@ def _dest(a) -> str:
         return ", ".join(map(str, a["names"]))
     if isinstance(a.get("parameter"), dict):
         return str(a["parameter"].get("name", ""))
+    if isinstance(a.get("dimension"), dict):
+        return str(a["dimension"].get("name", ""))
     if isinstance(a.get("component"), dict):
         return f"{a['component'].get('id', '')} {a['component'].get('name', '')}"
     dest = a.get("file_path") or a.get("file") or REVIEWER.get(a.get("subagent_type"), a.get("subagent_type")) or a.get("query") or a.get("subassembly") or ""

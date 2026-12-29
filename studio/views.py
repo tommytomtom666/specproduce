@@ -12,7 +12,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import workflow, agents, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts
+from . import workflow, agents, costs, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts
 from .models import Design, Project, Version, short_name
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
@@ -127,7 +127,7 @@ def design(request, pk):
         "origin": v.text("origin.txt").strip(), "b": b, "v": v, "versions": versions, "spec": spec, "measurement": measurement if measurement and measurement.get("ok") else None,
         "analysis": _html(specification.tables_insert_into(v.text("analysis.md"), spec) if spec else v.text("analysis.md")), "code": v.text("model.py"), "stage": stage,
         "utility_values": spec.utility_values() if spec else [], "key": agents.key_present(),
-        "levels": _levels(good), "acceptance": _acceptance(v),
+        "levels": _levels(good), "costs": costs.overview(v), "cost_total": costs.of_design(b), "acceptance": _acceptance(v),
         "stages": [(1, "Analysis", "Requirements with tests, variants, sizing"), (2, "Code", "from coarse to fine, then acceptance"),
                    (3, "Model", "STEP, DXF and measurement")],
         "restart_from": 3 if v.only_parameter else max(2, min(stage, 3)) if v.targeted else min(stage, 3) if v.has("spec.json") else 1,

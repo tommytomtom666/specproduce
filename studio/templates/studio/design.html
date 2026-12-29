@@ -87,6 +87,7 @@
       {% if specification %}<button role="tab" data-group="dossier" data-dest="specification">Specification</button>{% endif %}
       {% if code %}<button role="tab" data-group="dossier" data-dest="code">Code</button>{% endif %}
       <button role="tab" data-group="dossier" data-dest="log">Log</button>
+      {% if costs %}<button role="tab" data-group="dossier" data-dest="costs">Cost</button>{% endif %}
     </div>
     {% if measurement %}<div id="check_spec" class="max-h-[640px] overflow-auto p-5" hidden>
       {% for title, item_rows in levels %}{% if title %}<h3 class="mt-5 mb-1">{{ title }}</h3>{% endif %}
@@ -124,6 +125,16 @@
       <ol aria-live="polite">{% include "studio/_events.html" with onwards=v.running to=last_item_event %}</ol>
       {% if v.tokens_in and not v.running %}<p class="muted">{{ v.tokens_in }} tokens read, {{ v.tokens_out }} written</p>{% endif %}
     </div>
+    {% if costs %}<div id="costs" class="max-h-[640px] overflow-auto p-5" hidden>
+      <p><strong>{% if costs.dollars %}About {{ costs.dollars|floatformat:"2" }} $ for this version{% else %}No price known for this model{% endif %}</strong>, {{ costs.calls }} calls of the language model.{% if cost_total > costs.dollars %} All versions of this design: about {{ cost_total|floatformat:"2" }} $.{% endif %}</p>
+      <h3 class="mt-5 mb-1">By agent</h3>
+      <div class="datatable"><table><thead><tr><th>Agent</th><th>Calls</th><th>Cost</th></tr></thead><tbody>
+      {% for a in costs.agents %}<tr><td>{{ a.agent }}</td><td class="num">{{ a.calls }}</td><td class="num">{{ a.dollars|floatformat:"2" }} $</td></tr>{% endfor %}</tbody></table></div>
+      <h3 class="mt-5 mb-1">By step</h3>
+      <div class="datatable"><table><thead><tr><th>Step</th><th>Calls</th><th>New input</th><th>Cache written</th><th>Cache read</th><th>Output</th><th>Cost</th></tr></thead><tbody>
+      {% for r in costs.rows %}<tr><td>{{ r.title }}<small class="muted block">{{ r.agent }}</small></td><td class="num">{{ r.calls }}</td><td class="num">{{ r.fresh }}</td><td class="num">{{ r.cache_written }}</td><td class="num">{{ r.cache_read }}</td><td class="num">{{ r.output }}</td><td class="num">{{ r.dollars|floatformat:"2" }} $</td></tr>{% endfor %}</tbody></table></div>
+      <p class="muted">Tokens are counted, dollars are estimated from list prices without web searches. The bill of the provider counts.{% if costs.incomplete %} For some calls no price was known, set SPECPRODUCE_PRICES.{% endif %}</p>
+    </div>{% endif %}
   </section>
 </div>
 

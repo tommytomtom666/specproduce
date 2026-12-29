@@ -4,4 +4,5 @@
 <div class="mb-5 flex flex-wrap items-start justify-between gap-4"><div><h1>{{ a.number }}</h1><p>{{ a.qty }} × {{ a.version.design.title }}, <a class="textlink" href="{% url 'design' a.version.design.pk %}?v={{ a.version.number }}">Version {{ a.version.number }}</a>{% if a.due_date %}, due {{ a.due_date|date:"j M Y" }}{% endif %}</p></div>
 {% if not a.cancelled and a.status != "done" %}<form method="post" action="{% url 'order_cancel' a.number %}">{% csrf_token %}<button class="btn small">Cancel order</button></form>{% endif %}</div>
 <div hx-get="{% url 'order' a.number %}" hx-trigger="every 5s">{% include "studio/_order.html" %}</div>
+{% if a.confirmed %}<section class="mt-6"><h2>Confirmed by hand at the release</h2><ul class="list-disc pl-5">{% for x in a.confirmed %}<li><strong>{{ x.id }}</strong> {{ x.text }}</li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

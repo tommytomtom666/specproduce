@@ -10,9 +10,13 @@
     <h2>Release for production</h2>
     <label class="flex items-center justify-between gap-3">Qty <input class="entry w-28! text-right" type="number" name="qty" min="1" max="100000" value="{{ plan.qty }}" hx-get="{% url 'process_plan' v.pk %}" hx-trigger="change" hx-target="#plan"></label>
     <label class="flex items-center justify-between gap-3">Due date <input class="entry w-40!" type="date" name="due_date"></label>
-    <button class="btn main" {% if plan.pending or plan.without_blank %}disabled{% endif %}>Release</button>
-    <p class="muted">{% if plan.pending %}Only possible once every part has a workstation.{% elif plan.without_blank %}Only possible once all laser files are available.{% else %}After that the steps and drawings are available at the terminal and no longer change.{% endif %}</p></form>
+    {% if obstacles.confirm and not obstacles.blocked %}<fieldset class="flex flex-col gap-2"><p>The app cannot verify these mandatory requirements:</p>
+      <ul class="list-disc pl-5 text-sm">{% for x in obstacles.confirm %}<li><strong>{{ x.id }}</strong> {{ x.text }}</li>{% endfor %}</ul>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="confirmed" required> I have checked them myself and they are met.</label></fieldset>{% endif %}
+    <button class="btn main" {% if obstacles.blocked or plan.pending or plan.without_blank %}disabled{% endif %}>Release</button>
+    <p class="muted">{% if obstacles.blocked %}Only possible once every mandatory requirement is met.{% elif plan.pending %}Only possible once every part has a workstation.{% elif plan.without_blank %}Only possible once all laser files are available.{% else %}After that the steps and drawings are available at the terminal and no longer change.{% endif %}</p></form>
 </div>
+{% if obstacles.blocked %}<div class="note error mb-4"><strong>Not releasable, these mandatory requirements are not met:</strong><ul class="list-disc pl-5">{% for x in obstacles.blocked %}<li>{% if x.id %}<strong>{{ x.id }}</strong> {% endif %}{{ x.text }}</li>{% endfor %}</ul><a class="textlink" href="{% url 'design' b.pk %}?v={{ v.number }}">Open the check of version {{ v.number }}</a></div>{% endif %}
 {% if plan.without_blank %}<p class="note error mb-4">Changed in Inventor but still without a new laser file: {% for t in plan.without_blank %}{{ t.id }} {{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a class="textlink" href="{% url 'touch_up' v.pk %}#documents">Provide file</a></p>{% endif %}
 {% if plan.pending %}<p class="note error mb-4">Without workstation: {% for t in plan.pending %}{{ t.id }} {{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <section class="card datatable px-5 py-2"><table><thead><tr><th>Part</th><th>Qty</th><th>Dimensions</th><th>Work steps</th></tr></thead><tbody>

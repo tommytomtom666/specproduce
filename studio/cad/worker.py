@@ -23,6 +23,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+if __name__ == "__main__":   # child processes inherit the lock
+    import sandbox
+    sandbox.lock_script(sys.argv[1])
 import manual_work  # noqa: E402
 import memento  # noqa: E402
 import rules  # noqa: E402
@@ -185,7 +188,8 @@ def one_case(folder, q, single):
     b = {}
     try:
         model = load_model(folder)   # fresh, so that no case depends on the previous one
-        t = build_version(model, q, json.loads((folder / "spec.json").read_text(encoding="utf-8")))
+        spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+        t = build_version(model, q, copy.deepcopy(spec))
         memento.begin()
         metal_sheets = metal_sheets_start(model, q, t)
         item_rows, _ = manual_work.apply_an(folder, t, metal_sheets, only_sections=True)
@@ -193,6 +197,8 @@ def one_case(folder, q, single):
         b["invalid"] = invalid(t)
         b["solid"] = len(t[""][0].solids()) if single else None
         b["collision"], b["pairs"] = collision(t)
+        if spec.get("main_dimensions"):
+            b["dimensions"] = [f"{z['metric']} = {z['actual']} instead of {z['target']:g}" for z in rules.check_dimensions(spec, q, model.metrics(dict(q), t[""][0] if single else t)) if z["status"] != "met"]
         b["sheet_metal"] = sheet_check(metal_sheets, t)[1] if metal_sheets else []
     except Exception as e:
         b["error"] = f"{type(e).__name__}: {str(e)[:200]}{error_spot(e)}"
@@ -230,6 +236,8 @@ def verdict(b, values, names) -> str:
     if b["collision"] > max(1, values["collision_mm3"]):
         worst = sorted(b["pairs"], key=lambda x: -float(x.rsplit(": ", 1)[1].split()[0]))[:3]
         return "Collision " + "; ".join(f"{part(x.split(' with ')[0])} with {part(x.split(' with ')[1].split(':')[0])}:{x.rsplit(':', 1)[1]}" for x in worst)
+    if b.get("dimensions"):
+        return "main dimension " + "; ".join(b["dimensions"][:3])
     return "bending rule " + "; ".join(b["sheet_metal"][:3]) if b["sheet_metal"] else ""
 
 
@@ -272,6 +280,7 @@ def _main_run(folder, export, preview, only, cache, pending):
     model = load_model(folder)
     p = {x["name"]: value(x, x["value"]) for x in spec["parameter"]}
     rulebook = rules.lies(folder)
+    full = copy.deepcopy(spec)   # build_version() removes dropped components from spec
     parts = build_version(model, p, spec)
     single = "" in parts
     if not preview:   # as soon as the model builds once, the cases run alongside everything else
@@ -293,13 +302,14 @@ def _main_run(folder, export, preview, only, cache, pending):
              for k in blanks]
     if (folder / "original" / "original.step").exists():   # Rebuild: does the code with the dimensions of the original still match the original?
         import comparison
-        full = json.loads((folder / "spec.json").read_text(encoding="utf-8"))   # build_version() removes dropped components from its version
         item_rows, res["original"] = comparison.check(folder, full, lambda q: build_version(model, {x["name"]: value(x, q[x["name"]]) for x in full["parameter"]}, copy.deepcopy(full)))
         hand += item_rows
     if metal_sheets:
         res["sheet_metal"], res["sheet_metal_violations"] = sheet_check(metal_sheets, parts)
         values["sheet_metal_rule_violations"] = len(res["sheet_metal_violations"])
     to_outer = parts[""][0] if single else parts
+    size = lambda t: (lambda b: [b.max.X - b.min.X, b.max.Y - b.min.Y, b.max.Z - b.min.Z])(t.bounding_box())  # noqa: E731
+    dimensions = rules.check_dimensions(full, p, values) + rules.check_components(full, p, {k: [size(t) for t in v] for k, v in parts.items()})
     densities = {k["id"]: k["density_kg_m3"] for k in spec.get("components") or []} or {"": spec["density_kg_m3"]}
 
     def verifications(selection=None):
@@ -326,7 +336,7 @@ def _main_run(folder, export, preview, only, cache, pending):
     if preview:
         if only:
             verifications(only)
-        return res | {"checks": check_requirements(spec, values, True) + rules.check(rulebook, p, values, True) + hand, "bom": [] if single else bom(spec, parts)}
+        return res | {"checks": check_requirements(spec, values, True) + dimensions + rules.check(rulebook, p, values, True) + hand, "bom": [] if single else bom(spec, parts)}
     import production_data
     profile = model.cross_sections(dict(p)) if hasattr(model, "cross_sections") else {}
     data = production_data.derive(spec, parts, metal_sheets, profile) | {k: production_data.sheet_metal(kt) | {"external_edited": True} for k, kt in blanks.items()}
@@ -335,7 +345,7 @@ def _main_run(folder, export, preview, only, cache, pending):
     write_scene(folder, parts)
     verifications()
     res["stress_test"] = stress_test(jobs, values, spec)
-    res |= {"checks": check_requirements(spec, values) + rules.check(rulebook, p, values) + hand, "bom": [] if single else bom(spec, parts)}
+    res |= {"checks": check_requirements(spec, values) + dimensions + rules.check(rulebook, p, values) + hand, "bom": [] if single else bom(spec, parts)}
     if export:
         export_(folder, model, spec, parts, metal_sheets, values, res)
     return res

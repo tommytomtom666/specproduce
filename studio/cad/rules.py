@@ -186,3 +186,61 @@ def lies(folder):
 
 def num(x):
     return f"{x:.6g}"
+
+
+# ---------------------------------------------------------------- Main dimensions of the specification
+def main_dimensions(spec, values):
+    """{name: value} of the main and interface dimensions for these parameters. They may refer to parameters and to each other.
+    Raises ValueError for unknown quantities and circles."""
+    defined, out = {d["name"]: d["value"] for d in spec.get("main_dimensions") or []}, dict(values)
+
+    def go(name, chain):
+        if name in chain:
+            raise ValueError(f"The main dimensions {' → '.join([*chain, name])} refer to each other in a circle")
+        for n in names(defined[name]) if isinstance(defined[name], str) else ():
+            if n in defined and n not in out:
+                go(n, [*chain, name])
+            elif n not in out:
+                raise ValueError(f"The main dimension {name} refers to {n}, which is neither a parameter nor a main dimension")
+        out[name] = calculate(defined[name], out)
+    for name in defined:
+        if name not in out:
+            go(name, [])
+    return {n: round(float(out[n]), 6) for n in defined}
+
+
+def dimension_tolerance(d):
+    return d.get("tolerance", 0.1)
+
+
+def check_dimensions(spec, p, values):
+    """One row per main dimension: does the metric measured on the model match the specification? Counts for every subassembly that uses it."""
+    target, res = main_dimensions(spec, p), []
+    for d in spec.get("main_dimensions") or []:
+        actual, t = values.get(d["name"]), target[d["name"]]
+        ok = isinstance(actual, (int, float)) and abs(actual - t) <= dimension_tolerance(d) + 1e-6
+        res.append({"id": f"D-{d['name']}", "text": d["description"], "kind": "F", "level": "Subassembly", "reference": ", ".join(d["used_by"]), "used_by": d["used_by"],
+                    "method": "measurement", "test": "Main dimension from the specification, measured on the model", "metric": d["name"], "op": "==", "target": t,
+                    "actual": actual if isinstance(actual, (int, float)) else None, "status": "met" if ok else "violated" if isinstance(actual, (int, float)) else "missing"})
+    return res
+
+
+def check_components(spec, p, sizes):
+    """One row for all parts: quantity and bounding dimensions as specified? A wish, because details may still grow. sizes is {component: [[x, y, z], ...]}."""
+    known, bad, any_ = p | main_dimensions(spec, p), [], False
+    for k in spec.get("components") or []:
+        actual = sizes.get(k["id"], [])
+        if k.get("qty") is not None:
+            any_ = True
+            if len(actual) != round(calculate(k["qty"], known)):
+                bad.append(f"{k['id']} {len(actual)} pcs instead of {round(calculate(k['qty'], known))}")
+        if k.get("envelope_mm") and actual:
+            any_ = True
+            target = sorted(calculate(x, known) for x in k["envelope_mm"])
+            largest = sorted(max(actual, key=lambda a: (max(a), sum(a))))   # pieces of one component may be cut to different lengths
+            if any(abs(x - y) > max(1, 0.02 * y) for x, y in zip(largest, target)):
+                bad.append(f"{k['id']} measures {' × '.join(num(round(x, 1)) for x in largest)} instead of {' × '.join(num(round(x, 1)) for x in target)} mm")
+    if not any_:
+        return []
+    return [{"id": "D-parts", "kind": "W", "level": "System", "reference": None, "status": "violated" if bad else "met",
+             "text": "Parts as specified (quantity, bounding dimensions)" + (": " + "; ".join(bad[:12]) + (f" and {len(bad) - 12} more" if len(bad) > 12 else "") if bad else "")}]

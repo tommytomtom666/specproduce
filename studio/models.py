@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import shutil
@@ -137,6 +138,10 @@ class Version(models.Model):
     def has(self, name):
         return (self.folder / name).exists()
 
+    def fingerprint(self):
+        """Code and specification. An acceptance only counts for exactly this model."""
+        return hashlib.sha256((self.text("model.py") + self.text("spec.json")).encode()).hexdigest()
+
     def log(self, stage, text, kind="info"):
         return Event.objects.create(version=self, stage=stage, kind=kind, text=text[:4000])
 
@@ -152,6 +157,25 @@ class Event(models.Model):
         ordering = ["pk"]
 
 
+class Usage(models.Model):
+    """What one agent consumed in one step, see costs.py."""
+    version = models.ForeignKey(Version, on_delete=models.CASCADE, related_name="usage")
+    stage = models.PositiveSmallIntegerField()
+    step = models.CharField(max_length=40)
+    agent = models.CharField(max_length=60)
+    calls = models.PositiveIntegerField(default=0)
+    fresh = models.PositiveBigIntegerField(default=0, help_text="Input tokens that did not come from the cache")
+    cache_written = models.PositiveBigIntegerField(default=0)
+    cache_read = models.PositiveBigIntegerField(default=0)
+    output = models.PositiveBigIntegerField(default=0)
+    dollars = models.FloatField(default=0, help_text="Estimate from the price list")
+    unpriced = models.PositiveIntegerField(default=0, help_text="Calls for which no price was known")
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [models.UniqueConstraint(fields=["version", "stage", "step", "agent"], name="usage_unique")]
+
+
 class Order(models.Model):
     """Release of a design for production. Work steps and documents are frozen from here on."""
     number = models.CharField(max_length=20, unique=True)
@@ -159,6 +183,7 @@ class Order(models.Model):
     qty = models.PositiveIntegerField()
     due_date = models.DateField(null=True, blank=True)
     cancelled = models.BooleanField(default=False)
+    confirmed = models.JSONField(default=list, help_text="Mandatory requirements that the app cannot verify and that a person confirmed at the release")
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
