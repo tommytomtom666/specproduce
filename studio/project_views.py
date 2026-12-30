@@ -12,9 +12,10 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
+from .wording import say
 from .views import _html, three_d
 
 PLAIN_TEXT = "text/plain; charset=utf-8"
@@ -23,14 +24,24 @@ PLAIN_TEXT = "text/plain; charset=utf-8"
 # ---------------------------------------------------------------- Projects
 @require_GET
 def start(request):
-    return render(request, "studio/start.html", {"projects": Project.objects.prefetch_related("designs__versions")})
+    return _start_page(request)
+
+
+def _start_page(request, status=200, **extra):
+    return render(request, "studio/start.html", {"projects": [{"p": p, "designs": overview.designs(p)} for p in Project.objects.all()]} | extra, status=status)
+
+
+@require_GET
+def configurators(request):
+    """Every configurator of every project in one place."""
+    return render(request, "studio/configurators.html", {"zone": "configurators", "configurators": overview.configurators()})
 
 
 @require_POST
 def project_new(request):
     name = request.POST.get("name", "").strip()
     if len(name) < 2:
-        return render(request, "studio/start.html", {"projects": Project.objects.all(), "message": "The project needs a name."}, status=400)
+        return _start_page(request, 400, message="The project needs a name.")
     basis = Project.objects.filter(pk=request.POST.get("basis") or 0).first()
     p = Project.create_new(name, request.POST.get("description", "").strip(), basis=basis)
     if basis:
@@ -43,7 +54,7 @@ def project_delete(request, pk):
     try:
         get_object_or_404(Project, pk=pk).discard()
     except ProtectedError:
-        return HttpResponse("This project contains production orders. It therefore cannot be deleted.", status=409, content_type=PLAIN_TEXT)
+        return HttpResponse(say("This project contains production orders. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
     return redirect("start")
 
 
@@ -113,7 +124,7 @@ def _configurator(request, v, context, status=200):
         context |= {"origin": origin, "origin_title": changes.title(origin) if origin else "", "origin_url": changes.url(origin) if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
                     "key_present": agents.key_present(), "accepted": "accepted" in request.GET}
     return render(request, "studio/configurator.html", {
-        "b": v.design, "v": v, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
+        "b": v.design, "v": v, "row": overview.row(v), "next_number": v.design.versions.last().number + 1, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
         "in_force": res.in_force if res else [], "rule_error": rule_error, "new_ruled": bool(res and res.new_ruled),
         "inventor": [a["part"] or "the design" for a in postprocessing.listing(v) if a["kind"] == "file"],
         "standard": {p["name"]: p["value"] for p in spec["parameter"]}, "colours3d": three_d(v, listing), "listing": listing, "yaml_error": error,
@@ -222,7 +233,7 @@ def preset(request, pk):
 def designs_page(request, p, status=200, **extra):
     done = [(b, v) for b in Design.objects.select_related("project") if (v := specs.ensure(b))]
     preselection = next((v.pk for b, v in done if b.project_id == p.basis_id), None) if p.basis_id and not p.designs.exists() else None
-    return render(request, "studio/designs.html", {"done": done, "base_design": preselection, "scopes": Version.Scope.choices, "project": p, "tab": "designs", "designs": p.designs.prefetch_related("versions"),
+    return render(request, "studio/designs.html", {"done": done, "base_design": preselection, "scopes": Version.Scope.choices, "project": p, "tab": "designs", "designs": overview.designs(p), "recent": overview.recent(p), "successors": Project.objects.filter(basis=p),
                                                     "key": agents.key_present(), "missing_key": language_models.missing_key(), "isolated": all(execution.isolation().values()),
                                                     "knowledge": len(knowledge.listing(p))} | extra, status=status)
 
@@ -230,6 +241,13 @@ def designs_page(request, p, status=200, **extra):
 @require_GET
 def project_designs(request, pk):
     return designs_page(request, get_object_or_404(Project, pk=pk))
+
+
+@require_GET
+def project_versions(request, pk):
+    """Every version of every design, newest first, with where it came from and what counts."""
+    p = get_object_or_404(Project, pk=pk)
+    return render(request, "studio/versions.html", {"project": p, "tab": "versions", "designs": overview.designs(p)})
 
 
 # ---------------------------------------------------------------- Knowledge
@@ -276,9 +294,9 @@ def knowledge_store(request, pk):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
     except UnicodeDecodeError:
-        return HttpResponse("Only UTF-8 text files (.md, .txt, .csv, .yaml). The agent cannot read PDF here.", status=400, content_type=PLAIN_TEXT)
+        return HttpResponse(say("Only UTF-8 text files (.md, .txt, .csv, .yaml). The agent cannot read PDF here."), status=400, content_type=PLAIN_TEXT)
     except ValueError as e:
-        return HttpResponse(str(e), status=400, content_type=PLAIN_TEXT)
+        return HttpResponse(say(str(e)), status=400, content_type=PLAIN_TEXT)
     site = f"/project/{pk}/knowledge?file={name}"
     if request.headers.get("HX-Request"):
         r = HttpResponse()
@@ -293,7 +311,7 @@ def knowledge_delete(request, pk):
     try:
         knowledge.path(p, request.POST.get("name", "")).unlink(missing_ok=True)
     except ValueError as e:
-        return HttpResponse(str(e), status=400, content_type=PLAIN_TEXT)
+        return HttpResponse(say(str(e)), status=400, content_type=PLAIN_TEXT)
     return redirect("project_knowledge", pk)
 
 
@@ -484,7 +502,7 @@ def _manual_page(request, v, status=200, **extra):
     listing = m.get("bom") or []
     documents = [{"name": n, "replaced": postprocessing.replaced_documents(v).get(n)} for n in postprocessing.replaceable(v)]
     return render(request, "studio/touch_up.html", {
-        "project": v.design.project, "tab": "designs", "b": v.design, "v": v, "listing": listing, "colours3d": three_d(v, listing), "hand": postprocessing.listing(v),
+        "project": v.design.project, "tab": "versions", "b": v.design, "v": v, "listing": listing, "colours3d": three_d(v, listing), "hand": postprocessing.listing(v),
         "made_parts": [z for z in listing if v.has(f"part_{z['id']}.step")], "documents": documents, "state": {"done": True, "measurement": m}, "basis": m["metrics"],
         "deviations": _deviations(m)} | extra, status=status)
 

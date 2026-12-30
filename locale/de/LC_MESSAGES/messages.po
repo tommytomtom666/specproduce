@@ -1,0 +1,1938 @@
+# German texts for everything Python writes, see studio/wording.py. {} is any text, {n} a number. Edited by hand, makemessages does not touch it.
+msgid ""
+msgstr ""
+"Project-Id-Version: SpecProduce\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Status and origin of versions
+msgid "Waiting"
+msgstr "Wartet"
+
+msgid "Analysis running"
+msgstr "Analyse läuft"
+
+msgid "Waiting for your approval"
+msgstr "Wartet auf Ihre Freigabe"
+
+msgid "Writing code"
+msgstr "Code wird geschrieben"
+
+msgid "Building model"
+msgstr "Modell wird gebaut"
+
+msgid "Finished"
+msgstr "Fertig"
+
+msgid "Finished, requirement violated"
+msgstr "Fertig, Anforderung verletzt"
+
+msgid "Change discarded"
+msgstr "Änderung verworfen"
+
+msgid "Aborted with error"
+msgstr "Mit Fehler abgebrochen"
+
+msgid "Stopped"
+msgstr "Angehalten"
+
+msgid "Automatic, simple parts short"
+msgstr "Automatisch, einfache Teile kurz"
+
+msgid "Short analysis"
+msgstr "Kurze Analyse"
+
+msgid "Full analysis with variants"
+msgstr "Volle Analyse mit Varianten"
+
+msgid "Change"
+msgstr "Änderung"
+
+msgid "Code written again"
+msgstr "Code neu geschrieben"
+
+msgid "Notes on the model"
+msgstr "Notizen am Modell"
+
+msgid "First version"
+msgstr "Erste Version"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Manual edit"
+msgstr "Bearbeitung von Hand"
+
+msgid "Configurator"
+msgstr "Konfigurator"
+
+msgid "Uploaded code"
+msgstr "Hochgeladener Code"
+
+msgid "Larger change"
+msgstr "Größere Änderung"
+
+msgid "Dimensions: {}"
+msgstr "Maße: {0}"
+
+msgid "Components: {}"
+msgstr "Komponenten: {0}"
+
+msgid "{}. Components: {}"
+msgstr "{0}. Komponenten: {1}"
+
+msgid "{} (rulebook)"
+msgstr "{0} (Regelbuch)"
+
+msgid "Rebuilt with the current rulebook"
+msgstr "Mit dem aktuellen Regelbuch neu gebaut"
+
+msgid "Manual: {}"
+msgstr "Von Hand: {0}"
+
+msgid "Changes withdrawn"
+msgstr "Änderungen zurückgenommen"
+
+msgid "Code written again from the specification in force, without the previous code."
+msgstr "Code aus der gültigen Spezifikation neu geschrieben, ohne den bisherigen Code."
+
+msgid "New code from outside"
+msgstr "Neuer Code von außen"
+
+msgid "Notes on the model:\n{}"
+msgstr "Notizen am Modell:\n{0}"
+
+msgid "Note {n}, {}"
+msgstr "Notiz {0}, {1}"
+
+msgid "accepted"
+msgstr "übernommen"
+
+msgid "discarded"
+msgstr "verworfen"
+
+msgid "open"
+msgstr "offen"
+
+# Orders and work steps
+msgid "Open"
+msgstr "Offen"
+
+msgid "Running"
+msgstr "Läuft"
+
+msgid "Interrupted"
+msgstr "Unterbrochen"
+
+msgid "Cancelled"
+msgstr "Storniert"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Pending"
+msgstr "Offen"
+
+# Stages and steps of a change
+msgid "Analysis"
+msgstr "Analyse"
+
+msgid "Requirements with tests, variants, sizing"
+msgstr "Anforderungen mit Tests, Varianten, Auslegung"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "from coarse to fine, then acceptance"
+msgstr "vom Groben zum Feinen, dann Abnahme"
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "STEP, DXF and measurement"
+msgstr "STEP, DXF und Messung"
+
+msgid "Describe"
+msgstr "Beschreiben"
+
+msgid "What is missing?"
+msgstr "Was fehlt?"
+
+msgid "Specify"
+msgstr "Spezifizieren"
+
+msgid "The AI writes the change down"
+msgstr "Die KI schreibt die Änderung auf"
+
+msgid "Review"
+msgstr "Prüfen"
+
+msgid "Answer questions, correct, approve"
+msgstr "Fragen beantworten, korrigieren, freigeben"
+
+msgid "Build"
+msgstr "Bauen"
+
+msgid "Code, model, every configuration"
+msgstr "Code, Modell, jede Konfiguration"
+
+msgid "Accept"
+msgstr "Übernehmen"
+
+msgid "Part of design and configurator"
+msgstr "Teil von Entwurf und Konfigurator"
+
+msgid "Proposal"
+msgstr "Vorschlag"
+
+msgid "Design"
+msgstr "Entwurf"
+
+msgid "Tasks"
+msgstr "Aufgaben"
+
+msgid "Requirements"
+msgstr "Anforderungen"
+
+msgid "Data"
+msgstr "Daten"
+
+# What a change touches
+msgid "Parameter"
+msgstr "Parameter"
+
+msgid "Main dimension"
+msgstr "Hauptmaß"
+
+msgid "Subassembly"
+msgstr "Baugruppe"
+
+msgid "Component"
+msgstr "Komponente"
+
+msgid "Requirement"
+msgstr "Anforderung"
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "Assumption"
+msgstr "Annahme"
+
+msgid "Note"
+msgstr "Hinweis"
+
+msgid "Voltage"
+msgstr "Spannung"
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Signal"
+msgstr "Signal"
+
+msgid "Function"
+msgstr "Funktion"
+
+msgid "Setting"
+msgstr "Einstellung"
+
+msgid "Changed"
+msgstr "Geändert"
+
+msgid "Changed along with them, without a note of their own"
+msgstr "Mitgeändert, ohne eigene Notiz"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Removed"
+msgstr "Entfernt"
+
+# Checks
+msgid "met"
+msgstr "erfüllt"
+
+msgid "violated"
+msgstr "verletzt"
+
+msgid "manual"
+msgstr "selbst prüfen"
+
+msgid "missing"
+msgstr "kein Messwert"
+
+msgid "passed"
+msgstr "bestanden"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "critical"
+msgstr "kritisch"
+
+msgid "significant"
+msgstr "erheblich"
+
+msgid "Whole system"
+msgstr "Gesamtsystem"
+
+msgid "Subassemblies"
+msgstr "Baugruppen"
+
+msgid "Individual parts"
+msgstr "Einzelteile"
+
+msgid "Measurement on the model"
+msgstr "Messung am Modell"
+
+msgid "Calculation"
+msgstr "Rechnung"
+
+msgid "Visual check"
+msgstr "Sichtprüfung"
+
+msgid "Circuit check"
+msgstr "Schaltungsprüfung"
+
+msgid "Software test"
+msgstr "Softwaretest"
+
+msgid "Physical test"
+msgstr "Echter Versuch"
+
+msgid "{n} configuration built and measured: {}"
+msgstr "{0} Konfiguration gebaut und gemessen: {1}"
+
+msgid "{n} configurations built and measured: {}"
+msgstr "{0} Konfigurationen gebaut und gemessen: {1}"
+
+msgid "Highest equivalent stress in MPa"
+msgstr "Höchste Vergleichsspannung in MPa"
+
+msgid "Numerical peak at support or load edge in MPa"
+msgstr "Rechnerische Spitze an Lager oder Lastkante in MPa"
+
+msgid "Largest deformation in mm"
+msgstr "Größte Verformung in mm"
+
+msgid "Safety against yielding"
+msgstr "Sicherheit gegen Fließen"
+
+msgid "Heat flow through the section in W"
+msgstr "Wärmestrom durch den Schnitt in W"
+
+msgid "Warmest point outside in °C"
+msgstr "Wärmste Stelle außen in °C"
+
+msgid "Coldest point inside in °C"
+msgstr "Kälteste Stelle innen in °C"
+
+msgid "Thermal bridging factor kb"
+msgstr "Wärmebrückenfaktor kb"
+
+msgid "Interference along the travel in mm³"
+msgstr "Durchdringung auf dem Weg in mm³"
+
+msgid "{}: largest angle in degrees"
+msgstr "{0}: größter Winkel in Grad"
+
+msgid "{}: angle at the end in degrees"
+msgstr "{0}: Winkel am Ende in Grad"
+
+msgid "{}: largest travel in mm"
+msgstr "{0}: größter Weg in mm"
+
+msgid "{}: travel at the end in mm"
+msgstr "{0}: Weg am Ende in mm"
+
+msgid "{}: vibration amplitude in mm"
+msgstr "{0}: Schwingweite in mm"
+
+msgid "{}: vibration angle in degrees"
+msgstr "{0}: Schwingwinkel in Grad"
+
+msgid "{}: force through spring and damper in N"
+msgstr "{0}: Kraft durch Feder und Dämpfer in N"
+
+msgid "{}: moment through spring and damper in Nm"
+msgstr "{0}: Moment durch Feder und Dämpfer in Nm"
+
+msgid "{}: largest bearing force in N"
+msgstr "{0}: größte Lagerkraft in N"
+
+msgid "{}: largest bearing moment in Nm"
+msgstr "{0}: größtes Lagermoment in Nm"
+
+msgid "{}: Force per hinge in N"
+msgstr "{0}: Kraft je Scharnier in N"
+
+msgid "{}: mass in kg"
+msgstr "{0}: Masse in kg"
+
+# Sheets and documents
+msgid "Assembly"
+msgstr "Zusammenbau"
+
+msgid "Assembly, open"
+msgstr "Zusammenbau, offen"
+
+msgid "Drawing"
+msgstr "Zeichnung"
+
+msgid "Detail section"
+msgstr "Detailschnitt"
+
+msgid "Cutting plan"
+msgstr "Zuschnittplan"
+
+msgid "{}, blank"
+msgstr "{0}, Zuschnitt"
+
+msgid "Blank with bend table"
+msgstr "Zuschnitt mit Biegetabelle"
+
+msgid "Part drawing"
+msgstr "Teilzeichnung"
+
+msgid "Part drawing DXF"
+msgstr "Teilzeichnung DXF"
+
+msgid "Laser DXF 1:1"
+msgstr "Laser-DXF 1:1"
+
+msgid "3D model"
+msgstr "3D-Modell"
+
+msgid "Bill of materials"
+msgstr "Stückliste"
+
+msgid "Specification"
+msgstr "Spezifikation"
+
+msgid "{}, changed manually"
+msgstr "{0}, von Hand geändert"
+
+# Processes and parts
+msgid "Laser cutting"
+msgstr "Laserschneiden"
+
+msgid "Water jet cutting"
+msgstr "Wasserstrahlschneiden"
+
+msgid "Bending"
+msgstr "Biegen"
+
+msgid "Sawing"
+msgstr "Sägen"
+
+msgid "Milling"
+msgstr "Fräsen"
+
+msgid "Drilling"
+msgstr "Bohren"
+
+msgid "Turning"
+msgstr "Drehen"
+
+msgid "Welding"
+msgstr "Schweißen"
+
+msgid "Riveting"
+msgstr "Nieten"
+
+msgid "Gluing"
+msgstr "Kleben"
+
+msgid "Stamping and bending"
+msgstr "Stanzbiegen"
+
+msgid "Injection moulding"
+msgstr "Spritzgießen"
+
+msgid "3D printing"
+msgstr "3D-Druck"
+
+msgid "Coating"
+msgstr "Beschichten"
+
+msgid "Picking"
+msgstr "Bereitstellen"
+
+msgid "Inspection"
+msgstr "Prüfen"
+
+msgid "Made part"
+msgstr "Fertigungsteil"
+
+msgid "Purchased part"
+msgstr "Kaufteil"
+
+msgid "Sheet {} mm, blank {} × {}, {n} bends"
+msgstr "Blech {0} mm, Zuschnitt {1} × {2}, {3} Biegungen"
+
+msgid "Sheet {} mm, blank {} × {}"
+msgstr "Blech {0} mm, Zuschnitt {1} × {2}"
+
+msgid "Plate {} mm, blank {} × {}"
+msgstr "Platte {0} mm, Zuschnitt {1} × {2}"
+
+msgid "{} × {}, length {n}, with rework"
+msgstr "{0} × {1}, Länge {2}, mit Nacharbeit"
+
+msgid "{} × {}, length {n}"
+msgstr "{0} × {1}, Länge {2}"
+
+msgid "Bounding dimensions {}"
+msgstr "Hüllmaße {0}"
+
+msgid "{n} parts"
+msgstr "{0} Teile"
+
+msgid "{} not intended"
+msgstr "{0} nicht vorgesehen"
+
+msgid "{n} mm thick, allowed {n}"
+msgstr "{0} mm dick, erlaubt {1}"
+
+msgid "{n} kg heavy, allowed {n}"
+msgstr "{0} kg schwer, erlaubt {1}"
+
+msgid "Blank {n} × {n} larger than the sheet"
+msgstr "Zuschnitt {0} × {1} größer als die Tafel"
+
+msgid "{n} mm long, allowed {n}"
+msgstr "{0} mm lang, erlaubt {1}"
+
+msgid "Cross-section {n} × {n} too large"
+msgstr "Querschnitt {0} × {1} zu groß"
+
+msgid "{} mm does not fit in the working area"
+msgstr "{0} mm passt nicht in den Arbeitsraum"
+
+msgid "Ø{n}, allowed {n}"
+msgstr "Ø{0}, erlaubt {1}"
+
+msgid "Bend {n} mm long, allowed {n}"
+msgstr "Biegung {0} mm lang, erlaubt {1}"
+
+msgid "Flange {n} mm, minimum {n}"
+msgstr "Schenkel {0} mm, mindestens {1}"
+
+msgid "Press force {n} kN, allowed {n}"
+msgstr "Presskraft {0} kN, erlaubt {1}"
+
+msgid "Hole Ø {n} mm"
+msgstr "Loch Ø {0} mm"
+
+msgid "Hole Ø {n} mm in {}"
+msgstr "Loch Ø {0} mm in {1}"
+
+msgid "Cut-out {n} × {n} mm"
+msgstr "Ausschnitt {0} × {1} mm"
+
+msgid "Cut-out {n} × {n} mm in {}"
+msgstr "Ausschnitt {0} × {1} mm in {2}"
+
+msgid "File from Inventor"
+msgstr "Datei aus Inventor"
+
+msgid "File from Inventor in {}"
+msgstr "Datei aus Inventor in {0}"
+
+msgid "the design"
+msgstr "der Entwurf"
+
+msgid "Same number of bodies as in the original ({})"
+msgstr "Gleich viele Körper wie im Original ({0})"
+
+# Release for production
+msgid "The version is not finished"
+msgstr "Die Version ist nicht fertig"
+
+msgid "The geometry is invalid: {}"
+msgstr "Die Geometrie ist ungültig: {0}"
+
+msgid "The change behind this version has not been accepted yet"
+msgstr "Die Änderung hinter dieser Version ist noch nicht übernommen"
+
+msgid "Critical defect from the acceptance: {}"
+msgstr "Kritischer Mangel aus der Abnahme: {0}"
+
+msgid "{} (no measured value)"
+msgstr "{0} (kein Messwert)"
+
+msgid "{} (actual {}, target {} {})"
+msgstr "{0} (Ist {1}, Soll {2} {3})"
+
+msgid "This version has no production data yet. Please rebuild it first."
+msgstr "Diese Version hat noch keine Fertigungsdaten. Bitte zuerst neu bauen."
+
+msgid "Mandatory requirements are not met: {}"
+msgstr "Pflichtanforderungen sind nicht erfüllt: {0}"
+
+msgid "These parts still need a workstation: {}"
+msgstr "Diese Teile brauchen noch einen Arbeitsplatz: {0}"
+
+msgid "Changed in Inventor but still without a new laser file: {}"
+msgstr "In Inventor geändert, aber noch ohne neue Laserdatei: {0}"
+
+msgid "Please confirm the requirements that the app cannot verify: {}"
+msgstr "Bitte die Anforderungen bestätigen, die die App nicht prüfen kann: {0}"
+
+msgid "Quantity or due date is invalid."
+msgstr "Menge oder Liefertermin ist ungültig."
+
+msgid "The machine park is faulty: {}"
+msgstr "Der Maschinenpark ist fehlerhaft: {0}"
+
+msgid "Every id may occur only once"
+msgstr "Jede id darf nur einmal vorkommen"
+
+msgid "{}: unknown material group {}"
+msgstr "{0}: unbekannte Werkstoffgruppe {1}"
+
+msgid "Saved. Process plans use this state from now on, released orders stay unchanged."
+msgstr "Gespeichert. Arbeitspläne nutzen ab jetzt diesen Stand, freigegebene Aufträge bleiben unverändert."
+
+msgid "Saved."
+msgstr "Gespeichert."
+
+# Rulebook
+msgid "at least"
+msgstr "mindestens"
+
+msgid "at most"
+msgstr "höchstens"
+
+msgid "exactly"
+msgstr "genau"
+
+msgid "above"
+msgstr "über"
+
+msgid "from"
+msgstr "ab"
+
+msgid "below"
+msgstr "unter"
+
+msgid "up to"
+msgstr "bis"
+
+msgid "equal to"
+msgstr "gleich"
+
+msgid "Will be built as {}"
+msgstr "Wird gebaut mit {0}"
+
+msgid "Will be built as {}, rulebook {}"
+msgstr "Wird gebaut mit {0}, Regelbuch {1}"
+
+msgid "Rulebook: {} ({})"
+msgstr "Regelbuch: {0} ({1})"
+
+msgid "{}: it does not say what should then apply. Either enter a consequence or describe the rule in words"
+msgstr "{0}: Es fehlt, was dann gelten soll. Entweder eine Folge eintragen oder die Regel in Worten beschreiben"
+
+msgid "Duplicate number: {}"
+msgstr "Nummer doppelt: {0}"
+
+msgid "The rulebook is faulty:\n{}"
+msgstr "Das Regelbuch ist fehlerhaft:\n{0}"
+
+msgid "For {} the value is missing"
+msgstr "Für {0} fehlt der Wert"
+
+msgid "{}: not a valid number"
+msgstr "{0}: keine gültige Zahl"
+
+msgid "The specification in force does not comply with the rulebook of today. Start a change that brings it in line, or adjust the rulebook:\n{}"
+msgstr "Die gültige Spezifikation hält das heutige Regelbuch nicht ein. Bitte eine Änderung beginnen, die sie anpasst, oder das Regelbuch anpassen:\n{0}"
+
+# Projects, designs, configurator
+msgid "The project needs a name."
+msgstr "Das Projekt braucht einen Namen."
+
+msgid "This project contains production orders. It therefore cannot be deleted."
+msgstr "Dieses Projekt enthält Fertigungsaufträge und lässt sich deshalb nicht löschen."
+
+msgid "There are production orders for this design. It therefore cannot be deleted."
+msgstr "Für diesen Entwurf gibt es Fertigungsaufträge, er lässt sich deshalb nicht löschen."
+
+msgid "Please describe the design in at least one sentence."
+msgstr "Bitte den Entwurf in mindestens einem Satz beschreiben."
+
+msgid "A new design can only build on the version in force of {}."
+msgstr "Ein neuer Entwurf kann nur auf der gültigen Version von {0} aufbauen."
+
+msgid "Invalid parameters:\n{}"
+msgstr "Ungültige Parameter:\n{0}"
+
+msgid "{}: allowed is {n} to {n} {}"
+msgstr "{0}: erlaubt ist {1} bis {2} {3}"
+
+msgid "{}: allowed are {}"
+msgstr "{0}: erlaubt sind {1}"
+
+msgid "Duplicate parameters: {}"
+msgstr "Parameter doppelt: {0}"
+
+msgid "The YAML is not readable: {}"
+msgstr "Das YAML ist nicht lesbar: {0}"
+
+msgid "The preset needs a name."
+msgstr "Die Voreinstellung braucht einen Namen."
+
+msgid "Dimensions"
+msgstr "Maße"
+
+msgid "Newly added"
+msgstr "Neu hinzugekommen"
+
+msgid "Notes need a version with a finished model."
+msgstr "Notizen brauchen eine Version mit fertigem Modell."
+
+msgid "The notes are not readable."
+msgstr "Die Notizen sind nicht lesbar."
+
+msgid "Please send one to {} notes at a time."
+msgstr "Bitte ein bis {0} Notizen auf einmal senden."
+
+msgid "Note {}: this part does not exist."
+msgstr "Notiz {0}: Dieses Teil gibt es nicht."
+
+msgid "Note {}: please write 3 to 600 characters."
+msgstr "Notiz {0}: Bitte 3 bis 600 Zeichen schreiben."
+
+msgid "Note {}: the location is invalid."
+msgstr "Notiz {0}: Die Stelle ist ungültig."
+
+msgid "This only works on version {}, whose specification is in force. Version {} is a variant, an older state or not accepted yet."
+msgstr "Das geht nur auf Version {0}, deren Spezifikation gültig ist. Version {1} ist eine Variante, ein älterer Stand oder noch nicht übernommen."
+
+msgid "This version cannot be built again."
+msgstr "Diese Version lässt sich nicht noch einmal bauen."
+
+# Changes
+msgid "Please describe the change in at least one sentence."
+msgstr "Bitte die Änderung in mindestens einem Satz beschreiben."
+
+msgid "{} You can write the change yourself."
+msgstr "{0} Sie können die Änderung selbst schreiben."
+
+msgid "{} Please correct the documents yourself."
+msgstr "{0} Bitte die Dokumente selbst korrigieren."
+
+msgid "{} Or add your own model.py."
+msgstr "{0} Oder eine eigene model.py beilegen."
+
+msgid "This change can no longer be edited."
+msgstr "Diese Änderung lässt sich nicht mehr bearbeiten."
+
+msgid "The code was rejected:\n{}"
+msgstr "Der Code wurde abgelehnt:\n{0}"
+
+msgid "A change needs a finished design."
+msgstr "Eine Änderung braucht einen fertigen Entwurf."
+
+msgid "Unknown document"
+msgstr "Unbekanntes Dokument"
+
+msgid "Please answer at least one question or write what should be different."
+msgstr "Bitte mindestens eine Frage beantworten oder schreiben, was anders sein soll."
+
+msgid "Only an open change that has been approved and is not running can be built again."
+msgstr "Neu bauen lässt sich nur eine offene, freigegebene Änderung, die gerade nicht läuft."
+
+msgid "Only an open change with a finished model can be accepted."
+msgstr "Übernehmen lässt sich nur eine offene Änderung mit fertigem Modell."
+
+msgid "Another change was accepted in the meantime. Please build this change again so that both are in the model."
+msgstr "Inzwischen wurde eine andere Änderung übernommen. Diese bitte noch einmal bauen, damit beide im Modell sind."
+
+msgid "Only an open change that is not running can be discarded."
+msgstr "Verwerfen lässt sich nur eine offene Änderung, die gerade nicht läuft."
+
+msgid "delta.yaml is still empty: what is added, modified or removed?"
+msgstr "delta.yaml ist noch leer: Was kommt dazu, was ändert sich, was fällt weg?"
+
+msgid "With this change spec.json would be invalid:"
+msgstr "Mit dieser Änderung wäre spec.json ungültig:"
+
+msgid "tasks.md contains no steps. Write them as: - [ ] 1.1 Text"
+msgstr "tasks.md enthält keine Schritte. Schreibweise: - [ ] 1.1 Text"
+
+msgid "{} is missing"
+msgstr "{0} fehlt"
+
+msgid "{} is not readable: {}"
+msgstr "{0} ist nicht lesbar: {1}"
+
+msgid "{}: not found word for word: {}"
+msgstr "{0}: wörtlich nicht gefunden: {1}"
+
+msgid "{} {} is added but already exists"
+msgstr "{0} {1} soll dazukommen, ist aber schon vorhanden"
+
+msgid "{} {} is modified or removed but does not exist"
+msgstr "{0} {1} soll geändert oder entfernt werden, ist aber nicht vorhanden"
+
+msgid "{} {} was changed by another change in the meantime. Please have this change revised"
+msgstr "{0} {1} wurde inzwischen durch eine andere Änderung geändert. Bitte diese Änderung überarbeiten lassen"
+
+msgid "The section {} was changed by another change in the meantime. Please have this change revised"
+msgstr "Der Abschnitt {0} wurde inzwischen durch eine andere Änderung geändert. Bitte diese Änderung überarbeiten lassen"
+
+msgid "No scenario ever switches {}. Every new option needs a requirement with the method scenario"
+msgstr "Keine Konfiguration schaltet {0} um. Jede neue Option braucht eine Anforderung mit der Methode scenario"
+
+msgid "{} of {} requirements are tested virtually{}"
+msgstr "{0} von {1} Anforderungen werden virtuell geprüft{2}"
+
+# Knowledge, tools, parts
+msgid "The file is larger than 1 MB."
+msgstr "Die Datei ist größer als 1 MB."
+
+msgid "{} already exists. Please choose another title or edit the existing file."
+msgstr "{0} gibt es schon. Bitte einen anderen Titel wählen oder die vorhandene Datei bearbeiten."
+
+msgid "Only UTF-8 text files (.md, .txt, .csv, .yaml). The agent cannot read PDF here."
+msgstr "Nur UTF-8-Textdateien (.md, .txt, .csv, .yaml). PDF kann der Agent hier nicht lesen."
+
+msgid "The file name may only contain lowercase letters, digits, - and _ and must end in .md, .txt, .csv or .yaml."
+msgstr "Der Dateiname darf nur Kleinbuchstaben, Ziffern, - und _ enthalten und muss auf .md, .txt, .csv oder .yaml enden."
+
+msgid "The tool {} already exists."
+msgstr "Das Werkzeug {0} gibt es schon."
+
+msgid "The article number cannot be changed later. Create a new part for that."
+msgstr "Die Artikelnummer lässt sich später nicht ändern. Dafür bitte ein neues Teil anlegen."
+
+msgid "Article {} already exists."
+msgstr "Artikel {0} gibt es schon."
+
+msgid "The STEP file is larger than 60 MB."
+msgstr "Die STEP-Datei ist größer als 60 MB."
+
+msgid "This is not a STEP file (.step or .stp)."
+msgstr "Das ist keine STEP-Datei (.step oder .stp)."
+
+msgid "The STEP file could not be read within three minutes."
+msgstr "Die STEP-Datei ließ sich nicht innerhalb von drei Minuten lesen."
+
+msgid "The STEP file is not readable: {}"
+msgstr "Die STEP-Datei ist nicht lesbar: {0}"
+
+msgid "The Markdown file must be UTF-8."
+msgstr "Die Markdown-Datei muss UTF-8 sein."
+
+msgid "Without an API key the agent cannot suggest anything."
+msgstr "Ohne API-Schlüssel kann der Agent nichts vorschlagen."
+
+msgid "The agent needs a STEP file or a few keywords."
+msgstr "Der Agent braucht eine STEP-Datei oder ein paar Stichworte."
+
+msgid "This part is still used in {}."
+msgstr "Dieses Teil wird noch verwendet in {0}."
+
+msgid "Technical data: {} is not readable, please use name: value on each line"
+msgstr "Technische Daten: {0} ist nicht lesbar, bitte je Zeile name: wert"
+
+msgid "{}: article {} is not available for selection"
+msgstr "{0}: Artikel {1} steht nicht zur Auswahl"
+
+msgid "{}: article {} does not exist in the parts library"
+msgstr "{0}: Artikel {1} gibt es in der Teilebibliothek nicht"
+
+msgid "{}: faulty details, {}"
+msgstr "{0}: fehlerhafte Angaben, {1}"
+
+msgid "{} {}: material according to library {}, according to specification {}"
+msgstr "{0} {1}: Material laut Bibliothek {2}, laut Spezifikation {3}"
+
+msgid "{} {}: according to library {}, according to specification {}"
+msgstr "{0} {1}: laut Bibliothek {2}, laut Spezifikation {3}"
+
+msgid "{}: according to the data sheet {}, measured on the model {}"
+msgstr "{0}: laut Datenblatt {1}, am Modell gemessen {2}"
+
+msgid "{}: the model has no round face with diameter {}"
+msgstr "{0}: Das Modell hat keine runde Fläche mit Durchmesser {1}"
+
+# Manual editing and import
+msgid "There is no change yet."
+msgstr "Es gibt noch keine Änderung."
+
+msgid "A file is missing."
+msgstr "Es fehlt eine Datei."
+
+msgid "The file is larger than 60 MB."
+msgstr "Die Datei ist größer als 60 MB."
+
+msgid "A file is larger than 60 MB."
+msgstr "Eine Datei ist größer als 60 MB."
+
+msgid "Please enter a depth in mm."
+msgstr "Bitte eine Tiefe in mm eingeben."
+
+msgid "Two changes have the same number."
+msgstr "Zwei Änderungen haben dieselbe Nummer."
+
+msgid "An edited file does not belong to this version."
+msgstr "Eine bearbeitete Datei gehört nicht zu dieser Version."
+
+msgid "The reference state for this part is missing. Please rebuild the version once."
+msgstr "Der Vergleichsstand für dieses Teil fehlt. Bitte die Version einmal neu bauen."
+
+msgid "In the file the part lies {} mm away from its place. Please keep the origin of the downloaded STEP file in Inventor."
+msgstr "In der Datei liegt das Teil {0} mm neben seinem Platz. Bitte in Inventor den Ursprung der heruntergeladenen STEP-Datei beibehalten."
+
+msgid "This version has already been released for production. Please make the change to a new version."
+msgstr "Diese Version ist schon für die Fertigung freigegeben. Bitte die Änderung an einer neuen Version vornehmen."
+
+msgid "This version has already been released for production."
+msgstr "Diese Version ist schon für die Fertigung freigegeben."
+
+msgid "This file does not exist in the version."
+msgstr "Diese Datei gibt es in der Version nicht."
+
+msgid "This is not a PDF file."
+msgstr "Das ist keine PDF-Datei."
+
+msgid "This is not a DXF file. Please save DWG as DXF first."
+msgstr "Das ist keine DXF-Datei. DWG bitte zuerst als DXF speichern."
+
+msgid "{} is not a DXF file. Please save DWG as DXF first."
+msgstr "{0} ist keine DXF-Datei. DWG bitte zuerst als DXF speichern."
+
+msgid "The STEP file is missing."
+msgstr "Die STEP-Datei fehlt."
+
+msgid "model.py or spec.json is missing."
+msgstr "model.py oder spec.json fehlt."
+
+msgid "The files could not be read within five minutes."
+msgstr "Die Dateien ließen sich nicht innerhalb von fünf Minuten lesen."
+
+msgid "The files are not readable: {}"
+msgstr "Die Dateien sind nicht lesbar: {0}"
+
+msgid "Please upload at most {} drawings at once."
+msgstr "Bitte höchstens {0} Zeichnungen auf einmal hochladen."
+
+msgid "model.py is rejected:\n{}"
+msgstr "model.py wird abgelehnt:\n{0}"
+
+msgid "spec.json is invalid:\n{}"
+msgstr "spec.json ist ungültig:\n{0}"
+
+msgid "The file must be UTF-8."
+msgstr "Die Datei muss UTF-8 sein."
+
+msgid "This part does not exist in the comparison."
+msgstr "Dieses Teil gibt es im Vergleich nicht."
+
+msgid "Please give a short reason why the deviation is acceptable."
+msgstr "Bitte kurz begründen, warum die Abweichung in Ordnung ist."
+
+msgid "The permitted deviation must be between 0 and 1000 mm."
+msgstr "Die zugelassene Abweichung muss zwischen 0 und 1000 mm liegen."
+
+msgid "Measured: {} bodies, {} different parts, {} dimensions from {} drawings"
+msgstr "Vermessen: {0} Körper, {1} verschiedene Teile, {2} Maße aus {3} Zeichnungen"
+
+msgid "Code and specification imported from outside, without agent"
+msgstr "Code und Spezifikation von außen übernommen, ohne Agenten"
+
+msgid "Code added by hand, without the agent"
+msgstr "Code von Hand beigelegt, ohne den Agenten"
+
+# Language models
+msgid "The API key for {} is missing. This model runs through OpenRouter: enter OPENROUTER_API_KEY=… in the file {} and restart the server, or choose another model in the admin under AI models."
+msgstr "Der API-Schlüssel für {0} fehlt. Dieses Modell läuft über OpenRouter: OPENROUTER_API_KEY=… in die Datei {1} eintragen und den Server neu starten, oder unter KI-Modelle ein anderes Modell wählen."
+
+msgid "The API key for {} is missing. Enter OPENROUTER_API_KEY=… or ANTHROPIC_API_KEY=… in the file {} and restart the server."
+msgstr "Der API-Schlüssel für {0} fehlt. OPENROUTER_API_KEY=… oder ANTHROPIC_API_KEY=… in die Datei {1} eintragen und den Server neu starten."
+
+msgid ".env next to compose.yaml"
+msgstr ".env neben compose.yaml"
+
+msgid "The API key is not accepted. Please check it in the .env file and restart the server."
+msgstr "Der API-Schlüssel wird nicht angenommen. Bitte in der Datei .env prüfen und den Server neu starten."
+
+msgid "The credit or limit at OpenRouter is used up. Please raise it and restart the stage, it continues at the same point."
+msgstr "Guthaben oder Limit bei OpenRouter ist aufgebraucht. Bitte erhöhen und die Stufe neu starten, sie macht an derselben Stelle weiter."
+
+msgid "The rate limit of the language model provider has been reached. Please try again later."
+msgstr "Das Anfragelimit des Anbieters ist erreicht. Bitte später noch einmal versuchen."
+
+msgid "The language model provider cannot be reached. Please check the internet connection and proxy."
+msgstr "Der Anbieter des Sprachmodells ist nicht erreichbar. Bitte Internetverbindung und Proxy prüfen."
+
+msgid "The provider does not know this language model. Please check the name in the admin under AI models."
+msgstr "Der Anbieter kennt dieses Sprachmodell nicht. Bitte den Namen unter KI-Modelle prüfen."
+
+msgid "The language model declined the request."
+msgstr "Das Sprachmodell hat die Anfrage abgelehnt."
+
+msgid "The agent did not find a result after 250 steps."
+msgstr "Der Agent hat nach 250 Schritten kein Ergebnis gefunden."
+
+msgid "OpenRouter only has {} $ left. Please top up or raise the limit and restart the stage, it continues at the same point."
+msgstr "Bei OpenRouter sind nur noch {0} $ übrig. Bitte aufladen oder das Limit erhöhen und die Stufe neu starten, sie macht an derselben Stelle weiter."
+
+# Log of a run
+msgid "Stage 1: {}"
+msgstr "Stufe 1: {0}"
+
+msgid "analysis based on the previous version"
+msgstr "Analyse auf Grundlage der vorigen Version"
+
+msgid "systematic analysis"
+msgstr "systematische Analyse"
+
+msgid "Stage 1: specifying the change"
+msgstr "Stufe 1: Änderung spezifizieren"
+
+msgid "Short analysis. {}"
+msgstr "Kurze Analyse. {0}"
+
+msgid "{n} changes to the specification, {n} question for you"
+msgstr "{0} Änderungen an der Spezifikation, {1} Frage an Sie"
+
+msgid "{n} changes to the specification, {n} questions for you"
+msgstr "{0} Änderungen an der Spezifikation, {1} Fragen an Sie"
+
+msgid "{} Work continues as soon as you approve it."
+msgstr "{0} Es geht weiter, sobald Sie freigeben."
+
+msgid "Change specified."
+msgstr "Änderung spezifiziert."
+
+msgid "Analysis finished."
+msgstr "Analyse fertig."
+
+msgid "Stage 2: implementing the notes on the model"
+msgstr "Stufe 2: Notizen am Modell umsetzen"
+
+msgid "Stage 2: build123d code from coarse to fine"
+msgstr "Stufe 2: build123d-Code vom Groben zum Feinen"
+
+msgid "Step {n} of {n}: {} is carried over unchanged, the tests pass"
+msgstr "Schritt {0} von {1}: {2} wird unverändert übernommen, die Tests bestehen"
+
+msgid "Step {n} of {n}: {}"
+msgstr "Schritt {0} von {1}: {2}"
+
+msgid "Gate “{}” passed"
+msgstr "Prüfpunkt „{0}“ bestanden"
+
+msgid "Gate “{}” not passed, the open points move on to the next step"
+msgstr "Prüfpunkt „{0}“ nicht bestanden, die offenen Punkte gehen in den nächsten Schritt"
+
+msgid "Gate “{}” not passed, the open points are listed with the design under Check"
+msgstr "Prüfpunkt „{0}“ nicht bestanden, die offenen Punkte stehen beim Entwurf unter Prüfung"
+
+msgid "Gate “{}” not passed yet"
+msgstr "Prüfpunkt „{0}“ noch nicht bestanden"
+
+msgid "{}: carried over unchanged, the checks pass"
+msgstr "{0}: unverändert übernommen, die Prüfungen bestehen"
+
+msgid "{}: {} at work"
+msgstr "{0}: {1} arbeitet"
+
+msgid "Changed main dimensions: {}. The app checks these subassemblies again"
+msgstr "Geänderte Hauptmaße: {0}. Die App prüft diese Baugruppen neu"
+
+msgid "Acceptance, round {n} of at most {n}"
+msgstr "Abnahme, Runde {0} von höchstens {1}"
+
+msgid "Acceptance, round {n}"
+msgstr "Abnahme, Runde {0}"
+
+msgid "Acceptance round {n}: {n} critical or significant defects, {n} visual checks not met"
+msgstr "Abnahme Runde {0}: {1} kritische oder erhebliche Mängel, {2} Sichtprüfungen nicht erfüllt"
+
+msgid "Stage 3: build and measure the model, export STEP and DXF"
+msgstr "Stufe 3: Modell bauen und messen, STEP und DXF schreiben"
+
+msgid "Parameter test {n} of {n} passed, violated requirements: {n}"
+msgstr "Parametertest {0} von {1} bestanden, verletzte Anforderungen: {2}"
+
+msgid "Change accepted. Its specification is now in force."
+msgstr "Änderung übernommen. Ihre Spezifikation ist jetzt gültig."
+
+msgid "Accepted. The specification of this version is now in force."
+msgstr "Übernommen. Die Spezifikation dieser Version ist jetzt gültig."
+
+msgid "Rulebook extended: {}"
+msgstr "Regelbuch ergänzt: {0}"
+
+msgid "Tool {} added in the tool folder of the project"
+msgstr "Werkzeug {0} neu im Werkzeugordner des Projekts"
+
+msgid "Tool {} updated in the tool folder of the project"
+msgstr "Werkzeug {0} im Werkzeugordner des Projekts aktualisiert"
+
+msgid "Tool {} was changed in the project in the meantime. The state of this version stays only in its folder"
+msgstr "Werkzeug {0} wurde inzwischen im Projekt geändert. Der Stand dieser Version bleibt nur in ihrem Ordner"
+
+msgid "The specification folder was not updated: {}"
+msgstr "Der Spezifikationsordner wurde nicht aktualisiert: {0}"
+
+msgid "Stopped by the user."
+msgstr "Vom Benutzer angehalten."
+
+msgid "The interrupted conversation continues at the same point"
+msgstr "Das unterbrochene Gespräch geht an derselben Stelle weiter"
+
+msgid "The server was stopped during the run. You can restart the stage."
+msgstr "Der Server wurde während des Laufs beendet. Sie können die Stufe neu starten."
+
+msgid "Bundled example: Claude wrote the analysis and code in advance, not the agent of this app. Stage 3 runs for real."
+msgstr "Mitgeliefertes Beispiel: Analyse und Code hat Claude vorab geschrieben, nicht der Agent dieser App. Stufe 3 läuft wirklich."
+
+msgid "Bundled example: Claude wrote the change and its code in advance, not the agent of this app. The checks run for real."
+msgstr "Mitgeliefertes Beispiel: Änderung und Code hat Claude vorab geschrieben, nicht der Agent dieser App. Die Prüfungen laufen wirklich."
+
+msgid "The {} did not write any result."
+msgstr "{0}: hat kein Ergebnis geschrieben."
+
+msgid "No review report from: {}. Start stage 2 again, the finished steps are kept."
+msgstr "Kein Prüfbericht von: {0}. Bitte Stufe 2 neu starten, die fertigen Schritte bleiben erhalten."
+
+msgid "The model cannot be built.\n{}"
+msgstr "Das Modell lässt sich nicht bauen.\n{0}"
+
+msgid "Export incomplete.\n{}"
+msgstr "Export unvollständig.\n{0}"
+
+msgid "The geometry is invalid. Please do not use the files."
+msgstr "Die Geometrie ist ungültig. Bitte die Dateien nicht verwenden."
+
+msgid "The step “{}” does not yield a buildable model.\n{}"
+msgstr "Der Schritt „{0}“ ergibt kein baubares Modell.\n{1}"
+
+msgid "The notes change more than individual parts, this needs a new analysis: {}"
+msgstr "Die Notizen ändern mehr als einzelne Teile, das braucht eine neue Analyse: {0}"
+
+msgid "The code agent changed the requirements."
+msgstr "Der Code-Agent hat die Anforderungen geändert."
+
+msgid "The agent did not write any code."
+msgstr "Der Agent hat keinen Code geschrieben."
+
+msgid "The {} changed the requirements."
+msgstr "{0}: hat die Anforderungen geändert."
+
+# Agents and steps in log and cost
+msgid "Analysis agent"
+msgstr "Analyse-Agent"
+
+msgid "Code agent"
+msgstr "Code-Agent"
+
+msgid "Electronics agent"
+msgstr "Elektronik-Agent"
+
+msgid "Software agent"
+msgstr "Software-Agent"
+
+msgid "Concept reviewer"
+msgstr "Konzeptprüfer"
+
+msgid "Helper agent"
+msgstr "Hilfsagent"
+
+msgid "Reviewer"
+msgstr "Prüfer"
+
+msgid "Visual reviewer"
+msgstr "Sichtprüfer"
+
+msgid "Technical reviewer"
+msgstr "Technischer Prüfer"
+
+msgid "Electronics and software reviewer"
+msgstr "Prüfer für Elektronik und Software"
+
+msgid "Specifying the change"
+msgstr "Änderung spezifizieren"
+
+msgid "Coarse model"
+msgstr "Grobmodell"
+
+msgid "Coarse model of the whole system"
+msgstr "Grobmodell des ganzen Systems"
+
+msgid "Rework of the previous version"
+msgstr "Umbau der vorigen Version"
+
+msgid "Subassembly {}"
+msgstr "Baugruppe {0}"
+
+msgid "Rebuild"
+msgstr "Nachbau"
+
+msgid "Rebuild of the original"
+msgstr "Nachbau des Originals"
+
+msgid "Final assembly"
+msgstr "Endmontage"
+
+msgid "Final assembly with all verifications"
+msgstr "Endmontage mit allen Nachweisen"
+
+msgid "Rework {}"
+msgstr "Nacharbeit {0}"
+
+msgid "Electronics"
+msgstr "Elektronik"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Circuit and wiring"
+msgstr "Schaltung und Verdrahtung"
+
+msgid "Software with tests"
+msgstr "Software mit Tests"
+
+# Electronics page
+msgid "Checked on paper: connections, voltages, currents, paths and wires. Not built, not measured, not tested for safety, battery or radio standards."
+msgstr "Auf dem Papier geprüft: Verbindungen, Spannungen, Ströme, Wege und Leitungen. Nicht gebaut, nicht gemessen, nicht nach Sicherheits-, Akku- oder Funknormen geprüft."
+
+msgid "Tested with a simulated device. hardware.py, which talks to the real parts, has not been run."
+msgstr "Mit einem simulierten Gerät getestet. hardware.py, das mit den echten Bauteilen spricht, ist nicht gelaufen."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Sits in"
+msgstr "Sitzt in"
+
+msgid "Rail"
+msgstr "Versorgung"
+
+msgid "Typical mA"
+msgstr "Typisch mA"
+
+msgid "Peak mA"
+msgstr "Spitze mA"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Pin"
+msgstr "Pin"
+
+msgid "Meaning"
+msgstr "Bedeutung"
+
+# Bundled examples: names, descriptions, sliders
+msgid "Mounting bracket 80 x 60 x 40"
+msgstr "Haltewinkel 80 x 60 x 40"
+
+msgid "Mounting bracket made of sheet steel, 80 mm wide, 60 mm deep, 40 mm high, with four holes for M6."
+msgstr "Haltewinkel aus Stahlblech, 80 mm breit, 60 mm tief, 40 mm hoch, mit vier Löchern für M6."
+
+msgid "Width in X"
+msgstr "Breite in X"
+
+msgid "Depth of the base leg in Y"
+msgstr "Tiefe des Bodenschenkels in Y"
+
+msgid "Height of the wall leg in Z"
+msgstr "Höhe des Wandschenkels in Z"
+
+msgid "Sheet thickness"
+msgstr "Blechdicke"
+
+msgid "Through hole"
+msgstr "Durchgangsloch"
+
+msgid "Spacing of the holes in X"
+msgstr "Lochabstand in X"
+
+msgid "Hole centre to end of leg"
+msgstr "Lochmitte bis Schenkelende"
+
+msgid "Radius of the free corners"
+msgstr "Radius der freien Ecken"
+
+msgid "Ventilation unit 2500 m³/h"
+msgstr "Lüftungsgerät 2500 m³/h"
+
+msgid "Ventilation unit with filter, fan, heat exchanger and doors. With production drawings. Frame thermally broken."
+msgstr "Lüftungsgerät mit Filter, Ventilator, Wärmetauscher und Türen. Mit Fertigungszeichnungen. Rahmen thermisch getrennt."
+
+msgid "Length of filter section"
+msgstr "Länge der Filtersektion"
+
+msgid "Length of coil section"
+msgstr "Länge der Registersektion"
+
+msgid "Length of fan section"
+msgstr "Länge der Ventilatorsektion"
+
+msgid "Width and height of the casing"
+msgstr "Breite und Höhe des Gehäuses"
+
+msgid "Height of base frame"
+msgstr "Höhe des Grundrahmens"
+
+msgid "Air volume"
+msgstr "Luftmenge"
+
+msgid "Weatherproof with flat roof"
+msgstr "Wetterfest mit Flachdach"
+
+msgid "Overhang of the roof on all sides"
+msgstr "Dachüberstand an allen Seiten"
+
+msgid "Slope of the roof, falls to the rear"
+msgstr "Dachneigung, fällt nach hinten"
+
+msgid "Snow load on the roof"
+msgstr "Schneelast auf dem Dach"
+
+msgid "If the unit is weatherproof it needs a flat roof. It should be an option in the configurator."
+msgstr "Wenn das Gerät wetterfest ist, braucht es ein Flachdach. Das soll eine Option im Konfigurator sein."
+
+msgid "Intake on top"
+msgstr "Ansaugung oben"
+
+msgid "Intake on top, air enters through the ceiling"
+msgstr "Ansaugung oben, Luft tritt durch die Decke ein"
+
+msgid "Length of the intake chamber in front of the filter"
+msgstr "Länge der Ansaugkammer vor dem Filter"
+
+msgid "New component intake on top: the air goes in from above. That needs a cut-out in the ceiling, and also in the roof if the unit is weatherproof."
+msgstr "Neue Komponente Ansaugung oben: Die Luft kommt von oben. Dafür braucht es einen Ausschnitt in der Decke und bei wetterfestem Gerät auch im Dach."
+
+msgid "Rope cross table"
+msgstr "Seilkreuztisch"
+
+msgid "Rope cross table with rulebook"
+msgstr "Seilkreuztisch mit Regelbuch"
+
+msgid "Table from STEP and DXF"
+msgstr "Tisch aus STEP und DXF"
+
+msgid "Table made of pressed wood panels and a climbing rope. The only tool is a saw."
+msgstr "Tisch aus Holzpressplatten und einem Kletterseil. Das einzige Werkzeug ist eine Säge."
+
+msgid "Take over the rope cross table from STEP and DXF. Length, width, height, overhang, panel thickness and rope should be adjustable."
+msgstr "Den Seilkreuztisch aus STEP und DXF übernehmen. Länge, Breite, Höhe, Überstand, Plattendicke und Seil sollen verstellbar sein."
+
+msgid "The rope cross table made of pressed wood panels and climbing rope, together with a rulebook: if the table gets long or wide, the app adds or splits by itself whatever is needed."
+msgstr "Der Seilkreuztisch aus Holzpressplatten und Kletterseil, dazu ein Regelbuch: Wird der Tisch lang oder breit, ergänzt oder teilt die App von selbst, was nötig ist."
+
+msgid "Table"
+msgstr "Tisch"
+
+msgid "Rope crosses"
+msgstr "Seilkreuze"
+
+msgid "My material"
+msgstr "Mein Material"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Frame"
+msgstr "Gestell"
+
+msgid "Supports and ropes"
+msgstr "Wangen und Seile"
+
+msgid "Desk"
+msgstr "Schreibtisch"
+
+msgid "Dining table"
+msgstr "Esstisch"
+
+msgid "Coffee table"
+msgstr "Couchtisch"
+
+msgid "Banquet table"
+msgstr "Festtafel"
+
+msgid "Length"
+msgstr "Länge"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Table length"
+msgstr "Tischlänge"
+
+msgid "Table width"
+msgstr "Tischbreite"
+
+msgid "Table height"
+msgstr "Tischhöhe"
+
+msgid "Panel thickness"
+msgstr "Plattendicke"
+
+msgid "Overhang at the ends"
+msgstr "Überstand an den Enden"
+
+msgid "Overhang of the top"
+msgstr "Überstand der Platte"
+
+msgid "Overhang of the top beyond the side"
+msgstr "Überstand der Platte über die Wange"
+
+msgid "Rope crosses (1 back, 2 front and back)"
+msgstr "Seilkreuze (1 hinten, 2 vorn und hinten)"
+
+msgid "Rope crosses: 1 back only, 2 front and back"
+msgstr "Seilkreuze: 1 nur hinten, 2 vorn und hinten"
+
+msgid "Rope crosses, one or on both long sides"
+msgstr "Seilkreuze, eines oder an beiden Längsseiten"
+
+msgid "Turns at the top lashing"
+msgstr "Windungen am oberen Bund"
+
+msgid "Turns per corner"
+msgstr "Windungen je Ecke"
+
+msgid "Web beyond the side"
+msgstr "Steg über die Wange hinaus"
+
+msgid "Web protrudes beyond the side"
+msgstr "Steg steht über die Wange hinaus"
+
+msgid "Distance of the rope notches"
+msgstr "Abstand der Seilkerben"
+
+msgid "Distance between the two rope notches"
+msgstr "Abstand der beiden Seilkerben"
+
+msgid "Top lashing below the top"
+msgstr "Oberer Bund unter der Platte"
+
+msgid "Rope notch of the side below the top"
+msgstr "Seilkerbe der Wange unter der Platte"
+
+msgid "Height of the web"
+msgstr "Höhe des Stegs"
+
+msgid "Clearance in the slot"
+msgstr "Spiel im Schlitz"
+
+msgid "Rope diameter"
+msgstr "Seildurchmesser"
+
+msgid "Diameter of the rope"
+msgstr "Durchmesser des Seils"
+
+msgid "Raw panel length"
+msgstr "Länge der Rohplatte"
+
+msgid "Raw panel width"
+msgstr "Breite der Rohplatte"
+
+msgid "Centre support"
+msgstr "Mittelwange"
+
+msgid "Centre supports"
+msgstr "Mittelwangen"
+
+msgid "Support in the table centre"
+msgstr "Wange in der Tischmitte"
+
+msgid "Parts of the table top"
+msgstr "Teile der Tischplatte"
+
+msgid "Pressed panel"
+msgstr "Pressplatte"
+
+msgid "Thickness of the pressed panel"
+msgstr "Dicke der Pressplatte"
+
+msgid "Rope"
+msgstr "Seil"
+
+msgid "Length of the table top"
+msgstr "Länge der Tischplatte"
+
+msgid "Width of the table top"
+msgstr "Breite der Tischplatte"
+
+msgid "Depth of the strut"
+msgstr "Tiefe der Strebe"
+
+msgid "Linear axis from purchased parts"
+msgstr "Linearachse aus Kaufteilen"
+
+msgid "A motorised linear axis made from the purchased parts I uploaded to the parts library. The carriage should move about 3 kg over at least 150 mm. All brackets and plates should fit the uploaded parts."
+msgstr "Eine motorisierte Linearachse aus den Kaufteilen, die ich in die Teilebibliothek hochgeladen habe. Der Schlitten soll etwa 3 kg über mindestens 150 mm bewegen. Alle Halter und Platten sollen zu den hochgeladenen Teilen passen."
+
+msgid "Task"
+msgstr "Aufgabe"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Short stroke"
+msgstr "Kurzer Hub"
+
+msgid "High feed force (motor NEMA 23)"
+msgstr "Hohe Vorschubkraft (Motor NEMA 23)"
+
+msgid "Stroke"
+msgstr "Hub"
+
+msgid "Length of the carriage"
+msgstr "Länge des Schlittens"
+
+msgid "Distance of the guide shafts"
+msgstr "Abstand der Führungswellen"
+
+msgid "Thickness of the plates"
+msgstr "Dicke der Platten"
+
+msgid "Load on the carriage"
+msgstr "Last auf dem Schlitten"
+
+msgid "Feed force"
+msgstr "Vorschubkraft"
+
+msgid "Position of the carriage"
+msgstr "Stellung des Schlittens"
+
+msgid "Snowboard strap binding"
+msgstr "Snowboard-Riemenbindung"
+
+msgid "Snowboard strap binding for boards with the 4 x 4 screw pattern. The stance angle can be set, two straps with ratchets hold instep and toes, a highback supports the lower leg."
+msgstr "Snowboard-Riemenbindung für Boards mit 4 x 4-Lochbild. Der Standwinkel ist einstellbar, zwei Riemen mit Ratschen halten Spann und Zehen, ein Highback stützt den Unterschenkel."
+
+msgid "Length of the foot holder"
+msgstr "Länge der Fußhalterung"
+
+msgid "Clear width for the boot"
+msgstr "Lichte Breite für den Schuh"
+
+msgid "Height of the side walls at the heel"
+msgstr "Höhe der Seitenwände an der Ferse"
+
+msgid "Thickness of the side walls"
+msgstr "Dicke der Seitenwände"
+
+msgid "Height of the highback above the walls"
+msgstr "Höhe des Highbacks über den Wänden"
+
+msgid "Forward lean of the highback"
+msgstr "Vorlage des Highbacks"
+
+msgid "Stance angle on the board"
+msgstr "Standwinkel auf dem Board"
+
+msgid "Design force of the ankle strap per side"
+msgstr "Bemessungskraft des Spannriemens je Seite"
+
+msgid "Cut-outs in the foot holder"
+msgstr "Ausschnitte in der Fußhalterung"
+
+msgid "Cut-outs per side wall"
+msgstr "Ausschnitte je Seitenwand"
+
+msgid "Width of the webs between the cut-outs"
+msgstr "Breite der Stege zwischen den Ausschnitten"
+
+msgid "The foot holder should get cut-outs in the side walls so that it becomes lighter. It should be an option in the configurator."
+msgstr "Die Fußhalterung soll Ausschnitte in den Seitenwänden bekommen, damit sie leichter wird. Das soll eine Option im Konfigurator sein."
+
+msgid "Spirulina system for the garden"
+msgstr "Spirulina-Anlage für den Garten"
+
+msgid "A spirulina factory for home, for the garden, that can really be built. As a complete assembly with frame, culture tank, driven circulation, hinged protective hood and harvest station for filtering. The framework and the technical values are in the knowledge base (guidelines-spirulina.md). Calculate it all: yield, water mass, drive, load capacity of the frame with FEM at a full tank, and the motion of circulation or hood with MuJoCo."
+msgstr "Eine Spirulina-Fabrik für zu Hause, für den Garten, die sich wirklich bauen lässt. Als komplette Baugruppe mit Gestell, Kulturbecken, angetriebener Umwälzung, klappbarer Schutzhaube und Erntestation zum Filtern. Rahmenbedingungen und technische Werte stehen in der Wissensbasis (guidelines-spirulina.md). Alles berechnen: Ertrag, Wassermasse, Antrieb, Tragfähigkeit des Gestells mit FEM bei vollem Becken und die Bewegung von Umwälzung oder Haube mit MuJoCo."
+
+msgid "Tank and frame"
+msgstr "Becken und Gestell"
+
+msgid "Paddle wheel"
+msgstr "Schaufelrad"
+
+msgid "Hood"
+msgstr "Haube"
+
+msgid "Harvest station"
+msgstr "Erntestation"
+
+msgid "Water level"
+msgstr "Wasserstand"
+
+msgid "Length of the legs"
+msgstr "Länge der Beine"
+
+msgid "Inner tank length"
+msgstr "Innenlänge des Beckens"
+
+msgid "Wall thickness of the tubes"
+msgstr "Wanddicke der Rohre"
+
+msgid "Number of paddles"
+msgstr "Anzahl der Schaufeln"
+
+msgid "Diameter"
+msgstr "Durchmesser"
+
+msgid "Height at the front"
+msgstr "Höhe vorn"
+
+msgid "Roof pitch"
+msgstr "Dachneigung"
+
+msgid "Opening angle"
+msgstr "Öffnungswinkel"
+
+msgid "Length of the tray"
+msgstr "Länge der Wanne"
+
+msgid "Depth of the tray"
+msgstr "Tiefe der Wanne"
+
+msgid "Octopus night light with baby monitor"
+msgstr "Oktopus-Nachtlicht mit Babyfon"
+
+# Headings and tables of the generated documents
+msgid "Generated automatically from version {n}. Please make changes to the design, not in this file."
+msgstr "Automatisch aus Version {0} erzeugt. Änderungen bitte am Entwurf vornehmen, nicht in dieser Datei."
+
+msgid "{}Generated by SpecProduce from spec.json next to it. Change it through a change, not here."
+msgstr "{0}Von SpecProduce aus der danebenliegenden spec.json erzeugt. Geändert wird sie über eine Änderung, nicht hier."
+
+msgid "{} Specification"
+msgstr "{0}, Spezifikation"
+
+msgid "Purpose"
+msgstr "Zweck"
+
+msgid "Requirement: {}"
+msgstr "Anforderung: {0}"
+
+msgid "ADDED Requirements"
+msgstr "NEUE Anforderungen"
+
+msgid "MODIFIED Requirements"
+msgstr "GEÄNDERTE Anforderungen"
+
+msgid "REMOVED Requirements"
+msgstr "ENTFERNTE Anforderungen"
+
+msgid "No."
+msgstr "Nr."
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Level"
+msgstr "Ebene"
+
+msgid "Target"
+msgstr "Soll"
+
+msgid "Actual"
+msgstr "Ist"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "to"
+msgstr "bis"
+
+msgid "start"
+msgstr "von"
+
+msgid "end"
+msgstr "bis"
+
+msgid "Unit"
+msgstr "Einheit"
+
+msgid "Formula"
+msgstr "Formel"
+
+msgid "Used by"
+msgstr "Verwendet von"
+
+msgid "fixed"
+msgstr "fest"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Passed if"
+msgstr "Bestanden, wenn"
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "User"
+msgstr "Nutzer"
+
+msgid "Criterion"
+msgstr "Kriterium"
+
+msgid "Weight"
+msgstr "Gewicht"
+
+msgid "Utility value in %"
+msgstr "Nutzwert in %"
+
+msgid "Interfaces"
+msgstr "Schnittstellen"
+
+msgid "Parts"
+msgstr "Teile"
+
+msgid "Part"
+msgstr "Teil"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Article number"
+msgstr "Artikelnummer"
+
+msgid "Article"
+msgstr "Artikel"
+
+msgid "Qty"
+msgstr "Menge"
+
+msgid "Quantity"
+msgstr "Menge"
+
+msgid "Outer dimensions"
+msgstr "Außenmaße"
+
+msgid "Configuration"
+msgstr "Konfiguration"
+
+msgid "Behaviour"
+msgstr "Verhalten"
+
+msgid "Signals"
+msgstr "Signale"
+
+msgid "At most"
+msgstr "Höchstens"
+
+msgid "System"
+msgstr "System"
+
+msgid "Part {}"
+msgstr "Teil {0}"
+
+msgid "check yourself"
+msgstr "selbst prüfen"
+
+msgid "check visually"
+msgstr "Sichtprüfung nötig"
+
+msgid "physical test needed"
+msgstr "echter Versuch nötig"
+
+msgid "no measured value"
+msgstr "kein Messwert"
+
+msgid "Parameters"
+msgstr "Parameter"
+
+msgid "Main and interface dimensions"
+msgstr "Haupt- und Anschlussmaße"
+
+msgid "Assumptions"
+msgstr "Annahmen"
+
+msgid "Notes"
+msgstr "Hinweise"
+
+msgid "Components"
+msgstr "Komponenten"
+
+msgid "Made parts"
+msgstr "Fertigungsteile"
+
+msgid "Purchased parts"
+msgstr "Kaufteile"
+
+msgid "Production"
+msgstr "Fertigung"
+
+msgid "Use and assembly"
+msgstr "Einsatz und Montage"
+
+msgid "From the parts library of the project."
+msgstr "Aus der Teilebibliothek des Projekts."
+
+msgid "The machine park still contains sample values. Workstations and times are therefore only an illustration."
+msgstr "Der Maschinenpark enthält noch Beispielwerte. Arbeitsplätze und Zeiten dienen deshalb nur der Veranschaulichung."
+
+msgid "Mass per piece"
+msgstr "Masse je Stück"
+
+msgid "no suitable workstation"
+msgstr "kein passender Arbeitsplatz"
+
+msgid "process not yet defined"
+msgstr "Verfahren noch nicht festgelegt"
+
+msgid "Goal"
+msgstr "Ziel"
+
+msgid "Function structure"
+msgstr "Funktionsstruktur"
+
+msgid "Solution variants and evaluation"
+msgstr "Lösungsvarianten und Bewertung"
+
+msgid "Rough calculation"
+msgstr "Überschlagsrechnung"
+
+msgid "Subassemblies and interfaces"
+msgstr "Baugruppen und Schnittstellen"
+
+msgid "Risks"
+msgstr "Risiken"
+
+msgid "Concept"
+msgstr "Konzept"
+
+msgid "Decisions"
+msgstr "Entscheidungen"
+
+msgid "Calculations"
+msgstr "Berechnungen"
+
+msgid "Interfaces to what exists"
+msgstr "Schnittstellen zum Bestand"
+
+msgid "Why"
+msgstr "Warum"
+
+msgid "What Changes"
+msgstr "Was sich ändert"
+
+msgid "Not Included"
+msgstr "Nicht enthalten"
+
+msgid "Impact"
+msgstr "Auswirkung"
+
+msgid "Change: {}"
+msgstr "Änderung: {0}"
+
+msgid "Short analysis without comparison of variants."
+msgstr "Kurze Analyse ohne Variantenvergleich."
+
+msgid "No main dimensions stated."
+msgstr "Keine Hauptmaße angegeben."
+
+msgid "Single part without subassemblies."
+msgstr "Einzelteil ohne Baugruppen."
+
+msgid "No electronics."
+msgstr "Keine Elektronik."
+
+msgid "No signals."
+msgstr "Keine Signale."
+
+msgid "No settings."
+msgstr "Keine Einstellungen."
+
+# Further sample content that sits next to the controls
+msgid "With cut-outs"
+msgstr "Mit Ausschnitten"
+
+msgid "Linear axis"
+msgstr "Linearachse"
+
+msgid "Stepper motor"
+msgstr "Schrittmotor"
+
+msgid "Coupling"
+msgstr "Kupplung"
+
+msgid "external"
+msgstr "extern"
+
+msgid "{}: off by default"
+msgstr "{0}: standardmäßig aus"
+
+msgid "{}: on by default"
+msgstr "{0}: standardmäßig an"
+
+msgid "{}: {} ({} to {})"
+msgstr "{0}: {1} ({2} bis {3})"
+
+msgid "Sheet {} mm, blank {} × {}, 1 bends"
+msgstr "Blech {0} mm, Zuschnitt {1} × {2}, 1 Biegung"
+
+msgid "Whole assembly"
+msgstr "Ganze Baugruppe"
+
+# Workstations of the sample machine park
+msgid "Flatbed laser 4 kW"
+msgstr "Flachbettlaser 4 kW"
+
+msgid "Press brake 50 t, 1.25 m"
+msgstr "Abkantpresse 50 t, 1,25 m"
+
+msgid "Press brake 170 t, 3 m"
+msgstr "Abkantpresse 170 t, 3 m"
+
+msgid "Double mitre saw"
+msgstr "Doppelgehrungssäge"
+
+msgid "Jigsaw at the workbench"
+msgstr "Stichsäge an der Werkbank"
+
+msgid "3-axis machining centre"
+msgstr "3-Achs-Bearbeitungszentrum"
+
+msgid "CNC lathe"
+msgstr "CNC-Drehmaschine"
+
+msgid "Welding station MAG and TIG"
+msgstr "Schweißplatz MAG und WIG"
+
+msgid "Warehouse and picking"
+msgstr "Lager und Bereitstellung"
+
+msgid "Assembly station"
+msgstr "Montageplatz"
+
+msgid "Inspection station"
+msgstr "Prüfplatz"
+
+msgid "Subcontracting"
+msgstr "Fremdvergabe"
+
+msgid "Hall {n}"
+msgstr "Halle {0}"
+
+msgid "Workshop"
+msgstr "Werkstatt"

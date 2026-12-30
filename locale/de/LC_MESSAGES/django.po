@@ -1,0 +1,2123 @@
+# German texts of the pages. The English ones stand in studio/templates, see frontend/README.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: SpecProduce\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Changes apply from the next step of a run. Claude models run with a key from Anthropic or OpenRouter, all others only through OpenRouter."
+msgstr "Änderungen gelten ab dem nächsten Schritt eines Laufs. Claude-Modelle laufen mit einem Schlüssel von Anthropic oder OpenRouter, alle anderen nur über OpenRouter."
+
+msgid "Write the names as in the"
+msgstr "Die Namen so schreiben wie in der"
+
+msgid "list of OpenRouter"
+msgstr "Liste von OpenRouter"
+
+msgid ". The keys themselves stay in the .env file."
+msgstr ". Die Schlüssel selbst bleiben in der Datei .env."
+
+msgid "Configuration"
+msgstr "Konfiguration"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Measured"
+msgstr "Gemessen"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "met"
+msgstr "erfüllt"
+
+msgid "violated"
+msgstr "verletzt"
+
+msgid "What"
+msgstr "Was"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Removed"
+msgstr "Entfernt"
+
+msgid "Changed"
+msgstr "Geändert"
+
+#, python-format
+msgid "Changed: %(fields)s"
+msgstr "Geändert: %(fields)s"
+
+msgid "Waiting for your review"
+msgstr "Wartet auf Ihre Prüfung"
+
+msgid "Built, waiting to be accepted"
+msgstr "Gebaut, wartet auf Übernahme"
+
+msgid "analysis.md, if available"
+msgstr "analysis.md, falls vorhanden"
+
+msgid "What is new?"
+msgstr "Was ist neu?"
+
+msgid "Build and compare"
+msgstr "Bauen und vergleichen"
+
+msgid "Costs nothing. The code runs on this machine, only use files whose origin you know."
+msgstr "Kostet nichts. Der Code läuft auf diesem Rechner, deshalb nur Dateien verwenden, deren Herkunft Sie kennen."
+
+msgid "There is no circuit yet."
+msgstr "Es gibt noch keine Schaltung."
+
+msgid "Defects"
+msgstr "Mängel"
+
+msgid "Way of the current"
+msgstr "Weg des Stroms"
+
+msgid "Devices"
+msgstr "Geräte"
+
+msgid "Signals between circuit and software"
+msgstr "Signale zwischen Schaltung und Software"
+
+msgid "Wiring"
+msgstr "Verdrahtung"
+
+msgid "No."
+msgstr "Nr."
+
+msgid "From"
+msgstr "Von"
+
+msgid "To"
+msgstr "Nach"
+
+msgid "Wire"
+msgstr "Leitung"
+
+msgid "Peak A"
+msgstr "Spitze A"
+
+msgid "Before switching on for the first time"
+msgstr "Vor dem ersten Einschalten"
+
+msgid "Notes on the circuit"
+msgstr "Hinweise zur Schaltung"
+
+msgid "Parts"
+msgstr "Teile"
+
+msgid "Ref"
+msgstr "Kürzel"
+
+msgid "Part"
+msgstr "Teil"
+
+msgid "Source of the data"
+msgstr "Quelle der Daten"
+
+msgid "Download software"
+msgstr "Software herunterladen"
+
+#, python-format
+msgid "Runs on: %(platform)s"
+msgstr "Läuft auf: %(platform)s"
+
+msgid "What it does"
+msgstr "Was sie tut"
+
+msgid "Setting"
+msgstr "Einstellung"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Limits"
+msgstr "Grenzen"
+
+msgid "Tests with the simulated device"
+msgstr "Tests mit dem simulierten Gerät"
+
+msgid "No tests have run yet."
+msgstr "Es sind noch keine Tests gelaufen."
+
+msgid "Files"
+msgstr "Dateien"
+
+#, python-format
+msgid "%(tokens_in)s tokens read, %(tokens_out)s written."
+msgstr "%(tokens_in)s Tokens gelesen, %(tokens_out)s geschrieben."
+
+msgid "Running …"
+msgstr "Läuft …"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "These are sample machines. Enter your own machines below and set"
+msgstr "Das sind Beispielmaschinen. Tragen Sie unten Ihre eigenen Maschinen ein und setzen Sie"
+
+msgid "to"
+msgstr "auf"
+
+msgid "Workstation"
+msgstr "Arbeitsplatz"
+
+msgid "Location"
+msgstr "Standort"
+
+msgid "Process"
+msgstr "Verfahren"
+
+msgid "Set-up"
+msgstr "Rüsten"
+
+#, python-format
+msgid "%(w)s up to %(d)s mm"
+msgstr "%(w)s bis %(d)s mm"
+
+#, python-format
+msgid "Sheet %(stock_sheet_mm0)s × %(stock_sheet_mm1)s mm"
+msgstr "Tafel %(stock_sheet_mm0)s × %(stock_sheet_mm1)s mm"
+
+#, python-format
+msgid "Bending length %(bend_length_max_mm)s mm, %(press_force_max_kn)s kN"
+msgstr "Biegelänge %(bend_length_max_mm)s mm, %(press_force_max_kn)s kN"
+
+#, python-format
+msgid "Length %(length_max_mm)s mm"
+msgstr "Länge %(length_max_mm)s mm"
+
+#, python-format
+msgid "Ø up to %(diameter_max_mm)s mm"
+msgstr "Ø bis %(diameter_max_mm)s mm"
+
+#, python-format
+msgid "Cross-section %(cross_section_max_mm0)s × %(cross_section_max_mm1)s mm"
+msgstr "Querschnitt %(cross_section_max_mm0)s × %(cross_section_max_mm1)s mm"
+
+#, python-format
+msgid "Working area %(envelope_max_mm0)s × %(envelope_max_mm1)s × %(envelope_max_mm2)s mm"
+msgstr "Arbeitsraum %(envelope_max_mm0)s × %(envelope_max_mm1)s × %(envelope_max_mm2)s mm"
+
+msgid "Check and save"
+msgstr "Prüfen und speichern"
+
+msgid "File:"
+msgstr "Datei:"
+
+msgid "Not saved."
+msgstr "Nicht gespeichert."
+
+msgid "How a new version is created"
+msgstr "So entsteht eine neue Version"
+
+msgid "Other dimensions"
+msgstr "Andere Maße"
+
+msgid "Move the sliders in the configurator, then “Build as version …”. Works without AI."
+msgstr "Im Konfigurator die Regler verstellen, dann „Als Version … bauen“. Geht ohne KI."
+
+msgid "New component or option"
+msgstr "Neue Komponente oder Option"
+
+msgid "Describe what is missing below the sliders in the configurator. Once accepted, it becomes part of the configurator."
+msgstr "Im Konfigurator unter den Reglern beschreiben, was fehlt. Nach der Übernahme gehört es zum Konfigurator."
+
+msgid "Change individual parts"
+msgstr "Einzelne Teile ändern"
+
+msgid "Click a part in the 3D model and write a note, or describe a larger change below the model."
+msgstr "Im 3D-Modell ein Teil anklicken und eine Notiz schreiben, oder unter dem Modell eine größere Änderung beschreiben."
+
+msgid "Holes by hand, parts from Inventor"
+msgstr "Löcher von Hand, Teile aus Inventor"
+
+msgid "They move along to every later version."
+msgstr "Sie wandern in jede spätere Version mit."
+
+msgid "In progress"
+msgstr "In Arbeit"
+
+#, python-format
+msgid "%(done)s of %(steps)s steps finished"
+msgstr "%(done)s von %(steps)s Schritten fertig"
+
+msgid "Step"
+msgstr "Schritt"
+
+msgid "Good"
+msgstr "Gut"
+
+msgid "Scrap"
+msgstr "Ausschuss"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Assembly notes"
+msgstr "Montagehinweise"
+
+msgid "waiting for previous step"
+msgstr "wartet auf den vorigen Schritt"
+
+msgid "Suggestion from the agent. Please check, nothing has been saved yet."
+msgstr "Vorschlag des Agenten. Bitte prüfen, gespeichert ist noch nichts."
+
+msgid "Article number"
+msgstr "Artikelnummer"
+
+msgid "Description"
+msgstr "Bezeichnung"
+
+msgid "Type"
+msgstr "Art"
+
+msgid "Purchased part"
+msgstr "Kaufteil"
+
+msgid "Made part"
+msgstr "Fertigungsteil"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Mass per piece in kg"
+msgstr "Masse je Stück in kg"
+
+msgid "Density in kg/m³"
+msgstr "Dichte in kg/m³"
+
+msgid "Manufacturer"
+msgstr "Hersteller"
+
+msgid "Standard or type"
+msgstr "Norm oder Typ"
+
+msgid "Purpose"
+msgstr "Einsatzzweck"
+
+msgid "Assembly note"
+msgstr "Montagehinweis"
+
+msgid "Processing in sequence, for made parts only"
+msgstr "Bearbeitung der Reihe nach, nur für Fertigungsteile"
+
+#, python-format
+msgid "Step %(counter)s"
+msgstr "Schritt %(counter)s"
+
+msgid "none"
+msgstr "keine"
+
+msgid "no other"
+msgstr "keine weitere"
+
+msgid "Technical data from the data sheet, one per line"
+msgstr "Technische Daten aus dem Datenblatt, je Zeile"
+
+msgid "Exchange group if there are alternatives, e.g. stepper motor"
+msgstr "Tauschgruppe, falls es Alternativen gibt, z. B. Schrittmotor"
+
+msgid "Further notes in Markdown"
+msgstr "Weitere Notizen in Markdown"
+
+msgid "Presets"
+msgstr "Voreinstellungen"
+
+msgid "Initial state"
+msgstr "Ausgangszustand"
+
+msgid "The model cannot be built like this."
+msgstr "So lässt sich das Modell nicht bauen."
+
+msgid "The model is ready. Mass, collisions and requirements are still being checked."
+msgstr "Das Modell ist fertig. Masse, Kollisionen und Anforderungen werden noch geprüft."
+
+msgid "The model is being rebuilt."
+msgstr "Das Modell wird neu gebaut."
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "Length × width × height"
+msgstr "Länge × Breite × Höhe"
+
+msgid "Check"
+msgstr "Prüfung"
+
+#, python-format
+msgid "%(n)s requirement violated"
+msgid_plural "%(n)s requirements violated"
+msgstr[0] "%(n)s Anforderung verletzt"
+msgstr[1] "%(n)s Anforderungen verletzt"
+
+msgid "Fixed requirements met"
+msgstr "Feste Anforderungen erfüllt"
+
+#, python-format
+msgid "%(n)s wish pending"
+msgid_plural "%(n)s wishes pending"
+msgstr[0] "%(n)s Wunsch offen"
+msgstr[1] "%(n)s Wünsche offen"
+
+msgid "Geometry OK"
+msgstr "Geometrie in Ordnung"
+
+msgid "Requirements met"
+msgstr "Anforderungen erfüllt"
+
+#, python-format
+msgid "%(actual)s instead of"
+msgstr "%(actual)s statt"
+
+msgid "Preview. FEM, MuJoCo and drawings are only calculated for the new version."
+msgstr "Vorschau. FEM, MuJoCo und Zeichnungen werden erst für die neue Version berechnet."
+
+msgid "This version has no production data yet. Build it as a new version in the configurator, then the process plan is created."
+msgstr "Diese Version hat noch keine Fertigungsdaten. Im Konfigurator als neue Version bauen, dann entsteht der Arbeitsplan."
+
+msgid "The machine park still contains sample values. Workstations and times are therefore only an illustration."
+msgstr "Der Maschinenpark enthält noch Beispielwerte. Arbeitsplätze und Zeiten sind deshalb nur eine Veranschaulichung."
+
+msgid "Machine park"
+msgstr "Maschinenpark"
+
+msgid "Steps"
+msgstr "Schritte"
+
+msgid "pcs"
+msgstr "Stück"
+
+msgid "Standard time"
+msgstr "Vorgabezeit"
+
+msgid "external"
+msgstr "extern"
+
+msgid "Release for production"
+msgstr "Für die Fertigung freigeben"
+
+msgid "Qty"
+msgstr "Menge"
+
+msgid "Due date"
+msgstr "Liefertermin"
+
+msgid "The app cannot verify these mandatory requirements:"
+msgstr "Diese Pflichtanforderungen kann die App nicht prüfen:"
+
+msgid "I have checked them myself and they are met."
+msgstr "Ich habe sie selbst geprüft und sie sind erfüllt."
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Only possible once every mandatory requirement is met."
+msgstr "Erst möglich, wenn alle Pflichtanforderungen erfüllt sind."
+
+msgid "Only possible once every part has a workstation."
+msgstr "Erst möglich, wenn jedes Teil einen Arbeitsplatz hat."
+
+msgid "Only possible once all laser files are available."
+msgstr "Erst möglich, wenn alle Laserdateien vorliegen."
+
+msgid "After that the steps and drawings are available at the terminal and no longer change."
+msgstr "Danach stehen Schritte und Zeichnungen am Terminal bereit und ändern sich nicht mehr."
+
+msgid "Not releasable, these mandatory requirements are not met:"
+msgstr "Nicht freigebbar, diese Pflichtanforderungen sind nicht erfüllt:"
+
+#, python-format
+msgid "Open the check of version %(number)s"
+msgstr "Prüfung von Version %(number)s öffnen"
+
+msgid "Changed in Inventor but still without a new laser file:"
+msgstr "In Inventor geändert, aber noch ohne neue Laserdatei:"
+
+msgid "Provide file"
+msgstr "Datei nachreichen"
+
+msgid "Without workstation:"
+msgstr "Ohne Arbeitsplatz:"
+
+msgid "Dimensions"
+msgstr "Maße"
+
+msgid "Work steps"
+msgstr "Arbeitsschritte"
+
+#, python-format
+msgid ", article %(number)s"
+msgstr ", Artikel %(number)s"
+
+msgid "changed in Inventor, dimensions from the generated part"
+msgstr "in Inventor geändert, Maße vom erzeugten Teil"
+
+msgid "Process cannot be derived."
+msgstr "Verfahren lässt sich nicht ableiten."
+
+msgid "no workstation with this process"
+msgstr "kein Arbeitsplatz mit diesem Verfahren"
+
+#, python-format
+msgid "Workstation for %(process_name)s, %(name)s"
+msgstr "Arbeitsplatz für %(process_name)s, %(name)s"
+
+#, python-format
+msgid "%(notes)s Assembly notes from the parts library"
+msgstr "%(notes)s Montagehinweise aus der Teilebibliothek"
+
+msgid "Change process"
+msgstr "Verfahren ändern"
+
+msgid "(set manually)"
+msgstr "(von Hand gesetzt)"
+
+#, python-format
+msgid "Step %(i)s"
+msgstr "Schritt %(i)s"
+
+msgid "automatic"
+msgstr "automatisch"
+
+msgid "Apply"
+msgstr "Übernehmen"
+
+msgid "The rulebook applies"
+msgstr "Das Regelbuch greift"
+
+msgid "(assumption)"
+msgstr "(Annahme)"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Created by"
+msgstr "Entstanden durch"
+
+msgid "What is new"
+msgstr "Was ist neu"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "State"
+msgstr "Stand"
+
+#, python-format
+msgid "from version %(number)s"
+msgstr "aus Version %(number)s"
+
+msgid "j M Y"
+msgstr "j. M Y"
+
+msgid "Configurator"
+msgstr "Konfigurator"
+
+msgid "In force"
+msgstr "Gültig"
+
+msgid "Waiting to be accepted"
+msgstr "Wartet auf Übernahme"
+
+msgid "Newest"
+msgstr "Neueste"
+
+msgid "There is no account yet. Create one in a terminal, then log in here:"
+msgstr "Es gibt noch kein Konto. Legen Sie eines im Terminal an und melden Sie sich dann hier an:"
+
+msgid "With Docker:"
+msgstr "Mit Docker:"
+
+msgid "Without Docker:"
+msgstr "Ohne Docker:"
+
+msgid "(Windows:"
+msgstr "(Windows:"
+
+msgid "Sections"
+msgstr "Bereiche"
+
+msgid "Projects"
+msgstr "Projekte"
+
+msgid "Configurators"
+msgstr "Konfiguratoren"
+
+msgid "Interface"
+msgstr "Schnittstelle"
+
+msgid "AI models"
+msgstr "KI-Modelle"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Versions"
+msgstr "Versionen"
+
+msgid "Production"
+msgstr "Fertigung"
+
+msgid "Specifications"
+msgstr "Spezifikationen"
+
+msgid "Rulebook"
+msgstr "Regelbuch"
+
+msgid "Knowledge"
+msgstr "Wissen"
+
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#, python-format
+msgid "%(title)s · Change"
+msgstr "%(title)s · Änderung"
+
+msgid "Change to"
+msgstr "Änderung an"
+
+#, python-format
+msgid ", based on version %(base_version)s"
+msgstr ", auf Grundlage von Version %(base_version)s"
+
+#, python-format
+msgid "Accepted on %(finished)s"
+msgstr "Übernommen am %(finished)s"
+
+msgid "Discarded"
+msgstr "Verworfen"
+
+msgid "The AI writes the specification"
+msgstr "Die KI schreibt die Spezifikation"
+
+msgid "The change is being built"
+msgstr "Die Änderung wird gebaut"
+
+msgid "Stop"
+msgstr "Anhalten"
+
+msgid "Tasks"
+msgstr "Aufgaben"
+
+msgid "Built and measured"
+msgstr "Gebaut und gemessen"
+
+msgid "The app has really built every configuration below. Try the change in the configurator. Once accepted, its specification is in force."
+msgstr "Die App hat jede Konfiguration unten wirklich gebaut. Die Änderung lässt sich im Konfigurator ausprobieren. Nach der Übernahme gilt ihre Spezifikation."
+
+msgid "Try in the configurator"
+msgstr "Im Konfigurator ausprobieren"
+
+msgid "Model and drawings"
+msgstr "Modell und Zeichnungen"
+
+msgid "Requirements not met"
+msgstr "Nicht erfüllte Anforderungen"
+
+msgid "Another change was accepted in the meantime. Build this one again so that both are in the model. You see the merged specification before anything runs."
+msgstr "Inzwischen wurde eine andere Änderung übernommen. Diese bitte noch einmal bauen, damit beide im Modell sind. Die zusammengeführte Spezifikation sehen Sie, bevor etwas läuft."
+
+msgid "Review and build again"
+msgstr "Prüfen und neu bauen"
+
+msgid "Accept"
+msgstr "Übernehmen"
+
+msgid "anyway"
+msgstr "trotzdem"
+
+msgid "Revise"
+msgstr "Überarbeiten"
+
+msgid "Discard change"
+msgstr "Änderung verwerfen"
+
+msgid "Continue building"
+msgstr "Weiterbauen"
+
+msgid "Log and files"
+msgstr "Protokoll und Dateien"
+
+msgid "What changes in the specification"
+msgstr "Was sich an der Spezifikation ändert"
+
+msgid "This file counts. The requirements are generated from it."
+msgstr "Diese Datei zählt. Die Anforderungen werden daraus erzeugt."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Folder:"
+msgstr "Ordner:"
+
+#, python-format
+msgid "%(n)s question for you"
+msgid_plural "%(n)s questions for you"
+msgstr[0] "%(n)s Frage an Sie"
+msgstr[1] "%(n)s Fragen an Sie"
+
+msgid "Something different?"
+msgstr "Soll etwas anders sein?"
+
+msgid "Without an answer the assumption applies."
+msgstr "Ohne Antwort gilt die Annahme."
+
+#, python-format
+msgid "Assumption: %(assumption)s"
+msgstr "Annahme: %(assumption)s"
+
+msgid "Anything else?"
+msgstr "Sonst noch etwas?"
+
+msgid "What should the AI change in the documents?"
+msgstr "Was soll die KI an den Dokumenten ändern?"
+
+msgid "Have it revised"
+msgstr "Überarbeiten lassen"
+
+msgid "Answered so far"
+msgstr "Bisher beantwortet"
+
+msgid "Approve"
+msgstr "Freigabe"
+
+msgid "It cannot be built yet:"
+msgstr "So lässt es sich noch nicht bauen:"
+
+msgid "The change fits the specification in force."
+msgstr "Die Änderung passt zur gültigen Spezifikation."
+
+msgid "Approve and build"
+msgstr "Freigeben und bauen"
+
+msgid "Build with your own code"
+msgstr "Mit eigenem Code bauen"
+
+msgid "model.py for the changed specification. Then no AI is needed, the checks are the same."
+msgstr "model.py für die geänderte Spezifikation. Dann ist keine KI nötig, die Prüfungen sind dieselben."
+
+msgid "Approve and build this code"
+msgstr "Freigeben und diesen Code bauen"
+
+#, python-format
+msgid "Model and drawings of version %(number)s"
+msgstr "Modell und Zeichnungen von Version %(number)s"
+
+#, python-format
+msgid "%(title)s · Configurator"
+msgstr "%(title)s · Konfigurator"
+
+msgid "Starts from"
+msgstr "Startet mit"
+
+#, python-format
+msgid "Version %(number)s"
+msgstr "Version %(number)s"
+
+msgid "All versions"
+msgstr "Alle Versionen"
+
+msgid "Other configurators in this project:"
+msgstr "Weitere Konfiguratoren in diesem Projekt:"
+
+msgid "Customise configurator"
+msgstr "Konfigurator anpassen"
+
+msgid "Open customer view"
+msgstr "Kundenansicht öffnen"
+
+#, python-format
+msgid "Applied as version %(adopted)s. Drawings and bill of materials are being created."
+msgstr "Als Version %(adopted)s übernommen. Zeichnungen und Stückliste entstehen gerade."
+
+msgid "The change is accepted. It is part of the design and of the specification in force from now on."
+msgstr "Die Änderung ist übernommen. Sie gehört ab jetzt zum Entwurf und zur gültigen Spezifikation."
+
+#, python-format
+msgid "This version comes from the change “%(origin_title)s”, which has not been accepted yet. Try it out here first."
+msgstr "Diese Version stammt aus der Änderung „%(origin_title)s“, die noch nicht übernommen ist. Hier lässt sie sich zuerst ausprobieren."
+
+msgid "Accept or discard"
+msgstr "Übernehmen oder verwerfen"
+
+msgid "Taken over from Inventor:"
+msgstr "Aus Inventor übernommen:"
+
+msgid ". The sliders do not change this version. If new dimensions change the original part, the generated one applies again, and the check reports it."
+msgstr ". Die Regler ändern diese Fassung nicht. Ändern neue Maße das ursprüngliche Teil, gilt wieder das erzeugte, und die Prüfung meldet es."
+
+msgid "configurator.yaml is faulty, all parameters are shown:"
+msgstr "configurator.yaml ist fehlerhaft, alle Parameter werden gezeigt:"
+
+#, python-format
+msgid "The rulebook has changed since version %(number)s. The fields already show what it requires today, the model only after the next build."
+msgstr "Das Regelbuch hat sich seit Version %(number)s geändert. Die Felder zeigen schon, was es heute verlangt, das Modell erst nach dem nächsten Bau."
+
+msgid "Explode"
+msgstr "Auseinanderziehen"
+
+msgid "Cut open"
+msgstr "Aufschneiden"
+
+msgid "across"
+msgstr "quer zu"
+
+msgid "Components from the parts library"
+msgstr "Komponenten aus der Teilebibliothek"
+
+msgid "(internal only)"
+msgstr "(nur intern)"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Yes"
+msgstr "Ja"
+
+#, python-format
+msgid "%(label)s, slider"
+msgstr "%(label)s, Regler"
+
+msgid "Apply this configuration"
+msgstr "Diese Konfiguration übernehmen"
+
+#, python-format
+msgid "Build as version %(next_number)s"
+msgstr "Als Version %(next_number)s bauen"
+
+msgid "Creates a new version with drawings and bill of materials."
+msgstr "Erzeugt eine neue Version mit Zeichnungen und Stückliste."
+
+msgid "It then appears under Versions. Rebuilds everything with the same code: STEP, drawings, FEM, MuJoCo, process plan. Without a language model, a few minutes for large assemblies."
+msgstr "Sie steht danach unter Versionen. Baut mit demselben Code alles neu: STEP, Zeichnungen, FEM, MuJoCo, Arbeitsplan. Ohne Sprachmodell, bei großen Baugruppen einige Minuten."
+
+msgid "Name of the preset"
+msgstr "Name der Voreinstellung"
+
+msgid "Save values"
+msgstr "Werte speichern"
+
+msgid "Add what the configurator cannot do yet"
+msgstr "Ergänzen, was der Konfigurator noch nicht kann"
+
+msgid "A new component, a cut-out, a variant. The AI first writes down what changes and asks what it does not know. You review it, then it is built and becomes an option in this configurator."
+msgstr "Eine neue Komponente, ein Ausschnitt, eine Variante. Die KI schreibt zuerst auf, was sich ändert, und fragt nach, was sie nicht weiß. Sie prüfen es, dann wird es gebaut und erscheint als Option in diesem Konfigurator."
+
+msgid "What is missing?"
+msgstr "Was fehlt?"
+
+msgid "If the unit is weatherproof it needs a flat roof. If the air comes from above, ceiling and roof need a cut-out."
+msgstr "Wenn das Gerät wetterfest ist, braucht es ein Flachdach. Kommt die Luft von oben, brauchen Decke und Dach einen Ausschnitt."
+
+msgid "Short name"
+msgstr "Kurzer Name"
+
+msgid "optional, becomes the name of the group in the configurator"
+msgstr "freiwillig, wird der Name der Gruppe im Konfigurator"
+
+msgid "Specify with AI"
+msgstr "Mit KI spezifizieren"
+
+msgid "Write it myself"
+msgstr "Selbst schreiben"
+
+msgid "The AI needs an API key."
+msgstr "Die KI braucht einen API-Schlüssel."
+
+msgid "Open changes"
+msgstr "Offene Änderungen"
+
+msgid "None. Accepted changes are in the"
+msgstr "Keine. Übernommene Änderungen stehen unter"
+
+#, python-format
+msgid "Customise configurator · %(title)s"
+msgstr "Konfigurator anpassen · %(title)s"
+
+#, python-format
+msgid "Here you decide which dimensions of %(title)s appear in the customer view, in which groups and with which limits."
+msgstr "Hier legen Sie fest, welche Maße von %(title)s in der Kundenansicht erscheinen, in welchen Gruppen und mit welchen Grenzen."
+
+msgid "To the configurator"
+msgstr "Zum Konfigurator"
+
+msgid "Customer view"
+msgstr "Kundenansicht"
+
+msgid "Every finished design gets its configurator by itself. Here are all of them, with the project they belong to and the versions made with them."
+msgstr "Jeder fertige Entwurf bekommt von selbst seinen Konfigurator. Hier stehen alle, mit dem Projekt, zu dem sie gehören, und den Versionen, die damit entstanden sind."
+
+msgid "Project:"
+msgstr "Projekt:"
+
+msgid "Open configurator"
+msgstr "Konfigurator öffnen"
+
+msgid "Newest version"
+msgstr "Neueste Version"
+
+msgid "Variants made with it"
+msgstr "Damit gebaute Varianten"
+
+msgid "None yet"
+msgstr "Noch keine"
+
+#, python-format
+msgid "%(n)s version in total"
+msgid_plural "All %(n)s versions"
+msgstr[0] "%(n)s Version insgesamt"
+msgstr[1] "Alle %(n)s Versionen"
+
+msgid "Projects that build on it"
+msgstr "Projekte, die darauf aufbauen"
+
+msgid "None yet. The first finished design brings its configurator along."
+msgstr "Noch keiner. Der erste fertige Entwurf bringt seinen Konfigurator mit."
+
+msgid "Bundled example."
+msgstr "Mitgeliefertes Beispiel."
+
+msgid "Claude wrote the analysis and code in advance, not the agent of this app."
+msgstr "Analyse und Code hat Claude vorab geschrieben, nicht der Agent dieser App."
+
+msgid "Model, measurement and drawings are really calculated."
+msgstr "Modell, Messung und Zeichnungen sind wirklich berechnet."
+
+#, python-format
+msgid "Dimensions or manual changes were applied without agents. Analysis and rough calculations come from v%(number)s and do not know them."
+msgstr "Maße oder Änderungen von Hand wurden ohne Agenten übernommen. Analyse und Überschlagsrechnungen stammen aus v%(number)s und kennen sie nicht."
+
+msgid "Notes on the model"
+msgstr "Notizen am Modell"
+
+#, python-format
+msgid "Location of note %(nr)s before the change"
+msgstr "Stelle von Notiz %(nr)s vor der Änderung"
+
+msgid "Nothing has changed on the model."
+msgstr "Am Modell hat sich nichts geändert."
+
+msgid "1 other part stayed unchanged."
+msgstr "1 anderes Teil blieb unverändert."
+
+#, python-format
+msgid "Unchanged: %(equal)s other parts."
+msgstr "Unverändert: %(equal)s andere Teile."
+
+msgid "Added manually:"
+msgstr "Von Hand ergänzt:"
+
+msgid ". These changes move along to every new version and are checked there."
+msgstr ". Diese Änderungen wandern in jede neue Version mit und werden dort geprüft."
+
+msgid "Replaced drawings:"
+msgstr "Ersetzte Zeichnungen:"
+
+msgid ". They apply only to this version, the preview picture still shows the original."
+msgstr ". Sie gelten nur für diese Version, das Vorschaubild zeigt noch das Original."
+
+msgid "Not in force"
+msgstr "Nicht gültig"
+
+msgid "Another change was accepted in the meantime."
+msgstr "Inzwischen wurde eine andere Änderung übernommen."
+
+msgid "Build this one again so that both are in the model."
+msgstr "Diese bitte noch einmal bauen, damit beide im Modell sind."
+
+#, python-format
+msgid "Please adapt your files to version %(number)s and upload them there."
+msgstr "Bitte Ihre Dateien an Version %(number)s anpassen und dort hochladen."
+
+#, python-format
+msgid "Until you accept it, version %(number)s stays in force."
+msgstr "Bis zur Übernahme bleibt Version %(number)s gültig."
+
+msgid "The specification stays the same, only the code is new."
+msgstr "Die Spezifikation bleibt gleich, nur der Code ist neu."
+
+#, python-format
+msgid "Build again on version %(number)s"
+msgstr "Auf Version %(number)s neu bauen"
+
+msgid "Discard"
+msgstr "Verwerfen"
+
+#, python-format
+msgid "Open the change “%(title)s”"
+msgstr "Änderung „%(title)s“ öffnen"
+
+msgid "Approve analysis and write code"
+msgstr "Analyse freigeben und Code schreiben"
+
+#, python-format
+msgid "Restart stage %(restart_from)s"
+msgstr "Stufe %(restart_from)s neu starten"
+
+msgid "Start with a new analysis"
+msgstr "Mit neuer Analyse beginnen"
+
+msgid "Download STEP"
+msgstr "STEP herunterladen"
+
+msgid "Download DXF"
+msgstr "DXF herunterladen"
+
+msgid "Drawing as PDF"
+msgstr "Zeichnung als PDF"
+
+msgid "Download code"
+msgstr "Code herunterladen"
+
+msgid "All as ZIP"
+msgstr "Alles als ZIP"
+
+msgid "Open in the configurator"
+msgstr "Im Konfigurator öffnen"
+
+msgid "Edit manually"
+msgstr "Von Hand bearbeiten"
+
+msgid "Original and comparison"
+msgstr "Original und Vergleich"
+
+msgid "3D model"
+msgstr "3D-Modell"
+
+msgid "Drawing"
+msgstr "Zeichnung"
+
+msgid "Schematic"
+msgstr "Schaltplan"
+
+msgid "Show"
+msgstr "Zeigen"
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "Motion"
+msgstr "Bewegung"
+
+msgid "Exaggerate deformation"
+msgstr "Verformung überhöhen"
+
+msgid "Play"
+msgstr "Abspielen"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "What should change here?"
+msgstr "Was soll sich hier ändern?"
+
+msgid "Keep note"
+msgstr "Notiz merken"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Send notes"
+msgstr "Notizen senden"
+
+msgid "Sheet"
+msgstr "Blatt"
+
+msgid "Drawing with views and dimensions"
+msgstr "Zeichnung mit Ansichten und Maßen"
+
+msgid "Wiring list"
+msgstr "Verdrahtungsliste"
+
+msgid "Parts list"
+msgstr "Bauteilliste"
+
+msgid "Schematic: every part with its pins, connected by named nets"
+msgstr "Schaltplan: jedes Bauteil mit seinen Anschlüssen, verbunden über benannte Netze"
+
+msgid "Parameter test"
+msgstr "Parametertest"
+
+msgid "Verification"
+msgstr "Nachweise"
+
+msgid "Bill of materials"
+msgstr "Stückliste"
+
+msgid "Process plan"
+msgstr "Arbeitsplan"
+
+msgid "Electronics"
+msgstr "Elektronik"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Analysis"
+msgstr "Analyse"
+
+msgid "Specification"
+msgstr "Spezifikation"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "Cost"
+msgstr "Kosten"
+
+msgid "Requirement"
+msgstr "Anforderung"
+
+msgid "Target"
+msgstr "Soll"
+
+msgid "Actual"
+msgstr "Ist"
+
+msgid "test"
+msgstr "Test"
+
+msgid "check yourself"
+msgstr "selbst prüfen"
+
+msgid "check visually"
+msgstr "optisch prüfen"
+
+msgid "physical test needed"
+msgstr "echter Versuch nötig"
+
+msgid "no measured value"
+msgstr "kein Messwert"
+
+msgid "F fixed requirement, M minimum requirement, W wish. “Check yourself”, “check visually” and “physical test needed” mean: there is no verification for this yet."
+msgstr "F feste Anforderung, M Mindestanforderung, W Wunsch. „Selbst prüfen“, „optisch prüfen“ und „echter Versuch nötig“ heißen: Dafür gibt es noch keinen Nachweis."
+
+msgid "independent reviewers"
+msgstr "unabhängige Prüfer"
+
+#, python-format
+msgid "Acceptance by %(start)s"
+msgstr "Abnahme durch %(start)s"
+
+#, python-format
+msgid "%(n)s round"
+msgid_plural "%(n)s rounds"
+msgstr[0] "%(n)s Runde"
+msgstr[1] "%(n)s Runden"
+
+msgid "defects per round"
+msgstr "Mängel je Runde"
+
+msgid "Open after the last round:"
+msgstr "Offen nach der letzten Runde:"
+
+msgid "Nothing left open."
+msgstr "Nichts mehr offen."
+
+#, python-format
+msgid "Suggestion: %(correction)s"
+msgstr "Vorschlag: %(correction)s"
+
+msgid "Not buildable in the parameter test"
+msgstr "Im Parametertest nicht baubar"
+
+msgid "Assumptions"
+msgstr "Annahmen"
+
+msgid "Notes"
+msgstr "Hinweise"
+
+#, python-format
+msgid "Mesh: %(elements)s tetrahedra, %(degrees_of_freedom)s degrees of freedom"
+msgstr "Netz: %(elements)s Tetraeder, %(degrees_of_freedom)s Freiheitsgrade"
+
+msgid "Show in 3D"
+msgstr "In 3D zeigen"
+
+msgid "Bending rules of the bent parts"
+msgstr "Biegeregeln der Biegeteile"
+
+#, python-format
+msgid "%(rule)s: %(actual)s instead of %(target)s."
+msgstr "%(rule)s: %(actual)s statt %(target)s."
+
+#, python-format
+msgid "%(item_rows)s rules met"
+msgstr "%(item_rows)s Regeln eingehalten"
+
+msgid "Common guide values, to be agreed with the sheet metal supplier."
+msgstr "Übliche Richtwerte, mit dem Blechlieferanten abzustimmen."
+
+msgid "Calculated linearly, without contact, buckling, welds and fatigue. The results do not replace a certified verification."
+msgstr "Linear gerechnet, ohne Kontakt, Beulen, Schweißnähte und Ermüdung. Die Ergebnisse ersetzen keinen geprüften Nachweis."
+
+msgid "Show all"
+msgstr "Alle zeigen"
+
+msgid "Hide all"
+msgstr "Alle ausblenden"
+
+msgid "Item"
+msgstr "Pos."
+
+msgid "Article"
+msgstr "Artikel"
+
+#, python-format
+msgid "Show %(name)s in 3D"
+msgstr "%(name)s in 3D zeigen"
+
+msgid "Download as CSV"
+msgstr "Als CSV herunterladen"
+
+msgid "The process plan of the project shows where each part is made."
+msgstr "Der Arbeitsplan des Projekts zeigt, wo jedes Teil gefertigt wird."
+
+msgid "Open process plan"
+msgstr "Arbeitsplan öffnen"
+
+msgid "Utility value:"
+msgstr "Nutzwert:"
+
+msgid "Tools as of this version"
+msgstr "Werkzeuge im Stand dieser Version"
+
+#, python-format
+msgid "%(tokens_in)s tokens read, %(tokens_out)s written"
+msgstr "%(tokens_in)s Tokens gelesen, %(tokens_out)s geschrieben"
+
+#, python-format
+msgid "About %(dollars)s $ for this version"
+msgstr "Etwa %(dollars)s $ für diese Version"
+
+msgid "No price known"
+msgstr "Kein Preis bekannt"
+
+#, python-format
+msgid ", %(calls)s calls of the language model."
+msgstr ", %(calls)s Aufrufe des Sprachmodells."
+
+#, python-format
+msgid "All versions of this design: about %(cost_total)s $."
+msgstr "Alle Versionen dieses Entwurfs: etwa %(cost_total)s $."
+
+msgid "By agent"
+msgstr "Nach Agent"
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Calls"
+msgstr "Aufrufe"
+
+msgid "not recorded"
+msgstr "nicht erfasst"
+
+msgid "By step"
+msgstr "Nach Schritt"
+
+msgid "New input"
+msgstr "Neue Eingabe"
+
+msgid "Cache written"
+msgstr "Cache geschrieben"
+
+msgid "Cache read"
+msgstr "Cache gelesen"
+
+msgid "Output"
+msgstr "Ausgabe"
+
+msgid "Tokens are counted, dollars come from OpenRouter or, with an Anthropic key, are estimated from list prices without web searches. The bill of the provider counts."
+msgstr "Tokens sind gezählt. Dollar kommen von OpenRouter oder werden bei einem Anthropic-Schlüssel aus Listenpreisen ohne Websuchen geschätzt. Es zählt die Rechnung des Anbieters."
+
+msgid "For some calls no price was known, set SPECPRODUCE_PRICES."
+msgstr "Für einige Aufrufe war kein Preis bekannt, dafür SPECPRODUCE_PRICES setzen."
+
+msgid "Notes on the model and larger changes start from"
+msgstr "Notizen am Modell und größere Änderungen beginnen bei"
+
+#, python-format
+msgid "version %(number)s"
+msgstr "Version %(number)s"
+
+msgid ", whose specification is in force."
+msgstr ", deren Spezifikation gültig ist."
+
+msgid "Larger change"
+msgstr "Größere Änderung"
+
+msgid "Individual parts are cheaper to change with notes on the 3D model above."
+msgstr "Einzelne Teile lassen sich günstiger mit Notizen am 3D-Modell oben ändern."
+
+msgid "Here the agent first checks the analysis, then reworks the model. It carries over unchanged subassemblies."
+msgstr "Hier prüft der Agent zuerst die Analyse und überarbeitet dann das Modell. Unveränderte Baugruppen übernimmt er."
+
+msgid "Change request"
+msgstr "Änderungswunsch"
+
+msgid "For example: add a rib in the middle, increase the load to 400 N."
+msgstr "Zum Beispiel: eine Rippe in der Mitte ergänzen, Last auf 400 N erhöhen."
+
+msgid "Show the analysis first, then write code"
+msgstr "Erst die Analyse zeigen, dann Code schreiben"
+
+#, python-format
+msgid "New version from v%(number)s"
+msgstr "Neue Version aus v%(number)s"
+
+msgid "Delete design"
+msgstr "Entwurf löschen"
+
+#, python-format
+msgid "Deletes all %(versions)s versions with their files. This cannot be undone."
+msgstr "Löscht alle %(versions)s Versionen mit ihren Dateien. Das lässt sich nicht rückgängig machen."
+
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+msgid "Builds on"
+msgstr "Grundlage:"
+
+msgid "Designs"
+msgstr "Entwürfe"
+
+msgid "No model yet"
+msgstr "Noch kein Modell"
+
+msgid "Waiting for you"
+msgstr "Wartet auf Sie"
+
+msgid "Model and code"
+msgstr "Modell und Code"
+
+#, python-format
+msgid "%(n)s version"
+msgid_plural "%(n)s versions"
+msgstr[0] "%(n)s Version"
+msgstr[1] "%(n)s Versionen"
+
+msgid "No designs yet. Describe your first one below."
+msgstr "Noch keine Entwürfe. Beschreiben Sie unten den ersten."
+
+msgid "Latest versions"
+msgstr "Letzte Versionen"
+
+msgid "Develop a new design"
+msgstr "Neuen Entwurf entwickeln"
+
+msgid "On this system generated CAD code runs with your user rights and could read your files. With Docker it is locked in: no network, no other files. See the handbook, section Limits."
+msgstr "Auf diesem System läuft erzeugter CAD-Code mit Ihren Benutzerrechten und könnte Ihre Dateien lesen. Mit Docker ist er eingesperrt: kein Netz, keine anderen Dateien. Siehe Handbuch, Abschnitt Limits."
+
+msgid "Until then configurator, knowledge and production work with the existing designs."
+msgstr "Bis dahin funktionieren Konfigurator, Wissen und Fertigung mit den vorhandenen Entwürfen."
+
+msgid "Description of the design"
+msgstr "Beschreibung des Entwurfs"
+
+msgid "For example: aluminium bearing block for a 6004 ball bearing, shaft centre 45 mm above the base plate, fastened with four M8 bolts, radial load 800 N."
+msgstr "Zum Beispiel: Lagerbock aus Aluminium für ein Kugellager 6004, Wellenmitte 45 mm über der Grundplatte, mit vier Schrauben M8 befestigt, Radiallast 800 N."
+
+msgid "Build on"
+msgstr "Aufbauen auf"
+
+msgid "Nothing, develop from scratch"
+msgstr "Nichts, von Grund auf entwickeln"
+
+msgid "Scope of the analysis"
+msgstr "Umfang der Analyse"
+
+msgid "With a basis the agent takes over technical values, requirements, tests and code and only checks what changes."
+msgstr "Mit einer Grundlage übernimmt der Agent technische Werte, Anforderungen, Tests und Code und prüft nur, was sich ändert."
+
+msgid "Look up standard parts and materials on the web"
+msgstr "Normteile und Werkstoffe im Web nachschlagen"
+
+msgid "Develop design"
+msgstr "Entwurf entwickeln"
+
+#, python-format
+msgid "The agent gets the knowledge base of this project (%(n)s file), the specifications of the other designs and the machine park."
+msgid_plural "The agent gets the knowledge base of this project (%(n)s files), the specifications of the other designs and the machine park."
+msgstr[0] "Der Agent bekommt die Wissensbasis dieses Projekts (%(n)s Datei), die Spezifikationen der anderen Entwürfe und den Maschinenpark."
+msgstr[1] "Der Agent bekommt die Wissensbasis dieses Projekts (%(n)s Dateien), die Spezifikationen der anderen Entwürfe und den Maschinenpark."
+
+msgid "Import a finished model"
+msgstr "Fertiges Modell importieren"
+
+msgid "STEP and DXF become a configurator. The app first measures the files, which costs nothing. Then you decide whether the agent rebuilds the model."
+msgstr "Aus STEP und DXF wird ein Konfigurator. Die App vermisst zuerst die Dateien, das kostet nichts. Dann entscheiden Sie, ob der Agent das Modell nachbaut."
+
+msgid "STEP file"
+msgstr "STEP-Datei"
+
+msgid "Drawings as DXF, several if you like"
+msgstr "Zeichnungen als DXF, gern mehrere"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "empty: name of the STEP file"
+msgstr "leer: Name der STEP-Datei"
+
+msgid "What should be adjustable?"
+msgstr "Was soll verstellbar sein?"
+
+msgid "For example: length 800 to 2000 mm, width and height free, panel thickness 16, 19 or 22 mm."
+msgstr "Zum Beispiel: Länge 800 bis 2000 mm, Breite und Höhe frei, Plattendicke 16, 19 oder 22 mm."
+
+msgid "Measure files"
+msgstr "Dateien vermessen"
+
+msgid "Back up project as ZIP"
+msgstr "Projekt als ZIP sichern"
+
+msgid "Delete project"
+msgstr "Projekt löschen"
+
+msgid "Deletes all designs, the code and the knowledge base of this project. This cannot be undone."
+msgstr "Löscht alle Entwürfe, den Code und die Wissensbasis dieses Projekts. Das lässt sich nicht rückgängig machen."
+
+msgid "Interface · SpecProduce"
+msgstr "Schnittstelle · SpecProduce"
+
+msgid "Interface to production planning"
+msgstr "Schnittstelle zur Arbeitsvorbereitung"
+
+msgid "A second application, such as the terminal on the shop floor, picks up released work steps and drawings here and reports back what is finished."
+msgstr "Eine zweite Anwendung, etwa das Terminal in der Werkstatt, holt hier freigegebene Arbeitsschritte und Zeichnungen ab und meldet zurück, was fertig ist."
+
+msgid "Version 1 is a draft and has not yet been matched with your existing app. Responsibilities, workflow and open points are in"
+msgstr "Version 1 ist ein Entwurf und noch nicht mit Ihrer bestehenden App abgeglichen. Zuständigkeiten, Ablauf und offene Punkte stehen in"
+
+msgid "Call"
+msgstr "Aufruf"
+
+msgid "Workstations with number of open steps"
+msgstr "Arbeitsplätze mit Zahl der offenen Schritte"
+
+msgid "Queue of a terminal, sorted by due date"
+msgstr "Warteschlange eines Terminals, nach Liefertermin sortiert"
+
+msgid "Dimensions, documents with address and checksum, reports so far"
+msgstr "Maße, Unterlagen mit Adresse und Prüfsumme, bisherige Meldungen"
+
+msgid "Start, partial quantity, interruption or end with good and scrap quantity"
+msgstr "Beginn, Teilmenge, Unterbrechung oder Ende mit Gutmenge und Ausschuss"
+
+msgid "Orders with progress"
+msgstr "Aufträge mit Fortschritt"
+
+msgid "Fields, limits and presets for your own configurator"
+msgstr "Felder, Grenzen und Voreinstellungen für einen eigenen Konfigurator"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "The token is in"
+msgstr "Das Token steht in"
+
+msgid "Download OpenAPI file"
+msgstr "OpenAPI-Datei herunterladen"
+
+msgid "Ready-made client"
+msgstr "Fertiger Client"
+
+msgid ", without further packages"
+msgstr ", ohne weitere Pakete"
+
+msgid "Sample terminal"
+msgstr "Beispiel-Terminal"
+
+msgid "Terminal on another computer"
+msgstr "Terminal auf einem anderen Rechner"
+
+msgid "The user interface always stays on this machine because it has no login and executes CAD code. With"
+msgstr "Die Oberfläche bleibt immer auf diesem Rechner, weil sie keine Anmeldung hat und CAD-Code ausführt. Mit"
+
+msgid "at start-up you open only this interface to the company network. The transfer is unencrypted, so do not put it on the internet."
+msgstr "beim Start öffnen Sie nur diese Schnittstelle für das Firmennetz. Die Übertragung ist unverschlüsselt, also nicht ins Internet stellen."
+
+#, python-format
+msgid "Knowledge · %(name)s"
+msgstr "Wissen · %(name)s"
+
+msgid "Knowledge base"
+msgstr "Wissensbasis"
+
+msgid "Notes and requirements"
+msgstr "Notizen und Vorgaben"
+
+msgid "Still empty"
+msgstr "Noch leer"
+
+msgid "New note"
+msgstr "Neue Notiz"
+
+msgid "Design specifications"
+msgstr "Spezifikationen der Entwürfe"
+
+#, python-format
+msgid "generated from version %(number)s"
+msgstr "erzeugt aus Version %(number)s"
+
+msgid "Created with the first finished design"
+msgstr "Entsteht mit dem ersten fertigen Entwurf"
+
+msgid "Upload file"
+msgstr "Datei hochladen"
+
+msgid "Upload"
+msgstr "Hochladen"
+
+msgid "Delete file permanently"
+msgstr "Datei endgültig löschen"
+
+msgid "The app generates this file from specification, measurement and process plan."
+msgstr "Diese Datei erzeugt die App aus Spezifikation, Messung und Arbeitsplan."
+
+msgid "Download as Markdown"
+msgstr "Als Markdown herunterladen"
+
+msgid "Requirements, standards, customer wishes or experience. The agent reads them before developing a design."
+msgstr "Vorgaben, Normen, Kundenwünsche oder Erfahrungen. Der Agent liest sie, bevor er einen Entwurf entwickelt."
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Content in Markdown"
+msgstr "Inhalt in Markdown"
+
+msgid "The agent gets all notes, the specifications of the other designs and the machine park. Each version keeps the state it knew."
+msgstr "Der Agent bekommt alle Notizen, die Spezifikationen der anderen Entwürfe und den Maschinenpark. Jede Version behält den Stand, den sie kannte."
+
+msgid ". Files you put there appear here immediately."
+msgstr ". Dateien, die Sie dort ablegen, erscheinen sofort hier."
+
+msgid "Machine park · SpecProduce"
+msgstr "Maschinenpark · SpecProduce"
+
+msgid "From these capabilities and limits the app derives where each made part is produced. The machine park applies to all projects."
+msgstr "Aus diesen Fähigkeiten und Grenzen leitet die App ab, wo jedes Fertigungsteil entsteht. Der Maschinenpark gilt für alle Projekte."
+
+#, python-format
+msgid ", due %(due_date)s"
+msgstr ", Liefertermin %(due_date)s"
+
+msgid "Cancel order"
+msgstr "Auftrag stornieren"
+
+msgid "Confirmed by hand at the release"
+msgstr "Bei der Freigabe von Hand bestätigt"
+
+#, python-format
+msgid "%(title)s, original · SpecProduce"
+msgstr "%(title)s, Original · SpecProduce"
+
+#, python-format
+msgid "%(title)s: original"
+msgstr "%(title)s: Original"
+
+#, python-format
+msgid "%(solid)s bodies, %(parts)s different parts, %(envelope0)s × %(envelope1)s × %(envelope2)s mm."
+msgstr "%(solid)s Körper, %(parts)s verschiedene Teile, %(envelope0)s × %(envelope1)s × %(envelope2)s mm."
+
+#, python-format
+msgid "%(mass)s dimensions from %(n)s drawing read."
+msgid_plural "%(mass)s dimensions from %(n)s drawings read."
+msgstr[0] "%(mass)s Maße aus %(n)s Zeichnung gelesen."
+msgstr[1] "%(mass)s Maße aus %(n)s Zeichnungen gelesen."
+
+msgid "Uploaded without a drawing."
+msgstr "Ohne Zeichnung hochgeladen."
+
+msgid "Drawing and model do not match. Not found on the model:"
+msgstr "Zeichnung und Modell passen nicht zusammen. Am Modell nicht gefunden:"
+
+msgid ". The rebuild follows the model."
+msgstr ". Der Nachbau folgt dem Modell."
+
+msgid "Make adjustable"
+msgstr "Verstellbar machen"
+
+msgid "First show which dimensions drive and which follow"
+msgstr "Erst zeigen, welche Maße führen und welche folgen"
+
+msgid "Have the agent rebuild it"
+msgstr "Vom Agenten nachbauen lassen"
+
+msgid "From here on the agent uses credit."
+msgstr "Ab hier verbraucht der Agent Guthaben."
+
+msgid "The API key in the .env file is still missing for this."
+msgstr "Dafür fehlt noch der API-Schlüssel in der Datei .env."
+
+msgid "Code already exists"
+msgstr "Code ist schon vorhanden"
+
+#, python-format
+msgid "The comparison has ended: %(cause)s"
+msgstr "Der Vergleich ist beendet: %(cause)s"
+
+msgid "Rebuild versus original"
+msgstr "Nachbau gegen Original"
+
+#, python-format
+msgid "Version %(number)s, built with the dimensions of the original. Limit 0.1 mm."
+msgstr "Version %(number)s, mit den Maßen des Originals gebaut. Grenze 0,1 mm."
+
+msgid "Deviation"
+msgstr "Abweichung"
+
+msgid "Withdraw exception"
+msgstr "Ausnahme zurücknehmen"
+
+msgid "Permit deviation"
+msgstr "Abweichung zulassen"
+
+msgid "up to mm"
+msgstr "bis mm"
+
+msgid "Reason"
+msgstr "Grund"
+
+msgid "Permit"
+msgstr "Zulassen"
+
+msgid "End comparison"
+msgstr "Vergleich beenden"
+
+msgid "Useful if the part is deliberately meant to differ from the original."
+msgstr "Sinnvoll, wenn das Teil absichtlich vom Original abweichen soll."
+
+msgid "End"
+msgstr "Beenden"
+
+msgid "Upload a new version of the code"
+msgstr "Neue Fassung des Codes hochladen"
+
+msgid "Parts in the STEP file"
+msgstr "Teile in der STEP-Datei"
+
+msgid "Bounding box in mm"
+msgstr "Hüllmaß in mm"
+
+msgid "unnamed"
+msgstr "ohne Namen"
+
+msgid "Everything that was measured"
+msgstr "Alles, was gemessen wurde"
+
+#, python-format
+msgid "Parts · %(name)s"
+msgstr "Teile · %(name)s"
+
+msgid "Parts library"
+msgstr "Teilebibliothek"
+
+msgid ", in use"
+msgstr ", verwendet"
+
+msgid "Details faulty"
+msgstr "Angaben fehlerhaft"
+
+msgid "Upload part"
+msgstr "Teil hochladen"
+
+msgid "Every part is a folder with"
+msgstr "Jedes Teil ist ein Ordner mit"
+
+msgid "and"
+msgstr "und"
+
+msgid "in"
+msgstr "in"
+
+#, python-format
+msgid "Article %(number)s"
+msgstr "Artikel %(number)s"
+
+msgid ", used in"
+msgstr ", verwendet in"
+
+#, python-format
+msgid "as %(k)s"
+msgstr "als %(k)s"
+
+msgid "Something is wrong in part.md. When you save, the app replaces the header of the file."
+msgstr "In part.md stimmt etwas nicht. Beim Speichern ersetzt die App den Kopf der Datei."
+
+msgid "Technical data and STEP model do not match."
+msgstr "Technische Daten und STEP-Modell passen nicht zusammen."
+
+msgid ", round faces Ø"
+msgstr ", runde Flächen Ø"
+
+msgid "not specified"
+msgstr "nicht angegeben"
+
+msgid "Mass per piece"
+msgstr "Masse je Stück"
+
+msgid "Processing"
+msgstr "Bearbeitung"
+
+msgid "Assembly"
+msgstr "Montage"
+
+msgid "Exchange group"
+msgstr "Tauschgruppe"
+
+msgid "Download part.md"
+msgstr "part.md herunterladen"
+
+msgid "Technical data"
+msgstr "Technische Daten"
+
+msgid "The code calculates with these values:"
+msgstr "Mit diesen Werten rechnet der Code:"
+
+msgid "Material, purpose and processing flow into bill of materials, process plan and assembly. The agent installs the part instead of rebuilding it."
+msgstr "Material, Einsatzzweck und Bearbeitung fließen in Stückliste, Arbeitsplan und Montage ein. Der Agent baut das Teil ein, statt es nachzubauen."
+
+msgid "New STEP file"
+msgstr "Neue STEP-Datei"
+
+msgid "Details as Markdown, if available"
+msgstr "Angaben als Markdown, falls vorhanden"
+
+msgid "Keywords or text from the data sheet for the agent"
+msgstr "Stichworte oder Text aus dem Datenblatt für den Agenten"
+
+msgid "Have details suggested"
+msgstr "Angaben vorschlagen lassen"
+
+msgid "The agent is reading the part."
+msgstr "Der Agent liest das Teil."
+
+msgid "The agent needs an API key for this."
+msgstr "Dafür braucht der Agent einen API-Schlüssel."
+
+msgid "Delete part permanently"
+msgstr "Teil endgültig löschen"
+
+msgid "Purchased parts and finished made parts with STEP file, article number, material, purpose and processing. Choose a part on the left or upload a new one."
+msgstr "Kaufteile und fertige Fertigungsteile mit STEP-Datei, Artikelnummer, Material, Einsatzzweck und Bearbeitung. Links ein Teil wählen oder ein neues hochladen."
+
+msgid "Used as"
+msgstr "Verwendet als"
+
+#, python-format
+msgid "Production · %(name)s"
+msgstr "Fertigung · %(name)s"
+
+msgid "Orders"
+msgstr "Aufträge"
+
+msgid "Order"
+msgstr "Auftrag"
+
+msgid "Design"
+msgstr "Entwurf"
+
+msgid "open"
+msgstr "offen"
+
+#, python-format
+msgid "Process plan: %(title)s"
+msgstr "Arbeitsplan: %(title)s"
+
+msgid ". Other design:"
+msgstr ". Anderer Entwurf:"
+
+msgid "The process plan is created with the first finished design."
+msgstr "Der Arbeitsplan entsteht mit dem ersten fertigen Entwurf."
+
+#, python-format
+msgid "Rulebook · %(name)s"
+msgstr "Regelbuch · %(name)s"
+
+msgid "Design rules of this project. The configurator sets the dimensions accordingly, without a language model. The agents have to comply with them, and every built model is checked against them."
+msgstr "Konstruktionsregeln dieses Projekts. Der Konfigurator stellt die Maße danach ein, ohne Sprachmodell. Die Agenten müssen sie einhalten, und jedes gebaute Modell wird daran geprüft."
+
+msgid "New rule"
+msgstr "Neue Regel"
+
+#, python-format
+msgid "Edit %(pending)s"
+msgstr "%(pending)s bearbeiten"
+
+msgid "Centre support for long tables"
+msgstr "Mittelwange bei langen Tischen"
+
+msgid "If"
+msgstr "Wenn"
+
+msgid "All rows must apply. Without a condition the rule always applies."
+msgstr "Alle Zeilen müssen zutreffen. Ohne Bedingung gilt die Regel immer."
+
+msgid "Quantity"
+msgstr "Größe"
+
+msgid "Comparison"
+msgstr "Vergleich"
+
+msgid "Number or formula"
+msgstr "Zahl oder Formel"
+
+msgid "Then"
+msgstr "Dann"
+
+msgid "The configurator sets parameters. The app checks measured metrics such as mass or FEM results on the finished model."
+msgstr "Der Konfigurator setzt Parameter. Gemessene Kennwerte wie Masse oder FEM-Ergebnisse prüft die App am fertigen Modell."
+
+msgid "Formulas may contain + - * / as well as round_up, round_down, min and max, e.g."
+msgstr "Formeln dürfen + - * / sowie round_up, round_down, min und max enthalten, z. B."
+
+msgid "In words, for customers and agents"
+msgstr "In Worten, für Kunden und Agenten"
+
+msgid "Reason or source"
+msgstr "Begründung oder Quelle"
+
+msgid "Applies to"
+msgstr "Gilt für"
+
+msgid "all designs of the project"
+msgstr "alle Entwürfe des Projekts"
+
+msgid "Rule is enabled"
+msgstr "Regel ist eingeschaltet"
+
+msgid "The limit is only assumed"
+msgstr "Der Grenzwert ist nur angenommen"
+
+#, python-format
+msgid "Delete %(pending)s permanently"
+msgstr "%(pending)s endgültig löschen"
+
+msgid "rule is based on assumed limits."
+msgstr "Regel beruht auf einem angenommenen Grenzwert."
+
+msgid "rules are based on assumed limits."
+msgstr "Regeln beruhen auf angenommenen Grenzwerten."
+
+msgid "Please check and adjust them and untick “only assumed”."
+msgstr "Bitte prüfen, anpassen und das Häkchen „nur angenommen“ entfernen."
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "Why"
+msgstr "Warum"
+
+msgid "Assumption"
+msgstr "Annahme"
+
+msgid ", disabled"
+msgstr ", ausgeschaltet"
+
+msgid "always"
+msgstr "immer"
+
+#, python-format
+msgid "Edit %(id)s"
+msgstr "%(id)s bearbeiten"
+
+msgid "No rules yet. For example: if the table is longer than 1500 mm, then at least one centre support."
+msgstr "Noch keine Regeln. Zum Beispiel: Ist der Tisch länger als 1500 mm, dann mindestens eine Mittelwange."
+
+msgid "Edit as file"
+msgstr "Als Datei bearbeiten"
+
+#, python-format
+msgid "Specifications · %(name)s"
+msgstr "Spezifikationen · %(name)s"
+
+msgid "Everything this project is meant to be, in one folder. The code and the 3D parts are results of it and can be written again from here."
+msgstr "Alles, was dieses Projekt sein soll, in einem Ordner. Code und 3D-Teile sind Ergebnisse daraus und lassen sich von hier aus neu schreiben."
+
+msgid "Download the folder"
+msgstr "Ordner herunterladen"
+
+msgid "Since"
+msgstr "Seit"
+
+msgid "Needs an API key"
+msgstr "Braucht einen API-Schlüssel"
+
+msgid "Write the code again"
+msgstr "Code neu schreiben"
+
+msgid "“Write the code again” creates a new version. The agent only gets the specification, not the previous code. The result counts once you accept it."
+msgstr "„Code neu schreiben“ erzeugt eine neue Version. Der Agent bekommt nur die Spezifikation, nicht den bisherigen Code. Das Ergebnis gilt, sobald Sie es übernehmen."
+
+msgid "Nothing yet. The first finished design puts its specification here."
+msgstr "Noch nichts. Der erste fertige Entwurf legt hier seine Spezifikation ab."
+
+msgid "None. A change starts in the"
+msgstr "Keine. Eine Änderung beginnt im"
+
+msgid "configurator"
+msgstr "Konfigurator"
+
+msgid "Archive"
+msgstr "Archiv"
+
+msgid ". It is laid out like"
+msgstr ". Er ist aufgebaut wie"
+
+msgid ", so other tools and agents can read it too."
+msgstr ", damit auch andere Werkzeuge und Agenten ihn lesen können."
+
+msgid "Folder for a product: its designs, parts, rules and knowledge."
+msgstr "Ordner für ein Produkt: seine Entwürfe, Teile, Regeln und sein Wissen."
+
+msgid "The sliders of a finished design. Every design has exactly one."
+msgstr "Die Regler eines fertigen Entwurfs. Jeder Entwurf hat genau einen."
+
+msgid "Every state built with it, with its own model and drawings."
+msgstr "Jeder Stand, der damit gebaut wurde, mit eigenem Modell und eigenen Zeichnungen."
+
+msgid "Example"
+msgstr "Beispiel"
+
+#, python-format
+msgid "created on %(date)s"
+msgstr "angelegt am %(date)s"
+
+#, python-format
+msgid "Version %(number)s is running"
+msgstr "Version %(number)s läuft"
+
+msgid "No design yet"
+msgstr "Noch kein Entwurf"
+
+msgid "No projects yet. Create your first one on the right."
+msgstr "Noch keine Projekte. Legen Sie rechts das erste an."
+
+msgid "New project"
+msgstr "Neues Projekt"
+
+msgid "Ventilation unit hall 3"
+msgstr "Lüftungsgerät Halle 3"
+
+msgid "What is it about?"
+msgstr "Worum geht es?"
+
+msgid "Optional"
+msgstr "Freiwillig"
+
+msgid "Nothing, start empty"
+msgstr "Nichts, leer beginnen"
+
+msgid "Copies knowledge base and parts. The new design starts with the analysis and code of the old one."
+msgstr "Übernimmt Wissensbasis und Teile. Der neue Entwurf beginnt mit Analyse und Code des alten."
+
+msgid "Create project"
+msgstr "Projekt anlegen"
+
+msgid "A project is a folder with CAD code, knowledge base and configurator. It can be backed up as a ZIP at any time."
+msgstr "Ein Projekt ist ein Ordner mit CAD-Code, Wissensbasis und Konfigurator. Es lässt sich jederzeit als ZIP sichern."
+
+#, python-format
+msgid "Tools · %(name)s"
+msgstr "Werkzeuge · %(name)s"
+
+msgid "New tool"
+msgstr "Neues Werkzeug"
+
+msgid "A Python module with functions that several models of this project need. Module and functions need a docstring, that is what the agents read."
+msgstr "Ein Python-Modul mit Funktionen, die mehrere Modelle dieses Projekts brauchen. Modul und Funktionen brauchen einen Docstring, den lesen die Agenten."
+
+msgid "Used by"
+msgstr "Verwendet von"
+
+msgid "No current model uses it."
+msgstr "Kein aktuelles Modell verwendet es."
+
+msgid "In model.py:"
+msgstr "In model.py:"
+
+msgid "Function"
+msgstr "Funktion"
+
+msgid "Show and edit code"
+msgstr "Code zeigen und bearbeiten"
+
+msgid "Delete tool permanently"
+msgstr "Werkzeug endgültig löschen"
+
+msgid "Tool folder"
+msgstr "Werkzeugordner"
+
+msgid "Functions that this project needs again and again, such as a flat roof or a snow load. The folder fills up by itself: when the agent builds something reusable, it saves it as a tool, and with the finished version or the accepted change it lands here. From then on every design of the project can use it."
+msgstr "Funktionen, die dieses Projekt immer wieder braucht, etwa ein Flachdach oder eine Schneelast. Der Ordner füllt sich von selbst: Baut der Agent etwas Wiederverwendbares, speichert er es als Werkzeug, und mit der fertigen Version oder der übernommenen Änderung landet es hier. Ab dann kann es jeder Entwurf des Projekts nutzen."
+
+msgid ". Finished versions keep the tools they were built with."
+msgstr ". Fertige Versionen behalten die Werkzeuge, mit denen sie gebaut wurden."
+
+#, python-format
+msgid "Edit %(title)s manually"
+msgstr "%(title)s von Hand bearbeiten"
+
+msgid "Based on"
+msgstr "Auf Grundlage von"
+
+msgid ". Holes and edited parts move along to every later version, even if you change dimensions in the configurator or the agent writes new code."
+msgstr ". Löcher und bearbeitete Teile wandern in jede spätere Version mit, auch wenn Sie im Konfigurator Maße ändern oder der Agent neuen Code schreibt."
+
+msgid "Hole or cut-out"
+msgstr "Loch oder Ausschnitt"
+
+msgid "Click the place in the 3D model. Reach hidden parts by cutting open or exploding."
+msgstr "Klicken Sie die Stelle im 3D-Modell an. Verdeckte Teile erreichen Sie durch Aufschneiden oder Auseinanderziehen."
+
+msgid "Shape"
+msgstr "Form"
+
+msgid "round hole"
+msgstr "rundes Loch"
+
+msgid "rectangular cut-out"
+msgstr "rechteckiger Ausschnitt"
+
+msgid "Diameter in mm"
+msgstr "Durchmesser in mm"
+
+msgid "Width × height in mm"
+msgstr "Breite × Höhe in mm"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Centre in"
+msgstr "Mitte in"
+
+msgid "Distance in mm"
+msgstr "Abstand in mm"
+
+msgid "Reference"
+msgstr "Bezug"
+
+msgid "to the centre"
+msgstr "zur Mitte"
+
+msgid "The distance to this edge stays the same when the part grows."
+msgstr "Der Abstand zu dieser Kante bleibt gleich, wenn das Teil wächst."
+
+msgid "Depth"
+msgstr "Tiefe"
+
+msgid "through this wall"
+msgstr "durch diese Wand"
+
+msgid "through the whole part"
+msgstr "durch das ganze Teil"
+
+msgid "specific depth"
+msgstr "bestimmte Tiefe"
+
+msgid "Depth in mm"
+msgstr "Tiefe in mm"
+
+msgid "For example: cable gland for motor"
+msgstr "Zum Beispiel: Kabelverschraubung für Motor"
+
+msgid "Add and check"
+msgstr "Hinzufügen und prüfen"
+
+msgid "Changes"
+msgstr "Änderungen"
+
+msgid "None yet."
+msgstr "Noch keine."
+
+msgid "Build as new version"
+msgstr "Als neue Version bauen"
+
+msgid "Drawings, laser files, FEM and process plan are created anew."
+msgstr "Zeichnungen, Laserdateien, FEM und Arbeitsplan entstehen neu."
+
+msgid "Continue in Inventor"
+msgstr "In Inventor weiterarbeiten"
+
+msgid "Download the part as STEP and open it in Inventor."
+msgstr "Das Teil als STEP herunterladen und in Inventor öffnen."
+
+msgid "Edit it without moving the origin and save it as STEP again."
+msgstr "Bearbeiten, ohne den Ursprung zu verschieben, und wieder als STEP speichern."
+
+msgid "Upload it here. The app puts it in the same place and checks collisions again."
+msgstr "Hier hochladen. Die App setzt es an dieselbe Stelle und prüft die Kollisionen neu."
+
+msgid "Download this part as STEP"
+msgstr "Dieses Teil als STEP herunterladen"
+
+msgid "Download design as STEP"
+msgstr "Entwurf als STEP herunterladen"
+
+msgid "Edited STEP file"
+msgstr "Bearbeitete STEP-Datei"
+
+msgid "What was changed"
+msgstr "Was wurde geändert"
+
+msgid "Upload and build new version"
+msgstr "Hochladen und neue Version bauen"
+
+msgid "If new dimensions change this part later, the Inventor version no longer fits. Then the generated part applies again, and the check reports it in red instead of silently losing the change."
+msgstr "Ändern neue Maße dieses Teil später, passt die Fassung aus Inventor nicht mehr. Dann gilt wieder das erzeugte Teil, und die Prüfung meldet das in Rot, statt die Änderung stillschweigend zu verlieren."
+
+msgid "Replace drawing or laser file"
+msgstr "Zeichnung oder Laserdatei ersetzen"
+
+#, python-format
+msgid "Edit the DXF in Inventor or AutoCAD and return it here. The terminal then gets your version. It applies only to version %(number)s and does not change the 3D model."
+msgstr "Die DXF in Inventor oder AutoCAD bearbeiten und hier zurückgeben. Das Terminal bekommt dann Ihre Fassung. Sie gilt nur für Version %(number)s und ändert das 3D-Modell nicht."
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Your version"
+msgstr "Ihre Fassung"
+
+msgid "Replace"
+msgstr "Ersetzen"
+
+msgid "Restore original"
+msgstr "Original wiederherstellen"
+
+msgid "Every state of a design is kept here, newest first. “In force” is the version whose specification counts. Variants from the configurator leave it unchanged."
+msgstr "Hier steht jeder Stand eines Entwurfs, der neueste zuerst. „Gültig“ ist die Version, deren Spezifikation zählt. Varianten aus dem Konfigurator ändern daran nichts."
+
+msgid "No versions yet. They are created with the first design."
+msgstr "Noch keine Versionen. Sie entstehen mit dem ersten Entwurf."

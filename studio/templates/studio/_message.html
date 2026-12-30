@@ -1,2 +1,2 @@
-{% if error %}<p class="note error" role="alert">Not saved.
-{{ error }}</p>{% elif message %}<p class="note success" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="note error" role="alert">{% translate "Not saved." %}
+{{ error|say }}</p>{% elif message %}<p class="note success" role="status">{{ message|say }}</p>{% endif %}

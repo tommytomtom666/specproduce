@@ -45,7 +45,7 @@ def _page(request, v, status=200, **extra):
     for z in item_rows:
         z["exception"] = exceptions.get(z.get("reference", "")) if "metric" in z else None
     return render(request, "studio/original.html", {
-        "project": v.design.project, "tab": "designs", "b": v.design, "v": v, "findings": b, "waiting": rebuild.waiting(v), "key": agents.key_present(),
+        "project": v.design.project, "tab": "versions", "b": v.design, "v": v, "findings": b, "waiting": rebuild.waiting(v), "key": agents.key_present(),
         "mass": sum(len(d["mass"]) for d in b["dxf"]), "item_rows": item_rows, "finished": exceptions.get("*"), "report": _html((rebuild.folder(v) / "findings.md").read_text(encoding="utf-8")),
         "colours3d": {t["nr"]: {"colour": t["colour"], "name": t["name"] or t["nr"], "clear": False} for t in b["parts"]}, "done": v.status in (S.DONE, S.DEVIATION)} | extra, status=status)
 

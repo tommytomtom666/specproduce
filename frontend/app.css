@@ -67,6 +67,11 @@
   .res.met, .status.done { @apply text-good; }
   .res.violated, .res.missing, .status.error, .status.stopped { @apply text-danger; }
 
+  /* State of a version: in force, waiting, newest */
+  .badge { @apply inline-block rounded border border-stroke bg-ground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-muted; }
+  .badge.good { @apply border-[#a9cdb6] bg-[#e9f5ed] text-good; }
+  .badge.warn { @apply border-[#e6c98d] bg-warn-hell text-warn; }
+
   .nr { @apply grid size-7 flex-none place-items-center rounded-full border-[1.5px] border-current text-sm font-semibold; }
   .completed { @apply text-ink; }
   .completed .nr { @apply border-accent bg-accent text-white; }

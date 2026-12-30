@@ -1,0 +1,11 @@
+{% extends "studio/basis.html" %}
+{% block title %}{% translate "Versions" %} · {{ project.name|say }}{% endblock %}
+{% block content %}
+<h1>{% translate "Versions" %}</h1>
+<p class="mt-1 mb-6 max-w-[75ch]">{% translate "Every state of a design is kept here, newest first. “In force” is the version whose specification counts. Variants from the configurator leave it unchanged." %}</p>
+{% for d in designs %}<section class="mb-10" id="design-{{ d.b.pk }}">
+  {% if designs|length > 1 %}<h2 class="mb-3">{{ d.b.title|say }}</h2>{% endif %}
+  <div class="card mb-5 px-5 py-2">{% include "studio/_version_rows.html" with rows=d.versions %}</div>
+  {% if d.configurator %}{% include "studio/_new_version.html" %}{% endif %}
+</section>{% empty %}<p class="muted">{% translate "No versions yet. They are created with the first design." %} <a class="textlink" href="{% url 'project_designs' project.pk %}">{% translate "Overview" %}</a></p>{% endfor %}
+{% endblock %}

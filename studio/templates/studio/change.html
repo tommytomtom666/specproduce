@@ -1,80 +1,80 @@
 {% extends "studio/basis.html" %}
-{% block title %}{{ title }} · Change{% endblock %}
+{% block title %}{% blocktranslate with title=title|say %}{{ title }} · Change{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-  <div><p class="muted">Change to <a class="textlink" href="{% url 'project' project.pk %}?design={{ b.pk }}">{{ b.title }}</a>, based on version {{ head.base_version }}</p>
-    <h1>{{ title }}</h1><p class="mt-1 max-w-[75ch] whitespace-pre-line">{{ v.instruction }}</p></div>
-  <span class="status {% if finished %}done{% else %}{{ v.status }}{% endif %}">{% if finished %}Accepted on {{ head.finished }}{% elif not is_open %}Discarded{% else %}{% include "studio/_change_state.html" %}{% endif %}</span>
+  <div><p class="muted">{% translate "Change to" %} <a class="textlink" href="{% url 'project' project.pk %}?design={{ b.pk }}">{{ b.title|say }}</a>{% blocktranslate with base_version=head.base_version %}, based on version {{ base_version }}{% endblocktranslate %}</p>
+    <h1>{{ title|say }}</h1><p class="mt-1 max-w-[75ch] whitespace-pre-line">{{ v.instruction|say }}</p></div>
+  <span class="status {% if finished %}done{% else %}{{ v.status }}{% endif %}">{% if finished %}{% blocktranslate with finished=head.finished %}Accepted on {{ finished }}{% endblocktranslate %}{% elif not is_open %}{% translate "Discarded" %}{% else %}{% include "studio/_change_state.html" %}{% endif %}</span>
 </div>
 <ol class="card mt-5 grid grid-cols-5">
   {% for nr, name, was in steps %}<li class="flex items-center gap-3 px-3 py-3 text-muted not-first:border-l not-first:border-stroke md:px-4 {% if nr < step or finished %}completed{% elif nr == step and is_open %}{% if v.running %}active{% elif v.status == 'error' or v.status == 'stopped' %}stop_now{% else %}bg-accent-hell text-ink{% endif %}{% endif %}">
-    <span class="nr">{{ nr }}</span><span class="max-md:hidden"><strong>{{ name }}</strong><small class="block max-lg:hidden">{{ was }}</small></span></li>{% endfor %}
+    <span class="nr">{{ nr }}</span><span class="max-md:hidden"><strong>{{ name|say }}</strong><small class="block max-lg:hidden">{{ was|say }}</small></span></li>{% endfor %}
 </ol>
-{% if v.error and is_open %}<div class="note error mt-4" role="alert">{{ v.error }}</div>{% endif %}
-{% if release_error %}<div class="note error mt-4" role="alert">{{ release_error }}</div>{% endif %}
+{% if v.error and is_open %}<div class="note error mt-4" role="alert">{{ v.error|say }}</div>{% endif %}
+{% if release_error %}<div class="note error mt-4" role="alert">{{ release_error|say }}</div>{% endif %}
 
 {% if v.running %}
 <div class="mt-5 grid items-start gap-5 {% if documents %}lg:grid-cols-2{% endif %}">
-  <section class="card p-5"><div class="mb-3 flex items-center justify-between gap-4"><h2>{% if step == 2 %}The AI writes the specification{% else %}The change is being built{% endif %}</h2><form method="post" action="{% url 'stop' v.pk %}">{% csrf_token %}<button class="btn small">Stop</button></form></div>
+  <section class="card p-5"><div class="mb-3 flex items-center justify-between gap-4"><h2>{% if step == 2 %}{% translate "The AI writes the specification" %}{% else %}{% translate "The change is being built" %}{% endif %}</h2><form method="post" action="{% url 'stop' v.pk %}">{% csrf_token %}<button class="btn small">{% translate "Stop" %}</button></form></div>
     <div class="max-h-[640px] overflow-auto"><ol aria-live="polite">{% include "studio/_events.html" with onwards=True to=last_item_event %}</ol></div></section>
-  {% if documents %}<section class="card p-5"><h2 class="mb-3">Tasks</h2>{% include "studio/_change_tasks.html" %}</section>{% endif %}
+  {% if documents %}<section class="card p-5"><h2 class="mb-3">{% translate "Tasks" %}</h2>{% include "studio/_change_tasks.html" %}</section>{% endif %}
 </div>
 {% else %}
 {% if is_open and built %}
 <section class="card mt-5 p-5">
-  <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3"><div><h2>Built and measured</h2><p class="muted mt-1 max-w-[70ch]">The app has really built every configuration below. Try the change in the configurator. Once accepted, its specification is in force.</p></div>
-    <div class="flex flex-wrap gap-2"><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}&v={{ v.number }}">Try in the configurator</a><a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">Model and drawings</a></div></div>
+  <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3"><div><h2>{% translate "Built and measured" %}</h2><p class="muted mt-1 max-w-[70ch]">{% translate "The app has really built every configuration below. Try the change in the configurator. Once accepted, its specification is in force." %}</p></div>
+    <div class="flex flex-wrap gap-2"><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}&v={{ v.number }}">{% translate "Try in the configurator" %}</a><a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">{% translate "Model and drawings" %}</a></div></div>
   {% include "studio/_change_configurations.html" %}
-  {% if violated %}<h3 class="mt-5 mb-1">Requirements not met</h3><ul class="list-disc pl-5">{% for p in violated %}<li>{{ p.id }} {{ p.text }}{% if p.verdict %}: {{ p.verdict }}{% endif %}</li>{% endfor %}</ul>{% endif %}
-  <div class="mt-5 flex flex-wrap gap-2 border-t border-stroke pt-4">{% if stale %}<p class="w-full">Another change was accepted in the meantime. Build this one again so that both are in the model. You see the merged specification before anything runs.</p>
-    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn main">Review and build again</button></form>{% else %}<form method="post" action="{% url 'change_accept' v.pk %}">{% csrf_token %}<button class="btn main">Accept{% if violated %} anyway{% endif %}</button></form>
-    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">Revise</button></form>{% endif %}
-    <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">Discard change</button></form></div>
+  {% if violated %}<h3 class="mt-5 mb-1">{% translate "Requirements not met" %}</h3><ul class="list-disc pl-5">{% for p in violated %}<li>{{ p.id }} {{ p.text }}{% if p.verdict %}: {{ p.verdict|say }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  <div class="mt-5 flex flex-wrap gap-2 border-t border-stroke pt-4">{% if stale %}<p class="w-full">{% translate "Another change was accepted in the meantime. Build this one again so that both are in the model. You see the merged specification before anything runs." %}</p>
+    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn main">{% translate "Review and build again" %}</button></form>{% else %}<form method="post" action="{% url 'change_accept' v.pk %}">{% csrf_token %}<button class="btn main">{% translate "Accept" %}{% if violated %} {% translate "anyway" %}{% endif %}</button></form>
+    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">{% translate "Revise" %}</button></form>{% endif %}
+    <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">{% translate "Discard change" %}</button></form></div>
 </section>
 {% elif is_open and not editable %}
-<div class="my-5 flex flex-wrap gap-2">{% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>Continue building</button></form>{% endif %}
-  {% if reopenable %}<form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">Revise</button></form>{% endif %}
-  <a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">Log and files</a>
-  <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">Discard change</button></form></div>
+<div class="my-5 flex flex-wrap gap-2">{% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>{% translate "Continue building" %}</button></form>{% endif %}
+  {% if reopenable %}<form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">{% translate "Revise" %}</button></form>{% endif %}
+  <a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">{% translate "Log and files" %}</a>
+  <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">{% translate "Discard change" %}</button></form></div>
 {% endif %}
 
 <div class="mt-5 grid items-start gap-5 {% if editable %}lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]{% endif %}">
   <div class="flex min-w-0 flex-col gap-5">
-    {% if rows %}<section class="card p-5"><h2 class="mb-2">What changes in the specification</h2>
+    {% if rows %}<section class="card p-5"><h2 class="mb-2">{% translate "What changes in the specification" %}</h2>
       {% include "studio/_change_rows.html" %}</section>{% endif %}
     {% if documents %}<section class="card">
-      <div class="choice" role="tablist">{% for d in documents %}<button role="tab" data-group="document" data-dest="doc-{{ d.id }}" aria-selected="{% if entry_name %}{% if d.name == entry_name %}true{% else %}false{% endif %}{% else %}{{ forloop.first|yesno:'true,false' }}{% endif %}">{{ d.title }}</button>{% endfor %}</div>
+      <div class="choice" role="tablist">{% for d in documents %}<button role="tab" data-group="document" data-dest="doc-{{ d.id }}" aria-selected="{% if entry_name %}{% if d.name == entry_name %}true{% else %}false{% endif %}{% else %}{{ forloop.first|yesno:'true,false' }}{% endif %}">{{ d.title|say }}</button>{% endfor %}</div>
       {% for d in documents %}<div id="doc-{{ d.id }}" class="p-5" {% if entry_name %}{% if d.name != entry_name %}hidden{% endif %}{% elif not forloop.first %}hidden{% endif %}>
-        {% if d.html %}<div class="text">{{ d.html }}</div>{% else %}<p class="muted mb-2">This file counts. The requirements are generated from it.</p><pre class="code max-h-[480px] overflow-auto">{{ d.raw }}</pre>{% endif %}
-        {% if d.editable %}<details class="mt-4" {% if d.name == entry_name %}open{% endif %}><summary class="textlink">Edit</summary>
-          <form method="post" action="{% url 'change_store' v.pk %}" class="mt-3">{% csrf_token %}<input type="hidden" name="name" value="{{ d.name }}">{% if store_error and d.name == entry_name %}<p class="note error mb-3" role="alert">Not saved.
-{{ store_error }}</p>{% endif %}
-            <label class="sr-only" for="text-{{ d.id }}">{{ d.name }}</label><textarea id="text-{{ d.id }}" name="text" class="yaml" spellcheck="false">{% if d.name == entry_name %}{{ entry }}{% else %}{{ d.raw }}{% endif %}</textarea><button class="btn main mt-2">Save</button></form></details>{% endif %}
+        {% if d.html %}<div class="text">{{ d.html }}</div>{% else %}<p class="muted mb-2">{% translate "This file counts. The requirements are generated from it." %}</p><pre class="code max-h-[480px] overflow-auto">{{ d.raw }}</pre>{% endif %}
+        {% if d.editable %}<details class="mt-4" {% if d.name == entry_name %}open{% endif %}><summary class="textlink">{% translate "Edit" %}</summary>
+          <form method="post" action="{% url 'change_store' v.pk %}" class="mt-3">{% csrf_token %}<input type="hidden" name="name" value="{{ d.name }}">{% if store_error and d.name == entry_name %}<p class="note error mb-3" role="alert">{% translate "Not saved." %}
+{{ store_error|say }}</p>{% endif %}
+            <label class="sr-only" for="text-{{ d.id }}">{{ d.name }}</label><textarea id="text-{{ d.id }}" name="text" class="yaml" spellcheck="false">{% if d.name == entry_name %}{{ entry }}{% else %}{{ d.raw }}{% endif %}</textarea><button class="btn main mt-2">{% translate "Save" %}</button></form></details>{% endif %}
       </div>{% endfor %}
     </section>{% endif %}
-    <p class="muted">Folder: <code class="wrap-anywhere">{{ folder }}</code></p>
+    <p class="muted">{% translate "Folder:" %} <code class="wrap-anywhere">{{ folder }}</code></p>
   </div>
   {% if editable %}<div class="flex flex-col gap-5">
-    <section class="card p-5"><h2>{% if questions %}{{ questions|length }} question{{ questions|length|pluralize }} for you{% else %}Something different?{% endif %}</h2>
-      {% if questions %}<p class="muted mt-1">Without an answer the assumption applies.</p>{% endif %}
-      {% if answer_error %}<p class="note error mt-3" role="alert">{{ answer_error }}</p>{% endif %}
+    <section class="card p-5"><h2>{% if questions %}{% blocktranslate count n=questions|length %}{{ n }} question for you{% plural %}{{ n }} questions for you{% endblocktranslate %}{% else %}{% translate "Something different?" %}{% endif %}</h2>
+      {% if questions %}<p class="muted mt-1">{% translate "Without an answer the assumption applies." %}</p>{% endif %}
+      {% if answer_error %}<p class="note error mt-3" role="alert">{{ answer_error|say }}</p>{% endif %}
       <form method="post" action="{% url 'change_answer' v.pk %}" class="mt-3 flex flex-col gap-4">{% csrf_token %}
-        {% for q in questions %}<label class="flex flex-col gap-1"><span>{{ q.question }}</span><span class="muted">Assumption: {{ q.assumption }}</span><input class="entry" name="answer_{{ forloop.counter0 }}" maxlength="600"></label>{% endfor %}
-        <label class="flex flex-col gap-1">{% if questions %}Anything else?{% else %}What should the AI change in the documents?{% endif %}<textarea class="entry" name="remark" rows="2" maxlength="2000"></textarea></label>
-        <button class="btn self-start" {% if not key %}disabled{% endif %}>Have it revised</button></form>
-      {% if answers %}<details class="mt-4"><summary class="textlink">Answered so far</summary><ul class="mt-2 list-disc pl-5">{% for a in answers %}<li>{% if a.question %}{{ a.question }} {% endif %}<strong>{{ a.answer }}</strong></li>{% endfor %}</ul></details>{% endif %}
+        {% for q in questions %}<label class="flex flex-col gap-1"><span>{{ q.question }}</span><span class="muted">{% blocktranslate with assumption=q.assumption %}Assumption: {{ assumption }}{% endblocktranslate %}</span><input class="entry" name="answer_{{ forloop.counter0 }}" maxlength="600"></label>{% endfor %}
+        <label class="flex flex-col gap-1">{% if questions %}{% translate "Anything else?" %}{% else %}{% translate "What should the AI change in the documents?" %}{% endif %}<textarea class="entry" name="remark" rows="2" maxlength="2000"></textarea></label>
+        <button class="btn self-start" {% if not key %}disabled{% endif %}>{% translate "Have it revised" %}</button></form>
+      {% if answers %}<details class="mt-4"><summary class="textlink">{% translate "Answered so far" %}</summary><ul class="mt-2 list-disc pl-5">{% for a in answers %}<li>{% if a.question %}{{ a.question }} {% endif %}<strong>{{ a.answer }}</strong></li>{% endfor %}</ul></details>{% endif %}
     </section>
-    <section class="card p-5"><h2>Approve</h2>
-      {% if errors %}<p class="mt-2">It cannot be built yet:</p><ul class="mt-1 list-disc pl-5 text-danger">{% for f in errors %}<li>{{ f }}</li>{% endfor %}</ul>
-      {% else %}<p class="mt-2 text-good">The change fits the specification in force.</p>{% for n in notes %}<p class="muted">{{ n }}</p>{% endfor %}{% endif %}
+    <section class="card p-5"><h2>{% translate "Approve" %}</h2>
+      {% if errors %}<p class="mt-2">{% translate "It cannot be built yet:" %}</p><ul class="mt-1 list-disc pl-5 text-danger">{% for f in errors %}<li>{{ f|say }}</li>{% endfor %}</ul>
+      {% else %}<p class="mt-2 text-good">{% translate "The change fits the specification in force." %}</p>{% for n in notes %}<p class="muted">{{ n|say }}</p>{% endfor %}{% endif %}
       <form method="post" action="{% url 'change_release' v.pk %}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-3">{% csrf_token %}
-        <button class="btn main self-start" {% if errors or not key %}disabled{% endif %}>Approve and build</button>
-        <details {% if not key %}open{% endif %}><summary class="textlink">Build with your own code</summary><p class="muted my-2">model.py for the changed specification. Then no AI is needed, the checks are the same.</p><input type="file" name="model" accept=".py" aria-label="model.py"><button class="btn small mt-2 block" {% if errors %}disabled{% endif %}>Approve and build this code</button></details></form>
-      <form method="post" action="{% url 'change_discard' v.pk %}" class="mt-4 border-t border-stroke pt-4">{% csrf_token %}<button class="btn small">Discard change</button></form>
+        <button class="btn main self-start" {% if errors or not key %}disabled{% endif %}>{% translate "Approve and build" %}</button>
+        <details {% if not key %}open{% endif %}><summary class="textlink">{% translate "Build with your own code" %}</summary><p class="muted my-2">{% translate "model.py for the changed specification. Then no AI is needed, the checks are the same." %}</p><input type="file" name="model" accept=".py" aria-label="model.py"><button class="btn small mt-2 block" {% if errors %}disabled{% endif %}>{% translate "Approve and build this code" %}</button></details></form>
+      <form method="post" action="{% url 'change_discard' v.pk %}" class="mt-4 border-t border-stroke pt-4">{% csrf_token %}<button class="btn small">{% translate "Discard change" %}</button></form>
     </section>
   </div>{% endif %}
 </div>
-{% if finished %}{% if configurations %}<section class="card mt-5 p-5"><h2>Built and measured</h2>{% include "studio/_change_configurations.html" %}</section>{% endif %}<p class="mt-5"><a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">Model and drawings of version {{ v.number }}</a></p>{% endif %}
+{% if finished %}{% if configurations %}<section class="card mt-5 p-5"><h2>{% translate "Built and measured" %}</h2>{% include "studio/_change_configurations.html" %}</section>{% endif %}<p class="mt-5"><a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">{% blocktranslate with number=v.number %}Model and drawings of version {{ number }}{% endblocktranslate %}</a></p>{% endif %}
 {% endif %}
 {% endblock %}
 {% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

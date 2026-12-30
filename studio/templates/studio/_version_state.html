@@ -1,0 +1,2 @@
+{% if x.state == "in_force" %}<span class="badge good">{% translate "In force" %}</span>{% elif x.state == "open" and not x.v.running and x.v.status in "done deviation release" %}<span class="badge warn">{% if x.v.status == "release" %}{% translate "Waiting for your review" %}{% else %}{% translate "Waiting to be accepted" %}{% endif %}</span>{% endif %}
+{% if x.newest %}<span class="badge">{% translate "Newest" %}</span>{% endif %}

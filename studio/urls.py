@@ -7,9 +7,11 @@ from . import views
 
 urlpatterns = [
     path("", p.start, name="start"),
+    path("configurators", p.configurators, name="configurators"),
     path("project/new", p.project_new, name="project_new"),
     path("project/<int:pk>/", p.project, name="project"),
     path("project/<int:pk>/designs", p.project_designs, name="project_designs"),
+    path("project/<int:pk>/versions", p.project_versions, name="project_versions"),
     path("project/<int:pk>/new", views.new, name="new"),
     path("project/<int:pk>/take_over", n.take_over, name="take_over"),
     path("version/<int:pk>/original", n.original, name="original"),

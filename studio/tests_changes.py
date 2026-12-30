@@ -156,7 +156,7 @@ class Change(VModel):
         self.assertEqual([t.name for t in toolbox.listing(p.folder)], ["lids"])
         self.assertIn("The lid covers the block", (specs.folder(b) / "spec.md").read_text(encoding="utf-8"))
         page = self.client.get(f"/project/{p.pk}/specifications?design={b.pk}")
-        for x in ("Version 2", "The lid covers the block", "accepted on"):
+        for x in ("Version 2", "The lid covers the block", "accepted, "):
             self.assertContains(page, x)
         for path in (f"/version/{v.pk}/change", f"/design/{b.pk}/?v=2", f"/project/{p.pk}/tools?tool=lids"):
             self.assertEqual(self.client.get(path).status_code, 200, path)
@@ -217,7 +217,7 @@ class Change(VModel):
         self.assertEqual((v.status, base.design.built, specs.valid(base.design)), ("rejected", base, base))
         self.assertEqual(toolbox.listing(base.design.project.folder), [])
         self.assertEqual(configurator.lies(configurator.file(base.design).read_text(encoding="utf-8")).presets, [])
-        self.assertContains(self.client.get(f"/project/{base.design.project_id}/specifications"), "discarded on")
+        self.assertContains(self.client.get(f"/project/{base.design.project_id}/specifications"), "discarded, ")
 
     def test_two_changes_at_the_same_time(self):
         """The second one is merged with the first as soon as it is approved, conflicts are named."""

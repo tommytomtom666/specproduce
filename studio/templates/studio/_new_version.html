@@ -1,0 +1,7 @@
+<section class="card p-5"><h2 class="mb-3">{% translate "How a new version is created" %}</h2>
+  <ul class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+    <li><a class="textlink font-semibold" href="{% url 'project' project.pk %}?design={{ d.b.pk }}">{% translate "Other dimensions" %}</a><span class="muted block">{% translate "Move the sliders in the configurator, then “Build as version …”. Works without AI." %}</span></li>
+    <li><a class="textlink font-semibold" href="{% url 'project' project.pk %}?design={{ d.b.pk }}#add">{% translate "New component or option" %}</a><span class="muted block">{% translate "Describe what is missing below the sliders in the configurator. Once accepted, it becomes part of the configurator." %}</span></li>
+    <li><a class="textlink font-semibold" href="{% url 'design' d.b.pk %}?v={{ d.force.number|default:d.configurator.number }}">{% translate "Change individual parts" %}</a><span class="muted block">{% translate "Click a part in the 3D model and write a note, or describe a larger change below the model." %}</span></li>
+    <li><a class="textlink font-semibold" href="{% url 'touch_up' d.configurator.pk %}">{% translate "Holes by hand, parts from Inventor" %}</a><span class="muted block">{% translate "They move along to every later version." %}</span></li>
+  </ul></section>

@@ -1,3 +1,4 @@
-{% load static %}<script type="importmap">{"imports":{"three":"{% static 'studio/vendor/three.module.js' %}"}}</script>
+{% load static %}{% get_current_language as now %}<script type="importmap">{"imports":{"three":"{% static 'studio/vendor/three.module.js' %}"}}</script>
 <script src="{% static 'studio/vendor/mermaid.min.js' %}" defer></script>
+<script src="{% url 'wording' %}?{{ now }}"></script>
 <script type="module" src="{% static 'studio/page.js' %}" data-status="{{ v.status }}" data-running="{{ v.running|yesno:'1,0,0' }}" id="side"></script>

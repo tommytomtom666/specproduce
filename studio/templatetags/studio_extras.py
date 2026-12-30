@@ -2,6 +2,8 @@ import json
 
 from django import template
 
+from studio import wording
+
 register = template.Library()
 
 
@@ -30,3 +32,19 @@ def mandatory(checks):
 def rule_value(w):
     """Number without superfluous decimals, formulas unchanged."""
     return f"{w:.10g}" if isinstance(w, float) else w
+
+
+@register.filter
+def say(text):
+    """Text that comes from Python, in the language of the interface."""
+    return wording.say(text)
+
+
+@register.filter
+def same(a, b):
+    return a == b
+
+
+@register.filter
+def several(listing):
+    return len(listing) > 1

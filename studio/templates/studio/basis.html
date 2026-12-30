@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,27 +13,30 @@
 {% block frame %}
 <header class="flex flex-wrap items-center gap-x-6 gap-y-1 bg-ink px-4 py-3 text-white md:px-6">
   <a class="inline-flex items-center gap-2 font-semibold" href="{% url 'start' %}"><img src="{% static 'studio/logo.svg' %}" alt="" width="28" height="28">SpecProduce</a>
-  <nav class="flex gap-1 overflow-x-auto" aria-label="Sections">
-    <a class="rounded px-3 py-1 hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">Projects</a>
-    <a class="rounded px-3 py-1 hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">Machine park</a>
-    <a class="rounded px-3 py-1 hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">Interface</a>
-    <a class="rounded px-3 py-1 hover:bg-white/10" href="{% url 'admin:studio_aimodel_changelist' %}">AI models</a>
+  <nav class="flex gap-1 overflow-x-auto max-md:order-last max-md:w-full" aria-label="{% translate "Sections" %}">
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">{% translate "Projects" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'configurators' %}bg-white/15{% endif %}" href="{% url 'configurators' %}">{% translate "Configurators" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">{% translate "Machine park" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">{% translate "Interface" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10" href="{% url 'admin:studio_aimodel_changelist' %}">{% translate "AI models" %}</a>
   </nav>
+  <div class="ml-auto">{% include "studio/_language.html" %}</div>
 </header>
 {% if project %}
 <div class="border-b border-stroke bg-white">
-  <div class="mx-auto flex max-w-[1320px] flex-wrap items-end gap-x-8 px-4 pt-3 md:px-6">
-    <p class="pb-2.5 font-semibold">{{ project.name }}</p>
-    <nav class="flex max-w-full overflow-x-auto" aria-label="Project">
-      {% url 'project' project.pk as u1 %}{% url 'project_designs' project.pk as u2 %}{% url 'project_knowledge' project.pk as u3 %}{% url 'project_production' project.pk as u4 %}{% url 'project_parts' project.pk as u5 %}{% url 'project_rulebook' project.pk as u6 %}{% url 'project_specifications' project.pk as u7 %}{% url 'project_tools' project.pk as u8 %}
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'configurator' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u1 }}">Configurator</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'designs' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u2 }}">Designs and code</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'specifications' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u7 }}">Specifications</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'parts' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u5 }}">Parts</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'tools' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u8 }}">Tools</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'knowledge' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u3 }}">Knowledge</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'rulebook' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u6 }}">Rulebook</a>
-      <a class="border-b-[3px] px-3 pb-2 whitespace-nowrap {% if tab == 'production' %}border-accent{% else %}border-transparent text-muted hover:text-ink{% endif %}" href="{{ u4 }}">Production</a>
+  <div class="mx-auto max-w-[1320px] px-4 pt-3 md:px-6">
+    <p class="pb-2"><a class="text-muted hover:underline" href="{% url 'start' %}">{% translate "Projects" %}</a> <span class="text-muted" aria-hidden="true">/</span> <a class="font-semibold hover:underline" href="{% url 'project_designs' project.pk %}">{{ project.name|say }}</a></p>
+    <nav class="flex max-w-full items-end overflow-x-auto" aria-label="{% translate "Project" %}">
+      {% url 'project_designs' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"designs" name=_("Overview") %}
+      {% url 'project' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"configurator" name=_("Configurator") %}
+      {% url 'project_versions' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"versions" name=_("Versions") %}
+      {% url 'project_production' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"production" name=_("Production") %}
+      <span class="mx-3 mb-2 h-5 w-px flex-none bg-stroke" aria-hidden="true"></span>
+      {% url 'project_specifications' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"specifications" name=_("Specifications") %}
+      {% url 'project_rulebook' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"rulebook" name=_("Rulebook") %}
+      {% url 'project_parts' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"parts" name=_("Parts") %}
+      {% url 'project_knowledge' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"knowledge" name=_("Knowledge") %}
+      {% url 'project_tools' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"tools" name=_("Tools") %}
     </nav>
   </div>
 </div>

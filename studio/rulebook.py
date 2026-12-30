@@ -18,6 +18,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationEr
 from . import configurator
 from .cad import rules as core
 from .specification import AUTO_METRICS, AUTO_PREFIXES, error_text
+from .wording import say
 
 HEAD = """# Rulebook of the project. Easier to maintain in the app under "Rulebook", where your own comments in this file get lost.
 # when:   all conditions must apply, empty means always. op is >, >=, <, <= or ==
@@ -265,8 +266,8 @@ def readable(v, meaning, sequence=False):
         name, unit = v["quantity"].replace("_", " "), ""
     else:
         name, unit = re.split(r"[:(,]", b)[0].strip(), b.rpartition(", ")[2] if b.endswith((", mm", ", kg", ", °", ", degrees")) else ""
-    word = FOLLOW_WORDS[v["op"]] if sequence else WORDS[v["op"]]
-    return f"{name} {word} {v['value'] if isinstance(v['value'], str) else f"{core.num(v['value'])} {unit}"}".strip()
+    word = say(FOLLOW_WORDS[v["op"]] if sequence else WORDS[v["op"]])
+    return f"{say(name)} {word} {v['value'] if isinstance(v['value'], str) else f"{core.num(v['value'])} {unit}"}".strip()
 
 
 def raw(post, number) -> dict:

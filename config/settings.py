@@ -24,6 +24,7 @@ INSTALLED_APPS = ["django.contrib.admin", "django.contrib.auth", "django.contrib
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -33,14 +34,19 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True,
               "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth",
-                                                 "django.contrib.messages.context_processors.messages"]}}]
+                                                 "django.contrib.messages.context_processors.messages"],
+                          "builtins": ["django.templatetags.i18n", "studio.templatetags.studio_extras"]}}]
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": DATA_DIR / "db.sqlite3",
                          "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"}}}
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
                             {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}]
 SESSION_COOKIE_NAME = "specproduce_session"   # cookies apply to all ports of localhost, another Django app there has its own
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-LANGUAGE_CODE = "en"
+LANGUAGE_CODE = "en"   # source language, also of everything the agents read. The browser decides at first, then the switch at the top right
+LANGUAGES = [("en", "English"), ("de", "Deutsch")]
+LANGUAGE_COOKIE_NAME = "specproduce_language"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = os.environ.get("SPECPRODUCE_TIMEZONE", "UTC")
 USE_TZ = True
 STATIC_URL = "/static/"

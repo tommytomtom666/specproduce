@@ -197,6 +197,17 @@ Agents save functions they would otherwise write again, such as a row of pockets
 `from tools.<name> import …`. Every version keeps its own copy, so an old model still builds after a tool has changed. Tools of a change reach the project only when the change is accepted.
 Under *Tools* you can read, edit and add them. They run in the same locked process and under the same import list as `model.py`.
 
+## Finding your way
+
+- **Project:** a folder for one product, with its designs, parts, rules and knowledge. Its tabs *Overview*, *Configurator*, *Versions* and *Production* hold the work,
+  *Specifications*, *Rulebook*, *Parts*, *Knowledge* and *Tools* hold what it rests on.
+- **Configurator:** the sliders of a finished design. Every design has exactly one. *Configurators* in the navigation lists all of them with their project and their versions.
+- **Version:** every state built from a design. *Versions* in the project lists them, newest first, with what created them and what is new. **In force** is the version whose
+  specification counts. A variant from the configurator does not change that, a change does once you accept it.
+
+**Language:** the switch at the top right chooses German or English and is remembered in the browser. Without a choice the browser language decides. Analyses, specifications and code
+stay in the language in which they were written, the agents write English. How to add texts: [`frontend/README.md`](../frontend/README.md#texts-and-languages).
+
 ## Projects
 
 A project is a folder under `data/projects/<short name>/`. Nothing is lost between two runs:
@@ -236,7 +247,7 @@ The agent reads knowledge, parts, machine park and the specifications of the oth
 
 ## Importing a finished model
 
-Under *Designs and code* a STEP file, optionally with DXF drawings, becomes a configurator:
+Under *Overview*, *Import a finished model*, a STEP file, optionally with DXF drawings, becomes a configurator:
 
 1. **Measure**, without a language model: parts, outlines, holes and positions from the STEP file, dimensions and texts from the DXF. Dimensions that don't exist on the model are reported.
 2. **Rebuild:** The agent writes parametric code and a specification. If you already have `model.py` and `spec.json`, upload them instead.
@@ -284,5 +295,5 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
 `studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
-`studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+`studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

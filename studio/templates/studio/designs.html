@@ -1,58 +1,67 @@
 {% extends "studio/basis.html" %}
-{% block title %}{{ project.name }} · SpecProduce{% endblock %}
+{% block title %}{{ project.name|say }} · SpecProduce{% endblock %}
 {% block content %}
-{% if project.description %}<p class="mb-6 max-w-[75ch] whitespace-pre-line">{{ project.description }}</p>{% endif %}
-<section class="mb-10">
-  <h2 class="mb-4">Designs</h2>
+<h1>{{ project.name|say }}</h1>
+{% if project.description %}<p class="mt-1 max-w-[75ch] whitespace-pre-line">{{ project.description|say }}</p>{% endif %}
+{% if project.basis or successors %}<p class="muted mt-1">{% if project.basis %}{% translate "Builds on" %} <a class="textlink" href="{% url 'project_designs' project.basis_id %}">{{ project.basis.name|say }}</a>. {% endif %}{% if successors %}{% translate "Projects that build on it" %}: {% for p in successors %}<a class="textlink" href="{% url 'project_designs' p.pk %}">{{ p.name|say }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+<section class="mt-8 mb-10">
+  <h2 class="mb-4">{% translate "Designs" %}</h2>
   {% if designs %}
-  <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    {% for b in designs %}{% with v=b.newest %}
-    <li><a href="{% url 'design' b.pk %}" class="group flex flex-col gap-0.5">
-      <span class="mb-2 aspect-[297/210] w-full border border-stroke bg-white group-hover:border-accent">{% if v.status == 'done' or v.status == 'deviation' %}<img class="h-full w-full object-contain" src="{% url 'file' v.pk 'drawing.png' %}" alt="" loading="lazy">{% endif %}</span>
-      <strong>{{ b.title }}</strong>
-      <span class="muted">{{ b.versions.all|length }} version{{ b.versions.all|length|pluralize }}, latest v{{ v.number }}, {{ v.created|date:"j M Y" }}</span>
-      <span class="status {{ v.status }}">{{ v.get_status_display }}</span>
-    </a></li>{% endwith %}{% endfor %}
+  <ul class="grid gap-5 lg:grid-cols-2">
+    {% for d in designs %}
+    <li class="card grid sm:grid-cols-[13rem_minmax(0,1fr)]">
+      <span class="block border-stroke bg-white p-2 max-sm:border-b sm:border-r">{% if d.image %}<img class="aspect-[297/210] w-full object-contain" src="{% url 'file' d.image.pk 'drawing.png' %}" alt="" loading="lazy">{% else %}<span class="muted">{% translate "No model yet" %}</span>{% endif %}</span>
+      <div class="flex flex-col gap-3 p-4">
+        <h3 class="text-lg leading-snug">{{ d.b.title|say }}</h3>
+        <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm [&_dt]:text-muted">
+          {% if d.force %}<dt>{% translate "In force" %}</dt><dd><a class="textlink" href="{% url 'design' d.b.pk %}?v={{ d.force.number }}">{% translate "Version" %} {{ d.force.number }}</a></dd>{% endif %}
+          {% if d.newest %}<dt>{% translate "Newest" %}</dt><dd><a class="textlink" href="{{ d.newest.url }}">{% translate "Version" %} {{ d.newest.v.number }}</a>, {{ d.newest.v.created|date:_("j M Y") }} <span class="status {{ d.newest.v.status }} whitespace-normal">{{ d.newest.v.get_status_display|say }}</span></dd>{% endif %}
+          {% if d.open %}<dt>{% translate "Waiting for you" %}</dt><dd>{% for x in d.open %}<a class="textlink" href="{{ x.url }}">{% translate "Version" %} {{ x.v.number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+        </dl>
+        <div class="mt-auto flex flex-wrap gap-2">{% if d.configurator %}<a class="btn main small" href="{% url 'project' project.pk %}?design={{ d.b.pk }}">{% translate "Configurator" %}</a>{% endif %}<a class="btn small" href="{% url 'design' d.b.pk %}{% if d.configurator and not d.running %}?v={{ d.configurator.number }}{% endif %}">{% translate "Model and code" %}</a><a class="btn small" href="{% url 'project_versions' project.pk %}#design-{{ d.b.pk }}">{% blocktranslate count n=d.versions|length %}{{ n }} version{% plural %}{{ n }} versions{% endblocktranslate %}</a></div>
+      </div>
+    </li>{% endfor %}
   </ul>
-  {% else %}<p class="muted">No designs yet. Describe your first one below.</p>{% endif %}
+  {% else %}<p class="muted">{% translate "No designs yet. Describe your first one below." %}</p>{% endif %}
 </section>
-<section class="max-w-3xl">
-  <h2 class="mb-3">Develop a new design</h2>
-  {% if message %}<p class="note error mb-3" role="alert">{{ message }}</p>{% endif %}
-  {% if not isolated %}<p class="note mb-4">On this system generated CAD code runs with your user rights and could read your files. With Docker it is locked in: no network, no other files. See the handbook, section Limits.</p>{% endif %}
-  {% if not key %}<p class="note mb-4"><span class="wrap-anywhere">{{ missing_key }}</span> Until then configurator, knowledge and production work with the existing designs.</p>{% endif %}
+{% if recent %}<section class="mb-10"><div class="mb-3 flex flex-wrap items-baseline justify-between gap-4"><h2>{% translate "Latest versions" %}</h2><a class="textlink" href="{% url 'project_versions' project.pk %}">{% translate "All versions" %}</a></div>
+  <div class="card px-5 py-2">{% include "studio/_version_rows.html" with rows=recent with_design=designs|several %}</div></section>{% endif %}
+<details class="card mb-4 max-w-4xl p-5" {% if message or not designs %}open{% endif %}><summary><h2 class="inline">{% translate "Develop a new design" %}</h2></summary><section class="mt-4">
+
+  {% if message %}<p class="note error mb-3" role="alert">{{ message|say }}</p>{% endif %}
+  {% if not isolated %}<p class="note mb-4">{% translate "On this system generated CAD code runs with your user rights and could read your files. With Docker it is locked in: no network, no other files. See the handbook, section Limits." %}</p>{% endif %}
+  {% if not key %}<p class="note mb-4"><span class="wrap-anywhere">{{ missing_key|say }}</span> {% translate "Until then configurator, knowledge and production work with the existing designs." %}</p>{% endif %}
   <form method="post" action="{% url 'new' project.pk %}">{% csrf_token %}
-    <label class="sr-only" for="description">Description of the design</label>
-    <textarea id="description" class="entry" name="description" rows="5" required minlength="10" placeholder="For example: aluminium bearing block for a 6004 ball bearing, shaft centre 45 mm above the base plate, fastened with four M8 bolts, radial load 800 N.">{{ entry }}</textarea>
+    <label class="sr-only" for="description">{% translate "Description of the design" %}</label>
+    <textarea id="description" class="entry" name="description" rows="5" required minlength="10" placeholder="{% translate "For example: aluminium bearing block for a 6004 ball bearing, shaft centre 45 mm above the base plate, fastened with four M8 bolts, radial load 800 N." %}">{{ entry }}</textarea>
     <div class="mt-3 grid gap-4 sm:grid-cols-2">
-      <label class="flex flex-col gap-1">Build on <select class="entry" name="base_design"><option value="">Nothing, develop from scratch</option>
-        {% for x, w in done %}<option value="{{ w.pk }}" {% if w.pk == base_design %}selected{% endif %}>{{ x.project.name }}: {{ x.title }}, v{{ w.number }}</option>{% endfor %}</select></label>
-      <label class="flex flex-col gap-1">Scope of the analysis <select class="entry" name="scope">{% for k, n in scopes %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+      <label class="flex flex-col gap-1">{% translate "Build on" %} <select class="entry" name="base_design"><option value="">{% translate "Nothing, develop from scratch" %}</option>
+        {% for x, w in done %}<option value="{{ w.pk }}" {% if w.pk == base_design %}selected{% endif %}>{{ x.project.name|say }}: {{ x.title|say }}, v{{ w.number }}</option>{% endfor %}</select></label>
+      <label class="flex flex-col gap-1">{% translate "Scope of the analysis" %} <select class="entry" name="scope">{% for k, n in scopes %}<option value="{{ k }}">{{ n|say }}</option>{% endfor %}</select></label>
     </div>
-    <p class="muted mt-2">With a basis the agent takes over technical values, requirements, tests and code and only checks what changes.</p>
+    <p class="muted mt-2">{% translate "With a basis the agent takes over technical values, requirements, tests and code and only checks what changes." %}</p>
     <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <label class="inline-flex items-center gap-2"><input type="checkbox" name="release"> Show the analysis first, then write code</label>
-      <label class="inline-flex items-center gap-2"><input type="checkbox" name="web_research"> Look up standard parts and materials on the web</label>
-      <button class="btn main" {% if not key %}disabled{% endif %}>Develop design</button>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="release"> {% translate "Show the analysis first, then write code" %}</label>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="web_research"> {% translate "Look up standard parts and materials on the web" %}</label>
+      <button class="btn main" {% if not key %}disabled{% endif %}>{% translate "Develop design" %}</button>
     </div>
   </form>
-  <p class="muted mt-3">The agent gets the knowledge base of this project ({{ knowledge }} file{{ knowledge|pluralize }}), the specifications of the other designs and the machine park.</p>
-</section>
-<section class="mt-10 max-w-3xl">
-  <h2 class="mb-3">Import a finished model</h2>
-  <p class="mb-4">STEP and DXF become a configurator. The app first measures the files, which costs nothing. Then you decide whether the agent rebuilds the model.</p>
-  {% if takeover_error %}<p class="note error mb-3" role="alert">{{ takeover_error }}</p>{% endif %}
+  <p class="muted mt-3">{% blocktranslate count n=knowledge %}The agent gets the knowledge base of this project ({{ n }} file), the specifications of the other designs and the machine park.{% plural %}The agent gets the knowledge base of this project ({{ n }} files), the specifications of the other designs and the machine park.{% endblocktranslate %}</p>
+</section></details>
+<details class="card max-w-4xl p-5" {% if takeover_error %}open{% endif %}><summary><h2 class="inline">{% translate "Import a finished model" %}</h2></summary><section class="mt-4">
+  <p class="mb-4">{% translate "STEP and DXF become a configurator. The app first measures the files, which costs nothing. Then you decide whether the agent rebuilds the model." %}</p>
+  {% if takeover_error %}<p class="note error mb-3" role="alert">{{ takeover_error|say }}</p>{% endif %}
   <form method="post" action="{% url 'take_over' project.pk %}" enctype="multipart/form-data" class="grid gap-4 sm:grid-cols-2">{% csrf_token %}
-    <label>STEP file<input class="entry" type="file" name="step" accept=".step,.stp" required></label>
-    <label>Drawings as DXF, several if you like<input class="entry" type="file" name="dxf" accept=".dxf" multiple></label>
-    <label class="sm:col-span-2">Name<input class="entry" name="title" maxlength="60" value="{{ takeover.title }}" placeholder="empty: name of the STEP file"></label>
-    <label class="sm:col-span-2">What should be adjustable?<textarea class="entry" name="wish" rows="3" placeholder="For example: length 800 to 2000 mm, width and height free, panel thickness 16, 19 or 22 mm.">{{ takeover.wish }}</textarea></label>
-    <div class="sm:col-span-2"><button class="btn main">Measure files</button></div>
+    <label>{% translate "STEP file" %}<input class="entry" type="file" name="step" accept=".step,.stp" required></label>
+    <label>{% translate "Drawings as DXF, several if you like" %}<input class="entry" type="file" name="dxf" accept=".dxf" multiple></label>
+    <label class="sm:col-span-2">{% translate "Name" %}<input class="entry" name="title" maxlength="60" value="{{ takeover.title }}" placeholder="{% translate "empty: name of the STEP file" %}"></label>
+    <label class="sm:col-span-2">{% translate "What should be adjustable?" %}<textarea class="entry" name="wish" rows="3" placeholder="{% translate "For example: length 800 to 2000 mm, width and height free, panel thickness 16, 19 or 22 mm." %}">{{ takeover.wish }}</textarea></label>
+    <div class="sm:col-span-2"><button class="btn main">{% translate "Measure files" %}</button></div>
   </form>
-</section>
+</section></details>
 <div class="mt-12 flex flex-wrap items-start gap-6 border-t border-stroke pt-5">
-  <a class="btn" href="{% url 'project_backup' project.pk %}">Back up project as ZIP</a>
-  <details class="text-muted"><summary class="py-2">Delete project</summary>
-    <form method="post" action="{% url 'project_delete' project.pk %}">{% csrf_token %}<p class="my-2">Deletes all designs, the code and the knowledge base of this project. This cannot be undone.</p><button class="btn danger">Delete permanently</button></form></details>
+  <a class="btn" href="{% url 'project_backup' project.pk %}">{% translate "Back up project as ZIP" %}</a>
+  <details class="text-muted"><summary class="py-2">{% translate "Delete project" %}</summary>
+    <form method="post" action="{% url 'project_delete' project.pk %}">{% csrf_token %}<p class="my-2">{% translate "Deletes all designs, the code and the knowledge base of this project. This cannot be undone." %}</p><button class="btn danger">{% translate "Delete permanently" %}</button></form></details>
 </div>
 {% endblock %}

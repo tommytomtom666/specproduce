@@ -1,0 +1,5 @@
+{% get_current_language as now %}<form method="post" action="{% url 'set_language' %}" class="inline-flex flex-none overflow-hidden rounded border border-current text-sm" role="group" aria-label="{% translate "Language" %}">{% csrf_token %}
+  <input type="hidden" name="next" value="{% if request.method == 'GET' %}{{ request.get_full_path }}{% elif project %}{% url 'project_designs' project.pk %}{% else %}{% url 'start' %}{% endif %}">
+  <button class="px-2 py-0.5 {% if now == 'de' %}bg-white font-semibold text-ink{% endif %}" name="language" value="de" lang="de" title="Deutsch" aria-pressed="{% if now == 'de' %}true{% else %}false{% endif %}">DE</button>
+  <button class="px-2 py-0.5 {% if now == 'en' %}bg-white font-semibold text-ink{% endif %}" name="language" value="en" lang="en" title="English" aria-pressed="{% if now == 'en' %}true{% else %}false{% endif %}">EN</button>
+</form>

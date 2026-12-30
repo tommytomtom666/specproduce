@@ -132,6 +132,28 @@ class Version(models.Model):
     def running(self):
         return self.status in self.ACTIVE_RUN
 
+    @property
+    def variant(self):
+        """Made with the configurator or by hand from a version that counts. It never changes the specification."""
+        return self.only_parameter and not self.to_accept and bool(self.predecessor_id)
+
+    @property
+    def kind(self):
+        """How this version came about, in the words of the version list."""
+        if self.change:
+            return "Change"
+        if self.instruction.startswith("Code written again from the specification"):
+            return "Code written again"
+        if self.targeted:
+            return "Notes on the model"
+        if not self.predecessor_id:
+            return "Import" if self.has("original") else "First version"
+        if self.only_parameter:
+            if self.instruction.startswith("Manual: "):
+                return "Manual edit"
+            return "Configurator" if self.instruction.startswith(("Dimensions: ", "Components: ", "Rebuilt with the current rulebook")) else "Uploaded code"
+        return "Larger change"
+
     def text(self, name):
         path = self.folder / name
         return path.read_text(encoding="utf-8") if path.exists() else ""

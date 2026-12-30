@@ -226,7 +226,7 @@ def _voltages(g, e) -> list[str]:
             if sources and hard & g.ground:
                 f.append(f"Short circuit in state {state}: {name(*sources[0])} is connected to ground through closed parts")
             if len(sources) > 1:
-                f.append(f"State {state}: {', '.join(name(*z) for z in sources)} feed the same net")
+                f.append(f"State {state}: {', '.join(sorted(name(*z) for z in sources))} feed the same net")
             if len(drivers := [z for z in at if z[1].kind == "output"]) > 1:
                 f.append(f"State {state}: outputs work against each other: {', '.join(name(*z) for z in drivers)}")
             if drivers and (sources or hard & g.ground):

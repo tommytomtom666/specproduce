@@ -1,4 +1,7 @@
 
+// ---------- Wording: wording.js brings the texts of the active language, fill() puts values into {0}, {1}
+const say = globalThis.gettext ?? (x => x), fill = (text, ...values) => say(text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+
 // ---------- Tabs
 let view3d = null;
 function show(btn) {
@@ -58,15 +61,15 @@ const manualform = document.getElementById("manualform");
 if (manualform) {
   const $ = id => document.getElementById(id), names = JSON.parse($("part_names").textContent);
   let hand = JSON.parse($("manuallist").textContent), spot = null;
-  const sides = [["left", "right"], ["front", "rear"], ["lower", "upper"]], comma = x => String(x);
-  const text = a => a.kind === "hole" ? `Hole Ø ${comma(a.d)} mm` : a.kind === "cutout" ? `Cut-out ${comma(a.b)} × ${comma(a.h)} mm` : "Edited file from Inventor";
+  const sides = [["left", "right"], ["front", "rear"], ["lower", "upper"]], comma = x => Number(x).toLocaleString(document.documentElement.lang, { useGrouping: false });
+  const text = a => a.kind === "hole" ? fill("Hole Ø {0} mm", comma(a.d)) : a.kind === "cutout" ? fill("Cut-out {0} × {1} mm", comma(a.b), comma(a.h)) : say("Edited file from Inventor");
   const draw = () => {
     $("hand").value = JSON.stringify(hand);
     $("manualrows").replaceChildren(...hand.map(a => {
       const li = document.createElement("li"), t = document.createElement("span"), b = document.createElement("button");
       li.className = "flex items-center justify-between gap-3 border-b border-stroke py-2 last:border-0";
-      t.textContent = `${a.id}: ${text(a)}${a.part ? ` in ${a.part} ${names[a.part] ?? ""}` : ""}${a.remark ? `, ${a.remark}` : ""}`;
-      b.type = "button"; b.className = "btn small flex-none"; b.textContent = "Remove"; b.setAttribute("aria-label", `Remove ${a.id}`);
+      t.textContent = `${a.id}: ${text(a)}${a.part ? ` ${say("in")} ${a.part} ${names[a.part] ?? ""}` : ""}${a.remark ? `, ${a.remark}` : ""}`;
+      b.type = "button"; b.className = "btn small flex-none"; b.textContent = say("Remove"); b.setAttribute("aria-label", fill("Remove {0}", a.id));
       b.addEventListener("click", () => { hand = hand.filter(x => x !== a); draw(); check(); });
       li.append(t, b);
       return li;
@@ -77,16 +80,16 @@ if (manualform) {
   document.addEventListener("spot", e => {
     const d = e.detail, axis = d.n.findIndex(x => Math.abs(x) > .999);
     $("manualspot").hidden = axis < 0; $("manualhelp").hidden = axis >= 0;
-    if (axis < 0) { $("manualhelp").textContent = "This face is inclined or curved. Please choose a flat face."; spot = null; return; }
+    if (axis < 0) { $("manualhelp").textContent = say("This face is inclined or curved. Please choose a flat face."); spot = null; return; }
     const crosswise = [[1, 2], [0, 2], [0, 1]][axis], plus = d.n[axis] > 0;
     spot = { part: d.part, instance: d.instance, area: (plus ? "+" : "-") + "xyz"[axis], depth_from: Math.round(1000 * (plus ? d.max[axis] - d.p[axis] : d.p[axis] - d.min[axis])) / 1000 };
-    $("manualpart").textContent = `${d.part} ${names[d.part] ?? "Design"}`.trim();
+    $("manualpart").textContent = `${d.part} ${names[d.part] ?? say("Design")}`.trim();
     const count = Number($("part_count").dataset[d.part.toLowerCase()] ?? 1);
-    $("manualset").textContent = count > 1 ? `Applies to all ${count} instances of this part.` : "";
+    $("manualset").textContent = count > 1 ? fill("Applies to all {0} instances of this part.", count) : "";
     crosswise.forEach((q, i) => {
       const a = "uv"[i], left = d.p[q] - d.min[q], right = d.max[q] - d.p[q], start = left <= right ? "min" : "max";
       const w = $(a + "start");
-      w.options[0].text = `to the ${sides[q][0]} edge`; w.options[2].text = `to the ${sides[q][1]} edge`;
+      w.options[0].text = say(`to the ${sides[q][0]} edge`); w.options[2].text = say(`to the ${sides[q][1]} edge`);
       w.value = start; w.dataset.centre = (d.max[q] - d.min[q]) / 2; w.dataset.alt = start;
       $(a + "mm").value = Math.round(2 * Math.min(left, right)) / 2;
       $(a + "axis").textContent = "XYZ"[q];
@@ -118,7 +121,7 @@ if (noteform) {
   const names = $("colours3d") ? JSON.parse($("colours3d").textContent) : {};
   let listing = [], spot = null;
   try { listing = JSON.parse(localStorage.getItem(memento)) ?? []; } catch { /* without a saved list it starts empty */ }
-  const name = n => `${n.part} ${names[n.part]?.name ?? ""}`.trim() || "Design";
+  const name = n => `${n.part} ${names[n.part]?.name ?? ""}`.trim() || say("Design");
   const close_off = () => { spot = null; $("notefield").hidden = true; draw(); };
   const open_up = (n, x, y) => {
     spot = n;
@@ -138,7 +141,7 @@ if (noteform) {
       const li = document.createElement("li"), t = document.createElement("span"), change = document.createElement("button"), travel = document.createElement("button");
       t.className = "min-w-0 grow"; t.textContent = `${i + 1}. ${name(n)}: ${n.text}`;
       for (const [b, word, tu] of [[change, "Change", () => open_up(n, 20, 20)], [travel, "Remove", () => { listing = listing.filter(x => x !== n); close_off(); }]]) {
-        b.type = "button"; b.className = "btn small flex-none"; b.textContent = word; b.setAttribute("aria-label", `Note ${i + 1} ${word.toLowerCase()}`); b.addEventListener("click", tu);
+        b.type = "button"; b.className = "btn small flex-none"; b.textContent = say(word); b.setAttribute("aria-label", `${fill("Note {0}", i + 1)}: ${say(word)}`); b.addEventListener("click", tu);
       }
       li.className = "flex items-center gap-2 border-b border-stroke py-2"; li.append(t, change, travel);
       return li;
@@ -146,13 +149,13 @@ if (noteform) {
     const markers = listing.map((n, i) => [n.point, String(i + 1)]);
     if (spot && !listing.includes(spot)) markers.push([spot.point, String(listing.length + 1)]);
     mark(markers);
-    $("notehelp").textContent = listing.length ? "Click another place or send." : "Click a part in the model and write what should change.";
+    $("notehelp").textContent = listing.length ? say("Click another place or send.") : say("Click a part in the model and write what should change.");
     $("notesend").hidden = !listing.length;
-    $("notesend").textContent = listing.length === 1 ? "Send note" : `Send ${listing.length} notes`;
+    $("notesend").textContent = listing.length === 1 ? say("Send note") : fill("Send {0} notes", listing.length);
   };
   document.addEventListener("spot", e => {
     const d = e.detail, r1 = (x, s) => Math.round(x * s) / s;
-    if (listing.length >= at_most) { $("notehelp").textContent = `More than ${at_most} notes at once are not possible. Please send first.`; return; }
+    if (listing.length >= at_most) { $("notehelp").textContent = fill("More than {0} notes at once are not possible. Please send first.", at_most); return; }
     open_up({ part: d.part, instance: d.instance, point: d.p.map(x => r1(x, 10)), normal: d.n.map(x => r1(x, 1000)) }, d.x, d.y);
   });
   const remember = () => {
@@ -182,7 +185,7 @@ document.getElementById("sheet_choice")?.addEventListener("change", e => {
 
 // ---------- 3D
 const area = document.getElementById("space");
-if (area) load3d(area).catch(e => { console.warn(e); area.textContent = "The 3D view needs WebGL. The drawing and the files work anyway."; area.classList.add("empty"); });
+if (area) load3d(area).catch(e => { console.warn(e); area.textContent = say("The 3D view needs WebGL. The drawing and the files work anyway."); area.classList.add("empty"); });
 async function load3d(el) {
   const THREE = await import("three");
   const { STLLoader } = await import("./vendor/STLLoader.js");
@@ -333,7 +336,7 @@ async function load3d(el) {
   const views = $("views") ? JSON.parse($("views").textContent) : [];
   let fem = null, mbs = null, clock = 0;
   const input_field = (t, F) => { const b = Uint8Array.from(atob(t), c => c.charCodeAt(0)); return new F(b.buffer); };
-  const num = x => x.toLocaleString("en", { maximumSignificantDigits: 3 });
+  const num = x => x.toLocaleString(document.documentElement.lang, { maximumSignificantDigits: 3 });
   const stages = ["#2c3e8f", "#2f7fc1", "#3fb7a5", "#a8cf4f", "#f3c13a", "#e4672b", "#b3202c"].map(c => new THREE.Color(c));
   const colour = x => { const y = Math.min(.9999, Math.max(0, x)) * (stages.length - 1), i = Math.floor(y); return stages[i].clone().lerp(stages[i + 1], y - i); };
   function deform() {
@@ -370,7 +373,7 @@ async function load3d(el) {
       const travel = d.travel ? input_field(d.travel, Float32Array) : null;
       const beam = `<i style="background:linear-gradient(90deg,${stages.map(s => "#" + s.getHexString()).join()})"></i>`;
       fem = { mesh, g, pos, travel, factor: travel ? .04 * 2 * wheel / (d.key_figures.deformation_mm || 1) : 0,
-        scale_bar: f => { $("scale_bar").innerHTML = `${num(bottom)} ${beam} ${num(top)} ${d.unit}` + (travel ? `, deformation ${num(f)}×` : ""); } };
+        scale_bar: f => { $("scale_bar").innerHTML = `${num(bottom)} ${beam} ${num(top)} ${d.unit}` + (travel ? `, ${say("deformation")} ${num(f)}×` : ""); } };
       $("exaggeration").parentElement.hidden = !travel;
       fem.scale_bar(0); camera_views(wheel); travel ? deform() : male();
     } else {
@@ -389,11 +392,11 @@ async function load3d(el) {
       q1.set(a[4], a[5], a[6], a[3]).slerp(q2.set(b[4], b[5], b[6], b[3]), f);
       for (const s of pieces) if (k.parts.includes(s.id)) { s.gr.position.copy(v1); s.gr.quaternion.copy(q1); }
     }
-    $("time_value").textContent = `${num(x * mbs.duration[n])} s` + (mbs.exaggeration > 1 ? `, travel ${mbs.exaggeration}× exaggerated` : "");
+    $("time_value").textContent = `${num(x * mbs.duration[n])} s` + (mbs.exaggeration > 1 ? fill(", travel {0}× exaggerated", mbs.exaggeration) : "");
     male();
   }
   function clearances() {
-    $("play").textContent = "Pause";
+    $("play").textContent = say("Pause");
     let previous = performance.now();
     const elapsed = Math.max(3, mbs.duration.at(-1));
     const step = t => {
@@ -403,7 +406,7 @@ async function load3d(el) {
     };
     clock = requestAnimationFrame(step);
   }
-  const stop_now = () => { cancelAnimationFrame(clock); clock = 0; $("play").textContent = "Play"; };
+  const stop_now = () => { cancelAnimationFrame(clock); clock = 0; $("play").textContent = say("Play"); };
   $("view")?.addEventListener("change", e => showView(e.target.value));
   $("exaggeration")?.addEventListener("input", deform);
   $("play")?.addEventListener("click", () => clock ? stop_now() : clearances());

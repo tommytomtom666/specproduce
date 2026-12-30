@@ -1,0 +1,90 @@
+# German texts of studio/static/studio/page.js. Edited by hand.
+msgid ""
+msgstr ""
+"Project-Id-Version: SpecProduce\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Hole Ø {0} mm"
+msgstr "Loch Ø {0} mm"
+
+msgid "Cut-out {0} × {1} mm"
+msgstr "Ausschnitt {0} × {1} mm"
+
+msgid "Edited file from Inventor"
+msgstr "Bearbeitete Datei aus Inventor"
+
+msgid "in"
+msgstr "in"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove {0}"
+msgstr "{0} entfernen"
+
+msgid "This face is inclined or curved. Please choose a flat face."
+msgstr "Diese Fläche ist geneigt oder gekrümmt. Bitte eine ebene Fläche wählen."
+
+msgid "Design"
+msgstr "Entwurf"
+
+msgid "Applies to all {0} instances of this part."
+msgstr "Gilt für alle {0} Exemplare dieses Teils."
+
+msgid "to the left edge"
+msgstr "zur linken Kante"
+
+msgid "to the right edge"
+msgstr "zur rechten Kante"
+
+msgid "to the front edge"
+msgstr "zur vorderen Kante"
+
+msgid "to the rear edge"
+msgstr "zur hinteren Kante"
+
+msgid "to the lower edge"
+msgstr "zur unteren Kante"
+
+msgid "to the upper edge"
+msgstr "zur oberen Kante"
+
+msgid "Change"
+msgstr "Ändern"
+
+msgid "Note {0}"
+msgstr "Notiz {0}"
+
+msgid "Click another place or send."
+msgstr "Weitere Stelle anklicken oder senden."
+
+msgid "Click a part in the model and write what should change."
+msgstr "Ein Teil im Modell anklicken und schreiben, was sich ändern soll."
+
+msgid "Send note"
+msgstr "Notiz senden"
+
+msgid "Send {0} notes"
+msgstr "{0} Notizen senden"
+
+msgid "More than {0} notes at once are not possible. Please send first."
+msgstr "Mehr als {0} Notizen auf einmal gehen nicht. Bitte zuerst senden."
+
+msgid "The 3D view needs WebGL. The drawing and the files work anyway."
+msgstr "Die 3D-Ansicht braucht WebGL. Zeichnung und Dateien funktionieren trotzdem."
+
+msgid "deformation"
+msgstr "Verformung"
+
+msgid ", travel {0}× exaggerated"
+msgstr ", Weg {0}× überhöht"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Play"
+msgstr "Abspielen"

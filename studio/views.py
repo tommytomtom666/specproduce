@@ -12,8 +12,9 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import changes, controls, specs, workflow, agents, costs, execution, language_models, production, conversation, rebuild, postprocessing, memos, rulebook, software, specification, parts, toolbox
+from . import changes, controls, overview, specs, workflow, agents, costs, execution, language_models, production, conversation, rebuild, postprocessing, memos, rulebook, software, specification, parts, toolbox
 from .models import Design, Project, Version, short_name
+from .wording import say, say_markdown
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
            "measurement.json": "application/json", "model.step": "application/step", "model.stl": "model/stl",
@@ -76,7 +77,7 @@ def new(request, pk):
 
 def _html(md):
     """Display the agent's Markdown. Mermaid blocks stay as code, the script draws them."""
-    raw = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
+    raw = markdown.markdown(say_markdown(md), extensions=["tables", "fenced_code", "sane_lists"])
     attr = {k: set(v) for k, v in nh3.ALLOWED_ATTRIBUTES.items()} | {"code": {"class"}, "th": {"style"}, "td": {"style"}}
     tidy = nh3.clean(raw, tags=nh3.ALLOWED_TAGS - {"img"}, attributes=attr, filter_style_properties={"text-align"})
     return mark_safe(tidy.replace("<table>", '<div class="datatable"><table>').replace("</table>", "</table></div>"))
@@ -127,7 +128,7 @@ def design(request, pk):
         "colours3d": colours3d, "scene": v.has("scene.json"),
         "verifications": verifications, "sheet_metal": sheet_metal, "views": [{"file": n["file"], "kind": n["kind"], "title": n["title"]} for n in verifications if v.has(n["file"])],
         "change": changes.head(v) if v.change else None, "tools": toolbox.source(v.folder),
-        "project": b.project, "tab": "designs", "specification": _html(v.text("specification.md")),
+        "project": b.project, "tab": "versions", "row": overview.row(v), "specification": _html(v.text("specification.md")),
         "proposal": _proposal(v), "elsewhere": force if (force := specs.ensure(b)) and force != v else None,
         "memos": _notestate(v), "memos_at_most": memos.AT_MOST, "notable": specs.ensure(b) in (None, v) and not v.running and v.status in (S.DONE, S.DEVIATION) and v.has("model.py") and v.has("scene.json"),
         "origin": v.text("origin.txt").strip(), "b": b, "v": v, "versions": versions, "spec": spec, "measurement": measurement if measurement and measurement.get("ok") else None,
@@ -168,7 +169,7 @@ def proposal(request, pk, what):
             v, stage = changes.repeat(v)
             workflow.launch(v, ab=stage)
     except ValueError as e:
-        return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say(str(e)), status=400, content_type="text/plain; charset=utf-8")
     return _to_version(v)
 
 
@@ -237,7 +238,7 @@ def change(request, pk):
     try:
         v = changes.propose(b, basis, text, release_needed="release" in request.POST, web_research=basis.web_research)
     except ValueError as e:
-        return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say(str(e)), status=400, content_type="text/plain; charset=utf-8")
     workflow.launch(v)
     return _to_version(v)
 
@@ -253,7 +254,7 @@ def _memos(request, b, basis):
         listing = memos.lies(request.POST["memos"], spec)
         v = changes.propose(b, basis, "Notes on the model:\n" + memos.as_text(listing, spec), targeted=True, web_research=basis.web_research)
     except ValueError as e:
-        return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say(str(e)), status=400, content_type="text/plain; charset=utf-8")
     memos.keep(v, listing)
     workflow.launch(v, ab=2)
     return _to_version(v)
@@ -270,7 +271,7 @@ def parameter(request, pk):
         res = rulebook.new_dimensions(basis, request.POST, "customer" in request.POST)
         new_spec, swapped = (res.spec, []) if "customer" in request.POST else parts.swap_article(res.spec, request.POST, parts.all_items(basis.design.project))
     except ValueError as e:
-        return HttpResponse("Invalid parameters:\n" + specification.error_text(e), status=400, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say("Invalid parameters:\n" + specification.error_text(e)), status=400, content_type="text/plain; charset=utf-8")
     if res.unchanged and not swapped:
         return _to_version(basis)
     was = [] if res.unchanged else [res.instruction()]
@@ -323,7 +324,7 @@ def delete(request, pk):
     try:
         b.discard()
     except ProtectedError:
-        return HttpResponse("There are production orders for this design. It therefore cannot be deleted.", status=409, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say("There are production orders for this design. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
     return redirect("project_designs", project)
 
 

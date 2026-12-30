@@ -240,7 +240,7 @@ locked in before the first line runs (Landlock and seccomp): no network, no othe
 server and the API key. An import list and a time limit come on top.
 
 What remains: the code can fill its own job folder, use up computing time, and it supplies the model that is measured. The lock needs Linux 5.13 or
-later. **Started directly on Windows or macOS it is missing**, the app says so under *Designs and code*. Use Docker there.
+later. **Started directly on Windows or macOS it is missing**, the app says so under *Overview*. Use Docker there.
 
 ## Limits
 

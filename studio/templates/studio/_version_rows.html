@@ -1,0 +1,8 @@
+<div class="datatable"><table><thead><tr><th>{% translate "Version" %}</th><th>{% translate "Created by" %}</th><th>{% translate "What is new" %}</th><th>{% translate "Date" %}</th><th></th></tr></thead><tbody>
+{% for x in rows %}<tr {% if x.v.status == "rejected" %}class="opacity-60"{% endif %}>
+  <td><a class="textlink font-semibold whitespace-nowrap" href="{{ x.url }}">{% translate "Version" %} {{ x.v.number }}</a>{% if with_design %}<span class="muted block whitespace-normal">{{ x.v.design.title|say }}</span>{% endif %}<span class="mt-1 flex flex-wrap gap-1.5 empty:hidden">{% include "studio/_version_state.html" %}{% if x.v.status != "done" %}{% if x.state != "open" or x.v.running or x.v.status == "error" or x.v.status == "stopped" %}<span class="status {{ x.v.status }}">{{ x.v.get_status_display|say }}</span>{% endif %}{% endif %}</span></td>
+  <td class="whitespace-nowrap">{{ x.v.kind|say }}{% if x.v.predecessor %}<span class="muted block">{% blocktranslate with number=x.v.predecessor.number %}from version {{ number }}{% endblocktranslate %}</span>{% endif %}</td>
+  <td class="min-w-60">{% if x.title %}<strong>{{ x.title|say }}</strong><br>{% endif %}{{ x.v.instruction|say|truncatechars:160 }}</td>
+  <td class="num">{{ x.v.created|date:_("j M Y") }}</td>
+  <td class="text-right whitespace-nowrap">{% if x.v.status == "done" or x.v.status == "deviation" %}<a class="textlink" href="{% url 'project' x.v.design.project_id %}?design={{ x.v.design_id }}&v={{ x.v.number }}">{% translate "Configurator" %}</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
