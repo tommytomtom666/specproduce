@@ -196,3 +196,33 @@
     links:
     - {file: changes/1_weatherproof_flat_roof/proposal.md, en: "Proposal for the flat roof", de: Vorschlag für das Flachdach (englisch)}
     - {file: changes/2_intake_on_top/proposal.md, en: "Proposal for the intake on top", de: Vorschlag für die Ansaugung oben (englisch)}
+- folder: 10_octopus_night_light
+  slug: octopus-night-light
+  part: K23
+  title: {en: Octopus night light, de: Oktopus-Nachtlicht}
+  fn: {en: "Mechanics, circuit and software in one design", de: "Mechanik, Schaltung und Software in einem Entwurf"}
+  picture: octopus_night_light
+  fem:   # names of the results in the heat case of this example
+    heat_flow_w: null
+    kb: null
+    t_inner_min_c: [Hottest spot of the battery, Heißeste Stelle des Akkus, °C]
+    t_outer_max_c: [Warmest spot of the housing, Wärmste Stelle des Gehäuses, °C]
+  alt: {en: "Octopus night light, closed and glowing on the left, taken apart with camera and electronics on the right", de: "Oktopus-Nachtlicht, links geschlossen und leuchtend, rechts zerlegt mit Kamera und Elektronik"}
+  view: {}
+  about:
+    en: A night light for the baby's room that also sends picture and sound into the home network. Eleven different parts come from the 3D printer. Inside are a Raspberry Pi, camera, microphone and battery. Housing, circuit diagram, wiring and program follow the same specification.
+    de: Ein Nachtlicht fürs Babyzimmer, das auch Bild und Ton ins Heimnetz überträgt. Elf verschiedene Teile kommen aus dem 3D-Drucker. Innen sitzen Raspberry Pi, Kamera, Mikrofon und Akku. Gehäuse, Schaltplan, Verdrahtung und Programm folgen derselben Spezifikation.
+  note:
+    en: This is a design that has not been built. It is not a tested baby monitor and does not replace supervision of the baby.
+    de: Das ist ein Entwurf, der noch nicht gebaut wurde. Er ist kein geprüftes Babyphone und ersetzt nicht die Aufsicht über das Baby.
+  more:
+  - title: {en: What has been checked and what has not, de: Was geprüft ist und was nicht}
+    text:
+    - en: The agents of the app worked out the concept, the base body, the power supply and the head in a real run, until the API credit was used up. Claude finished the rest in the project. The answers of the two agents for circuit and software were written in advance.
+      de: Die Agenten der App haben Konzept, Grundkörper, Stromversorgung und Kopf in einem echten Lauf ausgearbeitet, bis das API-Guthaben aufgebraucht war. Den Rest hat Claude im Projekt fertiggestellt. Die Antworten der beiden Agenten für Schaltung und Software waren vorgeschrieben.
+    head: [{en: Area, de: Bereich}, {en: Checked, de: Geprüft}, {en: Still open, de: Noch offen}]
+    rows:
+    - [{en: Housing, de: Gehäuse}, {en: "Dimensions, collisions, strength of an arm, heat and tipping by calculation", de: "Maße, Kollisionen, Festigkeit eines Arms, Wärme und Kippen gerechnet"}, {en: "Printing, assembly, drop and temperature on the real device", de: "Druck, Montage, Sturz und Temperatur am echten Gerät"}]
+    - [{en: Circuit, de: Schaltung}, {en: "Connections, voltages and currents by rules, on paper", de: "Verbindungen, Spannungen und Ströme nach Regeln, auf dem Papier"}, {en: "Data sheets of the chosen parts, measurements on the device", de: "Datenblätter der gekauften Teile, Messungen am Gerät"}]
+    - [{en: Program, de: Programm}, {en: Automatic tests with a simulated device, de: Automatische Tests mit simuliertem Gerät}, {en: Run on a real Raspberry Pi, de: Lauf auf einem echten Raspberry Pi}]
+    - [{en: Safety, de: Sicherheit}, {en: No test against standards, de: Keine Prüfung nach Normen}, {en: "Electrical safety, radio, battery and child safety", de: "Elektrische Sicherheit, Funk, Akku und Kindersicherheit"}]

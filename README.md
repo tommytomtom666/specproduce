@@ -197,9 +197,9 @@ The [examples folder](studio/example) has a page for each with specification, dr
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/samples/octopus_night_light.jpg" alt="Night light in the shape of an octopus with a camera below the mouth, eight curled arms and a round head"><br>
+<td width="50%" valign="top"><a href="studio/example/10_octopus_night_light/README.md"><img src="docs/images/samples/octopus_night_light.jpg" alt="Night light in the shape of an octopus with a camera below the mouth, eight curled arms and a round head"></a><br>
 <b>Octopus night light: mechanics, circuit and software together.</b> A battery device for a nursery with Raspberry Pi, camera, microphone and dimmable light. Two thermal cut-outs protect the battery even if the software hangs.
-The answers of the electronics and software agents were written in advance, the checks ran for real.</td>
+The answers of the electronics and software agents were written in advance, the checks ran for real. <a href="studio/example/10_octopus_night_light/README.md">All results</a></td>
 <td width="50%" valign="top"><img src="docs/images/samples/octopus_schematic.png" alt="Part of the schematic: battery, changeover switch, charging port, thermal cut-out and Raspberry Pi"><br>
 <b>What comes with it.</b> <a href="studio/example/10_octopus_night_light/circuit.json">Circuit</a> with 26 parts, wiring list, 30 software tests and the <a href="studio/example/10_octopus_night_light/software">program</a> with installation guide.
 Nobody has built the device yet. It is not a certified baby monitor and does not replace supervision. Calculating it takes about an hour and 13 GB of memory, so it is only built on request:

@@ -66,7 +66,7 @@ SpecProduce checks everything that can be measured or calculated, and does so ag
 | A24 | Empty mass of the system at most 160 kg | Wish | ≤ 160 kg | 146.5 kg | Measured on the model | met |
 | A25 | Two-stage filtering: pre-screen 200 micrometres, then filter 30 to 50 micrometres | Fixed | – | – | Checked by eye | verify by hand |
 | A26 | Control culture temperature: target 35 to 37 degrees C, never above 38 degrees C, with thermostat-controlled fan, alarm and shading net | Fixed | – | – | Checked by eye | verify by hand |
-| A27 | Air inlet in the left gable large, without deducting the grille, at least 45000 mm2 | Minimum | ≥ 45,000 | 48,000 | Measured on the model | met |
+| A27 | Air inlet in the left gable large, without deducting the grille, at least 45000 mm2 | Minimum | ≥ 45,000 mm² | 48,000 mm² | Measured on the model | met |
 | A28 | Ground clearance of the paddles at least 15 mm | Minimum | ≥ 15 mm | 20 mm | Measured on the model | met |
 | A29 | Roof pitch of the hood at least 7 degrees | Minimum | ≥ 7 ° | 7 ° | Measured on the model | met |
 | A30 | Tank can be emptied through a drain valve, a remainder for wiping out is allowed | Minimum | – | – | Checked by eye | verify by hand |

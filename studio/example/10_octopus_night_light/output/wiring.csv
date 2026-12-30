@@ -1,0 +1,56 @@
+﻿No.;From;To;Net;Kind;mm2;Colour;Length mm;Peak A;Voltage drop mV;Note
+W01;BT1.OUT;F1.1;PACK_OUT;wire;0.5;red;40;1.64;2;Angled USB-A plug, fuse directly behind the plug
+W02;F1.2;TH1.1;PACK_FUSED;wire;0.5;red;150;1.64;9;Above the straps to the +x cut-out, solder, heat-shrink tube
+W03;TH1.2;SW1.1A;PACK_SAFE;wire;0.5;red;70;1.64;4;solder, heat-shrink tube
+W04;SW1.1C;J1.1a;SYS_5V;wire;0.5;red;220;1.64;13;With 150 mm of slack for lifting off the head
+W05;BT1.GND_OUT;J1.2a;GND;wire;0.5;black;330;1.64;19;Runs beside the red lead, not over the switch
+W06;BT1.GND_OUT;BT1.GND_IN;GND;board;;;;1.64;;Inside the pack
+W10;J3.GND;U5.GND;GND;wire;0.5;black;190;1.579;11;Lead of the port
+W14;U5.GND;BT1.GND_IN;GND;wire;0.5;black;200;1.5;11;To the same plug
+W17;D4.K;U5.GND;GND;wire;0.14;black;160;;;
+W07;J1.1b;U1.PWR;SYS_5V_HEAD;wire;0.5;red;90;1.64;5;Micro USB plug, socket PWR IN of the Raspberry Pi, not USB
+W35;U1.PWR;U1.5V;SYS_5V_HEAD;board;;;;0.12;;Inside the Raspberry Pi
+W40;U1.5V;D1.+;SYS_5V_HEAD;wire;0.25;red;130;0.12;1;Pin 2
+W48;D1.+;R4.1;SYS_5V_HEAD;board;;;;0.06;;Light board
+W08;J1.2b;U1.PWR_GND;GND_HEAD;wire;0.5;black;90;1.64;5;Micro USB plug
+W23;J2.3b;U1.GND_9;GND_HEAD;wire;0.14;black;80;0.002;;Pin 9
+W27;U1.GND_14;U3.GND;GND_HEAD;wire;0.14;black;170;0.003;;Pin 14
+W28;U3.GND;U3.SEL;GND_HEAD;board;;;;0.003;;Solder bridge
+W33;U1.GND_6;U4.GND;GND_HEAD;ribbon;;;150;0.15;;Ready-made ribbon, 22 to 15 pins
+W37;U1.PWR_GND;U1.GND_6;GND_HEAD;board;;;;1.794;;Inside the Raspberry Pi
+W38;U1.PWR_GND;U1.GND_9;GND_HEAD;board;;;;1.674;;Inside the Raspberry Pi
+W39;U1.PWR_GND;U1.GND_14;GND_HEAD;board;;;;1.674;;Inside the Raspberry Pi
+W41;U1.GND_6;Q1.S;GND_HEAD;wire;0.25;black;130;0.12;1;Pin 6
+W47;R3.2;Q1.S;GND_HEAD;board;;;;0.06;;Light board
+W51;R7.2;Q2.S;GND_HEAD;board;;;;0.06;;Light board
+W52;Q2.S;Q1.S;GND_HEAD;board;;;;0.06;;Light board
+W09;J3.VBUS;U5.IN;USB_5V;wire;0.5;red;190;1.579;11;Lead of the port
+W11;U5.OUT;SW1.2C;CHG_5V;wire;0.5;orange;200;1.5;11;solder, heat-shrink tube
+W12;SW1.2B;TH2.1;CHG_IN;wire;0.5;orange;70;1.5;4;solder, heat-shrink tube
+W13;TH2.2;BT1.IN;PACK_IN;wire;0.5;orange;150;1.5;8;Angled plug at the charging input, D+ and D- joined in the plug
+W15;U5.STAT;R6.1;CHG_LED;wire;0.14;yellow;20;;;
+W16;R6.2;D4.A;LED_A;wire;0.14;yellow;150;;;Longer lead of the LED
+W18;U2.VDD;J2.1a;3V3_SENSOR;wire;0.14;red;160;0.002;;Three-core lead, solder, heat-shrink tube
+W19;U2.DQ;J2.2a;TEMP_SENSOR;wire;0.14;yellow;160;;;
+W20;U2.GND;J2.3a;GND_SENSOR;wire;0.14;black;160;0.002;;Only to J2, not to the ground in the base
+W21;J2.1b;U1.3V3;3V3;wire;0.14;red;80;0.002;;Pin 1 of the header
+W24;R1.1;J2.1b;3V3;board;;;;;;Resistor across the two leads, in the heat-shrink tube at the head side of J2
+W26;U1.3V3_17;U3.3V;3V3;wire;0.14;red;170;0.003;;Pin 17
+W32;U1.3V3;U4.3V3;3V3;ribbon;;;150;0.15;;Ready-made ribbon, 22 to 15 pins
+W36;U1.3V3;U1.3V3_17;3V3;board;;;;1.4;;Inside the Raspberry Pi
+W22;J2.2b;U1.GPIO4;TEMP;wire;0.14;yellow;80;;;Pin 7
+W25;R1.2;J2.2b;TEMP;board;;;;;;
+W29;U1.GPIO18;U3.BCLK;I2S_CLOCK;wire;0.14;blue;170;;;Pin 12
+W30;U1.GPIO19;U3.LRCL;I2S_WORD;wire;0.14;green;170;;;Pin 35
+W31;U3.DOUT;U1.GPIO20;I2S_DATA;wire;0.14;white;170;;;Pin 38
+W34;U1.CSI;U4.CSI;CAMERA;ribbon;;;150;;;Ready-made ribbon, 22 to 15 pins
+W42;U1.GPIO12;R2.1;LIGHT_PWM;wire;0.14;violet;130;;;Pin 32
+W43;U1.GPIO23;R5.1;IR_ON;wire;0.14;grey;130;;;Pin 16
+W44;D1.-;Q1.D;LIGHT_SINK;board;;;;;;Light board
+W45;R2.2;Q1.G;LIGHT_GATE;board;;;;;;Light board
+W46;Q1.G;R3.1;LIGHT_GATE;board;;;;;;Light board
+W49;R5.2;Q2.G;IR_GATE;board;;;;;;Light board
+W50;Q2.G;R7.1;IR_GATE;board;;;;;;Light board
+W53;R4.2;D2.A;IR_1;wire;0.14;red;90;;;Longer lead of the LED, solder, heat-shrink tube
+W54;D2.K;D3.A;IR_2;wire;0.14;white;150;;;Via the light board
+W55;D3.K;Q2.D;IR_SINK;wire;0.14;black;90;;;

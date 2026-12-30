@@ -20,11 +20,12 @@ CODE = "https://github.com/tommytomtom666/specproduce/tree/main/studio/example/"
 GERMAN = json.loads((HERE / "de.json").read_text(encoding="utf-8"))
 MISSING = set()
 
-UNITS = [("_mm3", "mm³"), ("_mm", "mm"), ("_mpa", "MPa"), ("_kgm3", "kg/m³"), ("_kg", "kg"), ("_deg", "°"), ("_percent", "%"), ("_nm", "Nm"),
+UNITS = [("_mw_m2", "mW/m²"), ("_mm2", "mm²"), ("_pct", "%"), ("_a", "A"), ("_h", "h"), ("_mm3", "mm³"), ("_mm", "mm"), ("_mpa", "MPa"), ("_kgm3", "kg/m³"), ("_kg", "kg"), ("_deg", "°"), ("_percent", "%"), ("_nm", "Nm"),
          ("_kw", "kW"), ("_w", "W"), ("_ms", "m/s"), ("_m2", "m²"), ("_m", "m"), ("_n", "N"), ("_k", "K"), ("_c", "°C"), ("_pa", "Pa"), ("_l", "l")]
 KINDS = {"F": ("Fixed", "Fest"), "M": ("Minimum", "Mindestens"), "W": ("Wish", "Wunsch")}
 METHODS = {"measurement": ("Measured on the model", "Am Modell gemessen"), "calculation": ("Calculated", "Gerechnet"), "fem": ("FEM", "FEM"),
            "mbs": ("Motion simulation", "Bewegungssimulation"), "image": ("Checked by eye", "Sichtprüfung"), "scenario": ("Scenarios", "Szenarien"),
+           "circuit": ("Checked in the circuit", "Im Schaltplan geprüft"), "software": ("Software tests", "Softwaretests"),
            "trial": ("Trial on the real part", "Versuch am echten Teil")}
 OPS = {"==": "=", ">=": "≥", "<=": "≤", ">": ">", "<": "<"}
 FEM = {"stress_mpa": ("Highest stress", "Höchste Spannung", "MPa"),
@@ -139,7 +140,8 @@ class Example:
         """Pictures of drawings: file, caption, further files."""
         names = {"drawing": ("Drawing sheet of the assembly", "Zeichnungsblatt der Baugruppe") if self.bom else ("Drawing sheet", "Zeichnungsblatt"),
                  "drawing_section": ("Section with dimensions", "Schnitt mit Maßen"),
-                 "cutting_plan": ("Cutting plan for the raw panel", "Zuschnittplan für die Rohplatte")}
+                 "cutting_plan": ("Cutting plan for the raw panel", "Zuschnittplan für die Rohplatte"),
+                 "schematic": ("Circuit diagram", "Schaltplan")}
         part = self.t.get("part")
         if part:
             name = next(c["name"] for c in self.spec["components"] if c["id"] == part)
@@ -162,6 +164,8 @@ class Example:
                    ("model.py", "Python", "Parametric code of the model", "Parametrischer Code des Modells"),
                    ("spec.json", "JSON", "Specification", "Spezifikation"),
                    ("analysis.md", "Markdown", "Analysis: functions, variants, calculations", "Analyse: Funktionen, Varianten, Rechnungen"),
+                   ("output/wiring.csv", "CSV", "Wiring list with colours and cross-sections", "Kabelliste mit Farben und Querschnitten"),
+                   ("circuit.json", "JSON", "Circuit", "Schaltung"), ("software", "", "Program for the Raspberry Pi", "Programm für den Raspberry Pi"),
                    ("rulebook.yaml", "YAML", "Rulebook", "Regelbuch"), ("changes", "", "Accepted changes with proposal and tasks", "Angenommene Änderungen mit Vorschlag und Aufgaben"),
                    ("agent_run.json", "JSON", "Log of the agent run", "Protokoll des Agentenlaufs"), ("parts", "", "Purchased parts with data", "Kaufteile mit Daten"),
                    ("original", "", "The uploaded STEP and DXF files", "Die hochgeladenen STEP- und DXF-Dateien"),
@@ -208,7 +212,7 @@ def readme(e):
     if e.m.get("fem"):
         w += ["## Simulation", ""]
         for f in e.m["fem"]:
-            w += [f"**{f['title']}**: " + ", ".join(f"{a.lower()} {number(v)}{' ' + u if u else ''}" for a, _, u, v in fem_values(f)) + ".", "", f["assumption"], ""]
+            w += [f"**{f['title']}**: " + ", ".join(f"{a.lower()} {number(v)}{' ' + u if u else ''}" for a, _, u, v in fem_values(f, t.get("fem", {}))) + ".", "", f["assumption"], ""]
             if (e.out / f"fem_{f['name']}.png").exists():
                 w += [f"![{f['title']}](output/fem_{f['name']}.png)", ""]
     if e.m.get("mbs"):
@@ -226,14 +230,17 @@ def readme(e):
     (e.folder / "README.md").write_text("\n".join(w), encoding="utf-8")
 
 
-def fem_values(f):
-    for key, (en, german, u) in FEM.items():
+def fem_values(f, names):
+    for key, label in (FEM | names).items():
+        if not label:
+            continue
+        en, german, u = label
         if f["values"].get(key) is not None and not (key == "stress_tip_mpa" and f["values"][key] == f["values"]["stress_mpa"]):
             yield en, german, u, f["values"][key]
 
 
 def overview(examples):
-    w = ["# Examples", "", "Each folder holds one finished design. The app builds all of them on the first start, without a language model and without an API key.", "",
+    w = ["# Examples", "", "Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Only the octopus night light is left out there because it takes much longer. Build it with `python manage.py example 10_octopus_night_light`.", "",
          f"The same examples can be turned in 3D on the [website]({SITE}#samples).", "", "<table>"]
     for i in range(0, len(examples), 2):
         w.append("<tr>")
@@ -246,7 +253,7 @@ def overview(examples):
     w += table(["File", "Content"], [["`README.md`", "Everything about the example on one page"], ["`description.txt`", "The task in the user's words"], ["`spec.json`", "Specification: requirements, components, parameters"],
                                      ["`analysis.md`", "Functions, variants, calculations"], ["`model.py`", "Parametric model in build123d"], ["`output/`", "Selected results: drawings, bill of materials, measurement, STEP file"],
                                      ["`changes/`", "Changes that were specified and accepted later"], ["`rulebook.yaml`", "Design rules"], ["`parts/`", "Purchased parts with data"], ["`knowledge/`", "Expert knowledge for the agents"]])
-    w += ["The analysis and the code of the spirulina unit come from a real agent run. For the other examples Claude wrote them in advance. Building, measuring and simulation ran for real in all of them.", "",
+    w += ["The analysis and the code of the spirulina unit come from a real agent run. The octopus night light began with a real run and was finished by Claude. For the other examples Claude wrote analysis and code in advance. Building, measuring and simulation ran for real in all of them.", "",
           "The README files and `output/` are generated, see [docs/examples](../../docs/examples).", ""]
     (ROOT / "studio/example/README.md").write_text("\n".join(w), encoding="utf-8")
 
@@ -321,7 +328,7 @@ def page(e, before, after):
     if e.m.get("fem"):
         body = ""
         for f in e.m["fem"]:
-            values = " ".join(f'{bi(en, german)}: <b class="n">{num(v, u)}</b><br>' for en, german, u, v in fem_values(f))
+            values = " ".join(f'{bi(en, german)}: <b class="n">{num(v, u)}</b><br>' for en, german, u, v in fem_values(f, t.get("fem", {})))
             image = picture(f"{base}output/fem_{f['name']}.png", f["title"], de(f["title"])) if (e.out / f"fem_{f['name']}.png").exists() else ""
             body += f'<figure>{image}<figcaption><h3>{bi(f["title"], de(f["title"]))}</h3>{values}<p class="hint">{bi(f["assumption"], de(f["assumption"]))}</p></figcaption></figure>'
         parts.append(("Simulation", "Simulation", f'<div class="sheets">{body}</div>' + motion(e)))

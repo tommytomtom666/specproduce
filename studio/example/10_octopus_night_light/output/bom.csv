@@ -1,0 +1,46 @@
+﻿Item;Qty;Description;Article number;Drawing number;Material;Type;Total mass kg
+1;1;Base body with eight arms;;SP-1-v1-K01;PETG, coral;Made part;0.257
+2;8;Rubber foot, screw-on;;;Rubber;Purchased part;0.003
+3;8;Foot screw 3 x 10, thread-forming;;;Stainless steel A2;Purchased part;0.005
+4;4;Heat-set insert M3, battery straps;;;Brass;Purchased part;0.002
+5;4;Head screw M3 x 16;;;Stainless steel A2;Purchased part;0.004
+6;4;Retaining washer M3;;;Polyamide;Purchased part;0.000
+7;1;Battery pack 10 Ah, 5 V output;;;Lithium-ion pack, mixed;Purchased part;0.189
+8;2;Battery strap;;SP-1-v1-K08;PETG, white;Made part;0.016
+9;4;Strap screw M3 x 10;;;Stainless steel A2;Purchased part;0.004
+10;1;Changeover switch, two poles, 3 A;;;Plastic, copper;Purchased part;0.005
+11;1;USB-C charging port with lead;;;Plastic, copper;Purchased part;0.003
+12;1;Head shell;;SP-1-v1-K12;PETG, translucent white;Made part;0.151
+13;1;Mouth with sound holes;;SP-1-v1-K13;PETG, black;Made part;0.004
+14;2;Eye;;SP-1-v1-K14;PETG, black;Made part;0.007
+15;1;Microphone board, digital;;;Printed circuit board;Purchased part;0.001
+16;8;Heat-set insert M3, head;;;Brass;Purchased part;0.005
+17;1;Deck;;SP-1-v1-K17;PETG, white opaque;Made part;0.049
+18;1;Raspberry Pi Zero 2 W;;;Printed circuit board;Purchased part;0.013
+19;1;Light board with LED ring;;;Printed circuit board;Purchased part;0.008
+20;1;Inner diffuser;;SP-1-v1-K20;PETG, translucent white;Made part;0.016
+21;4;Deck screw M3 x 8;;;Stainless steel A2;Purchased part;0.004
+22;3;Light screw M2.5 x 8, thread-forming;;;Stainless steel A2;Purchased part;0.001
+23;1;Camera bezel;;SP-1-v1-K23;PETG, white;Made part;0.010
+24;1;Camera slider;;SP-1-v1-K24;PETG, coral;Made part;0.001
+25;1;Clear pane 46 x 25 x 2;;;PMMA, clear;Purchased part;0.003
+26;1;Camera Module 3 Wide NoIR;;;Printed circuit board;Purchased part;0.002
+27;1;Camera hood;;SP-1-v1-K27;PETG, black;Made part;0.014
+28;2;Infrared LED 5 mm;;;Epoxy, copper;Purchased part;0.001
+29;4;Heat-set insert M2.5;;;Brass;Purchased part;0.002
+30;4;Bezel screw M2.5 x 10;;;Stainless steel A2;Purchased part;0.002
+31;6;Camera screw M2 x 6, thread-forming;;;Stainless steel A2;Purchased part;0.001
+32;1;Camera ribbon 22 to 15 pins, 150 mm;;;Polyimide, copper;Purchased part;0.001
+33;1;Cable set with fuse, plugs, connectors;;;Copper, PVC;Purchased part;0.017
+34;1;Temperature sensor DS18B20;;;Plastic, copper;Purchased part;0.000
+35;1;Power board, 1.5 A charge limit;;;Printed circuit board;Purchased part;0.003
+36;2;Thermal cut-out 55 °C, self-resetting;;;Plastic, copper;Purchased part;0.002
+37;1;Charge indicator LED 3 mm;;;Epoxy, copper;Purchased part;0.000
+38;1;Heat spreader;;SP-1-v1-K38;EN AW-5754;Made part;0.026
+39;4;Spacer sleeve M2.5 x 3.5;;;Polyamide;Purchased part;0.000
+40;4;Pi screw M2.5 x 12, thread-forming;;;Stainless steel A2;Purchased part;0.002
+41;1;Thermal pad 3.5 mm;;;Silicone, filled;Purchased part;0.008
+42;1;Memory card microSD;;;Plastic;Purchased part;0.000
+43;2;Foam strip 1 mm, self-adhesive;;;EPDM foam, soft;Purchased part;0.000
+44;1;Foam ring, microphone, 7 x 4 mm;;;PU foam, self-adhesive;Purchased part;0.000
+45;2;Cheek;;SP-1-v1-K45;PETG, coral;Made part;0.003

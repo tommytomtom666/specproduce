@@ -1,0 +1,1980 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 0.84692,
+  "volume_mm3": 607974.04,
+  "length_x_mm": 190.6823,
+  "width_y_mm": 172.3135,
+  "height_z_mm": 165.0,
+  "solid_count": 118,
+  "collision_mm3": 0.01,
+  "joint_z": 57.9965,
+  "screw_pitch_x": 41.0,
+  "screw_pitch_y": 100.0,
+  "deck_screw_pitch_x": 100.0,
+  "deck_screw_pitch_y": 41.0,
+  "base_inner_d": 126.0,
+  "deck_outer_d": 125.4,
+  "battery_seat_z": 9.0,
+  "strap_post_pitch_x": 60.0,
+  "strap_post_pitch_y": 76.0,
+  "pi_strap_gap": 6.6,
+  "port_axis_z": 18.0,
+  "switch_axis_z": 40.0,
+  "camera_axis_z": 86.0,
+  "camera_lens_r": 68.0,
+  "mouth_axis_z": 118.0,
+  "camera_opening_w": 60.0,
+  "ribbon_slot_y": 40.0,
+  "foot_circle_d": 174.0,
+  "calc_runtime_h": 11.0351,
+  "calc_covered_halt_temp_c": 30.6069,
+  "calc_tip_angle_deg": 57.2394,
+  "calc_tip_force_n": 3.6444,
+  "calc_fov_margin_h_deg": 22.4515,
+  "calc_fov_margin_v_deg": 17.5362,
+  "calc_shelf_setback_mm": 125.1766,
+  "print_clearance_min_mm": 0.3,
+  "retention_overlap_min_mm": 1.7,
+  "wall_min_mm": 2.0,
+  "outer_edge_radius_min_mm": 2.0,
+  "print_margin_min_mm": 23.8433,
+  "print_face_min_mm2": 283.5287,
+  "calc_head_screw_safety": 10.0,
+  "sound_hole_d_mm": 1.5,
+  "arm_count": 8,
+  "arm_gap_min_mm": 16.0861,
+  "vent_inlet_area_mm2": 1596.823,
+  "vent_outlet_area_mm2": 1822.4004,
+  "vent_slot_width_max_mm": 3.0,
+  "foot_plane_deviation_mm": 0.0,
+  "calc_supply_current_a": 1.67,
+  "calc_battery_temp_c": 38.6046,
+  "calc_charge_battery_temp_c": 41.3647,
+  "battery_plug_space_mm": 17.8466,
+  "rear_access_width_mm": 42.9341,
+  "calc_battery_strap_safety": 13.6192,
+  "calc_pi_temp_c": 66.8162,
+  "view_cone_blocked_mm3": 0.0,
+  "shutter_cover_pct": 0.0,
+  "calc_ir_irradiance_mw_m2": 5.2535,
+  "calc_camera_temp_c": 48.4217,
+  "camera_tool_space_mm": 122.4918,
+  "calc_small_screw_safety": 4.0,
+  "fem_arm_stress_mpa": 10.28,
+  "fem_arm_stress_tip_mpa": 10.28,
+  "fem_arm_deformation_mm": 0.8244,
+  "fem_arm_safety": 4.38,
+  "fem_heat_heat_flow_w": 0.0,
+  "fem_heat_t_outer_max_c": 39.47,
+  "fem_heat_t_inner_min_c": 43.79,
+  "fem_heat_kb": 0.999,
+  "fem_heat_full_heat_flow_w": 0.0,
+  "fem_heat_full_t_outer_max_c": 38.41,
+  "fem_heat_full_t_inner_min_c": 41.74,
+  "fem_heat_full_kb": 0.999
+ },
+ "collisions": [
+  "K15.1 with K33.1: 0.0 mm³"
+ ],
+ "export_error": [],
+ "invalid_parts": [],
+ "fem": [
+  {
+   "name": "arm",
+   "title": "Arms under 50 N at the tip, downwards and sideways",
+   "kind": "strength",
+   "assumption": "PETG solid, E = 2000 MPa. Held only at the top of the four screw columns where the head is clamped, no support by feet or deck. Wall, floor and vent slots modelled, the six unloaded arms, the spiral grooves and the engraving left out.",
+   "values": {
+    "stress_mpa": 10.28,
+    "stress_tip_mpa": 10.28,
+    "deformation_mm": 0.8244,
+    "safety": 4.38
+   },
+   "mesh": {
+    "last_n": [
+     19.1,
+     -46.2,
+     -50.0
+    ],
+    "node_set": 7823,
+    "elements": 22349,
+    "degrees_of_freedom": 137841,
+    "mesh_mm": 5
+   }
+  },
+  {
+   "name": "heat",
+   "title": "Base body in operation, vents 51 mW/K",
+   "kind": "heat",
+   "assumption": "Room 25 °C, outside 9 W/(m² K), floor over the 3 mm gap 1.2 W/(m² K), inner air as a solid with 0.12 W/(m K), head air 35.5 °C from the two-zone balance, pack 1 W/(m K). Vents as eight cooled columns, resistance of the air around them deducted. Arms, posts, straps and slots left out. Inner temperature = top of the pack under the Pi, its hottest spot, outer = wall and floor.",
+   "values": {
+    "heat_flow_w": 0.0,
+    "t_outer_max_c": 39.47,
+    "t_inner_min_c": 43.79,
+    "kb": 0.999
+   },
+   "mesh": {
+    "node_set": 5949,
+    "elements": 28785,
+    "degrees_of_freedom": 43355,
+    "mesh_mm": 6
+   }
+  },
+  {
+   "name": "heat_full",
+   "title": "Base body in operation, vents 103 mW/K",
+   "kind": "heat",
+   "assumption": "Room 25 °C, outside 9 W/(m² K), floor over the 3 mm gap 1.2 W/(m² K), inner air as a solid with 0.12 W/(m K), head air 35.3 °C from the two-zone balance, pack 1 W/(m K). Vents as eight cooled columns, resistance of the air around them deducted. Arms, posts, straps and slots left out. Inner temperature = top of the pack under the Pi, its hottest spot, outer = wall and floor.",
+   "values": {
+    "heat_flow_w": 0.0,
+    "t_outer_max_c": 38.41,
+    "t_inner_min_c": 41.74,
+    "kb": 0.999
+   },
+   "mesh": {
+    "node_set": 5949,
+    "elements": 28785,
+    "degrees_of_freedom": 43355,
+    "mesh_mm": 6
+   }
+  }
+ ],
+ "stress_test": {
+  "cases": 69,
+  "passed": 69,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Looks like a cute octopus: round head, two eyes, smiling mouth, eight arms with curled tips",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "Front and oblique view show a round head, two dark eyes, an upturned mouth and exactly eight arms, each ending in a rolled-up spiral. Nothing looks pointed or threatening.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-02",
+   "text": "Eight arms",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "measurement",
+   "test": "Number of arms on the base body, exactly 8.",
+   "metric": "arm_count",
+   "op": "==",
+   "target": 8,
+   "actual": 8,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "Raspberry Pi, camera, microphone and rechargeable battery are inside, together with switch, charging port and light board",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "Section and exploded view show battery on the floor, Pi under the deck, light board on the deck, camera behind its pane and microphone behind the mouth. Switch and charging port sit one above the other at the back.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-04",
+   "text": "Runtime at least 10 h with light, infrared and camera on, new battery",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Capacity x 3.7 V x 0.85 divided by the sum of the power parameters, at least 10 h.",
+   "metric": "calc_runtime_h",
+   "op": ">=",
+   "target": 10,
+   "actual": 11.0351,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "Current peak stays below the 2.5 A output of the battery pack",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Pi peak 1.4 A plus camera, light, infrared and microphone at 5 V, at most 2.5 A.",
+   "metric": "calc_supply_current_a",
+   "op": "<=",
+   "target": 2.5,
+   "actual": 1.67,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "Battery at most 45 °C in operation at 25 °C room temperature",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "fem",
+   "test": "Heat conduction case heat with half the cooling by the vents, the worst case. The inner temperature is read at the hottest spot of the pack, below its top under the Raspberry Pi. At most 45 °C.",
+   "metric": "fem_heat_t_inner_min_c",
+   "op": "<=",
+   "target": 45,
+   "actual": 43.79,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "Outer surface at most 40 °C in operation at 25 °C room temperature",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "fem",
+   "test": "Same case heat. Highest temperature on wall and floor of the base body at most 40 °C.",
+   "metric": "fem_heat_t_outer_max_c",
+   "op": "<=",
+   "target": 40,
+   "actual": 39.47,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Hand calculation confirms the battery temperature in operation",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Two-zone heat balance with the areas from the model, at most 45 °C.",
+   "metric": "calc_battery_temp_c",
+   "op": "<=",
+   "target": 45,
+   "actual": 38.6046,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Battery at most 45 °C while charging with the device switched off",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Two-zone heat balance with 15 % of charge_power as loss in the pack, at most 45 °C. The changeover switch rules out charging during operation.",
+   "metric": "calc_charge_battery_temp_c",
+   "op": "<=",
+   "target": 45,
+   "actual": 41.3647,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "When completely covered, the device cools down after the shutdown by the software",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Steady battery temperature under a blanket (0.3 m²K/W, vents closed) with 0.4 W residual power after the shutdown, at most 45 °C.",
+   "metric": "calc_covered_halt_temp_c",
+   "op": "<=",
+   "target": 45,
+   "actual": 30.6069,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "Camera at most 50 °C in its closed module",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "calculation",
+   "test": "0.45 W in the module, heat transfer through hood and bezel with areas from the model, at most 50 °C.",
+   "metric": "calc_camera_temp_c",
+   "op": "<=",
+   "target": 50,
+   "actual": 48.4217,
+   "status": "met"
+  },
+  {
+   "id": "A-12",
+   "text": "Air inlets in the floor at least 1000 mm² in total",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K01",
+   "method": "measurement",
+   "test": "Sum of the free slot areas in the floor.",
+   "metric": "vent_inlet_area_mm2",
+   "op": ">=",
+   "target": 1000,
+   "actual": 1596.823,
+   "status": "met"
+  },
+  {
+   "id": "A-13",
+   "text": "Air outlets under the head overhang at least 1000 mm² in total",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K01",
+   "method": "measurement",
+   "test": "Sum of the free slot areas in the body wall.",
+   "metric": "vent_outlet_area_mm2",
+   "op": ">=",
+   "target": 1000,
+   "actual": 1822.4004,
+   "status": "met"
+  },
+  {
+   "id": "A-14",
+   "text": "Ventilation slots too narrow for a child's finger",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "measurement",
+   "test": "Widest ventilation slot at most 3 mm.",
+   "metric": "vent_slot_width_max_mm",
+   "op": "<=",
+   "target": 3,
+   "actual": 3.0,
+   "status": "met"
+  },
+  {
+   "id": "A-15",
+   "text": "A fabric on top cannot close all ventilation openings",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "Side view and view from below: outlets sit under the overhang of the head in seven gaps between the arms, inlets sit in the floor above the 3 mm air gap of the feet.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-16",
+   "text": "Stands firmly: static tipping angle at least 30 degrees",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "atan of the smallest distance from the centre of gravity to the edge of the foot polygon divided by the height of the centre of gravity, at least 30 degrees.",
+   "metric": "calc_tip_angle_deg",
+   "op": ">=",
+   "target": 30,
+   "actual": 57.2394,
+   "status": "met"
+  },
+  {
+   "id": "A-17",
+   "text": "Tips only at a horizontal force of at least 2 N at the top of the head",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Weight x smallest edge distance / total height, at least 2 N.",
+   "metric": "calc_tip_force_n",
+   "op": ">=",
+   "target": 2,
+   "actual": 3.6444,
+   "status": "met"
+  },
+  {
+   "id": "A-18",
+   "text": "All eight feet touch the shelf",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Largest height difference between the undersides of the eight feet, at most 0.1 mm.",
+   "metric": "foot_plane_deviation_mm",
+   "op": "<=",
+   "target": 0.1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-19",
+   "text": "Arm carries 50 N at the tip, vertically or sideways, with safety 4 against yielding",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K01",
+   "method": "fem",
+   "test": "Case arm: 50 N at the outermost point of the arm, base body with wall and floor modelled and fixed at the four screw columns, yield strength 45 MPa. The smaller safety of both directions counts, at least 4.",
+   "metric": "fem_arm_safety",
+   "op": ">=",
+   "target": 4,
+   "actual": 4.38,
+   "status": "met"
+  },
+  {
+   "id": "A-20",
+   "text": "Arm gives way by at most 1 mm at 50 N",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K01",
+   "method": "fem",
+   "test": "Largest deformation in case arm, at most 1 mm.",
+   "metric": "fem_arm_deformation_mm",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.8244,
+   "status": "met"
+  },
+  {
+   "id": "A-21",
+   "text": "Camera sees the whole width of a 1200 x 600 mm mattress from 1 m",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Half the horizontal field of view (51 degrees) minus the largest horizontal angle to the four mattress corners, at least 5 degrees.",
+   "metric": "calc_fov_margin_h_deg",
+   "op": ">=",
+   "target": 5,
+   "actual": 22.4515,
+   "status": "met"
+  },
+  {
+   "id": "A-22",
+   "text": "Camera sees the whole depth of a 1200 x 600 mm mattress from 1 m",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Half the vertical field of view (33.5 degrees) minus the largest vertical angle to the mattress corners at cam_tilt, at least 5 degrees.",
+   "metric": "calc_fov_margin_v_deg",
+   "op": ">=",
+   "target": 5,
+   "actual": 17.5362,
+   "status": "met"
+  },
+  {
+   "id": "A-23",
+   "text": "Shelf edge does not hide the mattress when the front arms stand up to 50 mm behind it",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Largest permissible distance of the front arm tips from the shelf edge for a free view of the near mattress edge, at least 50 mm.",
+   "metric": "calc_shelf_setback_mm",
+   "op": ">=",
+   "target": 50,
+   "actual": 125.1766,
+   "status": "met"
+  },
+  {
+   "id": "A-24",
+   "text": "Camera has a captive mechanical cover that closes the lens completely and leaves the view free when open",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "scenario",
+   "test": "The slider is modelled in both end positions. Open: no body of the device in the view pyramid of 102 x 67 degrees. Closed: the lens is fully covered.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Slider open",
+     "when": {
+      "shutter_open": 1
+     },
+     "checks": [
+      {
+       "metric": "view_cone_blocked_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.01,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Slider closed",
+     "when": {
+      "shutter_open": 0
+     },
+     "checks": [
+      {
+       "metric": "shutter_cover_pct",
+       "op": ">=",
+       "target": 100,
+       "actual": 100.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.01,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Slider open, Slider closed"
+  },
+  {
+   "id": "A-25",
+   "text": "No light from the head reaches the camera",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "image",
+   "test": "Section through the camera axis: the black hood encloses the camera on all sides and its rim lies on the head shell all round. The ribbon exit and the hood vents are angled, with no straight line from light board to lens.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-26",
+   "text": "Infrared light on the mattress at least 5 mW/m²",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "calculation",
+   "test": "Radiant intensity of both infrared LEDs, distance and angle of incidence at the worst of the four mattress corners, at least 5 mW/m².",
+   "metric": "calc_ir_irradiance_mw_m2",
+   "op": ">=",
+   "target": 5,
+   "actual": 5.2535,
+   "status": "met"
+  },
+  {
+   "id": "A-27",
+   "text": "Baby is recognisable in the night picture and audible",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Dark room, doll in a real cot with bars 1 m away, recorded crying at normal level: face recognisable in the picture, sound clearly audible.",
+   "status": "trial"
+  },
+  {
+   "id": "A-28",
+   "text": "Head glows evenly, no LED is directly visible",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "image",
+   "test": "Section: every line from the LEDs to the outside passes through the inner diffuser and the head shell. No opening of the head gives a view of the light board.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-29",
+   "text": "Warm white or amber light, dimmable",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "software",
+   "test": "Simulated device: every brightness from 0 to 100 percent reaches the light output, values outside are refused, the value survives a restart. Colour and flicker are seen in the trial A-66.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: Switch off, switch on: same brightness. With a damaged file: the value of the specification; 0 to 100 percent: dark, full, and brighter with every step; -1, 101, nan, text and true change nothing"
+  },
+  {
+   "id": "A-30",
+   "text": "Eyes, mouth and camera slider are held from inside by an overlap of at least 1.5 mm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest overlap of the inner flange over the edge of its opening for eyes, mouth and slider, at least 1.5 mm.",
+   "metric": "retention_overlap_min_mm",
+   "op": ">=",
+   "target": 1.5,
+   "actual": 1.7,
+   "status": "met"
+  },
+  {
+   "id": "A-31",
+   "text": "Device only opens with a tool, the four head screws stay captive",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "View from below shows four recessed screw heads and eight screwed feet, no snap-on lid. The section shows the retaining washer of each head screw sunk in its pocket above the web of the screw column.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-32",
+   "text": "Outer edges of the printed parts rounded with at least 2 mm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest radius of the freely accessible outer edges of base body, head and bezel, at least 2 mm. Slots and the edge of the lens opening are excluded.",
+   "metric": "outer_edge_radius_min_mm",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.0,
+   "status": "met"
+  },
+  {
+   "id": "A-33",
+   "text": "No finger trap between the arms",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "measurement",
+   "test": "Smallest clear width between two neighbouring arms, at least 14 mm. The spirals are closed discs with a groove at most 2 mm deep.",
+   "metric": "arm_gap_min_mm",
+   "op": ">=",
+   "target": 14,
+   "actual": 16.0861,
+   "status": "met"
+  },
+  {
+   "id": "A-34",
+   "text": "Every printed part fits the build volume of 220 x 220 x 250 mm with 5 mm of space on each side",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest value over all printed parts and all three axes of (build volume - part size in print position) / 2, at least 5 mm.",
+   "metric": "print_margin_min_mm",
+   "op": ">=",
+   "target": 5,
+   "actual": 23.8433,
+   "status": "met"
+  },
+  {
+   "id": "A-35",
+   "text": "Printed walls at least 2 mm thick",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest wall of base body, head, deck, hood, bezel, straps and inner diffuser, at least 2 mm. The camera slider is a moving leaf and is excluded, see notes.",
+   "metric": "wall_min_mm",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.0,
+   "status": "met"
+  },
+  {
+   "id": "A-36",
+   "text": "Every printed part has one flat print face",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest flat face on the print bed over all printed parts, at least 150 mm².",
+   "metric": "print_face_min_mm2",
+   "op": ">=",
+   "target": 150,
+   "actual": 283.5287,
+   "status": "met"
+  },
+  {
+   "id": "A-37",
+   "text": "Few supports: only the crown inside the head needs them",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "In print position no part except the head has overhangs beyond 45 degrees, short bridges up to 45 mm excepted. In the head only the inner crown is affected.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-38",
+   "text": "Clearance between joined printed parts 0.3 mm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Smallest gap per side at the fits deck in base body, eyes and mouth in head and slider in bezel, at least 0.3 mm.",
+   "metric": "print_clearance_min_mm",
+   "op": ">=",
+   "target": 0.3,
+   "actual": 0.3,
+   "status": "met"
+  },
+  {
+   "id": "A-39",
+   "text": "At most 200 mm across the arms",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Overall length in x at most 200 mm.",
+   "metric": "length_x_mm",
+   "op": "<=",
+   "target": 200,
+   "actual": 190.6823,
+   "status": "met"
+  },
+  {
+   "id": "A-40",
+   "text": "At least 160 mm across the arms",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Overall length in x at least 160 mm.",
+   "metric": "length_x_mm",
+   "op": ">=",
+   "target": 160,
+   "actual": 190.6823,
+   "status": "met"
+  },
+  {
+   "id": "A-41",
+   "text": "At least 150 mm high",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Overall height at least 150 mm.",
+   "metric": "height_z_mm",
+   "op": ">=",
+   "target": 150,
+   "actual": 165.0,
+   "status": "met"
+  },
+  {
+   "id": "A-42",
+   "text": "At most 200 mm high",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Overall height at most 200 mm.",
+   "metric": "height_z_mm",
+   "op": "<=",
+   "target": 200,
+   "actual": 165.0,
+   "status": "met"
+  },
+  {
+   "id": "A-43",
+   "text": "Mass below 1 kg",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Mass of all parts, printed parts calculated as solid, at most 1.0 kg.",
+   "metric": "mass_kg",
+   "op": "<=",
+   "target": 1.0,
+   "actual": 0.84692,
+   "status": "met"
+  },
+  {
+   "id": "A-44",
+   "text": "Parts do not interfere",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Interference of all parts at most 1 mm³.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.01,
+   "status": "met"
+  },
+  {
+   "id": "A-45",
+   "text": "Largest and smallest permissible battery pack fit",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "scenario",
+   "test": "The device is built with both limits of the pack size. Nothing interferes, and plug and air space remain.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Largest pack",
+     "when": {
+      "batt_l": 96,
+      "batt_w": 66,
+      "batt_h": 26
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.01,
+       "ok": true
+      },
+      {
+       "metric": "battery_plug_space_mm",
+       "op": ">=",
+       "target": 15,
+       "actual": 16.8466,
+       "ok": true
+      },
+      {
+       "metric": "pi_strap_gap",
+       "op": ">=",
+       "target": 2,
+       "actual": 4.6,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Smallest pack",
+     "when": {
+      "batt_l": 85,
+      "batt_w": 55,
+      "batt_h": 20
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.01,
+       "ok": true
+      },
+      {
+       "metric": "battery_plug_space_mm",
+       "op": ">=",
+       "target": 15,
+       "actual": 22.3466,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Largest pack, Smallest pack"
+  },
+  {
+   "id": "A-46",
+   "text": "At least 15 mm of space for the angled plug at the battery pack",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "measurement",
+   "test": "Smallest distance from the +x end face of the pack to the body wall in the range y = -12 to +12 mm, at least 15 mm.",
+   "metric": "battery_plug_space_mm",
+   "op": ">=",
+   "target": 15,
+   "actual": 17.8466,
+   "status": "met"
+  },
+  {
+   "id": "A-47",
+   "text": "Switch and charging port are accessible at the back between two arms",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "measurement",
+   "test": "Clear width between the two rear arms at the level of the charging port, at least 20 mm for plug and fingers.",
+   "metric": "rear_access_width_mm",
+   "op": ">=",
+   "target": 20,
+   "actual": 42.9341,
+   "status": "met"
+  },
+  {
+   "id": "A-48",
+   "text": "Camera screws can be reached with a short tool through the head opening",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "measurement",
+   "test": "Free length in line with each of the four bezel screws behind the screw head with the deck removed, at least 60 mm.",
+   "metric": "camera_tool_space_mm",
+   "op": ">=",
+   "target": 60,
+   "actual": 122.4918,
+   "status": "met"
+  },
+  {
+   "id": "A-49",
+   "text": "Head screws hold a pull of 100 N on the head with safety 3",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Four inserts with 250 N each against 100 N, safety at least 3.",
+   "metric": "calc_head_screw_safety",
+   "op": ">=",
+   "target": 3,
+   "actual": 10.0,
+   "status": "met"
+  },
+  {
+   "id": "A-50",
+   "text": "Battery straps hold the pack at 10 g with safety 3",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Smaller safety of screws (pull-out) and strap (bending) at ten times the weight of the pack, at least 3.",
+   "metric": "calc_battery_strap_safety",
+   "op": ">=",
+   "target": 3,
+   "actual": 13.6192,
+   "status": "met"
+  },
+  {
+   "id": "A-51",
+   "text": "Deck, bezel and foot screws hold with safety 3",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "Smallest safety of deck screws at 10 g, bezel screws at 50 N pull and one foot screw at 50 N pull, at least 3.",
+   "metric": "calc_small_screw_safety",
+   "op": ">=",
+   "target": 3,
+   "actual": 4.0,
+   "status": "met"
+  },
+  {
+   "id": "A-52",
+   "text": "Safety notes are readable on the device",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "image",
+   "test": "The underside shows the engraved text: at least 1 m from the cot, front arms at most 50 mm behind the shelf edge, not a toy, do not cover, charge with 5 V outside sleeping time.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-53",
+   "text": "Sound openings in front of the microphone, at most 2 mm wide",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K13",
+   "method": "measurement",
+   "test": "Diameter of the five sound holes in the mouth, at most 2 mm.",
+   "metric": "sound_hole_d_mm",
+   "op": "<=",
+   "target": 2,
+   "actual": 1.5,
+   "status": "met"
+  },
+  {
+   "id": "A-54",
+   "text": "Temperature sensor on the battery pack triggers alarm and shutdown",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "image",
+   "test": "The sensor sits on top of the pack beside the thermal cut-outs, and its wire leads to the Raspberry Pi. The triggering itself is tested by A-57.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-55",
+   "text": "Survives a fall from the shelf without releasing the battery",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Three drops from 0.8 m with a dummy pack of equal mass: housing stays closed, pack stays in place.",
+   "status": "trial"
+  },
+  {
+   "id": "A-56",
+   "text": "Charging is limited by hardware: no charging during operation, at most 1.5 A, a thermal cut-out in the output line and one in the charging line",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Follow the current in the netlist for both positions of the switch: the pack feeds the device only in operate, the port feeds the pack only in charge, and each line opens when its thermal cut-out opens.",
+   "status": "met",
+   "verdict": "4 current paths followed in the netlist"
+  },
+  {
+   "id": "A-57",
+   "text": "App raises an alarm when the stream stops, the battery runs low or the battery gets too warm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulated device: picture stops, running time reaches the limit, temperature rises to 47 °C, sensor fails. Expected: alarm in the status within 30 s each.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: Warning at 47 °C within 30 s, not at 46.9 °C, and it does not flutter at the limit; After 9 h since the full charge, also with a restart in between; The camera is missing: alarm within 30 s; The picture freezes: alarm within 30 s, the camera is restarted, the alarm ends with the next picture; The failure is reported at once, not only at the shutdown; The microphone delivers nothing: alarm within 30 s; The page gets the time after which it raises the alarm by itself"
+  },
+  {
+   "id": "A-58",
+   "text": "Measured runtime and temperatures confirm the calculation",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "One night at 25 °C with light, infrared and stream: at least 10 h, battery at most 45 °C, outer surface at most 40 °C.",
+   "status": "trial"
+  },
+  {
+   "id": "A-59",
+   "text": "Raspberry Pi processor at most 75 °C in operation",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "calculation",
+   "test": "Heat balance of board and heat spreader with areas from the model plus 10 K from board to processor, at most 75 °C.",
+   "metric": "calc_pi_temp_c",
+   "op": "<=",
+   "target": 75,
+   "actual": 66.8162,
+   "status": "met"
+  },
+  {
+   "id": "A-60",
+   "text": "A light at the back shows whether the battery is charging or full",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "image",
+   "test": "Rear view shows the charge indicator next to the charging port, not hidden by an arm.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-61",
+   "text": "Camera module fits at both ends of its height range",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "scenario",
+   "test": "Lowest camera with highest joint and highest camera are built. Hood, bosses, microphone and mouth do not interfere.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Low camera, high joint",
+     "when": {
+      "cam_z": 85,
+      "split_z": 58
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.01,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "High camera",
+     "when": {
+      "cam_z": 88
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.02,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Low camera, high joint, High camera"
+  },
+  {
+   "id": "A-62",
+   "text": "The battery stops the device at 50 °C, also without network and camera",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulated device: two readings of 50 °C switch everything off and shut down, one single reading does not, 49.9 °C does not. Sensor silent for 10 min: shutdown. An unreadable value never counts as cool.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: Camera, light and memory card fail, the protection works all the same; The light fails while starting: alarm, and the battery is watched; Hot, unreadable, hot also counts as twice hot; 85.0 (power-on value of the sensor), -127, 999 and nan count as failed; After the stop, light and picture stay off; A single reading of 50 °C and a lasting 49.9 °C do not switch the device off; If the computer does not go off, it is asked again; No reading for 10 minutes: shutdown, not one step earlier; 50 °C twice in a row: light, infrared and camera go off, then the device shuts down"
+  },
+  {
+   "id": "A-63",
+   "text": "The 5 V supply keeps at least 20 % reserve at peak load",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Sum of all peak currents in the state operate, including the 3.3 V devices, against the 2.5 A of the pack.",
+   "metric": "elc_rail_sys_5v_reserve_pct",
+   "op": ">=",
+   "target": 20.0,
+   "actual": 34.4,
+   "status": "met"
+  },
+  {
+   "id": "A-64",
+   "text": "The currents of the circuit give at least 10 h of running time",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "circuit",
+   "test": "Battery energy times 0.85 divided by the sum of the typical currents. Second calculation beside A-04, from the device list instead of the power parameters.",
+   "metric": "elc_runtime_h",
+   "op": ">=",
+   "target": 10.0,
+   "actual": 11.0,
+   "status": "met"
+  },
+  {
+   "id": "A-65",
+   "text": "Nobody without the password sees picture, hears sound or changes anything",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulated device: every address except the login refuses a request without a session, five wrong passwords block for five minutes, too large and invalid requests are refused.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: The cookie is only sent encrypted, only to this page, and no script can read it; The sixth attempt is refused even with the right password, after 5 minutes it works again, others are not blocked; Status, picture, sound, light, charge, logout and unknown addresses refuse without a login and with an invented cookie; After the login the status comes and the light can be set, after the logout no more; After seven days a new login is necessary; Too large, no JSON, wrong type, wrong value, without the header of the page; An empty or damaged password file opens nothing"
+  },
+  {
+   "id": "A-66",
+   "text": "Light is warm and does not flicker, picture and sound arrive on the phone",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Built device: dim in ten steps, film the light with a phone, leave the page open for one night.",
+   "status": "trial"
+  },
+  {
+   "id": "A-67",
+   "text": "The program comes back by itself after a power cut or crash",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Built device: pull the power ten times, stop the program ten times. It is back within 90 s each time.",
+   "status": "trial"
+  },
+  {
+   "id": "D-joint_z",
+   "text": "From the shelf to the joint: underside of the head bosses and top of the deck",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3, B4",
+   "used_by": [
+    "B1",
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "joint_z",
+   "op": "==",
+   "target": 58.0,
+   "actual": 57.9965,
+   "status": "met"
+  },
+  {
+   "id": "D-screw_pitch_x",
+   "text": "Centre to centre of the head screws in x, equal in base body, deck and head",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3, B4",
+   "used_by": [
+    "B1",
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "screw_pitch_x",
+   "op": "==",
+   "target": 41.0,
+   "actual": 41.0,
+   "status": "met"
+  },
+  {
+   "id": "D-screw_pitch_y",
+   "text": "Centre to centre of the head screws in y, equal in base body, deck and head",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3, B4",
+   "used_by": [
+    "B1",
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "screw_pitch_y",
+   "op": "==",
+   "target": 100.0,
+   "actual": 100.0,
+   "status": "met"
+  },
+  {
+   "id": "D-deck_screw_pitch_x",
+   "text": "Centre to centre of the deck screws in x, equal in deck and head",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B4",
+   "used_by": [
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "deck_screw_pitch_x",
+   "op": "==",
+   "target": 100.0,
+   "actual": 100.0,
+   "status": "met"
+  },
+  {
+   "id": "D-deck_screw_pitch_y",
+   "text": "Centre to centre of the deck screws in y, equal in deck and head",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B4",
+   "used_by": [
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "deck_screw_pitch_y",
+   "op": "==",
+   "target": 41.0,
+   "actual": 41.0,
+   "status": "met"
+  },
+  {
+   "id": "D-base_inner_d",
+   "text": "Clear inner diameter of the base body at the joint",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B4",
+   "used_by": [
+    "B1",
+    "B2",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "base_inner_d",
+   "op": "==",
+   "target": 126.0,
+   "actual": 126.0,
+   "status": "met"
+  },
+  {
+   "id": "D-deck_outer_d",
+   "text": "Outer diameter of the deck, 0.3 mm of clearance per side in the base body",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B4",
+   "used_by": [
+    "B1",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "deck_outer_d",
+   "op": "==",
+   "target": 125.4,
+   "actual": 125.4,
+   "status": "met"
+  },
+  {
+   "id": "D-battery_seat_z",
+   "text": "From the shelf to the top of the floor ribs on which the pack lies: foot 3, floor wall_body, rib 3",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "battery_seat_z",
+   "op": "==",
+   "target": 9.0,
+   "actual": 9.0,
+   "status": "met"
+  },
+  {
+   "id": "D-strap_post_pitch_x",
+   "text": "Centre to centre of the strap posts in x",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "strap_post_pitch_x",
+   "op": "==",
+   "target": 60.0,
+   "actual": 60.0,
+   "status": "met"
+  },
+  {
+   "id": "D-strap_post_pitch_y",
+   "text": "Centre to centre of the strap posts in y",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "strap_post_pitch_y",
+   "op": "==",
+   "target": 76.0,
+   "actual": 76.0,
+   "status": "met"
+  },
+  {
+   "id": "D-pi_strap_gap",
+   "text": "Vertical distance from the top of the straps to the lowest component of the Raspberry Pi",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2, B4",
+   "used_by": [
+    "B2",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pi_strap_gap",
+   "op": "==",
+   "target": 6.6,
+   "actual": 6.6,
+   "status": "met"
+  },
+  {
+   "id": "D-port_axis_z",
+   "text": "From the shelf to the centre of the charging port",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "port_axis_z",
+   "op": "==",
+   "target": 18.0,
+   "actual": 18.0,
+   "status": "met"
+  },
+  {
+   "id": "D-switch_axis_z",
+   "text": "From the shelf to the centre of the switch",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "switch_axis_z",
+   "op": "==",
+   "target": 40.0,
+   "actual": 40.0,
+   "status": "met"
+  },
+  {
+   "id": "D-camera_axis_z",
+   "text": "From the shelf to the centre of the lens front",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B5",
+   "used_by": [
+    "B3",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "camera_axis_z",
+   "op": "==",
+   "target": 86.0,
+   "actual": 86.0,
+   "status": "met"
+  },
+  {
+   "id": "D-camera_lens_r",
+   "text": "Horizontal distance from the vertical head axis to the centre of the lens front, measured in -y",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B5",
+   "used_by": [
+    "B3",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "camera_lens_r",
+   "op": "==",
+   "target": 68.0,
+   "actual": 68.0,
+   "status": "met"
+  },
+  {
+   "id": "D-mouth_axis_z",
+   "text": "From the shelf to the centre of the mouth opening, keeps mouth and microphone above the camera hood",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B5",
+   "used_by": [
+    "B3",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "mouth_axis_z",
+   "op": "==",
+   "target": 118.0,
+   "actual": 118.0,
+   "status": "met"
+  },
+  {
+   "id": "D-camera_opening_w",
+   "text": "Clear width of the opening in the head shell for the camera module",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3, B5",
+   "used_by": [
+    "B3",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "camera_opening_w",
+   "op": "==",
+   "target": 60.0,
+   "actual": 60.0,
+   "status": "met"
+  },
+  {
+   "id": "D-ribbon_slot_y",
+   "text": "Distance from the vertical head axis to the centre of the ribbon slot in the deck, measured in -y",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4, B5",
+   "used_by": [
+    "B4",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "ribbon_slot_y",
+   "op": "==",
+   "target": 40.0,
+   "actual": 40.0,
+   "status": "met"
+  },
+  {
+   "id": "D-foot_circle_d",
+   "text": "Diameter of the circle through the centres of the eight feet",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "used_by": [
+    "B1"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "foot_circle_d",
+   "op": "==",
+   "target": 174.0,
+   "actual": 174.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  },
+  {
+   "id": "ERC",
+   "text": "Circuit without defects: connections, voltages, currents, wires",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "circuit",
+   "test": "Checked by the app for every design with electronics",
+   "status": "met",
+   "verdict": "26 parts and 55 connections checked"
+  },
+  {
+   "id": "SW",
+   "text": "All software tests pass with the simulated device",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Checked by the app for every design with software",
+   "status": "met",
+   "verdict": "30 tests passed"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 1,
+   "name": "Base body with eight arms",
+   "material": "PETG, coral",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.2568
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 8,
+   "name": "Rubber foot, screw-on",
+   "material": "Rubber",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0028
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 8,
+   "name": "Foot screw 3 x 10, thread-forming",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0052
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 4,
+   "name": "Heat-set insert M3, battery straps",
+   "material": "Brass",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0023
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 4,
+   "name": "Head screw M3 x 16",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0045
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 4,
+   "name": "Retaining washer M3",
+   "material": "Polyamide",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0001
+  },
+  {
+   "pos": 7,
+   "id": "K07",
+   "qty": 1,
+   "name": "Battery pack 10 Ah, 5 V output",
+   "material": "Lithium-ion pack, mixed",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.1891
+  },
+  {
+   "pos": 8,
+   "id": "K08",
+   "qty": 2,
+   "name": "Battery strap",
+   "material": "PETG, white",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0163
+  },
+  {
+   "pos": 9,
+   "id": "K09",
+   "qty": 4,
+   "name": "Strap screw M3 x 10",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0035
+  },
+  {
+   "pos": 10,
+   "id": "K10",
+   "qty": 1,
+   "name": "Changeover switch, two poles, 3 A",
+   "material": "Plastic, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0053
+  },
+  {
+   "pos": 11,
+   "id": "K11",
+   "qty": 1,
+   "name": "USB-C charging port with lead",
+   "material": "Plastic, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0033
+  },
+  {
+   "pos": 12,
+   "id": "K12",
+   "qty": 1,
+   "name": "Head shell",
+   "material": "PETG, translucent white",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.1508
+  },
+  {
+   "pos": 13,
+   "id": "K13",
+   "qty": 1,
+   "name": "Mouth with sound holes",
+   "material": "PETG, black",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0045
+  },
+  {
+   "pos": 14,
+   "id": "K14",
+   "qty": 2,
+   "name": "Eye",
+   "material": "PETG, black",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.007
+  },
+  {
+   "pos": 15,
+   "id": "K15",
+   "qty": 1,
+   "name": "Microphone board, digital",
+   "material": "Printed circuit board",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.001
+  },
+  {
+   "pos": 16,
+   "id": "K16",
+   "qty": 8,
+   "name": "Heat-set insert M3, head",
+   "material": "Brass",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0046
+  },
+  {
+   "pos": 17,
+   "id": "K17",
+   "qty": 1,
+   "name": "Deck",
+   "material": "PETG, white opaque",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0488
+  },
+  {
+   "pos": 18,
+   "id": "K18",
+   "qty": 1,
+   "name": "Raspberry Pi Zero 2 W",
+   "material": "Printed circuit board",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0131
+  },
+  {
+   "pos": 19,
+   "id": "K19",
+   "qty": 1,
+   "name": "Light board with LED ring",
+   "material": "Printed circuit board",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0083
+  },
+  {
+   "pos": 20,
+   "id": "K20",
+   "qty": 1,
+   "name": "Inner diffuser",
+   "material": "PETG, translucent white",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0162
+  },
+  {
+   "pos": 21,
+   "id": "K21",
+   "qty": 4,
+   "name": "Deck screw M3 x 8",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0035
+  },
+  {
+   "pos": 22,
+   "id": "K22",
+   "qty": 3,
+   "name": "Light screw M2.5 x 8, thread-forming",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0013
+  },
+  {
+   "pos": 23,
+   "id": "K23",
+   "qty": 1,
+   "name": "Camera bezel",
+   "material": "PETG, white",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.01
+  },
+  {
+   "pos": 24,
+   "id": "K24",
+   "qty": 1,
+   "name": "Camera slider",
+   "material": "PETG, coral",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0012
+  },
+  {
+   "pos": 25,
+   "id": "K25",
+   "qty": 1,
+   "name": "Clear pane 46 x 25 x 2",
+   "material": "PMMA, clear",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0027
+  },
+  {
+   "pos": 26,
+   "id": "K26",
+   "qty": 1,
+   "name": "Camera Module 3 Wide NoIR",
+   "material": "Printed circuit board",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0017
+  },
+  {
+   "pos": 27,
+   "id": "K27",
+   "qty": 1,
+   "name": "Camera hood",
+   "material": "PETG, black",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.014
+  },
+  {
+   "pos": 28,
+   "id": "K28",
+   "qty": 2,
+   "name": "Infrared LED 5 mm",
+   "material": "Epoxy, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0005
+  },
+  {
+   "pos": 29,
+   "id": "K29",
+   "qty": 4,
+   "name": "Heat-set insert M2.5",
+   "material": "Brass",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0015
+  },
+  {
+   "pos": 30,
+   "id": "K30",
+   "qty": 4,
+   "name": "Bezel screw M2.5 x 10",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0022
+  },
+  {
+   "pos": 31,
+   "id": "K31",
+   "qty": 6,
+   "name": "Camera screw M2 x 6, thread-forming",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0014
+  },
+  {
+   "pos": 32,
+   "id": "K32",
+   "qty": 1,
+   "name": "Camera ribbon 22 to 15 pins, 150 mm",
+   "material": "Polyimide, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0007
+  },
+  {
+   "pos": 33,
+   "id": "K33",
+   "qty": 1,
+   "name": "Cable set with fuse, plugs, connectors",
+   "material": "Copper, PVC",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0173
+  },
+  {
+   "pos": 34,
+   "id": "K34",
+   "qty": 1,
+   "name": "Temperature sensor DS18B20",
+   "material": "Plastic, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0001
+  },
+  {
+   "pos": 35,
+   "id": "K35",
+   "qty": 1,
+   "name": "Power board, 1.5 A charge limit",
+   "material": "Printed circuit board",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0029
+  },
+  {
+   "pos": 36,
+   "id": "K36",
+   "qty": 2,
+   "name": "Thermal cut-out 55 °C, self-resetting",
+   "material": "Plastic, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0019
+  },
+  {
+   "pos": 37,
+   "id": "K37",
+   "qty": 1,
+   "name": "Charge indicator LED 3 mm",
+   "material": "Epoxy, copper",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0001
+  },
+  {
+   "pos": 38,
+   "id": "K38",
+   "qty": 1,
+   "name": "Heat spreader",
+   "material": "EN AW-5754",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0265
+  },
+  {
+   "pos": 39,
+   "id": "K39",
+   "qty": 4,
+   "name": "Spacer sleeve M2.5 x 3.5",
+   "material": "Polyamide",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0002
+  },
+  {
+   "pos": 40,
+   "id": "K40",
+   "qty": 4,
+   "name": "Pi screw M2.5 x 12, thread-forming",
+   "material": "Stainless steel A2",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0022
+  },
+  {
+   "pos": 41,
+   "id": "K41",
+   "qty": 1,
+   "name": "Thermal pad 3.5 mm",
+   "material": "Silicone, filled",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0079
+  },
+  {
+   "pos": 42,
+   "id": "K42",
+   "qty": 1,
+   "name": "Memory card microSD",
+   "material": "Plastic",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0002
+  },
+  {
+   "pos": 43,
+   "id": "K43",
+   "qty": 2,
+   "name": "Foam strip 1 mm, self-adhesive",
+   "material": "EPDM foam, soft",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0003
+  },
+  {
+   "pos": 44,
+   "id": "K44",
+   "qty": 1,
+   "name": "Foam ring, microphone, 7 x 4 mm",
+   "material": "PU foam, self-adhesive",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0
+  },
+  {
+   "pos": 45,
+   "id": "K45",
+   "qty": 2,
+   "name": "Cheek",
+   "material": "PETG, coral",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0027
+  }
+ ]
+}
