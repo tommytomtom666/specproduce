@@ -8,7 +8,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SpecProduce: parametric CAD from a written specification">
 <meta property="og:description" content="Open source. Requirements, calculation, parametric model and test, with STEP, DXF, drawings and a bill of materials as output.">
-<meta property="og:image" content="https://raw.githubusercontent.com/tommytomtom666/specproduce/main/docs/images/banner.jpg">
+<meta property="og:image" content="https://raw.githubusercontent.com/tommytomtom666/specproduce/main/docs/site/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The specification of a linear axis turns into a line drawing and then into a 3D model">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/mark.svg" type="image/svg+xml">
 <link rel="preload" href="site/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,11 +41,11 @@ header nav a{text-decoration:none;font-size:16px;min-height:44px;display:inline-
 header nav a:hover{text-decoration:underline}
 .brand{font-weight:700;font-size:20px!important;letter-spacing:-.02em;gap:10px;margin-right:auto}
 .brand img{width:36px;height:36px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;padding-inline:max(5vw,18px,calc((100vw - 1200px)/2)) 0}
-.hero>div{padding-block:48px 72px;position:relative;z-index:1}
-.hero p{font-size:19px;color:#cfdedd;margin-top:22px;max-width:34em}
-.hero>img{width:100%;-webkit-mask:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 12%,#000 86%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 12%,#000 86%,#0000);mask-composite:intersect}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero{padding:40px max(5vw,18px) 56px}
+.lines{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 64px;align-items:center}
+.hero p{font-size:19px;color:#cfdedd;max-width:34em}
+.hero picture img{width:100%;margin-top:36px;border-radius:4px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:4px;font-weight:600;text-decoration:none;border:1px solid #6d8a8e}
 .btn:hover{border-color:#fff}
 .top .main{background:#fff;border-color:#fff;color:var(--deep)}
@@ -60,6 +63,10 @@ header nav a:hover{text-decoration:underline}
 .feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 40px;margin-top:52px}
 .feat img{width:100%;border:1px solid var(--line);border-radius:4px;margin-bottom:20px}
 .feat p{color:var(--soft);margin-top:8px;max-width:56ch}
+
+.sample{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 64px;align-items:center}
+.sample img{width:100%;border-radius:4px}
+.sample p{margin-top:16px;color:var(--soft)}
 
 .run .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 72px;align-items:start}
 .run p{margin-top:16px;color:var(--soft);max-width:56ch}
@@ -84,9 +91,8 @@ footer span{margin-right:auto}
 footer a{min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:860px){
 header nav a:not(.brand,.keep){display:none}
-.hero,.film,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
-.hero{padding-right:0}.hero>div{padding:28px 18px 0 0}
-.hero>img{margin-top:8px}
+.lines,.film,.sample,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
+.hero{padding-block:24px 36px}.hero p{margin-top:20px}.hero picture img{margin-top:32px}
 .flow{grid-template-columns:minmax(0,1fr);gap:28px}
 }
 @media(max-width:640px){dl div{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr);gap:44px}}
@@ -101,14 +107,15 @@ header nav a:not(.brand,.keep){display:none}
 <a href="#how">How it works</a><a href="#features">Functions</a><a href="#tech">Technical data</a><a href="#start">Installation</a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
 </nav></header>
 <main>
-<section class="hero">
-<div>
+<section class="hero"><div class="in">
+<div class="lines">
 <h1>Parametric CAD from a written specification</h1>
-<p>SpecProduce turns a description into requirements, calculations and a tested 3D model. The output is STEP, DXF, drawings, a bill of materials and readable Python code.</p>
-<div class="cta"><a class="btn main" href="#start">Install</a><a class="btn" href="#video">Watch the demo</a></div>
+<div><p>SpecProduce is an engineering platform. It turns a description into requirements, calculations and a tested 3D model. The output is STEP, DXF, drawings, a bill of materials and readable Python code.</p>
+<div class="cta"><a class="btn main" href="#start">Install</a><a class="btn" href="#video">Watch the demo</a></div></div>
 </div>
-<img src="site/hero.jpg" width="1370" height="960" alt="Rendering of a ventilation unit with open doors, showing filter and fan. It is one of the bundled examples.">
-</section>
+<picture><source media="(max-width:640px)" srcset="site/hero-spec-phone.jpg" width="1100" height="1275">
+<img src="site/hero-spec.jpg" width="2400" height="750" alt="The specification of a linear axis, with load, purchased parts and stroke. Lines lead from each value to the model, which changes from a line drawing to a finished 3D rendering."></picture>
+</div></section>
 </div>
 
 <section class="band" id="how"><div class="in">
@@ -141,14 +148,21 @@ header nav a:not(.brand,.keep){display:none}
 </div>
 </div></section>
 
-<section class="band mist run"><div class="in">
+<section class="band mist" id="samples"><div class="in sample">
+<img loading="lazy" src="site/hero.jpg" width="1370" height="960" alt="Rendering of the ventilation unit with open doors, showing filter and fan">
+<div><h2>Sample project: ventilation unit</h2>
+<p>A unit for 2500 m³/h with filter, heat exchanger, fan and two doors. With about 310 parts it is the largest of the bundled examples.</p>
+<p>SpecProduce is not tied to one product. The other six examples are a mounting bracket, the linear axis shown at the top, three tables and a spirulina unit.</p></div>
+</div></section>
+
+<section class="band run"><div class="in">
 <div><h2>Reference run: spirulina unit</h2>
 <p>The agents developed a garden unit with tank, paddle wheel, hood and harvest station from a short description and some expert values. The design and its log are included as an example.</p>
 <p>The analysis and code of the other bundled examples were written by Claude in advance.</p></div>
 <dl><div><dt>Time for the run</dt><dd>59 minutes</dd></div><div><dt>API cost</dt><dd>11.21 US dollars</dd></div><div><dt>Language model</dt><dd>Claude Opus 5.6</dd></div><div><dt>Result</dt><dd>Complete draft, motor and pump as placeholders</dd></div></dl>
 </div></section>
 
-<section class="band run" id="tech"><div class="in">
+<section class="band mist run" id="tech"><div class="in">
 <div><h2>Technical data</h2><p>Projects are stored as folders and SQLite on your own machine. For new designs, the agents send the project content they need to the language model provider you choose.</p></div>
 <dl><div><dt>Output</dt><dd>STEP, STL, DXF, PDF, bill of materials, Python code</dd></div><div><dt>CAD</dt><dd>build123d (Open CASCADE), ezdxf</dd></div><div><dt>Simulation</dt><dd>gmsh, scikit-fem, MuJoCo</dd></div><div><dt>Agents</dt><dd>LangChain Deep Agents, Claude Opus 5.6</dd></div><div><dt>Interface</dt><dd>Django, HTMX, Tailwind CSS, three.js</dd></div><div><dt>Operation</dt><dd>Docker, or directly with Python 3.12</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
 </div></section>
