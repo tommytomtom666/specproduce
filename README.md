@@ -6,11 +6,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="SpecProduce: words in, parts out. Rendering of the bundled ventilation unit" width="100%">
+  <img src="docs/images/spec-to-3d.jpg" alt="The engineering platform that turns text into 3D CAD models: a written specification of a linear axis on the left becomes a line drawing and then a finished 3D model on the right" width="100%">
 </p>
 
 <p align="center">
-  <b>You describe a part. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials.</b>
+  <b>You describe a part or a machine. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials.</b><br>
+  For brackets, furniture, machine axes or whole units: SpecProduce is not tied to one product.
 </p>
 
 <p align="center">
@@ -26,6 +27,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#whats-inside">What's inside</a> ·
+  <a href="#sample-projects">Sample projects</a> ·
   <a href="#security">Security</a> ·
   <a href="docs/HANDBOOK.md">Handbook</a>
 </p>
@@ -111,6 +113,16 @@ Review agents look at the result with an empty memory and are not allowed to cha
 
 Also: click change requests onto the 3D model as notes, build new projects on old ones, place holes by hand, edit parts in Inventor via STEP,
 machine park and process plan, an interface for production planning. It is all in the [handbook](docs/HANDBOOK.md).
+
+## Sample projects
+
+Seven projects come with SpecProduce, from a single part to a complete unit: a mounting bracket, the linear axis from the picture at the top,
+three tables, a spirulina unit and a ventilation unit.
+
+<p align="center">
+  <img src="docs/site/hero.jpg" alt="Rendering of the ventilation unit sample project with open doors" width="760"><br>
+  <b>Sample project: ventilation unit.</b> For 2500 m³/h, with filter, heat exchanger, fan and two doors. The largest of the samples, about 310 parts.
+</p>
 
 ### An example from a real agent run
 
