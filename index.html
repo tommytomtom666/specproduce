@@ -1,6 +1,223 @@
 <!doctype html>
 <html lang="en">
-<!-- GitHub Pages serves the repository root. The website itself is in docs/. -->
-<head><meta charset="utf-8"><title>SpecProduce</title><meta http-equiv="refresh" content="0; url=docs/"></head>
-<body><a href="docs/">SpecProduce website</a></body>
+<!-- Website of SpecProduce, served by GitHub Pages at https://tommytomtom666.github.io/specproduce/
+     Both languages are in this file: every text is <span lang="en">…</span><span lang="de">…</span>, pictures have alt and data-alt-de.
+     To add a sample project, copy an <article> in section "samples" and change both languages. -->
+<head>
+<meta charset="utf-8">
+<title>SpecProduce: parametric CAD from a written specification</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open source software that turns a written specification into parametric CAD models, with tested requirements, STEP, DXF, drawings and a bill of materials.">
+<link rel="canonical" href="https://tommytomtom666.github.io/specproduce/">
+<meta property="og:url" content="https://tommytomtom666.github.io/specproduce/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpecProduce: parametric CAD from a written specification">
+<meta property="og:description" content="Open source. Requirements, calculation, parametric model and test, with STEP, DXF, drawings and a bill of materials as output.">
+<meta property="og:image" content="https://raw.githubusercontent.com/tommytomtom666/specproduce/main/docs/site/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The specification of a linear axis turns into a line drawing and then into a 3D model">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="docs/images/mark.svg" type="image/svg+xml">
+<link rel="preload" href="docs/site/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+{const q=new URLSearchParams(location.search).get('lang');let l=q;try{l=q||localStorage.getItem('lang')}catch{}
+document.documentElement.lang=(l||navigator.language||'en').startsWith('de')?'de':'en'}
+</script>
+<style>
+html[lang=en] [lang=de],html[lang=de] [lang=en]{display:none}
+@font-face{font-family:Inter;src:url(docs/site/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--deep:#14262b;--teal:#0b5d5e;--orange:#e8713c;--ink:#18262b;--soft:#51646a;--mist:#e6efee;--line:#cddada}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2{letter-spacing:-.022em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,3.9vw,52px);font-weight:650;line-height:1.1!important}
+h2{font-size:clamp(27px,2.7vw,36px);font-weight:650;line-height:1.15}
+h3{font-size:19px;font-weight:650;line-height:1.25;letter-spacing:-.01em}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+.band{padding-block:clamp(52px,6.5vw,92px)}
+.band,header{padding-inline:max(5vw,18px)}
+.in{max-width:1200px;margin-inline:auto}
+.lead{color:var(--soft);font-size:19px;max-width:62ch;margin-top:18px}
+
+.top{background:linear-gradient(#15252a,#1b343b 70%,#20383f);color:#fff;position:relative;overflow:hidden}
+.top a{color:#fff}
+header nav{display:flex;align-items:center;gap:6px 28px;padding-block:18px}
+header nav a{text-decoration:none;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+header nav a:hover{text-decoration:underline}
+.brand{font-weight:700;font-size:20px!important;letter-spacing:-.02em;gap:10px;margin-right:auto}
+.brand img{flex:none;width:36px;height:36px}
+.lang{display:flex;border:1px solid #6d8a8e;border-radius:4px;overflow:hidden}
+.lang button{min-height:44px;min-width:46px;padding:0 10px;font:600 15px Inter,sans-serif;color:#fff;background:none;border:0;cursor:pointer}
+.lang button:hover{background:#2b4850}
+.lang [aria-pressed=true],.lang [aria-pressed=true]:hover{background:#fff;color:var(--deep)}
+.lang button:focus-visible{outline-offset:-4px}
+.hero{padding:40px max(5vw,18px) 56px}
+.lines{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 64px;align-items:center}
+.hero p{font-size:19px;color:#cfdedd;max-width:34em}
+.hero picture img{width:100%;margin-top:36px;border-radius:4px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:4px;font-weight:600;text-decoration:none;border:1px solid #6d8a8e}
+.btn:hover{border-color:#fff}
+.top .main{background:#fff;border-color:#fff;color:var(--deep)}
+.top .main:hover{background:#dbe7e6}
+
+.flow{list-style:none;padding:0;margin-top:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.flow li{border-top:2px solid var(--teal);padding-top:18px}
+.flow p{color:var(--soft);margin-top:8px}
+.note{margin-top:40px;max-width:76ch}
+
+.mist{background:var(--mist)}
+.film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:center}
+.film video{width:100%;border-radius:4px;background:#14262b}
+
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 40px;margin-top:52px}
+.feat img{width:100%;border:1px solid var(--line);border-radius:4px;margin-bottom:20px}
+.feat p{color:var(--soft);margin-top:8px;max-width:56ch}
+
+.feat .fn{color:var(--teal);font-weight:600;margin-top:4px}
+
+.run .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 72px;align-items:start}
+.run p{margin-top:16px;color:var(--soft);max-width:56ch}
+dl{border-top:1px solid #b5c6c6}
+dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid #b5c6c6}
+dt{color:var(--soft)}dd{font-weight:550}
+
+.start{background:var(--deep);color:#fff}
+.start .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px 64px;align-items:start}
+.start p{color:#cfdedd;margin-top:18px}
+.start a{color:#a9d6d4}
+.code{background:#0b181b;border-radius:4px;border:1px solid #2f484e}
+.code button{float:right;margin:10px;min-height:44px;padding:0 16px;font:600 15px Inter,sans-serif;color:#fff;background:#24414a;border:0;border-radius:4px;cursor:pointer}
+.code button:hover{background:#31555f}
+pre{margin:0;padding:24px;overflow-x:auto;clear:both;font:15px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
+.two p{color:var(--soft);margin-top:14px}
+.two h2{font-size:26px}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,18px)}
+footer .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;font-size:16px}
+footer span{margin-right:auto}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:1160px){header nav a:not(.brand,.keep){display:none}}
+@media(max-width:860px){
+.lines,.film,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
+.hero{padding-block:24px 36px}.hero p{margin-top:20px}.hero picture img{margin-top:32px}
+.flow{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media(max-width:640px){dl div{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr);gap:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+<header><nav class="in" aria-label="Main">
+<!-- Logo: docs/images/mark.svg is used here and in the browser tab. The README uses docs/images/logo.svg. -->
+<a class="brand" href="#top" id="top"><img src="docs/images/mark.svg" alt="" width="36" height="36">SpecProduce</a>
+<a href="#how"><span lang="en">How it works</span><span lang="de">Ablauf</span></a><a href="#features"><span lang="en">Functions</span><span lang="de">Funktionen</span></a><a href="#samples"><span lang="en">Sample projects</span><span lang="de">Musterprojekte</span></a><a href="#tech"><span lang="en">Technical data</span><span lang="de">Technische Daten</span></a><a href="#start"><span lang="en">Installation</span><span lang="de">Installation</span></a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
+<div class="lang" role="group" aria-label="Language / Sprache"><button type="button" id="lang-en" data-l="en" aria-label="English">EN</button><button type="button" id="lang-de" data-l="de" aria-label="Deutsch">DE</button></div>
+</nav></header>
+<main>
+<section class="hero"><div class="in">
+<div class="lines">
+<h1><span lang="en">Parametric CAD from a written specification</span><span lang="de">Parametrisches CAD aus Spezifikationen</span></h1>
+<div><p><span lang="en">SpecProduce is an engineering platform. It turns a description into requirements, calculations and a tested 3D model. The output is STEP, DXF, drawings, a bill of materials and readable Python code.</span><span lang="de">SpecProduce ist eine Konstruktionsplattform. Aus einer Beschreibung werden Anforderungen, Berechnungen und ein geprüftes 3D-Modell. Das Ergebnis sind STEP, DXF, Zeichnungen, eine Stückliste und lesbarer Python-Code.</span></p>
+<div class="cta"><a class="btn main" href="#start"><span lang="en">Install</span><span lang="de">Installieren</span></a><a class="btn" href="#video"><span lang="en">Watch the demo</span><span lang="de">Demo ansehen</span></a></div></div>
+</div>
+<picture><source media="(max-width:640px)" srcset="docs/site/hero-spec-phone.jpg" width="1100" height="1275">
+<img src="docs/site/hero-spec.jpg" width="2400" height="750" alt="The specification of a linear axis, with load, purchased parts and stroke. Lines lead from each value to the model, which changes from a line drawing to a finished 3D rendering." data-alt-de="Die Spezifikation einer Linearachse mit Last, Kaufteilen und Hub. Von jedem Wert führt eine Linie zum Modell, das von der Strichzeichnung in ein fertiges 3D-Rendering übergeht."></picture>
+</div></section>
+</div>
+
+<section class="band" id="how"><div class="in">
+<h2><span lang="en">From requirement to tested model</span><span lang="de">Von der Anforderung zum geprüften Modell</span></h2>
+<p class="lead"><span lang="en">The process follows the V-model. Every requirement is assigned a test before any geometry exists, and the finished model is measured against it.</span><span lang="de">Der Ablauf folgt dem V-Modell. Jede Anforderung bekommt eine Prüfung, bevor es Geometrie gibt, und das fertige Modell wird daran gemessen.</span></p>
+<ol class="flow">
+<li><h3><span lang="en">Analysis</span><span lang="de">Analyse</span></h3><p><span lang="en">Agents turn your description into requirements, compare concepts and do the rough calculations. Every requirement gets a test.</span><span lang="de">Agenten leiten aus der Beschreibung Anforderungen ab, vergleichen Konzepte und rechnen überschlägig. Jede Anforderung bekommt eine Prüfung.</span></p></li>
+<li><h3><span lang="en">Code</span><span lang="de">Code</span></h3><p><span lang="en">They write parametric build123d code, from a coarse model through the subassemblies to the final assembly.</span><span lang="de">Sie schreiben parametrischen build123d-Code, vom Grobmodell über die Baugruppen bis zum Zusammenbau.</span></p></li>
+<li><h3><span lang="en">Test</span><span lang="de">Prüfung</span></h3><p><span lang="en">The app builds, measures and simulates the model without a language model. If a test fails, the agent gets it back.</span><span lang="de">Die App baut, vermisst und simuliert das Modell ohne Sprachmodell. Schlägt eine Prüfung fehl, geht es zurück an den Agenten.</span></p></li>
+<li><h3><span lang="en">Files</span><span lang="de">Dateien</span></h3><p><span lang="en">STEP, DXF, PDF drawings and a bill of materials, for your CAD system and for review.</span><span lang="de">STEP, DXF, PDF-Zeichnungen und eine Stückliste, für das eigene CAD-System und zur Kontrolle.</span></p></li>
+</ol>
+<p class="note"><span lang="en">Separate review agents look at the result with an empty memory and are not allowed to change anything. What is still open after the review is listed with the design. As long as a mandatory requirement is not met, the version cannot be released for production.</span><span lang="de">Getrennte Prüfagenten sehen sich das Ergebnis ohne Vorwissen an und dürfen nichts ändern. Was nach der Prüfung offen bleibt, steht beim Entwurf. Solange eine Pflichtanforderung nicht erfüllt ist, lässt sich die Version nicht für die Fertigung freigeben.</span></p>
+</div></section>
+
+<section class="band mist" id="video"><div class="in film">
+<div><h2><span lang="en">Product demo</span><span lang="de">Produktdemo</span></h2><p class="lead"><span lang="en">2:33 minutes, with sound and subtitles.</span><span lang="de">2:33 Minuten, mit Ton und Untertiteln, auf Englisch.</span></p></div>
+<video controls preload="none" playsinline poster="docs/site/poster.jpg" width="1280" height="720"><source src="docs/video/specproduce.mp4" type="video/mp4"><a href="docs/video/specproduce.mp4">Download the video</a></video>
+</div></section>
+
+<section class="band" id="features"><div class="in">
+<h2><span lang="en">Functions</span><span lang="de">Funktionen</span></h2>
+<p class="lead"><span lang="en">The result is parametric code. Once a design exists, the configurator, checks and exports run without a language model and without API cost.</span><span lang="de">Das Ergebnis ist parametrischer Code. Sobald ein Entwurf besteht, laufen Konfigurator, Prüfungen und Exporte ohne Sprachmodell und ohne API-Kosten. Die Oberfläche der App ist auf Englisch.</span></p>
+<div class="feat">
+<article><img loading="lazy" src="docs/images/configurator.png" width="1700" height="1063" alt="Configurator with sliders for a rope cross table" data-alt-de="Konfigurator mit Schiebereglern für einen Seilkreuz-Tisch"><h3><span lang="en">Configurator and rulebook</span><span lang="de">Konfigurator und Regelbuch</span></h3><p><span lang="en">Change a dimension and the model is rebuilt. Rules such as “a table over 1500 mm gets a centre support” are applied automatically.</span><span lang="de">Ein Maß ändern, und das Modell wird neu gebaut. Regeln wie „ein Tisch über 1500 mm bekommt eine Mittelstütze“ greifen automatisch.</span></p></article>
+<article><img loading="lazy" src="docs/images/explosion.png" width="1700" height="1063" alt="Exploded view of the ventilation unit beside its bill of materials" data-alt-de="Explosionsansicht des Lüftungsgeräts neben der Stückliste"><h3><span lang="en">Large assemblies</span><span lang="de">Große Baugruppen</span></h3><p><span lang="en">The ventilation unit has about 310 parts, with bill of materials and collision check. Explode and section it in the browser.</span><span lang="de">Das Lüftungsgerät hat rund 310 Teile, mit Stückliste und Kollisionsprüfung. Im Browser lässt es sich auseinanderziehen und aufschneiden.</span></p></article>
+<article><img loading="lazy" src="docs/images/fem.png" width="1700" height="1063" alt="Result of a finite element calculation in the app" data-alt-de="Ergebnis einer FEM-Rechnung in der App"><h3><span lang="en">Strength, heat and motion</span><span lang="de">Festigkeit, Wärme und Bewegung</span></h3><p><span lang="en">FEM with gmsh and scikit-fem, doors and flaps in MuJoCo. The results count as the test of a requirement.</span><span lang="de">FEM mit gmsh und scikit-fem, Türen und Klappen in MuJoCo. Die Ergebnisse gelten als Prüfung einer Anforderung.</span></p></article>
+<article><img loading="lazy" src="docs/images/drawing.png" width="1700" height="1063" alt="Assembly drawing of the table beside its list of checked requirements" data-alt-de="Zusammenbauzeichnung des Tisches neben der Liste geprüfter Anforderungen"><h3><span lang="en">Drawings and cutting</span><span lang="de">Zeichnungen und Zuschnitt</span></h3><p><span lang="en">Sheets for the assembly and single parts, laser DXF for sheet metal, and a cutting plan for panels.</span><span lang="de">Blätter für Zusammenbau und Einzelteile, Laser-DXF für Bleche und ein Zuschnittplan für Platten.</span></p></article>
+<article><img loading="lazy" src="docs/images/linear_axis.png" width="1700" height="1063" alt="Linear axis with swappable purchased parts" data-alt-de="Linearachse mit tauschbaren Kaufteilen"><h3><span lang="en">Real purchased parts</span><span lang="de">Echte Kaufteile</span></h3><p><span lang="en">Upload STEP and data sheet values, swap the motor in the configurator, and the hole pattern follows.</span><span lang="de">STEP und Datenblattwerte hochladen, den Motor im Konfigurator tauschen, und das Lochbild passt sich an.</span></p></article>
+<article><img loading="lazy" src="docs/images/rebuild.png" width="1700" height="1063" alt="Rebuild of a table compared with the original STEP model" data-alt-de="Nachbau eines Tisches im Vergleich mit dem STEP-Original"><h3><span lang="en">STEP becomes parametric</span><span lang="de">STEP wird parametrisch</span></h3><p><span lang="en">Upload a finished model, have it rebuilt, and compare it with the original body by body.</span><span lang="de">Ein fertiges Modell hochladen, nachbauen lassen und Körper für Körper mit dem Original vergleichen.</span></p></article>
+</div>
+</div></section>
+
+<section class="band mist" id="samples"><div class="in">
+<h2><span lang="en">Sample projects</span><span lang="de">Musterprojekte</span></h2>
+<p class="lead"><span lang="en">Eight projects are included, from a single part to a complete unit. Each one shows a different function.</span><span lang="de">Acht Projekte sind enthalten, vom Einzelteil bis zum kompletten Gerät. Jedes zeigt eine andere Funktion.</span></p>
+<div class="feat">
+<article><img loading="lazy" src="docs/images/samples/snowboard_binding.jpg" width="1200" height="800" alt="Two snowboard bindings side by side, the right one with cut-outs in the foot holder" data-alt-de="Zwei Snowboardbindungen nebeneinander, die rechte mit Ausschnitten in der Fußhalterung"><h3><span lang="en">Snowboard binding</span><span lang="de">Snowboardbindung</span></h3><p class="fn"><span lang="en">Change by specification</span><span lang="de">Änderung per Spezifikation</span></p><p><span lang="en">Left the finished design, right the same binding after the wish for cut-outs in the foot holder. The change was written as a specification following <a href="https://openspec.dev">OpenSpec</a>, reviewed, built and measured: 159 g lighter. Now it is an option in the configurator. The AI answers were written in advance. It is a demo, not a tested sports device.</span><span lang="de">Links der fertige Entwurf, rechts dieselbe Bindung nach dem Wunsch nach Ausschnitten in der Fußhalterung. Die Änderung wurde nach <a href="https://openspec.dev">OpenSpec</a> als Spezifikation geschrieben, geprüft, gebaut und vermessen: 159 g leichter. Jetzt ist sie eine Option im Konfigurator. Die KI-Antworten wurden vorab geschrieben. Es ist eine Demo, kein geprüftes Sportgerät.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/linear_axis.jpg" width="1200" height="800" alt="Two linear axes with different stepper motors" data-alt-de="Zwei Linearachsen mit verschiedenen Schrittmotoren"><h3><span lang="en">Linear axis</span><span lang="de">Linearachse</span></h3><p class="fn"><span lang="en">Swap purchased parts</span><span lang="de">Kaufteile tauschen</span></p><p><span lang="en">In front with a NEMA 17 motor, behind with a NEMA 23. Hole pattern, plate and axis height follow the data sheet of the motor.</span><span lang="de">Vorn mit einem NEMA-17-Motor, hinten mit einem NEMA 23. Lochbild, Platte und Achshöhe richten sich nach dem Datenblatt des Motors.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/rule_table.jpg" width="1200" height="800" alt="A short table in front of a long one with centre supports and a split top" data-alt-de="Ein kurzer Tisch vor einem langen mit Mittelstützen und geteilter Platte"><h3><span lang="en">Rope cross table with rulebook</span><span lang="de">Seilkreuz-Tisch mit Regelbuch</span></h3><p class="fn"><span lang="en">Rules that apply by themselves</span><span lang="de">Regeln, die von selbst greifen</span></p><p><span lang="en">Set to 2400 × 800 mm, the table gets two centre supports, a split and thicker top and a second rope cross from the rulebook.</span><span lang="de">Bei 2400 × 800 mm bekommt der Tisch aus dem Regelbuch zwei Mittelstützen, eine geteilte und dickere Platte und ein zweites Seilkreuz.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/table_rebuild.jpg" width="1200" height="800" alt="Line drawing of the uploaded table next to a smaller rebuilt table" data-alt-de="Strichzeichnung des hochgeladenen Tisches neben einem kleineren Nachbau"><h3><span lang="en">Table from STEP and DXF</span><span lang="de">Tisch aus STEP und DXF</span></h3><p class="fn"><span lang="en">Finished models become parametric</span><span lang="de">Fertige Modelle werden parametrisch</span></p><p><span lang="en">The lines show the uploaded STEP file. From it came code that can be adjusted, here as a coffee table.</span><span lang="de">Die Linien zeigen die hochgeladene STEP-Datei. Daraus entstand Code, der sich anpassen lässt, hier als Couchtisch.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/rope_cross_table.jpg" width="1200" height="800" alt="Table with its panels laid out as in the cutting plan" data-alt-de="Tisch mit seinen Platten, ausgelegt wie im Zuschnittplan"><h3><span lang="en">Rope cross table</span><span lang="de">Seilkreuz-Tisch</span></h3><p class="fn"><span lang="en">Cutting plan and drawings</span><span lang="de">Zuschnittplan und Zeichnungen</span></p><p><span lang="en">All panels of the table fit on one raw board of 2500 × 1250 mm. The cutting plan shows how, for a build with nothing but a saw.</span><span lang="de">Alle Platten des Tisches passen auf eine Rohplatte von 2500 × 1250 mm. Der Zuschnittplan zeigt wie, für einen Bau nur mit der Säge.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/mounting_bracket.jpg" width="1200" height="800" alt="Three mounting brackets in different sizes" data-alt-de="Drei Montagewinkel in verschiedenen Größen"><h3><span lang="en">Mounting bracket</span><span lang="de">Montagewinkel</span></h3><p class="fn"><span lang="en">New dimensions without AI</span><span lang="de">Neue Maße ohne KI</span></p><p><span lang="en">One parametric code, three sizes. The configurator rebuilds the part without a language model.</span><span lang="de">Ein parametrischer Code, drei Größen. Der Konfigurator baut das Teil ohne Sprachmodell neu.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/spirulina.jpg" width="1200" height="800" alt="Spirulina unit with open hood, paddle wheel and harvest tray" data-alt-de="Spirulina-Anlage mit offener Haube, Schaufelrad und Ernteschale"><h3><span lang="en">Spirulina unit</span><span lang="de">Spirulina-Anlage</span></h3><p class="fn"><span lang="en">Designed by the agents, moved in simulation</span><span lang="de">Von den Agenten entworfen, in der Simulation bewegt</span></p><p><span lang="en">Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns.</span><span lang="de">Agenten schrieben Analyse und Code aus einer kurzen Beschreibung. MuJoCo prüft, ob sich die Haube öffnet und das Schaufelrad dreht.</span></p></article>
+<article><img loading="lazy" src="docs/images/samples/ventilation_unit.jpg" width="1200" height="800" alt="Ventilation unit with open doors, filter and fan" data-alt-de="Lüftungsgerät mit offenen Türen, Filter und Ventilator"><h3><span lang="en">Ventilation unit</span><span lang="de">Lüftungsgerät</span></h3><p class="fn"><span lang="en">Large assemblies with collision check</span><span lang="de">Große Baugruppen mit Kollisionsprüfung</span></p><p><span lang="en">About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes.</span><span lang="de">Rund 310 Teile für 2500 m³/h, mit Stückliste, FEM und Wärmerechnung. Ein Flachdach und eine Ansaugung von oben kamen später als Änderungen dazu.</span></p></article>
+</div>
+</div></section>
+
+<section class="band run"><div class="in">
+<div><h2><span lang="en">Reference run: spirulina unit</span><span lang="de">Referenzlauf: Spirulina-Anlage</span></h2>
+<p><span lang="en">The agents developed a garden unit with tank, paddle wheel, hood and harvest station from a short description and some expert values. The design and its log are included as an example.</span><span lang="de">Die Agenten entwickelten aus einer kurzen Beschreibung und einigen Fachwerten eine Gartenanlage mit Becken, Schaufelrad, Haube und Erntestation. Entwurf und Protokoll liegen als Beispiel bei.</span></p>
+<p><span lang="en">The analysis and code of the other bundled examples were written by Claude in advance.</span><span lang="de">Analyse und Code der anderen mitgelieferten Beispiele hat Claude vorab geschrieben.</span></p></div>
+<dl><div><dt><span lang="en">Time for the run</span><span lang="de">Dauer des Laufs</span></dt><dd><span lang="en">59 minutes</span><span lang="de">59 Minuten</span></dd></div><div><dt><span lang="en">API cost</span><span lang="de">API-Kosten</span></dt><dd><span lang="en">11.21 US dollars</span><span lang="de">11,21 US-Dollar</span></dd></div><div><dt><span lang="en">Language model</span><span lang="de">Sprachmodell</span></dt><dd>Claude Opus 5.6</dd></div><div><dt><span lang="en">Result</span><span lang="de">Ergebnis</span></dt><dd><span lang="en">Complete draft, motor and pump as placeholders</span><span lang="de">Vollständiger Entwurf, Motor und Pumpe als Platzhalter</span></dd></div></dl>
+</div></section>
+
+<section class="band mist run" id="tech"><div class="in">
+<div><h2><span lang="en">Technical data</span><span lang="de">Technische Daten</span></h2><p><span lang="en">Projects are stored as folders and SQLite on your own machine. For new designs, the agents send the project content they need to the language model provider you choose.</span><span lang="de">Projekte liegen als Ordner und SQLite auf dem eigenen Rechner. Bei neuen Entwürfen senden die Agenten die nötigen Projektinhalte an den gewählten Anbieter des Sprachmodells.</span></p></div>
+<dl><div><dt><span lang="en">Output</span><span lang="de">Ausgabe</span></dt><dd><span lang="en">STEP, STL, DXF, PDF, bill of materials, Python code</span><span lang="de">STEP, STL, DXF, PDF, Stückliste, Python-Code</span></dd></div><div><dt>CAD</dt><dd>build123d (Open CASCADE), ezdxf</dd></div><div><dt>Simulation</dt><dd>gmsh, scikit-fem, MuJoCo</dd></div><div><dt><span lang="en">Agents</span><span lang="de">Agenten</span></dt><dd>LangChain Deep Agents, Claude Opus 5.6</dd></div><div><dt><span lang="en">Interface</span><span lang="de">Oberfläche</span></dt><dd>Django, HTMX, Tailwind CSS, three.js</dd></div><div><dt><span lang="en">Operation</span><span lang="de">Betrieb</span></dt><dd><span lang="en">Docker, or directly with Python 3.12</span><span lang="de">Docker oder direkt mit Python 3.12</span></dd></div><div><dt><span lang="en">Licence</span><span lang="de">Lizenz</span></dt><dd>MIT</dd></div></dl>
+</div></section>
+
+<section class="band start" id="start"><div class="in">
+<div><h2><span lang="en">Installation</span><span lang="de">Installation</span></h2>
+<p><span lang="en">You need <a href="https://docs.docker.com/get-docker/">Docker</a> with Compose 2.24 or later. Then open http://127.0.0.1:8000.</span><span lang="de">Voraussetzung ist <a href="https://docs.docker.com/get-docker/">Docker</a> mit Compose 2.24 oder neuer. Danach http://127.0.0.1:8000 öffnen.</span></p>
+<p><span lang="en">The first start builds eight examples, takes several minutes and needs about 11 GB of memory. You only need an API key from the <a href="https://platform.claude.com">Claude Console</a> or <a href="https://openrouter.ai/keys">OpenRouter</a> for new designs.</span><span lang="de">Der erste Start baut acht Beispiele, dauert mehrere Minuten und braucht etwa 11 GB Arbeitsspeicher. Ein API-Key der <a href="https://platform.claude.com">Claude Console</a> oder von <a href="https://openrouter.ai/keys">OpenRouter</a> ist nur für neue Entwürfe nötig.</span></p>
+<p><span lang="en">For Apple Silicon, other ports and starting without Docker, see the <a href="https://github.com/tommytomtom666/specproduce#quick-start">quick start on GitHub</a>.</span><span lang="de">Apple Silicon, andere Ports und den Start ohne Docker beschreibt der <a href="https://github.com/tommytomtom666/specproduce#quick-start">Schnellstart auf GitHub</a> (englisch).</span></p></div>
+<div class="code"><button id="copy" type="button"><span lang="en">Copy</span><span lang="de">Kopieren</span></button><pre tabindex="0" aria-label="Commands"><code id="cmd">git clone https://github.com/tommytomtom666/specproduce.git
+cd specproduce
+cp .env.example .env
+docker compose up --build</code></pre></div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2><span lang="en">Limits of the results</span><span lang="de">Grenzen der Ergebnisse</span></h2><p><span lang="en">Drawings have no geometric tolerances, and the FEM knows neither contact nor buckling, welds or fatigue. This does not replace a certified verification. Have an engineer check a design before you build it.</span><span lang="de">Die Zeichnungen haben keine Form- und Lagetoleranzen, und die FEM kennt weder Kontakt noch Beulen, Schweißnähte oder Ermüdung. Das ersetzt keinen geprüften Nachweis. Vor dem Bau sollte eine Fachperson den Entwurf prüfen.</span></p></div>
+<div><h2><span lang="en">Security</span><span lang="de">Sicherheit</span></h2><p><span lang="en">SpecProduce has no login and runs code written by a language model, so its port is bound to your own machine. Do not expose it to a network. In Docker, generated code runs without network access and only sees its own job folder. Started directly on Windows or macOS, this lock is missing.</span><span lang="de">SpecProduce hat keine Anmeldung und führt Code aus, den ein Sprachmodell geschrieben hat. Deshalb ist der Port an den eigenen Rechner gebunden und sollte nicht ins Netz gestellt werden. In Docker läuft erzeugter Code ohne Netzwerkzugriff und sieht nur seinen eigenen Auftragsordner. Beim direkten Start unter Windows oder macOS fehlt diese Sperre.</span></p></div>
+</div></section>
+</main>
+<footer><div class="in"><span><span lang="en">SpecProduce is open source under the MIT licence.</span><span lang="de">SpecProduce ist Open Source unter der MIT-Lizenz.</span></span>
+<a href="https://github.com/tommytomtom666/specproduce"><span lang="en">Source code</span><span lang="de">Quellcode</span></a><a href="https://github.com/tommytomtom666/specproduce/blob/main/docs/HANDBOOK.md"><span lang="en">Handbook</span><span lang="de">Handbuch (englisch)</span></a><a href="https://github.com/tommytomtom666/specproduce/issues"><span lang="en">Report a problem</span><span lang="de">Problem melden</span></a></div></footer>
+<script>
+{const root=document.documentElement,btns=document.querySelectorAll('.lang button'),desc=document.querySelector('meta[name=description]');
+const head={en:[document.title,desc.content],de:['SpecProduce: parametrisches CAD aus einer geschriebenen Spezifikation','Open-Source-Software, die aus einer geschriebenen Spezifikation parametrische CAD-Modelle macht, mit geprüften Anforderungen, STEP, DXF, Zeichnungen und Stückliste.']};
+document.querySelectorAll('[data-alt-de]').forEach(i=>i.dataset.altEn=i.alt);
+const show=l=>{root.lang=l;[document.title,desc.content]=head[l];btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));document.querySelectorAll('[data-alt-de]').forEach(i=>i.alt=l==='de'?i.dataset.altDe:i.dataset.altEn)};
+show(root.lang);
+btns.forEach(b=>b.onclick=()=>{const l=b.dataset.l;show(l);try{localStorage.setItem('lang',l)}catch{}
+const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u)});
+const c=document.getElementById('copy'),cmd=document.getElementById('cmd'),label=c.innerHTML;
+const say=(en,de)=>{c.textContent=root.lang==='de'?de:en;setTimeout(()=>c.innerHTML=label,2000)};
+c.onclick=async()=>{try{await navigator.clipboard.writeText(cmd.textContent);say('Copied','Kopiert')}catch{getSelection().selectAllChildren(cmd);say('Selected','Markiert')}}}
+</script>
+</body>
 </html>
