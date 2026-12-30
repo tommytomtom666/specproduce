@@ -64,9 +64,7 @@ header nav a:hover{text-decoration:underline}
 .feat img{width:100%;border:1px solid var(--line);border-radius:4px;margin-bottom:20px}
 .feat p{color:var(--soft);margin-top:8px;max-width:56ch}
 
-.sample{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 64px;align-items:center}
-.sample img{width:100%;border-radius:4px}
-.sample p{margin-top:16px;color:var(--soft)}
+.feat .fn{color:var(--teal);font-weight:600;margin-top:4px}
 
 .run .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 72px;align-items:start}
 .run p{margin-top:16px;color:var(--soft);max-width:56ch}
@@ -91,7 +89,7 @@ footer span{margin-right:auto}
 footer a{min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:860px){
 header nav a:not(.brand,.keep){display:none}
-.lines,.film,.sample,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
+.lines,.film,.run .in,.start .in,.two{grid-template-columns:minmax(0,1fr)}
 .hero{padding-block:24px 36px}.hero p{margin-top:20px}.hero picture img{margin-top:32px}
 .flow{grid-template-columns:minmax(0,1fr);gap:28px}
 }
@@ -104,7 +102,7 @@ header nav a:not(.brand,.keep){display:none}
 <header><nav class="in" aria-label="Main">
 <!-- Logo: images/mark.svg is used here and in the browser tab. The README uses images/logo.svg. -->
 <a class="brand" href="#top" id="top"><img src="images/mark.svg" alt="" width="36" height="36">SpecProduce</a>
-<a href="#how">How it works</a><a href="#features">Functions</a><a href="#tech">Technical data</a><a href="#start">Installation</a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
+<a href="#how">How it works</a><a href="#features">Functions</a><a href="#samples">Sample projects</a><a href="#tech">Technical data</a><a href="#start">Installation</a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
 </nav></header>
 <main>
 <section class="hero"><div class="in">
@@ -148,11 +146,19 @@ header nav a:not(.brand,.keep){display:none}
 </div>
 </div></section>
 
-<section class="band mist" id="samples"><div class="in sample">
-<img loading="lazy" src="site/hero.jpg" width="1370" height="960" alt="Rendering of the ventilation unit with open doors, showing filter and fan">
-<div><h2>Sample project: ventilation unit</h2>
-<p>A unit for 2500 m³/h with filter, heat exchanger, fan and two doors. With about 310 parts it is the largest of the bundled examples.</p>
-<p>SpecProduce is not tied to one product. The other seven examples are a mounting bracket, the linear axis shown at the top, three tables, a spirulina unit and a snowboard binding.</p></div>
+<section class="band mist" id="samples"><div class="in">
+<h2>Sample projects</h2>
+<p class="lead">Eight projects are included, from a single part to a complete unit. Each one shows a different function.</p>
+<div class="feat">
+<article><img loading="lazy" src="images/samples/snowboard_binding.jpg" width="1200" height="800" alt="Two snowboard bindings side by side, the right one with cut-outs in the foot holder"><h3>Snowboard binding</h3><p class="fn">Change by specification</p><p>Left the finished design, right the same binding after the wish for cut-outs in the foot holder. The change was written as a specification following <a href="https://openspec.dev">OpenSpec</a>, reviewed, built and measured: 159 g lighter. Now it is an option in the configurator. The AI answers were written in advance. It is a demo, not a tested sports device.</p></article>
+<article><img loading="lazy" src="images/samples/linear_axis.jpg" width="1200" height="800" alt="Two linear axes with different stepper motors"><h3>Linear axis</h3><p class="fn">Swap purchased parts</p><p>In front with a NEMA 17 motor, behind with a NEMA 23. Hole pattern, plate and axis height follow the data sheet of the motor.</p></article>
+<article><img loading="lazy" src="images/samples/rule_table.jpg" width="1200" height="800" alt="A short table in front of a long one with centre supports and a split top"><h3>Rope cross table with rulebook</h3><p class="fn">Rules that apply by themselves</p><p>Set to 2400 × 800 mm, the table gets two centre supports, a split and thicker top and a second rope cross from the rulebook.</p></article>
+<article><img loading="lazy" src="images/samples/table_rebuild.jpg" width="1200" height="800" alt="Line drawing of the uploaded table next to a smaller rebuilt table"><h3>Table from STEP and DXF</h3><p class="fn">Finished models become parametric</p><p>The lines show the uploaded STEP file. From it came code that can be adjusted, here as a coffee table.</p></article>
+<article><img loading="lazy" src="images/samples/rope_cross_table.jpg" width="1200" height="800" alt="Table with its panels laid out as in the cutting plan"><h3>Rope cross table</h3><p class="fn">Cutting plan and drawings</p><p>All panels of the table fit on one raw board of 2500 × 1250 mm. The cutting plan shows how, for a build with nothing but a saw.</p></article>
+<article><img loading="lazy" src="images/samples/mounting_bracket.jpg" width="1200" height="800" alt="Three mounting brackets in different sizes"><h3>Mounting bracket</h3><p class="fn">New dimensions without AI</p><p>One parametric code, three sizes. The configurator rebuilds the part without a language model.</p></article>
+<article><img loading="lazy" src="images/samples/spirulina.jpg" width="1200" height="800" alt="Spirulina unit with open hood, paddle wheel and harvest tray"><h3>Spirulina unit</h3><p class="fn">Designed by the agents, moved in simulation</p><p>Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns.</p></article>
+<article><img loading="lazy" src="images/samples/ventilation_unit.jpg" width="1200" height="800" alt="Ventilation unit with open doors, filter and fan"><h3>Ventilation unit</h3><p class="fn">Large assemblies with collision check</p><p>About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes.</p></article>
+</div>
 </div></section>
 
 <section class="band run"><div class="in">
