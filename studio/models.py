@@ -148,7 +148,11 @@ class Version(models.Model):
 
     def fingerprint(self):
         """Code with its tools and specification. An acceptance only counts for exactly this model."""
-        return hashlib.sha256((self.text("model.py") + self.text("spec.json") + toolbox.source(self.folder)).encode()).hexdigest()
+        return hashlib.sha256((self.text("model.py") + self.text("spec.json") + toolbox.source(self.folder) + self._controls()).encode()).hexdigest()
+
+    def _controls(self):
+        from . import controls
+        return controls.source_text(self.folder)
 
     def log(self, stage, text, kind="info"):
         return Event.objects.create(version=self, stage=stage, kind=kind, text=text[:4000])
@@ -173,6 +177,9 @@ class AIModel(models.Model):
         PARTS = "parts", "Details of purchased parts"
         CODE = "code", "Writing code"
         MODEL_REVIEW = "model_review", "Review of the finished model"
+        ELECTRONICS = "electronics", "Electronics"
+        SOFTWARE = "software", "Software for the device"
+        CONTROL_REVIEW = "control_review", "Review of electronics and software"
 
     class Effort(models.TextChoices):
         LOW = "low", "low"
@@ -185,7 +192,10 @@ class AIModel(models.Model):
                 "concept_review": "Stage 1: independent rating of the concepts",
                 "parts": "Suggestion for an uploaded part, from STEP file and data sheet",
                 "code": "Stage 2: build123d code, rework, notes on the model",
-                "model_review": "Stage 2: visual and technical reviewer"}
+                "model_review": "Stage 2: visual and technical reviewer",
+                "electronics": "Stage 2: circuit, wiring list and electrical parts, only for products with electronics",
+                "software": "Stage 2: program for the controller of the product with its tests, only if it has one",
+                "control_review": "Stage 2: independent reviewer for circuit and software together"}
 
     task = models.CharField(max_length=20, choices=Task.choices, unique=True, editable=False)
     model = models.CharField(max_length=120)

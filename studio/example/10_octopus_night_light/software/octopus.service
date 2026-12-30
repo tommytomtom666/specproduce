@@ -1,0 +1,20 @@
+[Unit]
+Description=Octopus night light
+# Does not wait for the network: the protection of the battery starts at once
+After=local-fs.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=octopus
+SupplementaryGroups=gpio video audio render
+ExecStart=/usr/bin/python3 /opt/octopus/main.py
+Restart=always
+RestartSec=2
+WatchdogSec=30
+TimeoutStartSec=60
+StateDirectory=octopus
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

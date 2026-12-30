@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>You describe a part or a machine. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials.</b><br>
+  <b>You describe a part or a machine. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials, for devices with electronics also schematic, wiring list and software.</b><br>
   For brackets, furniture, machine axes or whole units: SpecProduce is not tied to one product.
 </p>
 
@@ -76,13 +76,14 @@ The page does not respond until that is done, `docker compose logs -f` shows the
 flowchart LR
   T["💬 Your description"] --> A
   subgraph KI["With a language model"]
-    A["<b>1 Analysis</b><br/>requirements, concepts,<br/>calculations"] --> C["<b>2 Code</b><br/>coarse model, subassemblies,<br/>final assembly"]
+    A["<b>1 Analysis</b><br/>requirements, concepts,<br/>calculations"] --> X["<b>Circuit and software</b><br/>only if the product<br/>has electronics"] --> C["<b>2 Code</b><br/>coarse model, subassemblies,<br/>final assembly"]
     P["🔍 Independent<br/>review agents"] -.-> A
     P -.-> C
+    P -.-> X
   end
   C --> M["<b>3 Model</b><br/>build, measure,<br/>simulate, export"]
   M -- "test failed" --> C
-  M --> E["📐 STEP · DXF · PDF<br/>bill of materials"]
+  M --> E["📐 STEP · DXF · PDF<br/>bill of materials<br/>schematic · software"]
   K["🎚️ Configurator"] -- "new dimensions, no AI" --> M
 ```
 
@@ -96,8 +97,8 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 | Step | What you can do |
 |---|---|
 | **Specify** | Describe the task in words. Add guidelines and notes to the knowledge base, your own design rules to the rulebook, and purchased parts with STEP file and data sheet values to the parts library. Or start from a finished STEP model. |
-| **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. The app shows what each agent costs. |
-| **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules. What needs a real test is listed. The design is also tested at the limits of its parameters. |
+| **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. If the product has electronics, one agent draws the circuit and another writes the software. The app shows what each agent costs. |
+| **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. What needs a real test is listed. The design is also tested at the limits of its parameters. |
 | **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. A reduced customer view shows only the fields you choose. |
 | **Change** | Write notes on the 3D model, add a new option by specification, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
 | **Produce** | STEP, STL, DXF and PDF, bill of materials, flat patterns, cutting plan, and a process plan for your machine park. An interface passes released orders on to other software. |
@@ -118,6 +119,13 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 <b>STEP becomes parametric.</b> Upload a finished model, have it rebuilt, and compare it with the original body by body.</td>
 </tr>
 </table>
+
+**Housing, circuit and software from one specification.** Devices, voltages, pins and settings stand in the same specification as the dimensions. A board without room in the housing,
+a pin that circuit and software use differently, or a fuse that the current can bypass shows up in a check, not on the workbench. The app follows the current through switches and fuses, compares voltages, loads and
+wires, and runs the tests of the generated software with a simulated device. All of this happens on paper: **nothing is measured on real hardware**, so the app also lists what to measure before switching on for the first time.
+A project without electronics stays as it is.
+
+<img src="docs/images/electronics.png" alt="Octopus night light: schematic on the left, way of the current, devices and signals on the right" width="100%">
 
 ### Configure and change
 
@@ -157,7 +165,7 @@ The [handbook](docs/HANDBOOK.md) describes every function in detail.
 
 ## Sample projects
 
-Eight projects come with SpecProduce, from a single part to a complete unit. Each one shows a different function.
+Nine projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
 The [examples folder](studio/example) has a page for each with specification, drawings, bill of materials and check results. On the [website](https://tommytomtom666.github.io/specproduce/#samples) you can turn the models in 3D.
 
 <table>
@@ -184,6 +192,18 @@ The [examples folder](studio/example) has a page for each with specification, dr
 <b>Spirulina unit: designed by the agents, moved in simulation.</b> Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns. <a href="studio/example/5_spirulina/README.md">All results</a></td>
 <td width="50%" valign="top"><a href="studio/example/3_ventilation_unit/README.md"><img src="docs/images/samples/ventilation_unit.jpg" alt="Ventilation unit with open doors, filter and fan"></a><br>
 <b>Ventilation unit: large assemblies with collision check.</b> About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes. <a href="studio/example/3_ventilation_unit/README.md">All results</a></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/samples/octopus_night_light.jpg" alt="Night light in the shape of an octopus with a camera below the mouth, eight curled arms and a round head"><br>
+<b>Octopus night light: mechanics, circuit and software together.</b> A battery device for a nursery with Raspberry Pi, camera, microphone and dimmable light. Two thermal cut-outs protect the battery even if the software hangs.
+The answers of the electronics and software agents were written in advance, the checks ran for real.</td>
+<td width="50%" valign="top"><img src="docs/images/samples/octopus_schematic.png" alt="Part of the schematic: battery, changeover switch, charging port, thermal cut-out and Raspberry Pi"><br>
+<b>What comes with it.</b> <a href="studio/example/10_octopus_night_light/circuit.json">Circuit</a> with 26 parts, wiring list, 30 software tests and the <a href="studio/example/10_octopus_night_light/software">program</a> with installation guide.
+Nobody has built the device yet. It is not a certified baby monitor and does not replace supervision. Calculating it takes about an hour and 13 GB of memory, so it is only built on request:
+<code>docker compose exec specproduce python manage.py example 10_octopus_night_light</code></td>
 </tr>
 </table>
 
@@ -225,7 +245,8 @@ later. **Started directly on Windows or macOS it is missing**, the app says so u
 ## Limits
 
 The results are **drafts**. Drawings have no geometric tolerances, and the FEM knows neither contact nor buckling, welds or fatigue.
-This does not replace a certified verification. Machine park, times and parts named `DUMMY-` are sample values.
+This does not replace a certified verification. Circuits are only checked against rules and software only with a simulated device: compare every pin assignment with the data sheet and measure before you connect a battery.
+The agents only design up to 60 V DC, no mains voltage and no charging circuit for loose lithium cells. Machine park, times and parts named `DUMMY-` are sample values.
 
 ## Licence
 

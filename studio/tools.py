@@ -10,7 +10,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from . import changes, execution, extract, production, specification, toolbox
+from . import changes, controls, execution, extract, production, software, specification, toolbox
 from .cad import image
 from .cad.code_check import check
 
@@ -134,7 +134,7 @@ def change(version, *allowed):
     def spots_change(file: str, spots: list[Spot]) -> str:
         """Changes many places of a file in one call. If one place does not match, nothing is changed. Use this instead of edit_file."""
         name = file.lstrip("/")
-        if name not in allowed or not version.has(name):
+        if not (name in allowed or name != f"{software.FOLDER}/{software.BOARD}" and ".." not in name and any(a.endswith("/") and name.startswith(a) for a in allowed)) or not version.has(name):
             return f"ERROR: You may only change {', '.join(allowed)}, and the file must exist."
         text, error = version.text(name), []
         for i, s in enumerate(spots, 1):
@@ -170,6 +170,81 @@ def put_blocks(code: str, blocks: list[Block]) -> str:
         except SyntaxError as e:
             raise ValueError(f"{b.name}: syntax error in line {e.lineno}: {e.msg}") from e
     return code
+
+
+def spec_writer(version):
+    def write_spec(spec) -> str:
+        """Saves if the specification stays valid. Otherwise returns the errors."""
+        text = json.dumps(spec, ensure_ascii=False, indent=2)
+        try:
+            error = "\n".join(specification.load(text).v_model()[0]) if version.targeted else specification.load(text) and ""
+        except ValueError as e:
+            error = specification.error_text(e)
+        if not error:
+            (version.folder / "spec.json").write_text(text, encoding="utf-8")
+        return error
+    return write_spec
+
+
+def component_tool(version):
+    @tool
+    def component_add_missing(component: specification.Component, subassembly: str, cause: str) -> str:
+        """Adds a component that was forgotten in the specification, such as a cover or bracket. Requirements stay unchanged."""
+        spec = version.data("spec.json")
+        dest = next((b for b in spec.get("subassemblies") or [] if b["id"] == subassembly), None)
+        if not dest:
+            return f"ERROR: subassembly {subassembly} does not exist"
+        spec["components"].append(component.model_dump())
+        dest["components"].append(component.id)
+        remark = f"{component.id} {component.name} added while designing: {cause}"
+        spec.setdefault("notes", []).append(remark)
+        if error := spec_writer(version)(spec):
+            return "ERROR, nothing added:\n" + error
+        if version.change:
+            changes.supplement(version, component.model_dump(), subassembly, remark)
+        return f"{component.id} added. build(p) now has to deliver it."
+    return component_add_missing
+
+
+def control_tools(version, trade):
+    """For the electronics agent, the software agent and, without the right to change anything, their reviewer."""
+    @tool
+    def circuit_checking() -> str:
+        """Checks /circuit.json: connections, voltages, currents, wires, the pins of the software and the requirements with the method circuit. Shows the current paths. Call without arguments."""
+        return controls.circuit_report(version.folder)
+
+    @tool
+    def software_testing() -> str:
+        """Runs all tests in /software/tests with a simulated device, locked in without network, and checks the rules for the modules. Call without arguments."""
+        return controls.software_report(version.folder)
+
+    @tool
+    def device_add_missing(device: specification.Device, cause: str) -> str:
+        """Adds a device that was forgotten in the specification, such as a fuse. If it needs room of its own, add its component first with component_add_missing."""
+        spec = version.data("spec.json")
+        spec["electronics"]["devices"].append(device.model_dump())
+        remark = f"{device.id} {device.name} added while designing the circuit: {cause}"
+        spec.setdefault("notes", []).append(remark)
+        if error := spec_writer(version)(spec):
+            return "ERROR, nothing added:\n" + error
+        if version.change:
+            changes.supplement_electronics(version, spec["electronics"], remark)
+        return f"{device.id} added. The circuit now has to contain it."
+
+    if trade == "electronics":
+        return [circuit_checking, change(version, "circuit.json"), look_up(version), *([component_tool(version)] if groups(version) else []), device_add_missing, *([tasks_tool(version)] if version.change else [])]
+    if trade == "software":
+        return [software_testing, change(version, f"{software.FOLDER}/"), look_up(version), *([tasks_tool(version)] if version.change else [])]
+    return [circuit_checking, *([software_testing] if software.present(version.folder) else []), look_up(version)]
+
+
+def tasks_tool(version):
+    @tool
+    def tasks_done(numbers: list[str]) -> str:
+        """Ticks off finished tasks of the change, such as ["1.1", "1.2"]."""
+        unknown = changes.tick(version, numbers)
+        return f"ERROR: {', '.join(unknown)} does not exist in tasks.md" if unknown else "Ticked off."
+    return tasks_done
 
 
 def code_tools(version):
@@ -229,33 +304,7 @@ def code_tools(version):
         m = execution.build_version(version.folder)
         return execution.report(m) + ("\n" + production.notes(version) if m["ok"] else "")
 
-    def write_spec(spec) -> str:
-        """Saves if the specification stays valid. Otherwise returns the errors."""
-        text = json.dumps(spec, ensure_ascii=False, indent=2)
-        try:
-            error = "\n".join(specification.load(text).v_model()[0]) if version.targeted else specification.load(text) and ""
-        except ValueError as e:
-            error = specification.error_text(e)
-        if not error:
-            (version.folder / "spec.json").write_text(text, encoding="utf-8")
-        return error
-
-    @tool
-    def component_add_missing(component: specification.Component, subassembly: str, cause: str) -> str:
-        """Adds a component that was forgotten in the specification, such as a cover or bracket. Requirements stay unchanged."""
-        spec = version.data("spec.json")
-        dest = next((b for b in spec.get("subassemblies") or [] if b["id"] == subassembly), None)
-        if not dest:
-            return f"ERROR: subassembly {subassembly} does not exist"
-        spec["components"].append(component.model_dump())
-        dest["components"].append(component.id)
-        remark = f"{component.id} {component.name} added while designing: {cause}"
-        spec.setdefault("notes", []).append(remark)
-        if error := write_spec(spec):
-            return "ERROR, nothing added:\n" + error
-        if version.change:
-            changes.supplement(version, component.model_dump(), subassembly, remark)
-        return f"{component.id} added. build(p) now has to deliver it."
+    write_spec, component_add_missing = spec_writer(version), component_tool(version)
 
     # Only for notes on the model: what the user explicitly wants may change the specification. Every change is then listed under notes.
     @tool
@@ -332,14 +381,8 @@ def code_tools(version):
         (version.folder / "zu_large.txt").write_text(cause[:600], encoding="utf-8")
         return "Noted. Finish your work now with one sentence and change nothing more."
 
-    @tool
-    def tasks_done(numbers: list[str]) -> str:
-        """Ticks off finished tasks of the change, such as ["1.1", "1.2"]."""
-        unknown = changes.tick(version, numbers)
-        return f"ERROR: {', '.join(unknown)} does not exist in tasks.md" if unknown else "Ticked off."
-
     return [blocks_replace, change(version, "model.py"), look_up(version), quick_build, verification_calculating, model_build, component_add_missing, inspect(version), trial(version),
-            toolbox.agent_tool(version), *([tasks_done] if version.change else []),
+            toolbox.agent_tool(version), *([tasks_tool(version)] if version.change else []),
             *([parameter_set_value, option_test_add, main_dimension_set, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
 
 

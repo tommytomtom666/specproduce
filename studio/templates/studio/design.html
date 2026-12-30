@@ -53,7 +53,7 @@
 <div class="grid items-start gap-5 {% if stl %}lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]{% endif %}">
   {% if stl %}
   <section class="card">
-    <div class="choice" role="tablist"><button role="tab" data-group="image" data-dest="b3d" aria-selected="true">3D model</button>{% if png %}<button role="tab" data-group="image" data-dest="bdxf" aria-selected="false">Drawing</button>{% endif %}</div>
+    <div class="choice" role="tablist"><button role="tab" data-group="image" data-dest="b3d" aria-selected="true">3D model</button>{% if png %}<button role="tab" data-group="image" data-dest="bdxf" aria-selected="false">Drawing</button>{% endif %}{% if controls.drawing %}<button role="tab" data-group="image" data-dest="bcircuit" aria-selected="false">Schematic</button>{% endif %}</div>
     <div id="b3d">{% if scene %}{{ colours3d|json_script:"colours3d" }}{{ views|json_script:"views" }}
       <div class="control">
         {% if views %}<label>Show <select id="view"><option value="">Model</option>{% for a in views %}<option value="{{ forloop.counter0 }}">{% if a.kind == "fem" %}FEM{% else %}Motion{% endif %}: {{ a.title }}</option>{% endfor %}</select></label>{% endif %}
@@ -76,6 +76,9 @@
     {% if png %}<div id="bdxf" hidden>
       {% if sheets|length > 1 %}<div class="control"><label>Sheet <select id="sheet_choice">{% for k, n in sheets %}<option value="/version/{{ v.pk }}/file/{{ k }}">{{ n }}</option>{% endfor %}</select></label><a class="textlink" id="sheet_dxf" href="{% url 'file' v.pk 'drawing.dxf' %}?download">DXF</a><a class="textlink" id="sheet_pdf" href="{% url 'file' v.pk 'drawing.pdf' %}">PDF</a><a class="textlink" id="sheet_laser" hidden>Laser DXF 1:1</a></div>{% endif %}
       <div class="area grid place-items-center from-white! to-white!"><img id="sheet_image" class="max-h-full max-w-full" src="{% url 'file' v.pk 'drawing.png' %}" alt="Drawing with views and dimensions"></div></div>{% endif %}
+    {% if controls.drawing %}<div id="bcircuit" hidden>
+      <div class="control"><a class="textlink" href="{% url 'file' v.pk 'schematic.pdf' %}">PDF</a><a class="textlink" href="{% url 'file' v.pk 'schematic.svg' %}?download">SVG</a><a class="textlink" href="{% url 'file' v.pk 'wiring.csv' %}?download">Wiring list</a><a class="textlink" href="{% url 'file' v.pk 'electrical_parts.csv' %}?download">Parts list</a></div>
+      <div class="area grid place-items-center from-white! to-white!"><a class="grid max-h-full place-items-center" href="{% url 'file' v.pk 'schematic.pdf' %}"><img class="max-h-full max-w-full" src="{% url 'file' v.pk 'schematic.svg' %}" alt="Schematic: every part with its pins, connected by named nets"></a></div></div>{% endif %}
     {% if measurement %}<dl class="flex flex-wrap gap-x-8 gap-y-2 border-t border-stroke px-4 py-3 [&_dd]:font-semibold [&_dd]:tabular-nums [&_dt]:text-sm [&_dt]:text-muted">
       <div><dt>Mass</dt><dd>{{ measurement.metrics.mass_kg|floatformat:"3" }} kg</dd></div>
       <div><dt>X × Y × Z</dt><dd>{{ measurement.metrics.length_x_mm|floatformat }} × {{ measurement.metrics.width_y_mm|floatformat }} × {{ measurement.metrics.height_z_mm|floatformat }} mm</dd></div>
@@ -90,6 +93,8 @@
       {% if verifications or sheet_metal %}<button role="tab" data-group="dossier" data-dest="verifications">Verification</button>{% endif %}
       {% if listing %}<button role="tab" data-group="dossier" data-dest="bom">Bill of materials</button>{% endif %}
       {% if measurement %}<button role="tab" data-group="dossier" data-dest="process_plan">Process plan</button>{% endif %}
+      {% if controls %}<button role="tab" data-group="dossier" data-dest="electronics">Electronics</button>{% endif %}
+      {% if controls.software %}<button role="tab" data-group="dossier" data-dest="software">Software</button>{% endif %}
       {% if analysis %}<button role="tab" data-group="dossier" data-dest="analysis">Analysis</button>{% endif %}
       {% if specification %}<button role="tab" data-group="dossier" data-dest="specification">Specification</button>{% endif %}
       {% if code %}<button role="tab" data-group="dossier" data-dest="code">Code</button>{% endif %}
@@ -123,6 +128,7 @@
       {% for z in listing %}<tr><td class="num"><label class="mr-1.5 inline-flex items-center gap-1.5"><input type="checkbox" checked data-part="{{ z.id }}" aria-label="Show {{ z.name }} in 3D"><span class="inline-block size-3.5 border border-black/25" style="background:{{ z.colour }}"></span></label>{{ z.pos }}</td><td>{{ z.qty }}</td><td>{{ z.name }} <small class="muted">{{ z.kind }}</small></td><td>{% if z.article %}<a class="textlink whitespace-nowrap" href="{% url 'project_parts' project.pk %}?part={{ z.article }}">{{ z.article }}</a>{% endif %}</td><td>{{ z.material }}</td><td class="num">{{ z.mass_kg|floatformat:"3" }} kg</td></tr>{% endfor %}
       </tbody></table></div><p><a class="textlink" href="{% url 'file' v.pk 'bom.csv' %}?download">Download as CSV</a></p></div>{% endif %}
     {% if measurement %}<div id="process_plan" class="p-5" hidden><p>The process plan of the project shows where each part is made.</p><a class="btn mt-3" href="{% url 'project_production' project.pk %}?design={{ b.pk }}">Open process plan</a></div>{% endif %}
+    {% if controls %}{% include "studio/_controls.html" %}{% endif %}
     {% if specification %}<div id="specification" class="text max-h-[640px] overflow-auto p-5" hidden>{{ specification }}</div>{% endif %}
     {% if analysis %}<div id="analysis" class="text max-h-[640px] overflow-auto p-5" hidden>
       {% if utility_values %}<p class="flex flex-wrap gap-x-4">Utility value: {% for n, x in utility_values %}<span {% if n == spec.chosen_variant %}class="font-semibold text-accent"{% endif %}>{{ n }} {{ x|floatformat }} %</span>{% endfor %}</p>{% endif %}

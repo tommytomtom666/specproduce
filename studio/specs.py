@@ -69,7 +69,10 @@ def requirement_md(a: dict, parameter=()) -> str:
         z += [f"#### Scenario: {_one_line(s['name'])}", "- **GIVEN** all other parameters as specified",
               "- **WHEN** " + " and ".join(f"`{n}` = {w:g} {units.get(n, '')}".strip() for n, w in s["when"].items()),
               *[f"- **{'AND' if i else 'THEN'}** `{c['metric']}` {c['op']} {c['limit']:g}" for i, c in enumerate(s["then"])], ""]
-    if not a.get("scenarios"):
+    for w in a.get("paths") or []:
+        z += [f"#### Scenario: Current path in state {w['state']}, {w['source']} to {w['dest']}", "- **GIVEN** the circuit of the design", f"- **WHEN** it is in the state {w['state']}",
+              f"- **THEN** {w['source']} {'reaches' if w['connected'] else 'does not reach'} {w['dest']}", *([f"- **AND** the path is cut as soon as {x} opens" for x in w.get("through") or []]), ""]
+    if not a.get("scenarios") and not a.get("paths"):
         how = specification.METHODS.get(test.get("method"), "Check by a person")
         z += [f"#### Scenario: {how}", "- **GIVEN** the model with the specified parameters",
               f"- **WHEN** the test runs: {_one_line(test.get('description') or 'not described')}",
@@ -88,6 +91,11 @@ def spec_md(raw: dict) -> str:
         out += ["## Main and interface dimensions", t["main_dimensions"], "## Subassemblies", t["subassemblies"], "## Components", specification._tab(
             ["No.", "Component", "Material", "Kind", "Quantity", "Outer dimensions", "Article"],
             [[k.id, k.name + (" (optional)" if k.optional else ""), k.material, k.kind, k.qty if k.qty is not None else "–", " × ".join(f"{x}" for x in k.envelope_mm or []) or "–", k.article or "–"] for k in s.components])]
+    if s.electronics:
+        e = s.electronics
+        out += ["## Electronics", f"States: {', '.join(e.states)}." + (f" Controller: {e.controller}." if e.controller else ""), specification._tab(["Rail", "Voltage", "At most", "Source"], [[r.name, f"{r.voltage_v:g} V", f"{r.max_a:g} A", r.source] for r in e.rails]), t["devices"], t["signals"]]
+    if s.software:
+        out += ["## Software", f"Platform: {s.software.platform}", specification._tab(["No.", "Function", "Behaviour", "Signals"], [[x.id, x.name, x.behaviour, ", ".join(x.signals) or "–"] for x in s.software.functions]), t["settings"]]
     for title, listing in (("Assumptions", s.assumptions), ("Notes", s.notes)):
         if listing:
             out += [f"## {title}", "\n".join(f"- {_one_line(x)}" for x in listing)]

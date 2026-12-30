@@ -63,6 +63,7 @@ def look_up(version, names) -> str:
         code = {}
         out.append(f"model.py has a syntax error in line {e.lineno}: {e.msg}")
     records = {r["id"]: r for r in _rules(version)} | {x.get("id") or x.get("name"): x for input_field in ("requirements", "components", "subassemblies", "parameter", "main_dimensions") for x in spec.get(input_field) or []}
+    records |= {x.get("id") or x["name"]: x for section, fields in (("electronics", ("rails", "devices", "signals")), ("software", ("functions", "settings"))) for f in fields for x in (spec.get(section) or {}).get(f) or []}
     for n in names:
         hits = [code[n]] if n in code else []
         hits += [json.dumps(records[n], **COMPACT)] if n in records else []
@@ -129,6 +130,7 @@ def _comparable(old, new):
 def unchanged(old, new, group) -> bool:
     """Does the code of the previous version still fit this subassembly? A main dimension that only got a different value through a parameter does not count:
     the code calculates with the parameter, and the app measures the result."""
+    old, new = mechanical(old, new)
     if not old.get("main_dimensions"):
         new = {k: w for k, w in new.items() if k != "main_dimensions"}
     return identifier(_comparable(old, new), group) == identifier(old, group)
@@ -146,8 +148,15 @@ def identifier(spec, group) -> str:
                       sort_keys=True)
 
 
+def mechanical(old, new) -> tuple[dict, dict]:
+    """Both specifications without the requirements that circuit or software meet, in the old or in the new one. They do not touch the model."""
+    gone = {a["id"] for s in (old, new) for a in s["requirements"] if (a.get("test") or {}).get("method") in specification.CONTROL_METHODS}
+    return tuple(s | {"requirements": [a for a in s["requirements"] if a["id"] not in gone]} for s in (old, new)) if gone else (old, new)
+
+
 def difference(old, new) -> str:
-    """What has changed in the specification, one entry per line. Empty if nothing."""
+    """What has changed in the specification for the model, one entry per line. Empty if nothing."""
+    old, new = mechanical(old, new)
     z = []
     for input_field, name in (("parameter", "Parameter"), ("subassemblies", "Subassembly"), ("components", "Component"), ("main_dimensions", "Main dimension"), ("requirements", "Requirement")):
         a, b = ({x.get("id") or x["name"]: x for x in s.get(input_field) or []} for s in (old, new))
@@ -190,7 +199,7 @@ def rules_difference(old, new) -> str:
 def whole(version) -> str:
     """Everything for the first step, so that the agent does not have to read the files page by page."""
     return ("\n\n# Documents, complete. You do not need to open /spec.json and /analysis.md any more.\n\n## spec.json without variants and evaluation\n"
-            + json.dumps(_spec_short(version.data("spec.json")), **COMPACT) + "\n\n## analysis.md\n" + version.text("analysis.md") + rule_part(version))
+            + json.dumps(_spec_short(version.data("spec.json"), "electronics", "software"), **COMPACT) + "\n\n## analysis.md\n" + version.text("analysis.md") + rule_part(version))
 
 
 def for_group(version, group, state, measurement=None, moved=()) -> str:
@@ -212,6 +221,28 @@ def for_group(version, group, state, measurement=None, moved=()) -> str:
          "## Parameters\n" + "\n".join(f"- {p['name']} = {p['value']:g} ({p['min']:g} to {p['max']:g} {p.get('unit', 'mm')}): {p['description']}" for p in spec["parameter"]),
          "## From the analysis\n" + analysis_for(version.text("analysis.md"), identifiers)]
     return "\n\n".join(z) + rule_part(version) + _code_and_state(code, ks, state, measurement, group)
+
+
+def for_controls(version, trade) -> str:
+    """Extract for the electronics or the software agent: the shared section, its requirements and the places in the mechanical design."""
+    spec, method = version.data("spec.json"), {"electronics": "circuit", "software": "software"}[trade]
+    e, own = spec["electronics"], [a for a in spec["requirements"] if (a.get("test") or {}).get("method") == method]
+    places = {d["component"] for d in e["devices"] if d.get("component")}
+    identifiers = {*(d["id"] for d in e["devices"]), *(d["component"] for d in e["devices"] if d.get("component")), *(a["id"] for a in own)}
+    z = ["\n\n# Extract for this step. If something is missing, use look_up instead of reading whole files.",
+         "## The product\n" + f"{spec['designation']}: {spec['dest']}",
+         f"## Requirements you have to meet\n{json.dumps(own, **COMPACT)}",
+         "## Electronics, binding for circuit, software and mechanics\n" + json.dumps(e, **COMPACT),
+         *(["## Software, binding\n" + json.dumps(spec["software"], **COMPACT)] if spec.get("software") else []),
+         "## Where the devices sit, with the room they have\n" + json.dumps([k for k in spec.get("components") or [] if k["id"] in places], **COMPACT),
+         "## Subassemblies\n" + "\n".join(f"- {b['id']} {b['name']}: {', '.join(b['components'])}. Interfaces: {b['interfaces']}" for b in spec.get("subassemblies") or []),
+         "## All other requirements in short\n" + "\n".join(f"- {a['id']} {a['text']}" for a in spec["requirements"] if a not in own),
+         "## Assumptions and notes\n" + "\n".join(f"- {x}" for x in [*spec["assumptions"], *(spec.get("notes") or [])]),
+         "## From the analysis\n" + analysis_for(version.text("analysis.md"), identifiers)]
+    if trade == "software" and version.has("circuit.json"):
+        parts = (version.data("circuit.json") or {}).get("parts") or []
+        z.append("## Parts of the circuit\n" + "\n".join(f"- {p['ref']} {p['name']} {p.get('value', '')} ({p['device']})" for p in parts))
+    return "\n\n".join(z) + rule_part(version)
 
 
 def for_whole(version, state, measurement=None, components=()) -> str:

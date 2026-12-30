@@ -1,25 +1,37 @@
 import json
+import os
 import shutil
 from pathlib import Path
 
 import yaml
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
-from studio import changes, configurator, rebuild, rulebook, toolbox, workflow
+from studio import changes, configurator, controls, rebuild, rulebook, toolbox, workflow
 from studio.models import Design, Project
 
 SOURCE = Path(__file__).resolve().parents[2] / "example"
 
 
 class Command(BaseCommand):
-    help = "Creates bundled examples that do not exist yet (without a language model)."
+    help = "Creates bundled examples that do not exist yet (without a language model). Examples with a file ON_REQUEST take long and are only built when named."
 
-    def handle(self, *args, **kw):
+    def add_arguments(self, parser):
+        parser.add_argument("folder", nargs="?", help="Build only this one, such as 10_octopus_night_light")
+
+    def handle(self, *args, folder=None, **kw):
+        if folder:
+            chosen = next((p for p in SOURCE.iterdir() if p.name == folder and (p / "spec.json").exists()), None)
+            if not chosen:
+                raise CommandError(f"There is no example {folder}")
+            if (chosen / "ON_REQUEST").exists():
+                settings.SPECPRODUCE_TIME_LIMIT = max(settings.SPECPRODUCE_TIME_LIMIT, 7200)
+                os.environ.setdefault("SPECPRODUCE_PROCESSES", "3")   # each needs up to 4 GB for it
+            return self.load(chosen)
         # Remembered list, so that a deleted example stays deleted and a new one is added after an update
         listing = settings.DATA_DIR / "examples.json"
         known = json.loads(listing.read_text(encoding="utf-8")) if listing.exists() else []
-        for folder in sorted(p for p in SOURCE.iterdir() if (p / "spec.json").exists()):
+        for folder in sorted(p for p in SOURCE.iterdir() if (p / "spec.json").exists() and not (p / "ON_REQUEST").exists()):
             title = json.loads((folder / "spec.json").read_text(encoding="utf-8"))["designation"]
             if folder.name not in known:
                 if not Design.objects.filter(example=True, title=title).exists():
@@ -46,6 +58,7 @@ class Command(BaseCommand):
         v = workflow.create_version(b, text)
         for name in workflow.TAKEOVER:
             shutil.copy2(folder / name, v.folder / name)
+        controls.adopt(folder, v.folder)
         if (folder / "original").is_dir():   # Rebuild: uploaded files and findings belong to it
             shutil.copytree(folder / "original", rebuild.folder(v))
             rebuild.survey(rebuild.folder(v))
@@ -81,6 +94,7 @@ class Command(BaseCommand):
         changes.apply(v)
         toolbox.adopt(folder, v.folder)
         shutil.copy2(folder / "model.py", v.folder / "model.py")
+        controls.adopt(folder, v.folder)
         v.log(1, "Bundled example: Claude wrote the change and its code in advance, not the agent of this app. The checks run for real.")
         workflow.run_pass(v, ab=3)
         v.refresh_from_db()

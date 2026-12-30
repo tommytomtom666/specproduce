@@ -13,13 +13,15 @@ from contextlib import nullcontext, suppress
 from functools import lru_cache
 from pathlib import Path
 
+from django.conf import settings
+
+from . import controls, specification
 from .cad import sandbox
 from .cad.code_check import check
 
 WORKER = Path(__file__).resolve().parent / "cad" / "worker.py"
 ENVIRONMENT = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "TEMP", "TMP", "TMPDIR", "LONG", "LC_ALL", "HOME", "USERPROFILE",
-            "LOCALAPPDATA", "APPDATA", "LD_LIBRARY_PATH", "NUMBER_OF_PROCESSORS")
-TIME_LIMIT = 900
+            "LOCALAPPDATA", "APPDATA", "LD_LIBRARY_PATH", "NUMBER_OF_PROCESSORS", "SPECPRODUCE_PROCESSES")
 
 
 _lock = threading.Lock()
@@ -67,12 +69,15 @@ def code_errors(folder: Path) -> str:
 
 def build_version(folder: Path, export: bool = False) -> dict:
     """Full run: geometry, FEM, MuJoCo and parameter test. The result is in measurement.json."""
-    return _job(folder, ["--export"] if export else [], folder / "measurement.json")
+    m = controls.complete(folder, _job(folder, ["--export"] if export else [], folder / "measurement.json"), folder / "measurement.json")
+    if export and m["ok"]:
+        m["export_error"] = m.get("export_error", []) + controls.export(folder)
+    return m
 
 
 def quick_build(folder: Path, only=()) -> dict:
     """Only geometry, metrics, collisions and 3D mesh, plus individual FEM and MuJoCo cases on request. The result is in quick.json."""
-    return _job(folder, ["--only=" + ",".join(only)] if only else ["--preview"], folder / "quick.json")
+    return controls.complete(folder, _job(folder, ["--only=" + ",".join(only)] if only else ["--preview"], folder / "quick.json"), folder / "quick.json")
 
 
 def attempt(folder: Path, code: str) -> dict:
@@ -92,7 +97,7 @@ def _job(folder, option_list, dest):
             return {"ok": False, "error": f"{f} missing"}
     if error := code_errors(folder):
         return {"ok": False, "error": error}
-    return _launch(folder, option_list, dest, TIME_LIMIT)
+    return _launch(folder, option_list, dest, settings.SPECPRODUCE_TIME_LIMIT)
 
 
 def _launch(folder, option_list, dest, time_limit, job_tmp=None):
@@ -100,9 +105,9 @@ def _launch(folder, option_list, dest, time_limit, job_tmp=None):
     with nullcontext(job_tmp) if job_tmp else tempfile.TemporaryDirectory(prefix="specproduce-") as tmp:
         code, output = run([sys.executable, "-I", str(WORKER), str(folder), *option_list, f"--dest={dest}"], folder, environment(Path(tmp)), time_limit)
     if code is None:
-        return {"ok": False, "error": f"Time limit of {time_limit} s exceeded"}
+        return {"ok": False, "error": f"Time limit of {time_limit} s exceeded. SPECPRODUCE_TIME_LIMIT in .env sets it for full calculations"}
     if not dest.exists():
-        reason = " The system stopped it, usually because memory ran out. In Docker SPECPRODUCE_MEMORY sets the limit." if code == -9 else ""
+        reason = " The system stopped it, usually because memory ran out. In Docker SPECPRODUCE_MEMORY sets the limit. SPECPRODUCE_PROCESSES=2 needs less." if code == -9 else ""
         return {"ok": False, "error": f"CAD process crashed (code {code}).{reason} {output[-1500:]}".strip()}
     return json.loads(dest.read_text(encoding="utf-8"))
 
@@ -151,7 +156,10 @@ SYSTEM = {"id": "System", "name": "Whole system", "components": []}   # Selectio
 
 
 def belongs_to(p: dict, group: dict | None) -> bool:
-    """Does a check row belong to the subassembly? Without a group every row counts, for SYSTEM only the system level."""
+    """Does a check row belong to the subassembly? Without a group every row counts, for SYSTEM only the system level.
+    Circuit and software have gates of their own, the code agent can do nothing about them."""
+    if p.get("method") in specification.CONTROL_METHODS:
+        return False
     if group is None:
         return True
     if p.get("rule") and p["status"] == "missing":   # Metrics from the rulebook may be missing until final assembly

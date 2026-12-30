@@ -15,7 +15,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import changes, language_models, prompts, rebuild, rulebook, specification, parts, tools, knowledge
+from . import changes, circuit, language_models, prompts, rebuild, rulebook, specification, parts, tools, knowledge
 from .language_models import OPENROUTER, Task
 
 ONLY_READING = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
@@ -175,12 +175,29 @@ def code_agent(version, llm=None, cache=None):
     )
 
 
+def control_agent(version, trade, llm=None, cache=None):
+    """Electronics agent or software agent. Each may only write its own result."""
+    market = prompts.MARKET_WITH if version.web_research else prompts.MARKET_WITHOUT
+    text = {"electronics": lambda: prompts.ELECTRONICS.replace("{schema}", json.dumps(circuit.Circuit.model_json_schema(), ensure_ascii=False)), "software": lambda: prompts.SOFTWARE}[trade]()
+    files = {"electronics": ["/circuit.json"], "software": ["/software/**"]}[trade]
+    permissions = [FilesystemPermission(operations=["write"], paths=["/software/board.py"], mode="deny"), *_write_permissions(*files)]
+    return create_deep_agent(
+        model=llm or language_model(Task(trade)),
+        tools=tools.control_tools(version, trade) + ([web_search_(Task(trade))] if version.web_research else []),
+        system_prompt=text.replace("{market}", market),
+        backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
+        permissions=permissions,
+        checkpointer=cache or InMemorySaver(),
+        name=trade,
+    )
+
+
 def check_agent(version, role, store, llm=None):
     """Independent reviewer with an empty conversation. Its report ends up in store."""
     tests = [a["id"] for a in prompts.visual_tests(version.data("spec.json"))] if role == "visibility" else []
     return create_deep_agent(
-        model=llm or language_model(Task.MODEL_REVIEW),
-        tools=[tools.inspect(version), tools.trial(version), tools.reporting(store, tests)],
+        model=llm or language_model(Task.CONTROL_REVIEW if role == "control" else Task.MODEL_REVIEW),
+        tools=[tools.inspect(version), tools.trial(version), *(tools.control_tools(version, "") if role == "control" else []), tools.reporting(store, tests)],
         system_prompt=prompts.REVIEWER.replace("{role}", prompts.ROLES[role][1]),
         backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
         permissions=ONLY_READING,

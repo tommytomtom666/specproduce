@@ -18,8 +18,10 @@ from .models import AIModel
 Task = AIModel.Task
 KIMI, OPUS = "moonshotai/kimi-k3.1-pro", "anthropic/claude-opus-5.6"
 DEFAULTS = {Task.SPECIFICATION: (KIMI, "high"), Task.CONCEPT_REVIEW: (KIMI, "high"), Task.PARTS: (KIMI, "high"),
-            Task.CODE: (OPUS, "medium"), Task.MODEL_REVIEW: (OPUS, "medium")}
+            Task.CODE: (OPUS, "medium"), Task.MODEL_REVIEW: (OPUS, "medium"),
+            Task.ELECTRONICS: (KIMI, "high"), Task.SOFTWARE: (OPUS, "medium"), Task.CONTROL_REVIEW: (OPUS, "medium")}
 RUN = (Task.SPECIFICATION, Task.CONCEPT_REVIEW, Task.CODE, Task.MODEL_REVIEW)   # what a complete run needs
+CONTROLS = {"electronics": (Task.ELECTRONICS, Task.CONTROL_REVIEW), "software": (Task.SOFTWARE, Task.CONTROL_REVIEW)}   # on top, if the product has these sections
 WITH_IMAGES = (Task.CODE, Task.MODEL_REVIEW)   # these agents look at pictures of the model
 OPENROUTER = "https://openrouter.ai/api"   # speaks the same Messages API there as Anthropic, for all models
 

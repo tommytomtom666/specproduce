@@ -1,0 +1,2954 @@
+{
+  "designation": "Octopus night light with baby monitor",
+  "dest": "Battery-powered night light in the shape of an octopus with camera and microphone, which stands on a shelf at least 1 m from the cot",
+  "material": "PETG, see bill of materials",
+  "density_kg_m3": 1270,
+  "production": "FDM 3D printing, assembly with screws and heat-set inserts",
+  "stock": "PETG filament, purchased electronics",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "Looks like a cute octopus: round head, two eyes, smiling mouth, eight arms with curled tips",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "test": {
+        "method": "image",
+        "description": "Front and oblique view show a round head, two dark eyes, an upturned mouth and exactly eight arms, each ending in a rolled-up spiral. Nothing looks pointed or threatening."
+      }
+    },
+    {
+      "id": "A-02",
+      "text": "Eight arms",
+      "kind": "F",
+      "source": "User",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "measurement",
+        "description": "Number of arms on the base body, exactly 8."
+      },
+      "check_spec": {
+        "metric": "arm_count",
+        "op": "==",
+        "limit": 8
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Raspberry Pi, camera, microphone and rechargeable battery are inside, together with switch, charging port and light board",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "test": {
+        "method": "image",
+        "description": "Section and exploded view show battery on the floor, Pi under the deck, light board on the deck, camera behind its pane and microphone behind the mouth. Switch and charging port sit one above the other at the back."
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Runtime at least 10 h with light, infrared and camera on, new battery",
+      "kind": "M",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Capacity x 3.7 V x 0.85 divided by the sum of the power parameters, at least 10 h."
+      },
+      "check_spec": {
+        "metric": "calc_runtime_h",
+        "op": ">=",
+        "limit": 10
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "Current peak stays below the 2.5 A output of the battery pack",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Pi peak 1.4 A plus camera, light, infrared and microphone at 5 V, at most 2.5 A."
+      },
+      "check_spec": {
+        "metric": "calc_supply_current_a",
+        "op": "<=",
+        "limit": 2.5
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "Battery at most 45 °C in operation at 25 °C room temperature",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "fem",
+        "description": "Heat conduction case heat with half the cooling by the vents, the worst case. The inner temperature is read at the hottest spot of the pack, below its top under the Raspberry Pi. At most 45 °C."
+      },
+      "check_spec": {
+        "metric": "fem_heat_t_inner_min_c",
+        "op": "<=",
+        "limit": 45
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "Outer surface at most 40 °C in operation at 25 °C room temperature",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "fem",
+        "description": "Same case heat. Highest temperature on wall and floor of the base body at most 40 °C."
+      },
+      "check_spec": {
+        "metric": "fem_heat_t_outer_max_c",
+        "op": "<=",
+        "limit": 40
+      }
+    },
+    {
+      "id": "A-08",
+      "text": "Hand calculation confirms the battery temperature in operation",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Two-zone heat balance with the areas from the model, at most 45 °C."
+      },
+      "check_spec": {
+        "metric": "calc_battery_temp_c",
+        "op": "<=",
+        "limit": 45
+      }
+    },
+    {
+      "id": "A-09",
+      "text": "Battery at most 45 °C while charging with the device switched off",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Two-zone heat balance with 15 % of charge_power as loss in the pack, at most 45 °C. The changeover switch rules out charging during operation."
+      },
+      "check_spec": {
+        "metric": "calc_charge_battery_temp_c",
+        "op": "<=",
+        "limit": 45
+      }
+    },
+    {
+      "id": "A-10",
+      "text": "When completely covered, the device cools down after the shutdown by the software",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Steady battery temperature under a blanket (0.3 m²K/W, vents closed) with 0.4 W residual power after the shutdown, at most 45 °C."
+      },
+      "check_spec": {
+        "metric": "calc_covered_halt_temp_c",
+        "op": "<=",
+        "limit": 45
+      }
+    },
+    {
+      "id": "A-11",
+      "text": "Camera at most 50 °C in its closed module",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "calculation",
+        "description": "0.45 W in the module, heat transfer through hood and bezel with areas from the model, at most 50 °C."
+      },
+      "check_spec": {
+        "metric": "calc_camera_temp_c",
+        "op": "<=",
+        "limit": 50
+      }
+    },
+    {
+      "id": "A-12",
+      "text": "Air inlets in the floor at least 1000 mm² in total",
+      "kind": "M",
+      "source": "Derived from A-06",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "measurement",
+        "description": "Sum of the free slot areas in the floor."
+      },
+      "check_spec": {
+        "metric": "vent_inlet_area_mm2",
+        "op": ">=",
+        "limit": 1000
+      }
+    },
+    {
+      "id": "A-13",
+      "text": "Air outlets under the head overhang at least 1000 mm² in total",
+      "kind": "M",
+      "source": "Derived from A-06",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "measurement",
+        "description": "Sum of the free slot areas in the body wall."
+      },
+      "check_spec": {
+        "metric": "vent_outlet_area_mm2",
+        "op": ">=",
+        "limit": 1000
+      }
+    },
+    {
+      "id": "A-14",
+      "text": "Ventilation slots too narrow for a child's finger",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "measurement",
+        "description": "Widest ventilation slot at most 3 mm."
+      },
+      "check_spec": {
+        "metric": "vent_slot_width_max_mm",
+        "op": "<=",
+        "limit": 3
+      }
+    },
+    {
+      "id": "A-15",
+      "text": "A fabric on top cannot close all ventilation openings",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "image",
+        "description": "Side view and view from below: outlets sit under the overhang of the head in seven gaps between the arms, inlets sit in the floor above the 3 mm air gap of the feet."
+      }
+    },
+    {
+      "id": "A-16",
+      "text": "Stands firmly: static tipping angle at least 30 degrees",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "atan of the smallest distance from the centre of gravity to the edge of the foot polygon divided by the height of the centre of gravity, at least 30 degrees."
+      },
+      "check_spec": {
+        "metric": "calc_tip_angle_deg",
+        "op": ">=",
+        "limit": 30
+      }
+    },
+    {
+      "id": "A-17",
+      "text": "Tips only at a horizontal force of at least 2 N at the top of the head",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Weight x smallest edge distance / total height, at least 2 N."
+      },
+      "check_spec": {
+        "metric": "calc_tip_force_n",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-18",
+      "text": "All eight feet touch the shelf",
+      "kind": "F",
+      "source": "User",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "measurement",
+        "description": "Largest height difference between the undersides of the eight feet, at most 0.1 mm."
+      },
+      "check_spec": {
+        "metric": "foot_plane_deviation_mm",
+        "op": "<=",
+        "limit": 0.1
+      }
+    },
+    {
+      "id": "A-19",
+      "text": "Arm carries 50 N at the tip, vertically or sideways, with safety 4 against yielding",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "fem",
+        "description": "Case arm: 50 N at the outermost point of the arm, base body with wall and floor modelled and fixed at the four screw columns, yield strength 45 MPa. The smaller safety of both directions counts, at least 4."
+      },
+      "check_spec": {
+        "metric": "fem_arm_safety",
+        "op": ">=",
+        "limit": 4
+      }
+    },
+    {
+      "id": "A-20",
+      "text": "Arm gives way by at most 1 mm at 50 N",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "fem",
+        "description": "Largest deformation in case arm, at most 1 mm."
+      },
+      "check_spec": {
+        "metric": "fem_arm_deformation_mm",
+        "op": "<=",
+        "limit": 1
+      }
+    },
+    {
+      "id": "A-21",
+      "text": "Camera sees the whole width of a 1200 x 600 mm mattress from 1 m",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Half the horizontal field of view (51 degrees) minus the largest horizontal angle to the four mattress corners, at least 5 degrees."
+      },
+      "check_spec": {
+        "metric": "calc_fov_margin_h_deg",
+        "op": ">=",
+        "limit": 5
+      }
+    },
+    {
+      "id": "A-22",
+      "text": "Camera sees the whole depth of a 1200 x 600 mm mattress from 1 m",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Half the vertical field of view (33.5 degrees) minus the largest vertical angle to the mattress corners at cam_tilt, at least 5 degrees."
+      },
+      "check_spec": {
+        "metric": "calc_fov_margin_v_deg",
+        "op": ">=",
+        "limit": 5
+      }
+    },
+    {
+      "id": "A-23",
+      "text": "Shelf edge does not hide the mattress when the front arms stand up to 50 mm behind it",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Largest permissible distance of the front arm tips from the shelf edge for a free view of the near mattress edge, at least 50 mm."
+      },
+      "check_spec": {
+        "metric": "calc_shelf_setback_mm",
+        "op": ">=",
+        "limit": 50
+      }
+    },
+    {
+      "id": "A-24",
+      "text": "Camera has a captive mechanical cover that closes the lens completely and leaves the view free when open",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "scenario",
+        "description": "The slider is modelled in both end positions. Open: no body of the device in the view pyramid of 102 x 67 degrees. Closed: the lens is fully covered."
+      },
+      "scenarios": [
+        {
+          "name": "Slider open",
+          "when": {
+            "shutter_open": 1
+          },
+          "then": [
+            {
+              "metric": "view_cone_blocked_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            }
+          ]
+        },
+        {
+          "name": "Slider closed",
+          "when": {
+            "shutter_open": 0
+          },
+          "then": [
+            {
+              "metric": "shutter_cover_pct",
+              "op": ">=",
+              "limit": 100
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-25",
+      "text": "No light from the head reaches the camera",
+      "kind": "F",
+      "source": "Derived from camera and light function",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "image",
+        "description": "Section through the camera axis: the black hood encloses the camera on all sides and its rim lies on the head shell all round. The ribbon exit and the hood vents are angled, with no straight line from light board to lens."
+      }
+    },
+    {
+      "id": "A-26",
+      "text": "Infrared light on the mattress at least 5 mW/m²",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "calculation",
+        "description": "Radiant intensity of both infrared LEDs, distance and angle of incidence at the worst of the four mattress corners, at least 5 mW/m²."
+      },
+      "check_spec": {
+        "metric": "calc_ir_irradiance_mw_m2",
+        "op": ">=",
+        "limit": 5
+      }
+    },
+    {
+      "id": "A-27",
+      "text": "Baby is recognisable in the night picture and audible",
+      "kind": "F",
+      "source": "Derived from the user's baby monitor function",
+      "level": "System",
+      "test": {
+        "method": "trial",
+        "description": "Dark room, doll in a real cot with bars 1 m away, recorded crying at normal level: face recognisable in the picture, sound clearly audible.",
+        "why_not_virtual": "Sensor noise, lens and microphone sensitivity are not known. Geometry and irradiance are verified by A-21, A-22 and A-26."
+      }
+    },
+    {
+      "id": "A-28",
+      "text": "Head glows evenly, no LED is directly visible",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "image",
+        "description": "Section: every line from the LEDs to the outside passes through the inner diffuser and the head shell. No opening of the head gives a view of the light board."
+      }
+    },
+    {
+      "id": "A-29",
+      "text": "Warm white or amber light, dimmable",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "software",
+        "description": "Simulated device: every brightness from 0 to 100 percent reaches the light output, values outside are refused, the value survives a restart. Colour and flicker are seen in the trial A-66.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-30",
+      "text": "Eyes, mouth and camera slider are held from inside by an overlap of at least 1.5 mm",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest overlap of the inner flange over the edge of its opening for eyes, mouth and slider, at least 1.5 mm."
+      },
+      "check_spec": {
+        "metric": "retention_overlap_min_mm",
+        "op": ">=",
+        "limit": 1.5
+      }
+    },
+    {
+      "id": "A-31",
+      "text": "Device only opens with a tool, the four head screws stay captive",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "image",
+        "description": "View from below shows four recessed screw heads and eight screwed feet, no snap-on lid. The section shows the retaining washer of each head screw sunk in its pocket above the web of the screw column."
+      }
+    },
+    {
+      "id": "A-32",
+      "text": "Outer edges of the printed parts rounded with at least 2 mm",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest radius of the freely accessible outer edges of base body, head and bezel, at least 2 mm. Slots and the edge of the lens opening are excluded."
+      },
+      "check_spec": {
+        "metric": "outer_edge_radius_min_mm",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-33",
+      "text": "No finger trap between the arms",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest clear width between two neighbouring arms, at least 14 mm. The spirals are closed discs with a groove at most 2 mm deep."
+      },
+      "check_spec": {
+        "metric": "arm_gap_min_mm",
+        "op": ">=",
+        "limit": 14
+      }
+    },
+    {
+      "id": "A-34",
+      "text": "Every printed part fits the build volume of 220 x 220 x 250 mm with 5 mm of space on each side",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest value over all printed parts and all three axes of (build volume - part size in print position) / 2, at least 5 mm."
+      },
+      "check_spec": {
+        "metric": "print_margin_min_mm",
+        "op": ">=",
+        "limit": 5
+      }
+    },
+    {
+      "id": "A-35",
+      "text": "Printed walls at least 2 mm thick",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest wall of base body, head, deck, hood, bezel, straps and inner diffuser, at least 2 mm. The camera slider is a moving leaf and is excluded, see notes."
+      },
+      "check_spec": {
+        "metric": "wall_min_mm",
+        "op": ">=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-36",
+      "text": "Every printed part has one flat print face",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest flat face on the print bed over all printed parts, at least 150 mm²."
+      },
+      "check_spec": {
+        "metric": "print_face_min_mm2",
+        "op": ">=",
+        "limit": 150
+      }
+    },
+    {
+      "id": "A-37",
+      "text": "Few supports: only the crown inside the head needs them",
+      "kind": "W",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "image",
+        "description": "In print position no part except the head has overhangs beyond 45 degrees, short bridges up to 45 mm excepted. In the head only the inner crown is affected."
+      }
+    },
+    {
+      "id": "A-38",
+      "text": "Clearance between joined printed parts 0.3 mm",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest gap per side at the fits deck in base body, eyes and mouth in head and slider in bezel, at least 0.3 mm."
+      },
+      "check_spec": {
+        "metric": "print_clearance_min_mm",
+        "op": ">=",
+        "limit": 0.3
+      }
+    },
+    {
+      "id": "A-39",
+      "text": "At most 200 mm across the arms",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Overall length in x at most 200 mm."
+      },
+      "check_spec": {
+        "metric": "length_x_mm",
+        "op": "<=",
+        "limit": 200
+      }
+    },
+    {
+      "id": "A-40",
+      "text": "At least 160 mm across the arms",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Overall length in x at least 160 mm."
+      },
+      "check_spec": {
+        "metric": "length_x_mm",
+        "op": ">=",
+        "limit": 160
+      }
+    },
+    {
+      "id": "A-41",
+      "text": "At least 150 mm high",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Overall height at least 150 mm."
+      },
+      "check_spec": {
+        "metric": "height_z_mm",
+        "op": ">=",
+        "limit": 150
+      }
+    },
+    {
+      "id": "A-42",
+      "text": "At most 200 mm high",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Overall height at most 200 mm."
+      },
+      "check_spec": {
+        "metric": "height_z_mm",
+        "op": "<=",
+        "limit": 200
+      }
+    },
+    {
+      "id": "A-43",
+      "text": "Mass below 1 kg",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Mass of all parts, printed parts calculated as solid, at most 1.0 kg."
+      },
+      "check_spec": {
+        "metric": "mass_kg",
+        "op": "<=",
+        "limit": 1.0
+      }
+    },
+    {
+      "id": "A-44",
+      "text": "Parts do not interfere",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "System",
+      "test": {
+        "method": "measurement",
+        "description": "Interference of all parts at most 1 mm³."
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1
+      }
+    },
+    {
+      "id": "A-45",
+      "text": "Largest and smallest permissible battery pack fit",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "scenario",
+        "description": "The device is built with both limits of the pack size. Nothing interferes, and plug and air space remain."
+      },
+      "scenarios": [
+        {
+          "name": "Largest pack",
+          "when": {
+            "batt_l": 96,
+            "batt_w": 66,
+            "batt_h": 26
+          },
+          "then": [
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "battery_plug_space_mm",
+              "op": ">=",
+              "limit": 15
+            },
+            {
+              "metric": "pi_strap_gap",
+              "op": ">=",
+              "limit": 2
+            }
+          ]
+        },
+        {
+          "name": "Smallest pack",
+          "when": {
+            "batt_l": 85,
+            "batt_w": 55,
+            "batt_h": 20
+          },
+          "then": [
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "battery_plug_space_mm",
+              "op": ">=",
+              "limit": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-46",
+      "text": "At least 15 mm of space for the angled plug at the battery pack",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "measurement",
+        "description": "Smallest distance from the +x end face of the pack to the body wall in the range y = -12 to +12 mm, at least 15 mm."
+      },
+      "check_spec": {
+        "metric": "battery_plug_space_mm",
+        "op": ">=",
+        "limit": 15
+      }
+    },
+    {
+      "id": "A-47",
+      "text": "Switch and charging port are accessible at the back between two arms",
+      "kind": "F",
+      "source": "User",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "measurement",
+        "description": "Clear width between the two rear arms at the level of the charging port, at least 20 mm for plug and fingers."
+      },
+      "check_spec": {
+        "metric": "rear_access_width_mm",
+        "op": ">=",
+        "limit": 20
+      }
+    },
+    {
+      "id": "A-48",
+      "text": "Camera screws can be reached with a short tool through the head opening",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "measurement",
+        "description": "Free length in line with each of the four bezel screws behind the screw head with the deck removed, at least 60 mm."
+      },
+      "check_spec": {
+        "metric": "camera_tool_space_mm",
+        "op": ">=",
+        "limit": 60
+      }
+    },
+    {
+      "id": "A-49",
+      "text": "Head screws hold a pull of 100 N on the head with safety 3",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Four inserts with 250 N each against 100 N, safety at least 3."
+      },
+      "check_spec": {
+        "metric": "calc_head_screw_safety",
+        "op": ">=",
+        "limit": 3
+      }
+    },
+    {
+      "id": "A-50",
+      "text": "Battery straps hold the pack at 10 g with safety 3",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Smaller safety of screws (pull-out) and strap (bending) at ten times the weight of the pack, at least 3."
+      },
+      "check_spec": {
+        "metric": "calc_battery_strap_safety",
+        "op": ">=",
+        "limit": 3
+      }
+    },
+    {
+      "id": "A-51",
+      "text": "Deck, bezel and foot screws hold with safety 3",
+      "kind": "M",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "calculation",
+        "description": "Smallest safety of deck screws at 10 g, bezel screws at 50 N pull and one foot screw at 50 N pull, at least 3."
+      },
+      "check_spec": {
+        "metric": "calc_small_screw_safety",
+        "op": ">=",
+        "limit": 3
+      }
+    },
+    {
+      "id": "A-52",
+      "text": "Safety notes are readable on the device",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "image",
+        "description": "The underside shows the engraved text: at least 1 m from the cot, front arms at most 50 mm behind the shelf edge, not a toy, do not cover, charge with 5 V outside sleeping time."
+      }
+    },
+    {
+      "id": "A-53",
+      "text": "Sound openings in front of the microphone, at most 2 mm wide",
+      "kind": "F",
+      "source": "User",
+      "level": "Part",
+      "reference": "K13",
+      "test": {
+        "method": "measurement",
+        "description": "Diameter of the five sound holes in the mouth, at most 2 mm."
+      },
+      "check_spec": {
+        "metric": "sound_hole_d_mm",
+        "op": "<=",
+        "limit": 2
+      }
+    },
+    {
+      "id": "A-54",
+      "text": "Temperature sensor on the battery pack triggers alarm and shutdown",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "image",
+        "description": "The sensor sits on top of the pack beside the thermal cut-outs, and its wire leads to the Raspberry Pi. The triggering itself is tested by A-57.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-55",
+      "text": "Survives a fall from the shelf without releasing the battery",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "test": {
+        "method": "trial",
+        "description": "Three drops from 0.8 m with a dummy pack of equal mass: housing stays closed, pack stays in place.",
+        "why_not_virtual": "Impact strength of the layer bond and contact time are unknown. A static estimate with 3 mm of stopping distance lies above the yield strength for arm and straps, so only a trial can decide. A-50 covers 10 g only."
+      }
+    },
+    {
+      "id": "A-56",
+      "text": "Charging is limited by hardware: no charging during operation, at most 1.5 A, a thermal cut-out in the output line and one in the charging line",
+      "kind": "F",
+      "source": "Derived from A-09",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "circuit",
+        "description": "Follow the current in the netlist for both positions of the switch: the pack feeds the device only in operate, the port feeds the pack only in charge, and each line opens when its thermal cut-out opens.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": [
+        {
+          "state": "operate",
+          "source": "E07",
+          "dest": "E01",
+          "connected": true,
+          "through": [
+            "E12",
+            "E14",
+            "E08"
+          ]
+        },
+        {
+          "state": "operate",
+          "source": "E09",
+          "dest": "E07",
+          "connected": false,
+          "through": []
+        },
+        {
+          "state": "charge",
+          "source": "E09",
+          "dest": "E07",
+          "connected": true,
+          "through": [
+            "E13",
+            "E08",
+            "E10"
+          ]
+        },
+        {
+          "state": "charge",
+          "source": "E07",
+          "dest": "E01",
+          "connected": false,
+          "through": []
+        }
+      ]
+    },
+    {
+      "id": "A-57",
+      "text": "App raises an alarm when the stream stops, the battery runs low or the battery gets too warm",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "software",
+        "description": "Simulated device: picture stops, running time reaches the limit, temperature rises to 47 °C, sensor fails. Expected: alarm in the status within 30 s each.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-58",
+      "text": "Measured runtime and temperatures confirm the calculation",
+      "kind": "F",
+      "source": "guidelines-night-light.md",
+      "level": "System",
+      "test": {
+        "method": "trial",
+        "description": "One night at 25 °C with light, infrared and stream: at least 10 h, battery at most 45 °C, outer surface at most 40 °C.",
+        "why_not_virtual": "Power figures and vent flow are estimates. A-04, A-06, A-07 and A-08 verify them virtually as far as possible."
+      }
+    },
+    {
+      "id": "A-59",
+      "text": "Raspberry Pi processor at most 75 °C in operation",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "calculation",
+        "description": "Heat balance of board and heat spreader with areas from the model plus 10 K from board to processor, at most 75 °C."
+      },
+      "check_spec": {
+        "metric": "calc_pi_temp_c",
+        "op": "<=",
+        "limit": 75
+      }
+    },
+    {
+      "id": "A-60",
+      "text": "A light at the back shows whether the battery is charging or full",
+      "kind": "F",
+      "source": "Derived from the charging step",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "image",
+        "description": "Rear view shows the charge indicator next to the charging port, not hidden by an arm."
+      }
+    },
+    {
+      "id": "A-61",
+      "text": "Camera module fits at both ends of its height range",
+      "kind": "F",
+      "source": "Methodology",
+      "level": "Subassembly",
+      "reference": "B5",
+      "test": {
+        "method": "scenario",
+        "description": "Lowest camera with highest joint and highest camera are built. Hood, bosses, microphone and mouth do not interfere."
+      },
+      "scenarios": [
+        {
+          "name": "Low camera, high joint",
+          "when": {
+            "cam_z": 85,
+            "split_z": 58
+          },
+          "then": [
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            }
+          ]
+        },
+        {
+          "name": "High camera",
+          "when": {
+            "cam_z": 88
+          },
+          "then": [
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-62",
+      "text": "The battery stops the device at 50 °C, also without network and camera",
+      "kind": "F",
+      "source": "Change: electronics and software",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "software",
+        "description": "Simulated device: two readings of 50 °C switch everything off and shut down, one single reading does not, 49.9 °C does not. Sensor silent for 10 min: shutdown. An unreadable value never counts as cool.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-63",
+      "text": "The 5 V supply keeps at least 20 % reserve at peak load",
+      "kind": "F",
+      "source": "Change: electronics and software",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "circuit",
+        "description": "Sum of all peak currents in the state operate, including the 3.3 V devices, against the 2.5 A of the pack.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "elc_rail_sys_5v_reserve_pct",
+        "op": ">=",
+        "limit": 20.0,
+        "tolerance": 0.01
+      },
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-64",
+      "text": "The currents of the circuit give at least 10 h of running time",
+      "kind": "M",
+      "source": "Change: electronics and software",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "circuit",
+        "description": "Battery energy times 0.85 divided by the sum of the typical currents. Second calculation beside A-04, from the device list instead of the power parameters.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "elc_runtime_h",
+        "op": ">=",
+        "limit": 10.0,
+        "tolerance": 0.01
+      },
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-65",
+      "text": "Nobody without the password sees picture, hears sound or changes anything",
+      "kind": "F",
+      "source": "Change: electronics and software",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "software",
+        "description": "Simulated device: every address except the login refuses a request without a session, five wrong passwords block for five minutes, too large and invalid requests are refused.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-66",
+      "text": "Light is warm and does not flicker, picture and sound arrive on the phone",
+      "kind": "F",
+      "source": "Change: electronics and software",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "trial",
+        "description": "Built device: dim in ten steps, film the light with a phone, leave the page open for one night.",
+        "why_not_virtual": "Colour, flicker, radio range and latency only show on the real device."
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    },
+    {
+      "id": "A-67",
+      "text": "The program comes back by itself after a power cut or crash",
+      "kind": "F",
+      "source": "Change: electronics and software",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "trial",
+        "description": "Built device: pull the power ten times, stop the program ten times. It is back within 90 s each time.",
+        "why_not_virtual": "Depends on the operating system and the memory card."
+      },
+      "check_spec": null,
+      "scenarios": [],
+      "paths": []
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF1",
+      "name": "Store and supply energy",
+      "solution": "Protected 10 Ah pack with 5 V output, flat on the floor, changeover switch between operation and charging"
+    },
+    {
+      "id": "TF2",
+      "name": "Take in charging energy",
+      "solution": "USB-C port at the back, power board with 1.5 A limit, charge indicator"
+    },
+    {
+      "id": "TF3",
+      "name": "Create and distribute light",
+      "solution": "Dimmable warm LED ring on the deck, inner diffuser, translucent head"
+    },
+    {
+      "id": "TF4",
+      "name": "Capture picture",
+      "solution": "Wide-angle camera without infrared filter in a light-tight module, two infrared LEDs"
+    },
+    {
+      "id": "TF5",
+      "name": "Capture sound",
+      "solution": "Digital microphone behind five holes in the mouth"
+    },
+    {
+      "id": "TF6",
+      "name": "Process and send data",
+      "solution": "Raspberry Pi Zero 2 W under the deck, WiFi in the home network"
+    },
+    {
+      "id": "TF7",
+      "name": "Protect privacy",
+      "solution": "Captive coloured slider in front of the camera"
+    },
+    {
+      "id": "TF8",
+      "name": "Remove heat",
+      "solution": "Slots in the floor and under the head overhang, aluminium heat spreader on the Raspberry Pi, temperature sensor and thermal cut-outs on the pack"
+    },
+    {
+      "id": "TF9",
+      "name": "Stand firmly",
+      "solution": "Eight arms in one piece with the base body, one screwed rubber foot each"
+    },
+    {
+      "id": "TF10",
+      "name": "Enclose and protect",
+      "solution": "Closed housing of two shells, four captive screws from below"
+    }
+  ],
+  "scope": "full",
+  "criteria": [
+    {
+      "name": "Safety",
+      "weight": 25
+    },
+    {
+      "name": "Function: light and camera",
+      "weight": 25
+    },
+    {
+      "name": "Heat",
+      "weight": 15
+    },
+    {
+      "name": "Printability",
+      "weight": 20
+    },
+    {
+      "name": "Assembly and maintenance",
+      "weight": 15
+    }
+  ],
+  "variants": [
+    {
+      "name": "A: Horizontal split, electronics in the head",
+      "description": "Base body with arms carries the battery, translucent dome with deck carries light, Pi and camera, four screws from below",
+      "points": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "B: Front and back shell",
+      "description": "Vertical split, battery and Pi upright in the middle, arms screwed on individually",
+      "points": [
+        2,
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "C: Base with tower, head as lampshade",
+      "description": "All electronics and the camera in the base, empty head on a bayonet",
+      "points": [
+        3,
+        2,
+        2,
+        3,
+        3
+      ]
+    }
+  ],
+  "chosen_variant": "A: Horizontal split, electronics in the head",
+  "reason": "Variant A scores 3.00 of 4, C 2.60 and B 1.60. Its camera looks over arms and shelf edge, the battery sits in the cool inlet air below the Raspberry Pi, and base body and head print with few supports.",
+  "parameter": [
+    {
+      "name": "arm_span",
+      "value": 200,
+      "min": 190,
+      "max": 205,
+      "description": "Diameter of the circle around the arm tips"
+    },
+    {
+      "name": "arm_w",
+      "value": 18,
+      "min": 18,
+      "max": 20,
+      "description": "Width of an arm"
+    },
+    {
+      "name": "curl_d",
+      "value": 26,
+      "min": 26,
+      "max": 30,
+      "description": "Diameter of the rolled-up arm tip before its flat underside is cut"
+    },
+    {
+      "name": "neck_d",
+      "value": 132,
+      "min": 130,
+      "max": 134,
+      "description": "Outer diameter of the base body and of the head rim at the joint"
+    },
+    {
+      "name": "head_d",
+      "value": 148,
+      "min": 144,
+      "max": 152,
+      "description": "Largest outer diameter of the head"
+    },
+    {
+      "name": "total_h",
+      "value": 165,
+      "min": 162,
+      "max": 180,
+      "description": "Total height from the shelf to the top of the head"
+    },
+    {
+      "name": "split_z",
+      "value": 58,
+      "min": 56,
+      "max": 58,
+      "description": "Height of the joint between base body and head above the shelf"
+    },
+    {
+      "name": "wall_body",
+      "value": 3,
+      "min": 2.6,
+      "max": 3,
+      "description": "Wall and floor thickness of the base body"
+    },
+    {
+      "name": "wall_head",
+      "value": 2.4,
+      "min": 2,
+      "max": 2.8,
+      "description": "Wall thickness of the translucent head"
+    },
+    {
+      "name": "batt_l",
+      "value": 94,
+      "min": 85,
+      "max": 96,
+      "description": "Length of the battery pack along x"
+    },
+    {
+      "name": "batt_w",
+      "value": 62,
+      "min": 55,
+      "max": 66,
+      "description": "Width of the battery pack along y"
+    },
+    {
+      "name": "batt_h",
+      "value": 24,
+      "min": 20,
+      "max": 26,
+      "description": "Height of the battery pack"
+    },
+    {
+      "name": "batt_ah",
+      "value": 10,
+      "min": 9.5,
+      "max": 12,
+      "unit": "Ah",
+      "description": "Capacity of the battery pack at 3.7 V"
+    },
+    {
+      "name": "cam_z",
+      "value": 86,
+      "min": 85,
+      "max": 88,
+      "description": "Height of the camera axis at the lens above the shelf"
+    },
+    {
+      "name": "cam_tilt",
+      "value": 15,
+      "min": 10,
+      "max": 20,
+      "unit": "°",
+      "description": "Downward tilt of the camera"
+    },
+    {
+      "name": "cam_hole_x",
+      "value": 21,
+      "min": 20,
+      "max": 22,
+      "description": "Hole distance of the camera board across, unverified"
+    },
+    {
+      "name": "cam_hole_z",
+      "value": 12.5,
+      "min": 12,
+      "max": 13.5,
+      "description": "Hole distance of the camera board in height, unverified"
+    },
+    {
+      "name": "shutter_open",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "-",
+      "integer": true,
+      "description": "Position of the camera slider: 1 open, 0 closed"
+    },
+    {
+      "name": "pi_hole_l",
+      "value": 58,
+      "min": 57,
+      "max": 59,
+      "description": "Hole distance of the Raspberry Pi lengthwise, unverified"
+    },
+    {
+      "name": "pi_hole_w",
+      "value": 23,
+      "min": 22,
+      "max": 24,
+      "description": "Hole distance of the Raspberry Pi crosswise, unverified"
+    },
+    {
+      "name": "led_board_d",
+      "value": 50,
+      "min": 40,
+      "max": 54,
+      "description": "Diameter of the light board, unverified"
+    },
+    {
+      "name": "mic_w",
+      "value": 16,
+      "min": 12,
+      "max": 20,
+      "description": "Width of the microphone board, unverified"
+    },
+    {
+      "name": "mic_h",
+      "value": 13,
+      "min": 10,
+      "max": 14,
+      "description": "Height of the microphone board, unverified"
+    },
+    {
+      "name": "switch_w",
+      "value": 19,
+      "min": 12,
+      "max": 20,
+      "description": "Width of the switch cut-out, unverified"
+    },
+    {
+      "name": "switch_h",
+      "value": 13,
+      "min": 10,
+      "max": 14,
+      "description": "Height of the switch cut-out, unverified"
+    },
+    {
+      "name": "port_w",
+      "value": 14,
+      "min": 9,
+      "max": 16,
+      "description": "Width of the charging port cut-out, unverified"
+    },
+    {
+      "name": "port_h",
+      "value": 8,
+      "min": 4,
+      "max": 9,
+      "description": "Height of the charging port cut-out, unverified"
+    },
+    {
+      "name": "p_pi",
+      "value": 1.5,
+      "min": 1,
+      "max": 1.7,
+      "unit": "W",
+      "description": "Average power of the Raspberry Pi with WiFi"
+    },
+    {
+      "name": "p_stream",
+      "value": 0.7,
+      "min": 0.4,
+      "max": 0.9,
+      "unit": "W",
+      "description": "Additional power for camera and video stream, unverified"
+    },
+    {
+      "name": "p_light",
+      "value": 0.3,
+      "min": 0,
+      "max": 0.5,
+      "unit": "W",
+      "description": "Power of the warm LEDs in night operation"
+    },
+    {
+      "name": "p_ir",
+      "value": 0.3,
+      "min": 0,
+      "max": 0.4,
+      "unit": "W",
+      "description": "Power of the infrared LEDs including series resistor"
+    },
+    {
+      "name": "p_mic",
+      "value": 0.05,
+      "min": 0,
+      "max": 0.1,
+      "unit": "W",
+      "description": "Power of microphone and temperature sensor"
+    },
+    {
+      "name": "charge_power",
+      "value": 7.5,
+      "min": 5,
+      "max": 7.5,
+      "unit": "W",
+      "description": "Charging power, 5 V with at most 1.5 A"
+    },
+    {
+      "name": "cot_distance",
+      "value": 1000,
+      "min": 1000,
+      "max": 1200,
+      "description": "Horizontal distance from the camera to the near mattress edge"
+    },
+    {
+      "name": "mount_drop",
+      "value": 600,
+      "min": 300,
+      "max": 750,
+      "description": "Height of the camera above the mattress"
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Base body with eight arms",
+      "material": "PETG, coral",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#f28b78",
+      "qty": 1,
+      "envelope_mm": [
+        "arm_span - 9.3",
+        "arm_span - 27.7",
+        "split_z - 3"
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "Rubber foot, screw-on",
+      "material": "Rubber",
+      "density_kg_m3": 1200,
+      "kind": "Purchased part",
+      "colour": "#3a3a3a",
+      "qty": 8,
+      "envelope_mm": [
+        10,
+        10,
+        5
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Foot screw 3 x 10, thread-forming",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 8,
+      "envelope_mm": [
+        5.5,
+        5.5,
+        10
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Heat-set insert M3, battery straps",
+      "material": "Brass",
+      "density_kg_m3": 8400,
+      "kind": "Purchased part",
+      "colour": "#d4a72c",
+      "qty": 4,
+      "envelope_mm": [
+        4.6,
+        4.6,
+        6
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Head screw M3 x 16",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 4,
+      "envelope_mm": [
+        5.5,
+        5.5,
+        19
+      ]
+    },
+    {
+      "id": "K06",
+      "name": "Retaining washer M3",
+      "material": "Polyamide",
+      "density_kg_m3": 1140,
+      "kind": "Purchased part",
+      "colour": "#e8e8e0",
+      "qty": 4,
+      "envelope_mm": [
+        7,
+        7,
+        0.8
+      ]
+    },
+    {
+      "id": "K07",
+      "name": "Battery pack 10 Ah, 5 V output",
+      "material": "Lithium-ion pack, mixed",
+      "density_kg_m3": 1360,
+      "kind": "Purchased part",
+      "colour": "#3d5a80",
+      "qty": 1,
+      "envelope_mm": [
+        "batt_l",
+        "batt_w",
+        "batt_h"
+      ]
+    },
+    {
+      "id": "K08",
+      "name": "Battery strap",
+      "material": "PETG, white",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#dfe6e9",
+      "qty": 2,
+      "envelope_mm": [
+        20,
+        "batt_w + 24",
+        4
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K09",
+      "name": "Strap screw M3 x 10",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 4,
+      "envelope_mm": [
+        5.5,
+        5.5,
+        13
+      ]
+    },
+    {
+      "id": "K10",
+      "name": "Changeover switch, two poles, 3 A",
+      "material": "Plastic, copper",
+      "density_kg_m3": 1500,
+      "kind": "Purchased part",
+      "colour": "#2b2b2b",
+      "qty": 1,
+      "envelope_mm": [
+        "switch_w + 2",
+        24,
+        "switch_h + 2"
+      ]
+    },
+    {
+      "id": "K11",
+      "name": "USB-C charging port with lead",
+      "material": "Plastic, copper",
+      "density_kg_m3": 1500,
+      "kind": "Purchased part",
+      "colour": "#4a4a4a",
+      "qty": 1,
+      "envelope_mm": [
+        "port_w + 2",
+        24,
+        "port_h + 2"
+      ]
+    },
+    {
+      "id": "K12",
+      "name": "Head shell",
+      "material": "PETG, translucent white",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#fff1dc",
+      "transparent": true,
+      "qty": 1,
+      "envelope_mm": [
+        "head_d",
+        "head_d",
+        "total_h - split_z"
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K13",
+      "name": "Mouth with sound holes",
+      "material": "PETG, black",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#2a2226",
+      "qty": 1,
+      "envelope_mm": [
+        13.3,
+        16.2,
+        36.9
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K14",
+      "name": "Eye",
+      "material": "PETG, black",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#1f1f24",
+      "qty": 2,
+      "envelope_mm": [
+        20.6,
+        24.3,
+        24.5
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K15",
+      "name": "Microphone board, digital",
+      "material": "Printed circuit board",
+      "density_kg_m3": 1850,
+      "kind": "Purchased part",
+      "colour": "#2f7d4f",
+      "qty": 1,
+      "envelope_mm": [
+        "mic_w",
+        5,
+        "mic_h"
+      ]
+    },
+    {
+      "id": "K16",
+      "name": "Heat-set insert M3, head",
+      "material": "Brass",
+      "density_kg_m3": 8400,
+      "kind": "Purchased part",
+      "colour": "#d4a72c",
+      "qty": 8,
+      "envelope_mm": [
+        4.6,
+        4.6,
+        6
+      ]
+    },
+    {
+      "id": "K17",
+      "name": "Deck",
+      "material": "PETG, white opaque",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#f4f4f2",
+      "qty": 1,
+      "envelope_mm": [
+        "neck_d - 2 * wall_body - 0.6",
+        "neck_d - 2 * wall_body - 0.6",
+        8
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K18",
+      "name": "Raspberry Pi Zero 2 W",
+      "material": "Printed circuit board",
+      "density_kg_m3": 1850,
+      "kind": "Purchased part",
+      "colour": "#2e8b57",
+      "qty": 1,
+      "envelope_mm": [
+        30,
+        65,
+        5.4
+      ]
+    },
+    {
+      "id": "K19",
+      "name": "Light board with LED ring",
+      "material": "Printed circuit board",
+      "density_kg_m3": 1850,
+      "kind": "Purchased part",
+      "colour": "#f5f0e0",
+      "qty": 1,
+      "envelope_mm": [
+        "led_board_d",
+        "led_board_d",
+        4
+      ]
+    },
+    {
+      "id": "K20",
+      "name": "Inner diffuser",
+      "material": "PETG, translucent white",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#fff8ec",
+      "transparent": true,
+      "qty": 1,
+      "envelope_mm": [
+        "led_board_d + 20",
+        "led_board_d + 20",
+        22
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K21",
+      "name": "Deck screw M3 x 8",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 4,
+      "envelope_mm": [
+        5.5,
+        5.5,
+        11
+      ]
+    },
+    {
+      "id": "K22",
+      "name": "Light screw M2.5 x 8, thread-forming",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 3,
+      "envelope_mm": [
+        4.5,
+        4.5,
+        10
+      ]
+    },
+    {
+      "id": "K23",
+      "name": "Camera bezel",
+      "material": "PETG, white",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#f7f3ec",
+      "qty": 1,
+      "envelope_mm": [
+        14.7,
+        34.7,
+        68.0
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K24",
+      "name": "Camera slider",
+      "material": "PETG, coral",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#f0806c",
+      "qty": 1,
+      "envelope_mm": [
+        10.3,
+        23.0,
+        23.6
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K25",
+      "name": "Clear pane 46 x 25 x 2",
+      "material": "PMMA, clear",
+      "density_kg_m3": 1190,
+      "kind": "Purchased part",
+      "colour": "#cfe8f3",
+      "transparent": true,
+      "qty": 1,
+      "envelope_mm": [
+        46,
+        9,
+        25
+      ]
+    },
+    {
+      "id": "K26",
+      "name": "Camera Module 3 Wide NoIR",
+      "material": "Printed circuit board",
+      "density_kg_m3": 1000,
+      "kind": "Purchased part",
+      "colour": "#1d6b45",
+      "qty": 1,
+      "envelope_mm": [
+        16.2,
+        23.5,
+        25.0
+      ]
+    },
+    {
+      "id": "K27",
+      "name": "Camera hood",
+      "material": "PETG, black",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#26262b",
+      "qty": 1,
+      "envelope_mm": [
+        25.2,
+        38.9,
+        68.0
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    },
+    {
+      "id": "K28",
+      "name": "Infrared LED 5 mm",
+      "material": "Epoxy, copper",
+      "density_kg_m3": 1500,
+      "kind": "Purchased part",
+      "colour": "#5b3f73",
+      "qty": 2,
+      "envelope_mm": [
+        5.8,
+        11,
+        8
+      ]
+    },
+    {
+      "id": "K29",
+      "name": "Heat-set insert M2.5",
+      "material": "Brass",
+      "density_kg_m3": 8400,
+      "kind": "Purchased part",
+      "colour": "#d4a72c",
+      "qty": 4,
+      "envelope_mm": [
+        4,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "K30",
+      "name": "Bezel screw M2.5 x 10",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 4,
+      "envelope_mm": [
+        4.5,
+        6.4,
+        12.9
+      ]
+    },
+    {
+      "id": "K31",
+      "name": "Camera screw M2 x 6, thread-forming",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 6,
+      "envelope_mm": [
+        3.8,
+        4.6,
+        8.0
+      ]
+    },
+    {
+      "id": "K32",
+      "name": "Camera ribbon 22 to 15 pins, 150 mm",
+      "material": "Polyimide, copper",
+      "density_kg_m3": 1800,
+      "kind": "Purchased part",
+      "colour": "#e0a458",
+      "qty": 1,
+      "envelope_mm": [
+        16,
+        21.1,
+        33.5
+      ]
+    },
+    {
+      "id": "K33",
+      "name": "Cable set with fuse, plugs, connectors",
+      "material": "Copper, PVC",
+      "density_kg_m3": 3000.0,
+      "kind": "Purchased part",
+      "colour": "#c0392b",
+      "transparent": false,
+      "optional": false,
+      "article": null,
+      "qty": 1.0,
+      "envelope_mm": [
+        84.5,
+        103.5,
+        123.2
+      ],
+      "process": []
+    },
+    {
+      "id": "K34",
+      "name": "Temperature sensor DS18B20",
+      "material": "Plastic, copper",
+      "density_kg_m3": 1500.0,
+      "kind": "Purchased part",
+      "colour": "#111111",
+      "transparent": false,
+      "optional": false,
+      "article": null,
+      "qty": 1.0,
+      "envelope_mm": [
+        5.0,
+        5.0,
+        4.0
+      ],
+      "process": []
+    },
+    {
+      "id": "K35",
+      "name": "Power board, 1.5 A charge limit",
+      "material": "Printed circuit board",
+      "density_kg_m3": 1850,
+      "kind": "Purchased part",
+      "colour": "#7b2d8b",
+      "qty": 1,
+      "envelope_mm": [
+        26,
+        8,
+        20
+      ]
+    },
+    {
+      "id": "K36",
+      "name": "Thermal cut-out 55 °C, self-resetting",
+      "material": "Plastic, copper",
+      "density_kg_m3": 2000,
+      "kind": "Purchased part",
+      "colour": "#8d99ae",
+      "qty": 2,
+      "envelope_mm": [
+        8,
+        20,
+        4
+      ]
+    },
+    {
+      "id": "K37",
+      "name": "Charge indicator LED 3 mm",
+      "material": "Epoxy, copper",
+      "density_kg_m3": 1500,
+      "kind": "Purchased part",
+      "colour": "#57cc99",
+      "qty": 1,
+      "envelope_mm": [
+        4,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "K38",
+      "name": "Heat spreader",
+      "material": "EN AW-5754",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#c4ccd2",
+      "qty": 1,
+      "envelope_mm": [
+        84,
+        80,
+        1.5
+      ]
+    },
+    {
+      "id": "K39",
+      "name": "Spacer sleeve M2.5 x 3.5",
+      "material": "Polyamide",
+      "density_kg_m3": 1140,
+      "kind": "Purchased part",
+      "colour": "#e8e8e0",
+      "qty": 4,
+      "envelope_mm": [
+        5,
+        5,
+        3.5
+      ]
+    },
+    {
+      "id": "K40",
+      "name": "Pi screw M2.5 x 12, thread-forming",
+      "material": "Stainless steel A2",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#b9c0c6",
+      "qty": 4,
+      "envelope_mm": [
+        4.5,
+        4.5,
+        14
+      ]
+    },
+    {
+      "id": "K41",
+      "name": "Thermal pad 3.5 mm",
+      "material": "Silicone, filled",
+      "density_kg_m3": 2500,
+      "kind": "Purchased part",
+      "colour": "#9bb1c9",
+      "qty": 1,
+      "envelope_mm": [
+        20,
+        45,
+        3.5
+      ]
+    },
+    {
+      "id": "K42",
+      "name": "Memory card microSD",
+      "material": "Plastic",
+      "density_kg_m3": 1500,
+      "kind": "Purchased part",
+      "colour": "#202020",
+      "qty": 1,
+      "envelope_mm": [
+        11,
+        15,
+        1
+      ]
+    },
+    {
+      "id": "K43",
+      "name": "Foam strip 1 mm, self-adhesive",
+      "material": "EPDM foam, soft",
+      "density_kg_m3": 150.0,
+      "kind": "Purchased part",
+      "colour": "#2f3640",
+      "transparent": false,
+      "optional": false,
+      "article": null,
+      "qty": 2.0,
+      "envelope_mm": [
+        18.0,
+        "batt_w - 6",
+        1.0
+      ],
+      "process": []
+    },
+    {
+      "id": "K44",
+      "name": "Foam ring, microphone, 7 x 4 mm",
+      "material": "PU foam, self-adhesive",
+      "density_kg_m3": 100.0,
+      "kind": "Purchased part",
+      "colour": "#8a8a92",
+      "transparent": false,
+      "optional": false,
+      "article": null,
+      "qty": 1.0,
+      "envelope_mm": [
+        7.0,
+        1.0,
+        7.0
+      ],
+      "process": []
+    },
+    {
+      "id": "K45",
+      "name": "Cheek",
+      "material": "PETG, coral",
+      "density_kg_m3": 1270,
+      "kind": "Made part",
+      "colour": "#f0806c",
+      "qty": 2,
+      "envelope_mm": [
+        14.7,
+        16.0,
+        18.8
+      ],
+      "process": [
+        "printing_3d"
+      ]
+    }
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Base body with arms",
+      "task": "Carries everything, stands on the shelf and lets the inlet and outlet air through",
+      "interfaces": "Screw columns to deck and head on screw_pitch_x and screw_pitch_y, floor ribs and strap posts to the battery, rear cut-outs for switch and port, round inside for the deck",
+      "components": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Power supply",
+      "task": "Stores energy, switches it, takes in charging current and monitors the battery temperature",
+      "interfaces": "Pack lies on the floor ribs at battery_seat_z under two straps on the strap posts, switch and port in the rear wall, plug connector to the deck, pi_strap_gap to the Raspberry Pi",
+      "components": [
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "K11",
+        "K33",
+        "K34",
+        "K35",
+        "K36",
+        "K37",
+        "K43"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "Head shell with face",
+      "task": "Diffuses the light, forms the face and carries deck, microphone and camera",
+      "interfaces": "Eight bosses with inserts end at joint_z: four for the head screws, four for the deck. Opening for the camera module at the front on camera_axis_z",
+      "components": [
+        "K12",
+        "K13",
+        "K14",
+        "K15",
+        "K16",
+        "K44",
+        "K45"
+      ]
+    },
+    {
+      "id": "B4",
+      "name": "Electronics deck with light",
+      "task": "Closes the head from below, carries Raspberry Pi and light board, separates light and heat",
+      "interfaces": "Lies under the head bosses at joint_z and is clamped by the screw columns of the base body, centres the head in the base body, ribbon slot to the camera",
+      "components": [
+        "K17",
+        "K18",
+        "K19",
+        "K20",
+        "K21",
+        "K22",
+        "K38",
+        "K39",
+        "K40",
+        "K41",
+        "K42"
+      ]
+    },
+    {
+      "id": "B5",
+      "name": "Camera module",
+      "task": "Captures the picture light-tight, lights the cot with infrared and can be covered",
+      "interfaces": "Bezel outside and hood inside clamp the head shell around the opening, ribbon runs through the slot of the deck to the Raspberry Pi",
+      "components": [
+        "K23",
+        "K24",
+        "K25",
+        "K26",
+        "K27",
+        "K28",
+        "K29",
+        "K30",
+        "K31",
+        "K32"
+      ]
+    }
+  ],
+  "main_dimensions": [
+    {
+      "name": "joint_z",
+      "value": "split_z",
+      "description": "From the shelf to the joint: underside of the head bosses and top of the deck",
+      "used_by": [
+        "B1",
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "name": "screw_pitch_x",
+      "value": 41,
+      "description": "Centre to centre of the head screws in x, equal in base body, deck and head",
+      "used_by": [
+        "B1",
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "name": "screw_pitch_y",
+      "value": 100,
+      "description": "Centre to centre of the head screws in y, equal in base body, deck and head",
+      "used_by": [
+        "B1",
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "name": "deck_screw_pitch_x",
+      "value": 100,
+      "description": "Centre to centre of the deck screws in x, equal in deck and head",
+      "used_by": [
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "name": "deck_screw_pitch_y",
+      "value": 41,
+      "description": "Centre to centre of the deck screws in y, equal in deck and head",
+      "used_by": [
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "name": "base_inner_d",
+      "value": "neck_d - 2 * wall_body",
+      "description": "Clear inner diameter of the base body at the joint",
+      "used_by": [
+        "B1",
+        "B2",
+        "B4"
+      ]
+    },
+    {
+      "name": "deck_outer_d",
+      "value": "neck_d - 2 * wall_body - 0.6",
+      "description": "Outer diameter of the deck, 0.3 mm of clearance per side in the base body",
+      "used_by": [
+        "B1",
+        "B4"
+      ]
+    },
+    {
+      "name": "battery_seat_z",
+      "value": "wall_body + 6",
+      "description": "From the shelf to the top of the floor ribs on which the pack lies: foot 3, floor wall_body, rib 3",
+      "used_by": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "strap_post_pitch_x",
+      "value": 60,
+      "description": "Centre to centre of the strap posts in x",
+      "used_by": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "strap_post_pitch_y",
+      "value": "batt_w + 14",
+      "description": "Centre to centre of the strap posts in y",
+      "used_by": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "pi_strap_gap",
+      "value": "split_z - batt_h - wall_body - 24.4",
+      "description": "Vertical distance from the top of the straps to the lowest component of the Raspberry Pi",
+      "used_by": [
+        "B2",
+        "B4"
+      ]
+    },
+    {
+      "name": "port_axis_z",
+      "value": 18,
+      "description": "From the shelf to the centre of the charging port",
+      "used_by": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "switch_axis_z",
+      "value": 40,
+      "description": "From the shelf to the centre of the switch",
+      "used_by": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "name": "camera_axis_z",
+      "value": "cam_z",
+      "description": "From the shelf to the centre of the lens front",
+      "used_by": [
+        "B3",
+        "B5"
+      ]
+    },
+    {
+      "name": "camera_lens_r",
+      "value": "head_d / 2 - 6",
+      "description": "Horizontal distance from the vertical head axis to the centre of the lens front, measured in -y",
+      "used_by": [
+        "B3",
+        "B5"
+      ]
+    },
+    {
+      "name": "mouth_axis_z",
+      "value": "cam_z + 32",
+      "description": "From the shelf to the centre of the mouth opening, keeps mouth and microphone above the camera hood",
+      "used_by": [
+        "B3",
+        "B5"
+      ]
+    },
+    {
+      "name": "camera_opening_w",
+      "value": 60,
+      "description": "Clear width of the opening in the head shell for the camera module",
+      "used_by": [
+        "B3",
+        "B5"
+      ]
+    },
+    {
+      "name": "ribbon_slot_y",
+      "value": 40,
+      "description": "Distance from the vertical head axis to the centre of the ribbon slot in the deck, measured in -y",
+      "used_by": [
+        "B4",
+        "B5"
+      ]
+    },
+    {
+      "name": "foot_circle_d",
+      "value": "arm_span - curl_d",
+      "description": "Diameter of the circle through the centres of the eight feet",
+      "used_by": [
+        "B1"
+      ]
+    }
+  ],
+  "assumptions": [
+    "Everything in the framework of guidelines-night-light.md except octopus shape, baby night light, battery, Raspberry Pi, camera, microphone and 3D printing is assumed, not specified by the user.",
+    "The device stands on a shelf 1 m from the cot, the camera is 600 mm above the mattress and the long side of the mattress faces the device.",
+    "Infrared light and a camera without infrared filter are needed because the dimmed night light does not light the cot reliably from 1 m.",
+    "Night operation: light 0.3 W, infrared 0.3 W, Raspberry Pi with WiFi 1.5 W, camera and stream 0.7 W, microphone and sensor 0.05 W.",
+    "85 % of the nominal battery energy reaches the 5 V side. The pack delivers at least 2.5 A, does not switch off at 0.5 A and starts when the switch is closed.",
+    "Pack size 94 x 62 x 24 mm and mass about 190 g are assumed for 10 Ah.",
+    "Hole positions of Raspberry Pi (58 x 23 mm) and camera (21 x 12.5 mm) and the sizes of microphone, light board, switch and charging port are unverified and set as parameters.",
+    "PETG: density 1270 kg/m³, yield strength 45 MPa, thermal conductivity 0.2 W/(mK), unverified.",
+    "Pull-out force per heat-set insert: M3 250 N, M2.5 150 N, thread-forming 3 mm screw 200 N, unverified.",
+    "Heat transfer coefficients: outside 9, inside 6 W/(m²K). 0.4 W of the stream power arises in the Raspberry Pi and 0.3 W in the camera, unverified. The two infrared LEDs radiate about 30 mW each in a cone of ±35 degrees, unverified.",
+    "Permissible temperatures: camera 50 °C, Raspberry Pi processor 75 °C, battery pack 60 °C while discharging, unverified. The battery target of 45 °C still applies in normal operation.",
+    "Loads assumed: 50 N on one arm, 100 N pull on the head, 50 N pull on bezel or foot, 10 g on the battery.",
+    "Openings between arms from 14 mm count as no finger trap, slots up to 3 mm as too narrow for a finger, unverified.",
+    "Light is dimmed from the app. The switch has two positions: operation, or off and charging.",
+    "The machine park contains sample values. It lists 3D printing only as subcontracting without a build volume, so the build volume from the knowledge base applies.",
+    "The pack takes 1.5 A when D+ and D- are joined in the plug and puts out 5 V at up to 2.5 A, unverified.",
+    "Polymer fuse with 2.5 A at 23 °C holds about 1.9 A at 50 °C, unverified."
+  ],
+  "notes": [
+    "Runtime falls with ageing: below about 91 % of the original capacity, 10 h are no longer reached. At 80 % it is about 8.8 h. Then dim the light or replace the pack.",
+    "Limits of the power parameters hold for one change at a time. If several are raised together, the sum must stay below 3.14 W, otherwise A-04 fails. At cot_distance above about 1050 mm the infrared target A-26 needs more power or a narrower beam.",
+    "Consumables without a component number: foam tape for the light seals, small dots of glue at eyes and mouth. A 5 V charger with USB-C cable is needed but not included.",
+    "The project folder has no parts library. All purchased parts are described neutrally and must be checked against data sheets before printing.",
+    "The rulebook /rules.json contains no rules. Proposal: if batt_h exceeds 26 mm, raise split_z by the same amount. If p_pi + p_stream exceeds 2.5 W, enlarge the heat spreader and recalculate the vents.",
+    "The camera slider is 1.5 mm thick, thinner than the 2 mm wall of the knowledge base. Every additional millimetre in front of the lens needs a larger opening. It is guided on both long sides.",
+    "Under a blanket with the device running, the hand calculation gives about 62 °C at the battery. The software warns at 47 °C and shuts down at 50 °C. Independently, the thermal cut-outs open at 55 °C, also while charging. The pack needs its own temperature protection as well.",
+    "The software must run from a write-protected file system, because the switch cuts the power without a shutdown.",
+    "The power board limits charging to 1.5 A, because at 10 W the battery would reach about 47 °C. A full charge takes about 6 h. Without the changeover switch, charging during operation would exceed the battery target.",
+    "Electrical safety, radio, battery and optical radiation have not been tested against standards. The design is for personal use and does not replace supervision of the baby.",
+    "Printed parts are calculated as solid. With partial infill the device becomes lighter, the arms should be printed with at least four perimeters.",
+    "K43 Foam strip 1 mm, self-adhesive added while designing: The analysis puts 1 mm of soft foam under each strap, but no component existed. Without it the straps leave 1 mm of air and the pack is loose.",
+    "K44 Foam ring, microphone, 7 x 4 mm added while designing: The analysis seals the microphone against the mouth with a foam ring, but the parts list has none. Without it the microphone picks up noise from inside the head.",
+    "The agents of the app worked out concept, coarse model, base body, power supply and head until the OpenRouter credit was used up. Claude finished electronics deck, camera module, face, arms and final assembly in the project thread. No independent review agent has seen the finished model.",
+    "The heat case names the hottest spot of the pack fem_heat_t_inner_min_c and the housing fem_heat_t_outer_max_c, because the solver has fixed names for its results. The film coefficients and the vent flow are estimates, trial A-58 decides.",
+    "The two recesses in each eye are filled with white acrylic paint. Cheeks (K45) and eyes are flush, held by a flange inside.",
+    "The standard size was checked for closed print meshes. At some limits of the parameters (for example neck_d 130 or 134, head_d 152, total_h 180, split_z 56) the solid of the camera hood K27 is valid, but its mesh has gaps. Repair the print file there or check it in the slicer.",
+    "K34 grew from 1 mm to 4 mm: a DS18B20 in its usual housing does not fit under the strap. It now lies beside the thermal cut-outs on the pack.",
+    "The alarm of the page only works while the page is open and the screen of the phone is on. It does not replace a certified baby monitor.",
+    "Circuit and software were checked on paper and with a simulated device, not on real hardware."
+  ],
+  "electronics": {
+    "controller": "E01",
+    "states": [
+      "operate",
+      "charge"
+    ],
+    "battery": {
+      "device": "E07",
+      "capacity_ah": 10.0,
+      "voltage_v": 3.7,
+      "efficiency": 0.85
+    },
+    "rails": [
+      {
+        "name": "sys_5v",
+        "voltage_v": 5.0,
+        "max_a": 2.5,
+        "source": "E07",
+        "fed_from": null,
+        "efficiency": 0.85
+      },
+      {
+        "name": "sys_3v3",
+        "voltage_v": 3.3,
+        "max_a": 0.5,
+        "source": "E01",
+        "fed_from": "sys_5v",
+        "efficiency": 0.85
+      },
+      {
+        "name": "usb_5v",
+        "voltage_v": 5.0,
+        "max_a": 2.0,
+        "source": "E09",
+        "fed_from": null,
+        "efficiency": 0.85
+      },
+      {
+        "name": "charge_5v",
+        "voltage_v": 5.0,
+        "max_a": 1.5,
+        "source": "E10",
+        "fed_from": "usb_5v",
+        "efficiency": 0.95
+      }
+    ],
+    "devices": [
+      {
+        "id": "E01",
+        "name": "Raspberry Pi Zero 2 W",
+        "kind": "controller",
+        "component": "K18",
+        "rail": "sys_5v",
+        "typical_ma": 380.0,
+        "peak_ma": 1400.0,
+        "states": [],
+        "note": "1.5 W with WiFi and 0.4 W for the stream from the power budget, peak as in A-05. unverified"
+      },
+      {
+        "id": "E02",
+        "name": "Camera Module 3 Wide NoIR",
+        "kind": "sensor",
+        "component": "K26",
+        "rail": "sys_3v3",
+        "typical_ma": 90.0,
+        "peak_ma": 150.0,
+        "states": [],
+        "note": "0.3 W from the thermal calculation. unverified"
+      },
+      {
+        "id": "E03",
+        "name": "Microphone board, I2S",
+        "kind": "sensor",
+        "component": "K15",
+        "rail": "sys_3v3",
+        "typical_ma": 1.5,
+        "peak_ma": 3.0,
+        "states": [],
+        "note": "unverified"
+      },
+      {
+        "id": "E04",
+        "name": "Temperature sensor DS18B20",
+        "kind": "sensor",
+        "component": "K34",
+        "rail": "sys_3v3",
+        "typical_ma": 1.0,
+        "peak_ma": 1.5,
+        "states": [],
+        "note": "On top of the battery pack"
+      },
+      {
+        "id": "E05",
+        "name": "Light board, warm white LEDs",
+        "kind": "actuator",
+        "component": "K19",
+        "rail": "sys_5v",
+        "typical_ma": 60.0,
+        "peak_ma": 60.0,
+        "states": [],
+        "note": "0.3 W at full brightness"
+      },
+      {
+        "id": "E06",
+        "name": "Infrared LEDs, two in series",
+        "kind": "actuator",
+        "component": "K28",
+        "rail": "sys_5v",
+        "typical_ma": 60.0,
+        "peak_ma": 60.0,
+        "states": [],
+        "note": "0.3 W including the series resistor on the light board"
+      },
+      {
+        "id": "E07",
+        "name": "Battery pack 10 Ah",
+        "kind": "supply",
+        "component": "K07",
+        "rail": "charge_5v",
+        "typical_ma": 1500.0,
+        "peak_ma": 1500.0,
+        "states": [
+          "charge"
+        ],
+        "note": "Finished pack with its own protection circuit, no loose cells"
+      },
+      {
+        "id": "E08",
+        "name": "Changeover switch, two poles",
+        "kind": "switch",
+        "component": "K10",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": ""
+      },
+      {
+        "id": "E09",
+        "name": "USB-C charging port",
+        "kind": "interface",
+        "component": "K11",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": ""
+      },
+      {
+        "id": "E10",
+        "name": "Power board, 1.5 A charge limit",
+        "kind": "supply",
+        "component": "K35",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": ""
+      },
+      {
+        "id": "E11",
+        "name": "Charge indicator",
+        "kind": "actuator",
+        "component": "K37",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": "Driven by the power board, not by the software"
+      },
+      {
+        "id": "E12",
+        "name": "Thermal cut-out, output line",
+        "kind": "protection",
+        "component": "K36",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": "Opens at 55 °C, works without software"
+      },
+      {
+        "id": "E13",
+        "name": "Thermal cut-out, charging line",
+        "kind": "protection",
+        "component": "K36",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": "Opens at 55 °C, works without software"
+      },
+      {
+        "id": "E14",
+        "name": "Resettable fuse",
+        "kind": "protection",
+        "component": "K33",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": "Directly behind the plug of the pack, in the heat-shrink tube of the lead"
+      },
+      {
+        "id": "E15",
+        "name": "Head connectors",
+        "kind": "interface",
+        "component": "K33",
+        "rail": null,
+        "typical_ma": 0.0,
+        "peak_ma": 0.0,
+        "states": [],
+        "note": "Two plug connectors that open when the head is lifted off: supply and sensor"
+      }
+    ],
+    "signals": [
+      {
+        "name": "light",
+        "kind": "pwm",
+        "pin": "GPIO12",
+        "device": "E05",
+        "active_low": false,
+        "description": "Brightness of the night light"
+      },
+      {
+        "name": "infrared",
+        "kind": "digital_out",
+        "pin": "GPIO23",
+        "device": "E06",
+        "active_low": false,
+        "description": "Infrared light on and off"
+      },
+      {
+        "name": "battery_temperature",
+        "kind": "one_wire",
+        "pin": "GPIO4",
+        "device": "E04",
+        "active_low": false,
+        "description": "Temperature of the battery pack"
+      },
+      {
+        "name": "microphone_clock",
+        "kind": "i2s",
+        "pin": "GPIO18",
+        "device": "E03",
+        "active_low": false,
+        "description": "Bit clock of the microphone"
+      },
+      {
+        "name": "microphone_word",
+        "kind": "i2s",
+        "pin": "GPIO19",
+        "device": "E03",
+        "active_low": false,
+        "description": "Word clock of the microphone"
+      },
+      {
+        "name": "microphone_data",
+        "kind": "i2s",
+        "pin": "GPIO20",
+        "device": "E03",
+        "active_low": false,
+        "description": "Sound data"
+      },
+      {
+        "name": "camera",
+        "kind": "camera",
+        "pin": "CSI",
+        "device": "E02",
+        "active_low": false,
+        "description": "Picture, camera ribbon"
+      }
+    ]
+  },
+  "software": {
+    "platform": "Raspberry Pi Zero 2 W, Raspberry Pi OS Lite 64 bit, Python 3",
+    "functions": [
+      {
+        "id": "S01",
+        "name": "Battery protection",
+        "behaviour": "Reads the battery temperature every few seconds. Warns from warn_temperature_c. At stop_temperature_c or above in two readings in a row it switches light, infrared and camera off and shuts down. If the sensor fails, it warns at once and shuts down after sensor_timeout_min, because nobody knows how warm the pack is. Independent of network and camera. Behind it the thermal cut-outs work without software.",
+        "signals": [
+          "battery_temperature"
+        ]
+      },
+      {
+        "id": "S02",
+        "name": "Battery level",
+        "behaviour": "Estimates the rest from the running time since the last full charge, because the pack has no measurement output. Warns from low_battery_h. The person confirms a full charge on the page.",
+        "signals": []
+      },
+      {
+        "id": "S03",
+        "name": "Night light",
+        "behaviour": "Brightness from 0 to 100 percent, survives a restart. Starts with the last value.",
+        "signals": [
+          "light"
+        ]
+      },
+      {
+        "id": "S04",
+        "name": "Picture",
+        "behaviour": "Camera stream to at most two viewers in the home network, infrared light only while somebody is watching. If no new picture comes for stream_timeout_s, warns and restarts the camera.",
+        "signals": [
+          "camera",
+          "infrared"
+        ]
+      },
+      {
+        "id": "S05",
+        "name": "Sound",
+        "behaviour": "Streams the microphone to the page. The page shows the level and sounds the alarm.",
+        "signals": [
+          "microphone_clock",
+          "microphone_word",
+          "microphone_data"
+        ]
+      },
+      {
+        "id": "S06",
+        "name": "Page for phone and computer",
+        "behaviour": "Picture, sound, light and temperature on one page, with a password over an encrypted connection. The page itself raises the alarm if it hears nothing from the device for stream_timeout_s. After login_attempts wrong passwords it blocks for login_block_min minutes. No cloud, picture and sound are not stored.",
+        "signals": []
+      },
+      {
+        "id": "S07",
+        "name": "Watchdog",
+        "behaviour": "If the protection loop hangs, systemd restarts the program within 30 s.",
+        "signals": []
+      }
+    ],
+    "settings": [
+      {
+        "name": "warn_temperature_c",
+        "value": 47.0,
+        "min": 40.0,
+        "max": 49.0,
+        "unit": "°C",
+        "description": "Battery temperature from which the page warns"
+      },
+      {
+        "name": "stop_temperature_c",
+        "value": 50.0,
+        "min": 45.0,
+        "max": 52.0,
+        "unit": "°C",
+        "description": "Battery temperature at which the device shuts down, below the 55 °C of the thermal cut-outs"
+      },
+      {
+        "name": "sensor_timeout_min",
+        "value": 10.0,
+        "min": 1.0,
+        "max": 15.0,
+        "unit": "min",
+        "description": "Time without a temperature reading until shutdown"
+      },
+      {
+        "name": "low_battery_h",
+        "value": 9.0,
+        "min": 1.0,
+        "max": 20.0,
+        "unit": "h",
+        "description": "Running time from which the battery counts as low"
+      },
+      {
+        "name": "stream_timeout_s",
+        "value": 10.0,
+        "min": 5.0,
+        "max": 30.0,
+        "unit": "s",
+        "description": "Time without picture or answer until the alarm"
+      },
+      {
+        "name": "light_percent",
+        "value": 30.0,
+        "min": 0.0,
+        "max": 100.0,
+        "unit": "%",
+        "description": "Brightness before anybody has set one"
+      },
+      {
+        "name": "login_attempts",
+        "value": 5.0,
+        "min": 3.0,
+        "max": 10.0,
+        "unit": "",
+        "description": "Wrong passwords until the block"
+      },
+      {
+        "name": "login_block_min",
+        "value": 5.0,
+        "min": 1.0,
+        "max": 60.0,
+        "unit": "min",
+        "description": "Length of the block"
+      }
+    ]
+  }
+}

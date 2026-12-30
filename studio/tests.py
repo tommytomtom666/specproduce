@@ -18,7 +18,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from . import workflow, agents, api, execution, extract, language_models, production, conversation, configurator, postprocessing, memos, prompts, specification, parts, views, preview, tools, knowledge
+from . import workflow, agents, api, controls, execution, extract, language_models, production, conversation, configurator, postprocessing, memos, prompts, specification, parts, views, preview, tools, knowledge
 from .cad import image
 from .cad.code_check import check
 from .models import AIModel, WorkStep, Order, Design, Project, Version
@@ -346,7 +346,7 @@ class Admin(Basis):
 
     def test_change_a_model(self):
         self.login()
-        self.assertContains(self.client.get("/admin/studio/aimodel/"), "moonshotai/kimi-k3.1-pro", count=3)
+        self.assertContains(self.client.get("/admin/studio/aimodel/"), "moonshotai/kimi-k3.1-pro", count=4)
         self.assertEqual(self.save(task="code", model=" anthropic/claude-sonnet-5.6 ", effort="high").status_code, 302)
         self.assertEqual(agents.language_model("code").model, "claude-sonnet-5-6")
         self.assertEqual(language_models.of("code"), ("anthropic/claude-sonnet-5.6", "high"))
@@ -369,7 +369,7 @@ class Admin(Basis):
         with self.settings(SPECPRODUCE_MODEL="claude-opus-5-6"):
             language_models.ensure()
         self.assertEqual({m.model for m in AIModel.objects.all()}, {"claude-opus-5-6"})
-        self.assertEqual(AIModel.objects.count(), 5)
+        self.assertEqual(AIModel.objects.count(), 8)
 
 
 class Pages(Basis):
@@ -382,7 +382,7 @@ class Pages(Basis):
         self.assertEqual(new.status, "deviation")  # fixed requirement is 80 mm
         self.assertEqual(new.data("measurement.json")["metrics"]["length_x_mm"], 100)
         self.assertEqual(v.data("spec.json")["parameter"][0]["value"], 80)
-        for name in set(views.FILES) - {"bom.csv", "laser.dxf", "hand.json"}:  # only for assemblies and flat blanks
+        for name in set(views.FILES) - {"bom.csv", "laser.dxf", "hand.json", "circuit.json", *controls.EXPORTS, "software_test.json"}:  # only for assemblies, flat blanks and electronics
             self.assertEqual(self.client.get(f"/version/{new.pk}/file/{name}?download").status_code, 200, name)
         self.assertEqual(self.client.get(f"/version/{new.pk}/package").status_code, 200)
         self.assertContains(self.client.get(r.url), "violated")

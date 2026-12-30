@@ -21,11 +21,12 @@ import re
 import shutil
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import configurator, execution, extract, parts, postprocessing, rulebook, specification, specs, toolbox
+from . import circuit, configurator, controls, execution, extract, parts, postprocessing, rulebook, software, specification, specs, toolbox
 from .models import Design, Version, short_name
 
 S = Version.Status
@@ -53,6 +54,7 @@ class Removed(Strict):
     subassemblies: list[str] = []
     components: list[str] = []
     requirements: list[str] = []
+    sections: list[Literal["electronics", "software"]] = Field(default=[], description="Only if the whole section is dropped")
     assumptions: list[str] = Field(default=[], description="Word for word, assumptions that no longer hold")
     notes: list[str] = Field(default=[], description="Word for word, notes that are settled")
 
@@ -61,12 +63,14 @@ class Delta(Strict):
     added: Entries = Field(default=Entries(), description="New entries with numbers that do not exist yet")
     modified: Entries = Field(default=Entries(), description="Existing entries, each complete in its new state, not only the changed field")
     removed: Removed = Field(default=Removed(), description="Numbers or names of dropped entries")
+    electronics: specification.Electronics | None = Field(default=None, description="The complete section in its new state, if the change adds electronics or alters them")
+    software: specification.Software | None = Field(default=None, description="The complete section in its new state, if the change adds software or alters it")
     rules: list[rulebook.Rule] = Field(default=[], description="New or changed design rules for the rulebook, such as: weatherproof, then a roof")
     assumptions: list[str] = Field(default=[], description="Additional assumptions")
     notes: list[str] = Field(default=[], description="Additional notes and warnings")
 
     def empty(self):
-        return not any(self.model_dump()[k] for k in ("rules", "assumptions", "notes")) and not any(any(d.values()) for d in (self.added.model_dump(), self.modified.model_dump(), self.removed.model_dump()))
+        return not any(self.model_dump()[k] for k in ("rules", "assumptions", "notes", "electronics", "software")) and not any(any(d.values()) for d in (self.added.model_dump(), self.modified.model_dump(), self.removed.model_dump()))
 
 
 class Question(Strict):
@@ -238,6 +242,12 @@ def merge(raw: dict, d: Delta, base: dict | None = None) -> dict:
                 f.append(f"{title} {x} was changed by another change in the meantime. Please have this change revised")
         new = {_key(x): x for x in modified[field]}
         out[field] = [new.get(k, x) for k, x in now.items() if k not in removed[field]] + added[field]
+    for section in ("electronics", "software"):
+        new = getattr(d, section)
+        if new or section in d.removed.sections:
+            if base and (base.get(section) or None) != (raw.get(section) or None):
+                f.append(f"The section {section} was changed by another change in the meantime. Please have this change revised")
+            out[section] = new.model_dump() if new else None
     for field, more in (("assumptions", d.assumptions), ("notes", d.notes)):
         existing = raw.get(field) or []
         if unknown := [x for x in removed[field] if x not in existing]:
@@ -391,6 +401,15 @@ def for_reviewer(v) -> str:
     return t + "\n\nThe approved /spec.json is binding. What it says differently from the task is not a defect."
 
 
+def supplement_electronics(v, section: dict, remark: str):
+    """The electronics agent has added a forgotten device."""
+    raw = delta(v).model_dump()
+    raw["electronics"] = section
+    raw["notes"].append(remark)
+    write(v, "delta.yaml", dump(raw))
+    _generate_specs(v)
+
+
 def tick(v, numbers: list[str]) -> list[str]:
     """Ticks off tasks. Returns the numbers that do not exist."""
     raw, known = text(v, "tasks.md"), {t["number"] for t in tasks(text(v, "tasks.md"))}
@@ -413,7 +432,7 @@ def supplement(v, component: dict, subassembly: str, remark: str):
 
 # ---------------------------------------------------------------- Approve, accept, discard
 BEFORE = "built_before.py"
-KEEP = {"previous", "change", "knowledge", "parts", "presets", "tools", toolbox.STATE, "original", "machine_park.yaml", "hand", "hand.json", BEFORE}
+KEEP = {"previous", "change", "knowledge", "parts", "presets", "tools", toolbox.STATE, "original", "machine_park.yaml", "hand", "hand.json", BEFORE, circuit.FILE, software.FOLDER}
 
 
 def rebase(v) -> str:
@@ -429,6 +448,10 @@ def rebase(v) -> str:
     (v.folder / "previous").mkdir(exist_ok=True)
     for name in ("analysis.md", "spec.json", "model.py"):
         shutil.copy2(now.folder / name, v.folder / "previous" / name)
+    for name in (circuit.FILE, software.FOLDER):
+        old = v.folder / "previous" / name
+        shutil.rmtree(old) if old.is_dir() else old.unlink(missing_ok=True)
+    controls.adopt(now.folder, v.folder / "previous")
     toolbox.adopt(now.folder, v.folder)
     toolbox.pass_along(v)
     v.predecessor = now
@@ -623,6 +646,12 @@ def proposal_rows(v) -> list[dict]:
         d["added"][field] = [x for k, x in b.items() if k not in a]
         d["modified"][field] = [x for k, x in b.items() if k in a and a[k] != x]
         d["removed"][field] = [k for k in a if k not in b]
+    for section in ("electronics", "software"):
+        if old[section] != new[section]:
+            if new[section]:
+                d[section] = new[section]
+            else:
+                d["removed"].setdefault("sections", []).append(section)
     for field in ("assumptions", "notes"):
         d[field] = [x for x in new[field] if x not in old[field]]
         d["removed"][field] = [x for x in old[field] if x not in new[field]]
@@ -665,6 +694,25 @@ def rows(v) -> list[dict]:
     return _rows(d, _in_force(v)[1] if is_open(v) or not v.predecessor else v.predecessor.data("spec.json")) if d else []
 
 
+def _section_rows(d: Delta, now: dict) -> list[dict]:
+    """Electronics and software, one row per device, line, voltage, function and setting that is new, changed or gone."""
+    say = {"rails": ("Voltage", lambda x: f"{x['voltage_v']:g} V, at most {x['max_a']:g} A, from {x['source']}"),
+           "devices": ("Device", lambda x: f"{x['name']}" + (f", sits in {x['component']}" if x["component"] else "") + (f", up to {x['peak_ma']:g} mA" if x["peak_ma"] else "")),
+           "signals": ("Signal", lambda x: f"{x['description']} ({x['pin']}, {x['device']})"), "functions": ("Function", lambda x: f"{x['name']}: {x['behaviour']}"),
+           "settings": ("Setting", lambda x: f"{x['description']}: {x['value']:g} {x['unit']} ({x['min']:g} to {x['max']:g})")}
+    out = []
+    for section, fields in (("electronics", ("rails", "devices", "signals")), ("software", ("functions", "settings"))):
+        new = getattr(d, section)
+        if not new and section not in d.removed.sections:
+            continue
+        for field in fields:
+            a, b = ({_key(x): x for x in (s or {}).get(field) or []} for s in (now.get(section), new and new.model_dump()))
+            title, text = say[field]
+            out += [{"kind": "modified" if k in a else "added", "title": title, "id": k, "text": text(x), "fields": ", ".join(f.replace("_", " ") for f in x if k in a and a[k].get(f) != x[f])} for k, x in b.items() if a.get(k) != x]
+            out += [{"kind": "removed", "title": title, "id": k, "text": x.get("name", ""), "fields": ""} for k, x in a.items() if k not in b]
+    return out
+
+
 def _rows(d: Delta, now: dict) -> list[dict]:
     out = []
 
@@ -683,7 +731,7 @@ def _rows(d: Delta, now: dict) -> list[dict]:
         """How a requirement is checked, one line per configuration."""
         if field != "requirements":
             return []
-        checks = [specification.scenario_text(s) for s in x.get("scenarios") or []] or [specification.check_text(x["check_spec"]) if x.get("check_spec") else (x.get("test") or {}).get("description", "")]
+        checks = [*map(specification.scenario_text, x.get("scenarios") or []), *map(specification.path_text, x.get("paths") or [])] or [specification.check_text(x["check_spec"]) if x.get("check_spec") else (x.get("test") or {}).get("description", "")]
         return [z.replace(">=", "≥").replace("<=", "≤").replace("==", "=") for z in checks if z]
     known = {field: {_key(x): x for x in now.get(field) or []} for field in FIELDS}
     for kind, entries in (("added", d.added.model_dump()), ("modified", d.modified.model_dump())):
@@ -695,6 +743,7 @@ def _rows(d: Delta, now: dict) -> list[dict]:
     removed = d.removed.model_dump()
     for field, title in FIELDS.items():
         out += [{"kind": "removed", "title": title, "id": x, "text": known[field].get(x, {}).get("name") or known[field].get(x, {}).get("text", ""), "fields": ""} for x in removed[field]]
+    out += _section_rows(d, now)
     out += [{"kind": "added", "title": "Rule", "id": r.id, "text": f"{r.name}. {r.text}", "fields": ""} for r in d.rules]
     for title, more, gone in (("Assumption", d.assumptions, d.removed.assumptions), ("Note", d.notes, d.removed.notes)):
         out += [{"kind": kind, "title": title, "id": "", "text": x, "fields": ""} for kind, listing in (("removed", gone), ("added", more)) for x in listing]

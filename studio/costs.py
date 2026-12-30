@@ -15,7 +15,7 @@ from .models import Usage
 # Kimi: price at Moonshot, other providers at OpenRouter differ
 PRICES = {"opus-5-6": (4, 5, 0.20, 20), "opus-5-5": (4, 5, 0.20, 20), "sonnet-5-6": (2, 2.5, 0.10, 10), "sonnet-5-5": (2, 2.5, 0.10, 10),
           "fable-5-2": (8, 10, 0.20, 40), "kimi-k3-1-pro": (2, 2, 0.20, 10)}
-STEPS = {"analysis": "Analysis", "change": "Specifying the change", "coarse": "Coarse model", "part": "Design", "memos": "Notes on the model", "rebuild": "Rebuild", "overall": "Final assembly"}
+STEPS = {"analysis": "Analysis", "change": "Specifying the change", "coarse": "Coarse model", "part": "Design", "memos": "Notes on the model", "rebuild": "Rebuild", "overall": "Final assembly", "electronics": "Electronics", "software": "Software"}
 
 
 def price(model) -> tuple | None:
@@ -48,8 +48,8 @@ def record(version, stage, step, agent, usage, model="", billed=None):
 
 
 def title(step, names) -> str:
-    if step.startswith("improve"):
-        return f"Rework {step[7:]}"
+    if m := re.fullmatch(r"improve(\d+)(?:_(\w+))?", step):
+        return f"Rework {m[1]}" + (f", {m[2]}" if m[2] else "")
     if step.startswith("acceptance"):
         return f"Acceptance, round {step[10:]}"
     return STEPS.get(step) or f"{step} {names.get(step, '')}".strip()

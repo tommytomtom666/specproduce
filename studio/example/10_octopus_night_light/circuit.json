@@ -1,0 +1,1505 @@
+{
+ "parts": [
+  {
+   "ref": "BT1",
+   "name": "Battery pack 10 Ah, 5 V in and out",
+   "value": "5 V 2.5 A",
+   "device": "E07",
+   "pins": [
+    {
+     "name": "OUT",
+     "kind": "power_out",
+     "net": "PACK_OUT",
+     "volt": 5,
+     "label": "USB-A output"
+    },
+    {
+     "name": "GND_OUT",
+     "kind": "ground",
+     "net": "GND",
+     "label": "USB-A output"
+    },
+    {
+     "name": "IN",
+     "kind": "power_in",
+     "net": "PACK_IN",
+     "volt": 5,
+     "min_v": 4.5,
+     "max_v": 5.5,
+     "label": "charging input"
+    },
+    {
+     "name": "GND_IN",
+     "kind": "ground",
+     "net": "GND",
+     "label": "charging input"
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "unverified. Needs its own protection against short circuit, overcharge and deep discharge. The plug at the charging input joins D+ and D-, so that the pack takes 1.5 A instead of 0.5 A"
+  },
+  {
+   "ref": "F1",
+   "name": "Resettable fuse",
+   "value": "2.5 A hold at 23 °C",
+   "device": "E14",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "PACK_OUT"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "PACK_FUSED"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2"
+    }
+   ],
+   "rating_a": 1.9,
+   "source": "Typical polymer fuse: at 50 °C it holds about 75 % of the printed value. unverified, check the curve in the data sheet"
+  },
+  {
+   "ref": "TH1",
+   "name": "Thermal cut-out, output line",
+   "value": "opens at 55 °C, 5 A",
+   "device": "E12",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "PACK_FUSED"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "PACK_SAFE"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2"
+    }
+   ],
+   "rating_a": 5,
+   "source": "unverified. Normally closed, type with 5 A or more at 5 V DC"
+  },
+  {
+   "ref": "SW1",
+   "name": "Changeover switch, two poles",
+   "value": "3 A",
+   "device": "E08",
+   "pins": [
+    {
+     "name": "1A",
+     "kind": "passive",
+     "net": "PACK_SAFE",
+     "label": "pole 1, position operate"
+    },
+    {
+     "name": "1C",
+     "kind": "passive",
+     "net": "SYS_5V",
+     "label": "pole 1, middle"
+    },
+    {
+     "name": "2B",
+     "kind": "passive",
+     "net": "CHG_IN",
+     "label": "pole 2, position charge"
+    },
+    {
+     "name": "2C",
+     "kind": "passive",
+     "net": "CHG_5V",
+     "label": "pole 2, middle"
+    }
+   ],
+   "links": [
+    {
+     "a": "1A",
+     "b": "1C",
+     "states": [
+      "operate"
+     ]
+    },
+    {
+     "a": "2B",
+     "b": "2C",
+     "states": [
+      "charge"
+     ]
+    }
+   ],
+   "rating_a": 3,
+   "source": "Two-pole changeover switch (DPDT, on-on). Contacts 1B and 2A stay free. unverified: 3 A at 5 V DC"
+  },
+  {
+   "ref": "J1",
+   "name": "Head connector, supply",
+   "value": "2 poles, 3 A",
+   "device": "E15",
+   "pins": [
+    {
+     "name": "1a",
+     "kind": "passive",
+     "net": "SYS_5V",
+     "label": "base side"
+    },
+    {
+     "name": "1b",
+     "kind": "passive",
+     "net": "SYS_5V_HEAD",
+     "label": "head side"
+    },
+    {
+     "name": "2a",
+     "kind": "ground",
+     "net": "GND",
+     "label": "base side"
+    },
+    {
+     "name": "2b",
+     "kind": "ground",
+     "net": "GND_HEAD",
+     "label": "head side"
+    }
+   ],
+   "links": [
+    {
+     "a": "1a",
+     "b": "1b"
+    },
+    {
+     "a": "2a",
+     "b": "2b"
+    }
+   ],
+   "rating_a": 3,
+   "source": "Polarised plug connector such as JST-SM. unverified: 3 A per contact"
+  },
+  {
+   "ref": "J2",
+   "name": "Head connector, sensor",
+   "value": "3 poles",
+   "device": "E15",
+   "pins": [
+    {
+     "name": "1a",
+     "kind": "passive",
+     "net": "3V3_SENSOR"
+    },
+    {
+     "name": "1b",
+     "kind": "passive",
+     "net": "3V3"
+    },
+    {
+     "name": "2a",
+     "kind": "passive",
+     "net": "TEMP_SENSOR"
+    },
+    {
+     "name": "2b",
+     "kind": "passive",
+     "net": "TEMP"
+    },
+    {
+     "name": "3a",
+     "kind": "ground",
+     "net": "GND_SENSOR"
+    },
+    {
+     "name": "3b",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    }
+   ],
+   "links": [
+    {
+     "a": "1a",
+     "b": "1b"
+    },
+    {
+     "a": "2a",
+     "b": "2b"
+    },
+    {
+     "a": "3a",
+     "b": "3b"
+    }
+   ],
+   "rating_a": 1,
+   "source": "Polarised plug connector, 3 poles, different from J1 so that the two cannot be mixed up"
+  },
+  {
+   "ref": "U2",
+   "name": "Temperature sensor DS18B20, TO-92",
+   "value": "1-Wire, ±0.5 °C",
+   "device": "E04",
+   "pins": [
+    {
+     "name": "VDD",
+     "kind": "power_in",
+     "net": "3V3_SENSOR",
+     "volt": 3.3,
+     "min_v": 3.0,
+     "max_v": 5.5,
+     "label": "pin 3"
+    },
+    {
+     "name": "DQ",
+     "kind": "open_drain",
+     "net": "TEMP_SENSOR",
+     "max_v": 5.5,
+     "label": "pin 2"
+    },
+    {
+     "name": "GND",
+     "kind": "ground",
+     "net": "GND_SENSOR",
+     "label": "pin 1"
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "DS18B20 pin assignment from memory, unverified: compare with the data sheet, flat side towards you"
+  },
+  {
+   "ref": "J3",
+   "name": "USB-C charging port with lead",
+   "value": "5.1 kOhm at CC1 and CC2",
+   "device": "E09",
+   "pins": [
+    {
+     "name": "VBUS",
+     "kind": "power_out",
+     "net": "USB_5V",
+     "volt": 5
+    },
+    {
+     "name": "GND",
+     "kind": "ground",
+     "net": "GND"
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "unverified. Two resistors of 5.1 kOhm from CC1 and CC2 to ground have to be on the port, otherwise a USB-C charger delivers nothing"
+  },
+  {
+   "ref": "U5",
+   "name": "Power board, current limit 1.5 A",
+   "value": "1.5 A",
+   "device": "E10",
+   "pins": [
+    {
+     "name": "IN",
+     "kind": "power_in",
+     "net": "USB_5V",
+     "volt": 5,
+     "min_v": 4.5,
+     "max_v": 5.5
+    },
+    {
+     "name": "OUT",
+     "kind": "power_out",
+     "net": "CHG_5V",
+     "volt": 5
+    },
+    {
+     "name": "STAT",
+     "kind": "output",
+     "net": "CHG_LED",
+     "volt": 5,
+     "max_ma": 10,
+     "label": "high while current flows"
+    },
+    {
+     "name": "GND",
+     "kind": "ground",
+     "net": "GND"
+    }
+   ],
+   "links": [
+    {
+     "a": "IN",
+     "b": "OUT",
+     "converts": true,
+     "one_way": true
+    }
+   ],
+   "rating_a": null,
+   "source": "unverified. Current limiter for USB with adjustable limit set to 1.5 A and an output that shows charging"
+  },
+  {
+   "ref": "TH2",
+   "name": "Thermal cut-out, charging line",
+   "value": "opens at 55 °C, 5 A",
+   "device": "E13",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "CHG_IN"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "PACK_IN"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2"
+    }
+   ],
+   "rating_a": 5,
+   "source": "unverified. Same type as TH1"
+  },
+  {
+   "ref": "R6",
+   "name": "Resistor for the charge indicator",
+   "value": "680 Ohm 0.25 W",
+   "device": "E11",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "CHG_LED"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "LED_A"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Calculated: (5 V - 2.0 V) / 680 Ohm = 4.4 mA. Leave out if the power board already has one"
+  },
+  {
+   "ref": "D4",
+   "name": "Charge indicator LED 3 mm, red",
+   "value": "2 V, 5 mA",
+   "device": "E11",
+   "pins": [
+    {
+     "name": "A",
+     "kind": "passive",
+     "net": "LED_A"
+    },
+    {
+     "name": "K",
+     "kind": "ground",
+     "net": "GND"
+    }
+   ],
+   "links": [
+    {
+     "a": "A",
+     "b": "K",
+     "load": true,
+     "one_way": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Longer lead is the anode"
+  },
+  {
+   "ref": "U1",
+   "name": "Raspberry Pi Zero 2 W",
+   "value": "5 V",
+   "device": "E01",
+   "pins": [
+    {
+     "name": "PWR",
+     "kind": "power_in",
+     "net": "SYS_5V_HEAD",
+     "volt": 5,
+     "min_v": 4.63,
+     "max_v": 5.25,
+     "label": "micro USB PWR IN"
+    },
+    {
+     "name": "PWR_GND",
+     "kind": "ground",
+     "net": "GND_HEAD",
+     "label": "micro USB PWR IN"
+    },
+    {
+     "name": "5V",
+     "kind": "passive",
+     "net": "SYS_5V_HEAD",
+     "label": "pin 2"
+    },
+    {
+     "name": "3V3",
+     "kind": "power_out",
+     "net": "3V3",
+     "volt": 3.3,
+     "label": "pin 1"
+    },
+    {
+     "name": "3V3_17",
+     "kind": "passive",
+     "net": "3V3",
+     "label": "pin 17"
+    },
+    {
+     "name": "GND_6",
+     "kind": "ground",
+     "net": "GND_HEAD",
+     "label": "pin 6"
+    },
+    {
+     "name": "GND_9",
+     "kind": "ground",
+     "net": "GND_HEAD",
+     "label": "pin 9"
+    },
+    {
+     "name": "GND_14",
+     "kind": "ground",
+     "net": "GND_HEAD",
+     "label": "pin 14"
+    },
+    {
+     "name": "GPIO4",
+     "kind": "bidirectional",
+     "net": "TEMP",
+     "volt": 3.3,
+     "max_v": 3.3,
+     "label": "pin 7"
+    },
+    {
+     "name": "GPIO12",
+     "kind": "output",
+     "net": "LIGHT_PWM",
+     "volt": 3.3,
+     "max_v": 3.3,
+     "max_ma": 8,
+     "label": "pin 32"
+    },
+    {
+     "name": "GPIO23",
+     "kind": "output",
+     "net": "IR_ON",
+     "volt": 3.3,
+     "max_v": 3.3,
+     "max_ma": 8,
+     "label": "pin 16"
+    },
+    {
+     "name": "GPIO18",
+     "kind": "output",
+     "net": "I2S_CLOCK",
+     "volt": 3.3,
+     "max_v": 3.3,
+     "max_ma": 8,
+     "label": "pin 12"
+    },
+    {
+     "name": "GPIO19",
+     "kind": "output",
+     "net": "I2S_WORD",
+     "volt": 3.3,
+     "max_v": 3.3,
+     "max_ma": 8,
+     "label": "pin 35"
+    },
+    {
+     "name": "GPIO20",
+     "kind": "input",
+     "net": "I2S_DATA",
+     "max_v": 3.3,
+     "label": "pin 38"
+    },
+    {
+     "name": "CSI",
+     "kind": "bidirectional",
+     "net": "CAMERA",
+     "max_v": 3.3,
+     "label": "camera connector, 22 pins"
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "Public pin assignment of the 40-pin header, from memory"
+  },
+  {
+   "ref": "U4",
+   "name": "Camera Module 3 Wide NoIR",
+   "value": "15-pin ribbon",
+   "device": "E02",
+   "pins": [
+    {
+     "name": "3V3",
+     "kind": "power_in",
+     "net": "3V3",
+     "volt": 3.3,
+     "min_v": 3.1,
+     "max_v": 3.5
+    },
+    {
+     "name": "GND",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    },
+    {
+     "name": "CSI",
+     "kind": "bidirectional",
+     "net": "CAMERA",
+     "max_v": 3.3
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "Ready-made board with ready-made ribbon"
+  },
+  {
+   "ref": "U3",
+   "name": "Microphone board, I2S (ICS-43434 type)",
+   "value": "3.3 V",
+   "device": "E03",
+   "pins": [
+    {
+     "name": "3V",
+     "kind": "power_in",
+     "net": "3V3",
+     "volt": 3.3,
+     "min_v": 1.8,
+     "max_v": 3.6
+    },
+    {
+     "name": "GND",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    },
+    {
+     "name": "BCLK",
+     "kind": "input",
+     "net": "I2S_CLOCK",
+     "max_v": 3.6,
+     "ma": 0.1
+    },
+    {
+     "name": "LRCL",
+     "kind": "input",
+     "net": "I2S_WORD",
+     "max_v": 3.6,
+     "ma": 0.1
+    },
+    {
+     "name": "DOUT",
+     "kind": "output",
+     "net": "I2S_DATA",
+     "volt": 3.3,
+     "max_ma": 4
+    },
+    {
+     "name": "SEL",
+     "kind": "passive",
+     "net": "GND_HEAD",
+     "label": "low: left channel"
+    }
+   ],
+   "links": [],
+   "rating_a": null,
+   "source": "unverified: names and order of the pins differ between boards"
+  },
+  {
+   "ref": "R1",
+   "name": "Pull-up of the sensor line",
+   "value": "4.7 kOhm 0.25 W",
+   "device": "E04",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "3V3"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "TEMP"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Usual value for 1-Wire on short leads"
+  },
+  {
+   "ref": "D1",
+   "name": "LED ring, 6 warm white LEDs",
+   "value": "each with 200 Ohm in series",
+   "device": "E05",
+   "pins": [
+    {
+     "name": "+",
+     "kind": "passive",
+     "net": "SYS_5V_HEAD"
+    },
+    {
+     "name": "-",
+     "kind": "passive",
+     "net": "LIGHT_SINK"
+    }
+   ],
+   "links": [
+    {
+     "a": "+",
+     "b": "-",
+     "load": true,
+     "one_way": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Calculated with 3.0 V per LED: (5 V - 3.0 V) / 200 Ohm = 10 mA each, 60 mA together, 0.3 W"
+  },
+  {
+   "ref": "Q1",
+   "name": "MOSFET for the light, AO3400 type",
+   "value": "N-channel, SOT-23",
+   "device": "E05",
+   "pins": [
+    {
+     "name": "G",
+     "kind": "passive",
+     "net": "LIGHT_GATE"
+    },
+    {
+     "name": "D",
+     "kind": "passive",
+     "net": "LIGHT_SINK"
+    },
+    {
+     "name": "S",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    }
+   ],
+   "links": [
+    {
+     "a": "D",
+     "b": "S",
+     "load": true
+    }
+   ],
+   "rating_a": 2,
+   "source": "unverified. Has to be fully on at a gate voltage of 2.5 V"
+  },
+  {
+   "ref": "R2",
+   "name": "Gate resistor, light",
+   "value": "220 Ohm 0.25 W",
+   "device": "E05",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "LIGHT_PWM"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "LIGHT_GATE"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Limits the current while the gate is charged"
+  },
+  {
+   "ref": "R3",
+   "name": "Pull-down, light stays off while booting",
+   "value": "10 kOhm 0.25 W",
+   "device": "E05",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "LIGHT_GATE"
+    },
+    {
+     "name": "2",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Usual value"
+  },
+  {
+   "ref": "R4",
+   "name": "Series resistor, infrared",
+   "value": "36 Ohm 0.5 W",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "SYS_5V_HEAD"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "IR_1"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Calculated with 1.4 V per LED: (5 V - 2.8 V) / 36 Ohm = 61 mA, 0.13 W"
+  },
+  {
+   "ref": "D2",
+   "name": "Infrared LED 5 mm, 850 nm, left",
+   "value": "1.4 V, 60 mA",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "A",
+     "kind": "passive",
+     "net": "IR_1"
+    },
+    {
+     "name": "K",
+     "kind": "passive",
+     "net": "IR_2"
+    }
+   ],
+   "links": [
+    {
+     "a": "A",
+     "b": "K",
+     "load": true,
+     "one_way": true
+    }
+   ],
+   "rating_a": null,
+   "source": "unverified: 100 mA permissible, cone ±35°"
+  },
+  {
+   "ref": "D3",
+   "name": "Infrared LED 5 mm, 850 nm, right",
+   "value": "1.4 V, 60 mA",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "A",
+     "kind": "passive",
+     "net": "IR_2"
+    },
+    {
+     "name": "K",
+     "kind": "passive",
+     "net": "IR_SINK"
+    }
+   ],
+   "links": [
+    {
+     "a": "A",
+     "b": "K",
+     "load": true,
+     "one_way": true
+    }
+   ],
+   "rating_a": null,
+   "source": "unverified: 100 mA permissible, cone ±35°"
+  },
+  {
+   "ref": "Q2",
+   "name": "MOSFET for infrared, AO3400 type",
+   "value": "N-channel, SOT-23",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "G",
+     "kind": "passive",
+     "net": "IR_GATE"
+    },
+    {
+     "name": "D",
+     "kind": "passive",
+     "net": "IR_SINK"
+    },
+    {
+     "name": "S",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    }
+   ],
+   "links": [
+    {
+     "a": "D",
+     "b": "S",
+     "load": true
+    }
+   ],
+   "rating_a": 2,
+   "source": "unverified. Same type as Q1"
+  },
+  {
+   "ref": "R5",
+   "name": "Gate resistor, infrared",
+   "value": "220 Ohm 0.25 W",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "IR_ON"
+    },
+    {
+     "name": "2",
+     "kind": "passive",
+     "net": "IR_GATE"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Limits the current while the gate is charged"
+  },
+  {
+   "ref": "R7",
+   "name": "Pull-down, infrared stays off while booting",
+   "value": "10 kOhm 0.25 W",
+   "device": "E06",
+   "pins": [
+    {
+     "name": "1",
+     "kind": "passive",
+     "net": "IR_GATE"
+    },
+    {
+     "name": "2",
+     "kind": "ground",
+     "net": "GND_HEAD"
+    }
+   ],
+   "links": [
+    {
+     "a": "1",
+     "b": "2",
+     "load": true
+    }
+   ],
+   "rating_a": null,
+   "source": "Usual value"
+  }
+ ],
+ "wires": [
+  {
+   "id": "W01",
+   "start": "BT1.OUT",
+   "end": "F1.1",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 40,
+   "note": "Angled USB-A plug, fuse directly behind the plug"
+  },
+  {
+   "id": "W02",
+   "start": "F1.2",
+   "end": "TH1.1",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 150,
+   "note": "Above the straps to the +x cut-out, solder, heat-shrink tube"
+  },
+  {
+   "id": "W03",
+   "start": "TH1.2",
+   "end": "SW1.1A",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 70,
+   "note": "solder, heat-shrink tube"
+  },
+  {
+   "id": "W04",
+   "start": "SW1.1C",
+   "end": "J1.1a",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 220,
+   "note": "With 150 mm of slack for lifting off the head"
+  },
+  {
+   "id": "W05",
+   "start": "BT1.GND_OUT",
+   "end": "J1.2a",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "black",
+   "length_mm": 330,
+   "note": "Runs beside the red lead, not over the switch"
+  },
+  {
+   "id": "W06",
+   "start": "BT1.GND_OUT",
+   "end": "BT1.GND_IN",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the pack"
+  },
+  {
+   "id": "W07",
+   "start": "J1.1b",
+   "end": "U1.PWR",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 90,
+   "note": "Micro USB plug, socket PWR IN of the Raspberry Pi, not USB"
+  },
+  {
+   "id": "W08",
+   "start": "J1.2b",
+   "end": "U1.PWR_GND",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "black",
+   "length_mm": 90,
+   "note": "Micro USB plug"
+  },
+  {
+   "id": "W09",
+   "start": "J3.VBUS",
+   "end": "U5.IN",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "red",
+   "length_mm": 190,
+   "note": "Lead of the port"
+  },
+  {
+   "id": "W10",
+   "start": "J3.GND",
+   "end": "U5.GND",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "black",
+   "length_mm": 190,
+   "note": "Lead of the port"
+  },
+  {
+   "id": "W11",
+   "start": "U5.OUT",
+   "end": "SW1.2C",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "orange",
+   "length_mm": 200,
+   "note": "solder, heat-shrink tube"
+  },
+  {
+   "id": "W12",
+   "start": "SW1.2B",
+   "end": "TH2.1",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "orange",
+   "length_mm": 70,
+   "note": "solder, heat-shrink tube"
+  },
+  {
+   "id": "W13",
+   "start": "TH2.2",
+   "end": "BT1.IN",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "orange",
+   "length_mm": 150,
+   "note": "Angled plug at the charging input, D+ and D- joined in the plug"
+  },
+  {
+   "id": "W14",
+   "start": "U5.GND",
+   "end": "BT1.GND_IN",
+   "kind": "wire",
+   "mm2": 0.5,
+   "colour": "black",
+   "length_mm": 200,
+   "note": "To the same plug"
+  },
+  {
+   "id": "W15",
+   "start": "U5.STAT",
+   "end": "R6.1",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "yellow",
+   "length_mm": 20,
+   "note": ""
+  },
+  {
+   "id": "W16",
+   "start": "R6.2",
+   "end": "D4.A",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "yellow",
+   "length_mm": 150,
+   "note": "Longer lead of the LED"
+  },
+  {
+   "id": "W17",
+   "start": "D4.K",
+   "end": "U5.GND",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "black",
+   "length_mm": 160,
+   "note": ""
+  },
+  {
+   "id": "W18",
+   "start": "U2.VDD",
+   "end": "J2.1a",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "red",
+   "length_mm": 160,
+   "note": "Three-core lead, solder, heat-shrink tube"
+  },
+  {
+   "id": "W19",
+   "start": "U2.DQ",
+   "end": "J2.2a",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "yellow",
+   "length_mm": 160,
+   "note": ""
+  },
+  {
+   "id": "W20",
+   "start": "U2.GND",
+   "end": "J2.3a",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "black",
+   "length_mm": 160,
+   "note": "Only to J2, not to the ground in the base"
+  },
+  {
+   "id": "W21",
+   "start": "J2.1b",
+   "end": "U1.3V3",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "red",
+   "length_mm": 80,
+   "note": "Pin 1 of the header"
+  },
+  {
+   "id": "W22",
+   "start": "J2.2b",
+   "end": "U1.GPIO4",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "yellow",
+   "length_mm": 80,
+   "note": "Pin 7"
+  },
+  {
+   "id": "W23",
+   "start": "J2.3b",
+   "end": "U1.GND_9",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "black",
+   "length_mm": 80,
+   "note": "Pin 9"
+  },
+  {
+   "id": "W24",
+   "start": "R1.1",
+   "end": "J2.1b",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Resistor across the two leads, in the heat-shrink tube at the head side of J2"
+  },
+  {
+   "id": "W25",
+   "start": "R1.2",
+   "end": "J2.2b",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": ""
+  },
+  {
+   "id": "W26",
+   "start": "U1.3V3_17",
+   "end": "U3.3V",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "red",
+   "length_mm": 170,
+   "note": "Pin 17"
+  },
+  {
+   "id": "W27",
+   "start": "U1.GND_14",
+   "end": "U3.GND",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "black",
+   "length_mm": 170,
+   "note": "Pin 14"
+  },
+  {
+   "id": "W28",
+   "start": "U3.GND",
+   "end": "U3.SEL",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Solder bridge"
+  },
+  {
+   "id": "W29",
+   "start": "U1.GPIO18",
+   "end": "U3.BCLK",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "blue",
+   "length_mm": 170,
+   "note": "Pin 12"
+  },
+  {
+   "id": "W30",
+   "start": "U1.GPIO19",
+   "end": "U3.LRCL",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "green",
+   "length_mm": 170,
+   "note": "Pin 35"
+  },
+  {
+   "id": "W31",
+   "start": "U3.DOUT",
+   "end": "U1.GPIO20",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "white",
+   "length_mm": 170,
+   "note": "Pin 38"
+  },
+  {
+   "id": "W32",
+   "start": "U1.3V3",
+   "end": "U4.3V3",
+   "kind": "ribbon",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 150,
+   "note": "Ready-made ribbon, 22 to 15 pins"
+  },
+  {
+   "id": "W33",
+   "start": "U1.GND_6",
+   "end": "U4.GND",
+   "kind": "ribbon",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 150,
+   "note": "Ready-made ribbon, 22 to 15 pins"
+  },
+  {
+   "id": "W34",
+   "start": "U1.CSI",
+   "end": "U4.CSI",
+   "kind": "ribbon",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 150,
+   "note": "Ready-made ribbon, 22 to 15 pins"
+  },
+  {
+   "id": "W35",
+   "start": "U1.PWR",
+   "end": "U1.5V",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the Raspberry Pi"
+  },
+  {
+   "id": "W36",
+   "start": "U1.3V3",
+   "end": "U1.3V3_17",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the Raspberry Pi"
+  },
+  {
+   "id": "W37",
+   "start": "U1.PWR_GND",
+   "end": "U1.GND_6",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the Raspberry Pi"
+  },
+  {
+   "id": "W38",
+   "start": "U1.PWR_GND",
+   "end": "U1.GND_9",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the Raspberry Pi"
+  },
+  {
+   "id": "W39",
+   "start": "U1.PWR_GND",
+   "end": "U1.GND_14",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Inside the Raspberry Pi"
+  },
+  {
+   "id": "W40",
+   "start": "U1.5V",
+   "end": "D1.+",
+   "kind": "wire",
+   "mm2": 0.25,
+   "colour": "red",
+   "length_mm": 130,
+   "note": "Pin 2"
+  },
+  {
+   "id": "W41",
+   "start": "U1.GND_6",
+   "end": "Q1.S",
+   "kind": "wire",
+   "mm2": 0.25,
+   "colour": "black",
+   "length_mm": 130,
+   "note": "Pin 6"
+  },
+  {
+   "id": "W42",
+   "start": "U1.GPIO12",
+   "end": "R2.1",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "violet",
+   "length_mm": 130,
+   "note": "Pin 32"
+  },
+  {
+   "id": "W43",
+   "start": "U1.GPIO23",
+   "end": "R5.1",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "grey",
+   "length_mm": 130,
+   "note": "Pin 16"
+  },
+  {
+   "id": "W44",
+   "start": "D1.-",
+   "end": "Q1.D",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W45",
+   "start": "R2.2",
+   "end": "Q1.G",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W46",
+   "start": "Q1.G",
+   "end": "R3.1",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W47",
+   "start": "R3.2",
+   "end": "Q1.S",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W48",
+   "start": "D1.+",
+   "end": "R4.1",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W49",
+   "start": "R5.2",
+   "end": "Q2.G",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W50",
+   "start": "Q2.G",
+   "end": "R7.1",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W51",
+   "start": "R7.2",
+   "end": "Q2.S",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W52",
+   "start": "Q2.S",
+   "end": "Q1.S",
+   "kind": "board",
+   "mm2": null,
+   "colour": "",
+   "length_mm": 0,
+   "note": "Light board"
+  },
+  {
+   "id": "W53",
+   "start": "R4.2",
+   "end": "D2.A",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "red",
+   "length_mm": 90,
+   "note": "Longer lead of the LED, solder, heat-shrink tube"
+  },
+  {
+   "id": "W54",
+   "start": "D2.K",
+   "end": "D3.A",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "white",
+   "length_mm": 150,
+   "note": "Via the light board"
+  },
+  {
+   "id": "W55",
+   "start": "D3.K",
+   "end": "Q2.D",
+   "kind": "wire",
+   "mm2": 0.14,
+   "colour": "black",
+   "length_mm": 90,
+   "note": ""
+  }
+ ],
+ "commissioning": [
+  "Everything unplugged, pack not connected. Resistance between red and black at J1, base side, switch on operate: above 1 kOhm.",
+  "Resistance between red and black at J1, head side, without the pack: above 100 Ohm and rising. A value near 0 is a short circuit.",
+  "Switch on operate: no connection between SW1.1C and SW1.2C. Switch on charge: SW1.1A and SW1.1C are separated.",
+  "Plug in the pack, J1 still open, switch on operate. At J1, base side: 4.9 to 5.2 V, red is plus. Switch on charge: 0 V.",
+  "Switch on charge, charger at the port: 4.75 to 5.25 V behind the power board, current into the pack at most 1.5 A. The indicator lights up. At J1: 0 V.",
+  "Head without Raspberry Pi: connect 5 V to the light board. Light and infrared stay dark. 3.3 V at R2 makes the light glow, about 60 mA.",
+  "Connect the Raspberry Pi. Between pin 1 and pin 9: 3.3 V. Current after booting about 0.3 to 0.5 A.",
+  "Light, infrared and stream on: at least 4.75 V between pin 2 and pin 6. If less, shorter or thicker leads.",
+  "Warm each thermal cut-out on its own with a hair dryer, away from the pack: it opens at 50 to 60 °C and closes again after cooling. Do this before it is stuck to the pack.",
+  "First night under supervision and without a child: read the battery temperature every hour."
+ ],
+ "notes": [
+  "Never connect the pack and a second supply such as a computer at the USB socket of the Raspberry Pi at the same time.",
+  "The ground of the sensor only runs over J2. If it were also joined in the base, the whole current could return through its thin lead when J1 has a bad contact.",
+  "The battery level cannot be measured, because the pack only offers 5 V. The software estimates it from the running time."
+ ]
+}

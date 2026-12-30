@@ -278,12 +278,20 @@ def _process_begins(cache, code):
 
 def processes(cache=None, code=""):
     # New processes instead of fork: gmsh, PARDISO and MuJoCo already have threads, a copy of them would hang
-    return ProcessPoolExecutor(max(1, min(8, os.cpu_count() or 2)), mp_context=multiprocessing.get_context("spawn"), initializer=_process_begins, initargs=(cache, code))
+    return ProcessPoolExecutor(int(os.environ.get("SPECPRODUCE_PROCESSES") or max(1, min(8, os.cpu_count() or 2))), mp_context=multiprocessing.get_context("spawn"), initializer=_process_begins, initargs=(cache, code))
+
+
+def _tidy(calculate, *args):
+    """Runs one job in a process of the pool and releases the memory of its model afterwards."""
+    try:
+        return calculate(*args)
+    finally:
+        memento.release()
 
 
 def launch_stress_test(pool, folder, spec, single):
     """Runs alongside everything else, hence start and evaluation are separate."""
-    return [(n, pool.submit(one_case, folder, q, single)) for n, q in parameter_cases(spec["parameter"])]
+    return [(n, pool.submit(_tidy, one_case, folder, q, single)) for n, q in parameter_cases(spec["parameter"])]
 
 
 def verdict(b, values, names) -> str:
@@ -358,7 +366,7 @@ def _main_run(folder, export, preview, only, cache, pending):
         if wanted and not export:
             images.mkdir()
             (images / "index.json").write_text(json.dumps([{"when": w, "folder": str(i)} for i, w in enumerate(wanted.values())]), encoding="utf-8")
-        configurations = {k: pool.submit(one_configuration, folder, w, None if export else images / str(i)) for i, (k, w) in enumerate(wanted.items())}
+        configurations = {k: pool.submit(_tidy, one_configuration, folder, w, None if export else images / str(i)) for i, (k, w) in enumerate(wanted.items())}
     metal_sheets = metal_sheets_start(model, p, parts)
     hand, replaced = manual_work.apply_an(folder, parts, metal_sheets)
     blanks = {k: metal_sheets.pop(k) for k in replaced if k in metal_sheets}   # their flat pattern no longer applies to the replaced part

@@ -13,7 +13,7 @@ from django.conf import settings
 from django.db import close_old_connections, transaction
 from django.db.models import F, Max
 
-from . import agents, changes, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, specs, parts, toolbox, tools, knowledge
+from . import agents, changes, controls, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, software, specification, specs, parts, toolbox, tools, knowledge
 from .language_models import NoKey, Task
 from .models import Design, Version
 
@@ -27,9 +27,10 @@ TOOLS = {"write_file": "writes", "edit_file": "revises", "read_file": "reads", "
              "model_inspect": "looks at the model", "trial": "tries something out", "component_add_missing": "adds a component",
              "look_up": "looks something up", "parameter_set_value": "sets the parameter", "main_dimension_set": "sets the main dimension", "component_remove": "removes a component", "adapt_limit": "adjusts a requirement",
              "tool_save": "saves the tool", "tasks_done": "ticks off", "change_checking": "checks the change",
-             "needs_new_analysis": "considers a new analysis necessary", "review_report_submit": "submits the review report", "write_todos": "plans the steps", "glob": "searches for files", "ls": "looks at the folder", "grep": "searches files"}
+             "needs_new_analysis": "considers a new analysis necessary", "review_report_submit": "submits the review report", "circuit_checking": "checks the circuit", "software_testing": "tests the software", "device_add_missing": "adds a device", "write_todos": "plans the steps", "glob": "searches for files", "ls": "looks at the folder", "grep": "searches files"}
 REVIEWER = {"concept-reviewer": "Concept reviewer", "general-purpose": "Helper agent"}
 AGENTS = {1: "Analysis agent", 2: "Code agent"}
+CONTROLS = {"electronics": ("Electronics agent", "Circuit and wiring"), "software": ("Software agent", "Software with tests")}
 CREDIT_MIN = 2.5   # Dollars, below this no new step starts. For each request OpenRouter requires cover for the longest possible answer
 
 
@@ -56,6 +57,7 @@ def create_version(design: Design, instruction: str, predecessor=None, **fields)
         for name in TAKEOVER:
             if predecessor.has(name):
                 shutil.copy2(predecessor.folder / name, dest / name)
+        controls.adopt(predecessor.folder, dest)
         postprocessing.adopt(predecessor.folder, v.folder)
         rebuild.adopt(predecessor.folder, v.folder)
     elif v.base_design:
@@ -63,6 +65,7 @@ def create_version(design: Design, instruction: str, predecessor=None, **fields)
         for name in TAKEOVER:
             if v.base_design.has(name):
                 shutil.copy2(v.base_design.folder / name, v.folder / "previous" / name)
+        controls.adopt(v.base_design.folder, v.folder / "previous")
         knowledge.base_design_pass_along(v, v.base_design)
     if not v.only_parameter:
         knowledge.pass_along(v)
@@ -117,6 +120,7 @@ def _prepare(v, ab):
         for name in TAKEOVER if v.targeted else TAKEOVER[2:]:
             if v.has(f"previous/{name}"):
                 shutil.copyfile(v.folder / "previous" / name, v.folder / name)
+        controls.carry_over(v.folder)
 
 
 def run_pass(v: Version, ab: int = 1, llm=None):
@@ -153,7 +157,7 @@ def run_pass(v: Version, ab: int = 1, llm=None):
         _status(v, S.ERROR, error=message, check=False)
 
 
-def _work(v, build_agent, name, stage, order, check, before=lambda: None, to=lambda reply: None):
+def _work(v, build_agent, name, stage, order, check, before=lambda: None, to=lambda reply: None, who=None):
     """One step with its own saved conversation. order() returns the text, check() the defects as text or "".
     The agent has two attempts to fix things. Returns (open defects, last answer)."""
     agent = build_agent(conversation.Conversation(conversation.file(v, name)))
@@ -161,7 +165,7 @@ def _work(v, build_agent, name, stage, order, check, before=lambda: None, to=lam
 
     def sage(text):
         before()
-        latest = _drive(agent, text, v, stage, name)
+        latest = _drive(agent, text, v, stage, name, who)
         to(latest)
         return latest
 
@@ -257,6 +261,7 @@ def stage_code(v, llm=None):
     v.log(2, "Stage 2: implementing the notes on the model" if v.targeted else "Stage 2: build123d code from coarse to fine")
     state = {"done": [], "memos": {}} | (v.data("progress.json") or {})
     rebuild.remember_values(v)
+    _controls(v, llm, state)
     listing = _steps(v, state)
     for nr, s in enumerate(listing, 1):
         if s.name in state["done"]:
@@ -311,6 +316,50 @@ def _process(v, llm, name, title, order, group, full):
     return _measure(v, full), reply
 
 
+def _controls(v, llm, state):
+    """Circuit and software before the model: a part that is forgotten here still gets its room in the housing. Nothing happens without electronics."""
+    spec, old = v.data("spec.json"), v.data("previous/spec.json")
+    if v.targeted:   # notes on the model do not touch them, the final measurement checks them all the same
+        return
+    for trade in controls.wanted(spec):
+        if trade in state["done"]:
+            continue
+        who, title = CONTROLS[trade]
+        method = {"electronics": "circuit", "software": "software"}[trade]
+        basis = lambda s: [s.get("electronics"), s.get("software") if trade == "software" else None, [a for a in s["requirements"] if (a.get("test") or {}).get("method") == method]]  # noqa: B023, E731
+        if old and basis(old) == basis(spec) and controls.passed(v.folder, trade):
+            v.log(2, f"{title}: carried over unchanged, the checks pass")
+            _remember(v, state, trade)
+            continue
+        v.log(2, f"{title}: {who} at work")
+        reply = _control(v, llm, trade, trade, lambda: prompts.ORDER_CONTROLS[trade] + (prompts.ORDER_CONTROLS_AGAIN if v.has("previous/spec.json") else "") + extract.for_controls(v, trade) + changes.for_code(v))  # noqa: B023
+        v.log(2, f"Gate “{title}” " + ("passed" if controls.passed(v.folder, trade) else "not passed, the open points are listed with the design under Check"))
+        _remember(v, state, trade, reply)
+
+
+def _control(v, llm, trade, name, order) -> str:
+    """One task for the electronics or the software agent with the gate of the app behind it. Returns the answer."""
+    who, title = CONTROLS[trade]
+    fixed = v.data("spec.json")["requirements"]
+
+    def check():
+        if controls.passed(v.folder, trade):
+            return ""
+        v.log(2, f"Gate “{title}” not passed yet")
+        return "The step has not passed yet. The app checked:\n\n" + controls.REPORT[trade](v.folder)
+
+    def to(_):
+        if v.data("spec.json")["requirements"] != fixed:
+            raise StageError(f"The {who.lower()} changed the requirements.")
+    if trade == "software":
+        software.write_board(v.folder, specification.load(v.text("spec.json")))
+    _, reply = _work(v, lambda s: agents.control_agent(v, trade, llm.get(trade) or llm["code"], s), name, 2, order, check, before=lambda: _check_credit(Task(trade)), to=to, who=who)
+    conversation.forget(v, name)
+    if {"electronics": not v.has("circuit.json"), "software": not software.present(v.folder)}[trade]:
+        raise StageError(f"The {who.lower()} did not write any result.")
+    return reply
+
+
 def _with_context(v, order):
     """What every step has to know: is it a rebuild, which tools exist, which change is being implemented? order is text or a list with pictures."""
     order = rebuild.with_note(v, order)
@@ -350,7 +399,7 @@ def _steps(v, state) -> list[Step]:
 def _acceptance(v, llm):
     """Independent reviewers look at the model with no prior memory. Defects go back until nothing significant remains or the rounds are used up.
     After notes on the model only the visual reviewer checks, the app has already calculated everything."""
-    roles, at_most = (["visibility"], min(2, settings.SPECPRODUCE_REVIEW_ROUNDS)) if v.targeted else (list(prompts.ROLES), settings.SPECPRODUCE_REVIEW_ROUNDS)
+    roles, at_most = (["visibility"], min(2, settings.SPECPRODUCE_REVIEW_ROUNDS)) if v.targeted else (prompts.roles(v.data("spec.json")), settings.SPECPRODUCE_REVIEW_ROUNDS)
     old = v.data("acceptance.json") or {}
     rounds = old.get("rounds") or []
     if rounds and (not rounds[-1]["pending"] or len(rounds) >= at_most):
@@ -362,18 +411,22 @@ def _acceptance(v, llm):
         if rounds:
             prior = rounds[-1]["pending"]
             defects, images = [b for b in prior if "severity" in b], [b for b in prior if "severity" not in b]
+            defects, notes, grown = _improve_controls(v, llm, defects, len(rounds))
             places = {k for b in defects for k in re.findall(r"\bK\d\d\b", b["site"])}
             for g in tools.groups(v):
                 if any(re.search(rf"\b{g['id']}\b", b["site"]) for b in defects):
                     places |= set(g["components"])
-            _, reply = _process(v, llm, f"improve{len(rounds)}", "Rework", lambda: prompts.order_improve(defects, images)
+            if defects or images or grown:
+                places |= set(grown)
+                _, reply = _process(v, llm, f"improve{len(rounds)}", "Rework", lambda: prompts.order_improve(defects, images, grown)
                                     + extract.for_whole(v, {}, _measure(v, True), places), None, True)
+            reply = "\n\n".join(filter(None, [reply, *notes]))
         m = _measure(v, True)
         if not m["ok"]:
             raise StageError("The model cannot be built.\n" + m["error"])
         nr = len(rounds) + 1
         v.log(2, f"Acceptance, round {nr} of at most {at_most}")
-        _check_credit(Task.MODEL_REVIEW)
+        _check_credit(Task.MODEL_REVIEW, *([Task.CONTROL_REVIEW] if "control" in roles else []))
         reports = _check(v, llm, roles, prior, reply, nr)
         defects = [b | {"reviewer": prompts.ROLES[role][0]} for role, x in reports.items() for b in x["defects"]]
         verdicts = reports["visibility"]["visual_verdicts"]
@@ -388,6 +441,16 @@ def _acceptance(v, llm):
             return
 
 
+def _improve_controls(v, llm, defects, nr) -> tuple[list, list, list]:
+    """Defects of circuit and software go to the agent that can fix them. Returns (what remains for the code agent, answers, components added in the process)."""
+    trade = lambda b: next((t for t in CONTROLS if b["site"].lower().startswith(t)), "electronics" if b["reviewer"] == prompts.ROLES["control"][0] and not b["site"].lower().startswith("mechanics") else "")  # noqa: E731
+    known, notes, wanted = {k["id"] for k in v.data("spec.json").get("components") or []}, [], controls.wanted(v.data("spec.json"))
+    for t in wanted:
+        if own := [b for b in defects if trade(b) == t]:
+            notes.append(_control(v, llm, t, f"improve{nr}_{t}", lambda: prompts.order_improve(own, []) + extract.for_controls(v, t)))  # noqa: B023
+    return ([b for b in defects if trade(b) not in wanted], notes, [k["id"] for k in v.data("spec.json").get("components") or [] if k["id"] not in known])
+
+
 def _check(v, llm, roles, prior, reply, nr):
     """All reviewers at the same time. Returns {role: report}."""
     spec, jobs, reports = v.data("spec.json"), [], {}
@@ -395,7 +458,7 @@ def _check(v, llm, roles, prior, reply, nr):
         name = prompts.ROLES[role][0]
         reports[role] = {}
         text = prompts.order_reviewer(role, v, prior, reply) + changes.for_reviewer(v)
-        order = [*tools.image_content(tools.image.overview(v.folder, spec), text), *tools.configuration_images(v)] if role == "visibility" else text + tools.configuration_list(v)
+        order = [*tools.image_content(tools.image.overview(v.folder, spec), text), *tools.configuration_images(v)] if role == "visibility" else text + (extract.for_controls(v, "software" if "software" in controls.wanted(spec) else "electronics") if role == "control" else tools.configuration_list(v))
         jobs.append((agents.check_agent(v, role, reports[role], llm.get(role) or llm["code"]), order, name))
     _run_all(jobs, v, 2, f"acceptance{nr}")
     missing = [x for x, role in zip(jobs, reports) if not reports[role]]
@@ -410,7 +473,7 @@ def _measure(v, full):
     """Measures the model if it has changed since the last measurement."""
     dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json", *(t.path for t in toolbox.listing(v.folder))]
     if dest.exists() and all(dest.stat().st_mtime > e.stat().st_mtime for e in entry):
-        return json.loads(dest.read_text(encoding="utf-8"))
+        return controls.complete(v.folder, json.loads(dest.read_text(encoding="utf-8")), dest)
     return execution.build_version(v.folder) if full else execution.quick_build(v.folder)
 
 
@@ -433,6 +496,7 @@ def stage_model(v):
     """Without a language model: build fresh, measure, write STEP and DXF."""
     v.log(3, "Stage 3: build and measure the model, export STEP and DXF")
     rebuild.remember_values(v)
+    controls.carry_over(v.folder)
     m = execution.build_version(v.folder, export=True)
     if not m["ok"]:
         raise StageError("The model cannot be built.\n" + m["error"])
@@ -505,13 +569,13 @@ def _steps_start(agent, order, worker_thread):
             yield bool(ns), messages if isinstance(messages, list) else []
 
 
-def _drive(agent, order, v, stage, worker_thread="1") -> str:
+def _drive(agent, order, v, stage, worker_thread="1", who=None) -> str:
     """Runs the agent and logs every step. Returns its last text."""
     last_one, commissioned = "", "Reviewer"
     for under, messages in _steps_start(agent, order, worker_thread):
         _check_stop(v)
         for n in messages:
-            text = _log_entry(v, stage, n, "Reviewer" if under else "Agent", worker_thread, commissioned if under else AGENTS[stage])
+            text = _log_entry(v, stage, n, "Reviewer" if under else who or "Agent", worker_thread, commissioned if under else who or AGENTS[stage])
             if not under:   # which sub-agent works next
                 commissioned = next((REVIEWER.get(c["args"].get("subagent_type"), "Reviewer") for c in getattr(n, "tool_calls", None) or [] if c["name"] == "task"), commissioned)
             last_one = text if text and not under else last_one

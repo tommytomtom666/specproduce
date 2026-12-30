@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Octopus</title>
+<style>
+  :root { color-scheme: dark; --back: #10191d; --card: #1a272d; --ink: #e9f0f2; --soft: #9fb1b8; --accent: #f0a868; --alarm: #ff6b5e }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--back); color: var(--ink); font: 17px/1.45 system-ui, sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 14px }
+  h1 { font-size: 20px; margin: 4px 0 }
+  .card { background: var(--card); border-radius: 14px; padding: 16px }
+  .picture { aspect-ratio: 16 / 9; width: 100%; border-radius: 14px; background: #000; display: block; object-fit: cover }
+  button { font: inherit; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #2a1604; font-weight: 600; width: 100% }
+  button.quiet { background: none; color: var(--soft); border: 1px solid #3a4c54 }
+  input[type=password] { font: inherit; width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid #3a4c54; background: var(--back); color: var(--ink); padding: 0 14px; margin: 6px 0 12px }
+  input[type=range] { width: 100%; height: 40px; accent-color: var(--accent) }
+  label, .soft { color: var(--soft); font-size: 15px }
+  .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
+  .alarm { background: var(--alarm); color: #2b0400; border-radius: 14px; padding: 14px 16px; font-weight: 600 }
+  .level { height: 10px; border-radius: 5px; background: var(--back); overflow: hidden; margin-top: 8px }
+  .level div { height: 100%; width: 0; background: var(--accent) }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <h1 id="title"></h1>
+  <form id="login" class="card" hidden>
+    <label for="password" data-t="password"></label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button data-t="enter"></button>
+    <p id="refused" class="soft" role="alert"></p>
+  </form>
+  <div id="inside" hidden style="display:grid;gap:14px">
+    <div id="alarms" role="alert" style="display:grid;gap:8px"></div>
+    <img id="picture" class="picture" alt="">
+    <button id="start" data-t="start"></button>
+    <div class="card" id="soundcard" hidden>
+      <div class="row"><span data-t="sound"></span><button id="mute" class="quiet" style="width:auto"></button></div>
+      <div class="level"><div id="level"></div></div>
+    </div>
+    <div class="card">
+      <div class="row"><label for="light" data-t="light"></label><span id="percent"></span></div>
+      <input id="light" type="range" min="0" max="100" step="5">
+    </div>
+    <div class="card">
+      <div class="row"><span data-t="temperature"></span><span id="temperature"></span></div>
+      <div class="row"><span data-t="hours"></span><span id="hours"></span></div>
+      <p><button id="full" class="quiet" data-t="full"></button></p>
+    </div>
+    <p class="soft" data-t="limits"></p>
+    <button id="logout" class="quiet" data-t="logout"></button>
+  </div>
+</main>
+<script>
+const TEXTS = {
+  en: { title: "Octopus night light", password: "Password", enter: "Log in", wrong: "Wrong password.", blocked: "Too many attempts. Please wait a few minutes.", start: "Start picture, sound and alarm", sound: "Sound", mute: "Mute", unmute: "Listen",
+    light: "Light", temperature: "Battery temperature", hours: "Running since last full charge", full: "Pack was fully charged", logout: "Log out", unknown: "unknown", picture_alt: "Live picture of the camera",
+    limits: "The alarm only works while this page is open and the screen is on. It does not replace supervision or a certified baby monitor.",
+    contact: "No contact with the octopus. Please have a look.", battery_warm: "The battery is getting too warm. Is something covering the octopus?", stopping_hot: "The battery is too hot. The octopus is switching off.", stopping_sensor: "The temperature sensor has failed for too long. The octopus is switching off.",
+    sensor: "The temperature sensor does not answer. The octopus will switch off soon.", battery_low: "The battery will be empty soon.", picture: "No new picture from the camera.", sound_alarm: "No sound from the microphone.", light_alarm: "The light does not react.", busy: "Two devices are already watching." },
+  de: { title: "Oktopus-Nachtlicht", password: "Passwort", enter: "Anmelden", wrong: "Falsches Passwort.", blocked: "Zu viele Versuche. Bitte ein paar Minuten warten.", start: "Bild, Ton und Alarm starten", sound: "Ton", mute: "Stumm", unmute: "Mithören",
+    light: "Licht", temperature: "Akkutemperatur", hours: "Laufzeit seit dem Vollladen", full: "Akku wurde voll geladen", logout: "Abmelden", unknown: "unbekannt", picture_alt: "Livebild der Kamera",
+    limits: "Der Alarm funktioniert nur, solange diese Seite offen und der Bildschirm an ist. Er ersetzt weder Aufsicht noch ein geprüftes Babyfon.",
+    contact: "Keine Verbindung zum Oktopus. Bitte nachsehen.", battery_warm: "Der Akku wird zu warm. Liegt etwas auf dem Oktopus?", stopping_hot: "Der Akku ist zu heiß. Der Oktopus schaltet sich ab.", stopping_sensor: "Der Temperaturfühler ist zu lange ausgefallen. Der Oktopus schaltet sich ab.",
+    sensor: "Der Temperaturfühler antwortet nicht. Der Oktopus schaltet sich bald ab.", battery_low: "Der Akku ist bald leer.", picture: "Kein neues Bild von der Kamera.", sound_alarm: "Kein Ton vom Mikrofon.", light_alarm: "Das Licht reagiert nicht.", busy: "Es schauen schon zwei Geräte zu." } };
+const language = (navigator.language || "en").startsWith("de") ? "de" : "en", T = TEXTS[language], $ = id => document.getElementById(id);
+document.documentElement.lang = language;
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+$("title").textContent = document.title = T.title; $("picture").alt = T.picture_alt; $("mute").textContent = T.unmute;
+
+let inside = false, started = false, loud = false, contact = Date.now(), timeout = 10, sound = null, gain = null, playAt = 0, stopped = false, beeping = 0, busy = false;
+const post = (path, data) => fetch(path, { method: "POST", headers: { "X-Octopus": "1", "Content-Type": "application/json" }, body: JSON.stringify(data || {}) });
+
+function show(on) { inside = on; $("login").hidden = on; $("inside").hidden = !on; if (!on) $("password").focus(); }
+
+async function poll() {
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 4000);
+    const r = await fetch("/status", { signal: stop.signal });
+    clearTimeout(timer);
+    if (r.status === 401) { contact = Date.now(); if (started) { alarms(["contact"]); } show(false); }
+    else if (r.ok) { const s = await r.json(); contact = Date.now(); if (!inside) show(true); fill(s); }
+  } catch (e) { /* counted below */ }
+  if (inside && !stopped && Date.now() - contact > timeout * 1000) alarms(["contact"]);
+  setTimeout(poll, 3000);
+}
+function fill(s) {
+  timeout = s.timeout; stopped = !!s.stopping;
+  $("temperature").textContent = s.temperature === null ? T.unknown : s.temperature.toFixed(1) + " °C";
+  $("hours").textContent = s.hours === null ? T.unknown : s.hours.toFixed(1) + " h";
+  if (document.activeElement !== $("light")) $("light").value = s.light;
+  $("percent").textContent = s.light + " %";
+  alarms(busy ? [...s.alarms, "busy"] : s.alarms);
+}
+function alarms(list) {
+  const text = n => T[n + "_alarm"] || T[n] || n, now = list.map(text).join("|");
+  if ($("alarms").dataset.now !== now) { $("alarms").dataset.now = now; $("alarms").replaceChildren(...list.map(n => Object.assign(document.createElement("div"), { className: "alarm", textContent: text(n) }))); }
+  clearInterval(beeping); beeping = 0;
+  if (list.some(n => n !== "busy") && sound) { beep(); beeping = setInterval(beep, 1500); }
+}
+function beep() {
+  const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
+  o.type = "square"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(660, t + 0.25);
+  g.gain.setValueAtTime(0.25, t); g.gain.setValueAtTime(0, t + 0.5);
+  o.connect(g).connect(sound.destination); o.start(t); o.stop(t + 0.5);
+}
+async function listen() {
+  while (started) {
+    try {
+      const r = await fetch("/sound");
+      if (r.ok) {
+        const reader = r.body.getReader(); let rest = new Uint8Array(0);
+        for (;;) {
+          const { done, value } = await reader.read(); if (done) break;
+          const all = new Uint8Array(rest.length + value.length); all.set(rest); all.set(value, rest.length);
+          const n = all.length >> 1, view = new DataView(all.buffer), buffer = n ? sound.createBuffer(1, n, 16000) : null; rest = all.slice(n * 2);
+          if (!buffer) continue;
+          const data = buffer.getChannelData(0); let sum = 0;
+          for (let i = 0; i < n; i++) { data[i] = view.getInt16(i * 2, true) / 32768; sum += data[i] * data[i]; }
+          $("level").style.width = Math.max(0, Math.min(100, 100 + 1.6 * 20 * Math.log10(Math.sqrt(sum / n) + 1e-6))) + "%";
+          const now = sound.currentTime; if (playAt < now || playAt > now + 1.5) playAt = now + 0.2;   // drop a backlog instead of falling behind
+          const p = sound.createBufferSource(); p.buffer = buffer; p.connect(gain); p.start(playAt); playAt += buffer.duration;
+        }
+      }
+    } catch (e) { /* once more */ }
+    await new Promise(f => setTimeout(f, 1500));
+  }
+}
+let picture = 0;
+function watch() { if (started) $("picture").src = "/picture?" + ++picture; }
+$("picture").onerror = async () => { if (!started) return; busy = true; setTimeout(watch, 5000); };
+$("picture").onload = () => { busy = false; };
+$("start").onclick = async () => {
+  sound = new (window.AudioContext || window.webkitAudioContext)(); await sound.resume();
+  gain = sound.createGain(); gain.gain.value = 0; gain.connect(sound.destination);
+  started = true; $("start").hidden = true; $("soundcard").hidden = false; watch(); listen(); awake();
+};
+$("mute").onclick = () => { loud = !loud; gain.gain.value = loud ? 1 : 0; $("mute").textContent = loud ? T.mute : T.unmute; };
+async function awake() { try { await navigator.wakeLock.request("screen"); } catch (e) { /* not every browser can */ } }
+document.addEventListener("visibilitychange", () => { if (started && document.visibilityState === "visible") { awake(); sound.resume(); } });
+$("light").oninput = () => { $("percent").textContent = $("light").value + " %"; };
+$("light").onchange = async () => { const r = await post("/light", { percent: +$("light").value }); $("light").blur(); if (r.ok) fill(await r.json()); };
+$("full").onclick = async () => { const r = await post("/full"); if (r.ok) fill(await r.json()); };
+$("logout").onclick = async () => { started = false; await post("/logout"); location.reload(); };
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const r = await post("/login", { password: $("password").value }); $("password").value = "";
+  if (r.ok) { $("refused").textContent = ""; contact = Date.now(); show(true); } else $("refused").textContent = r.status === 429 ? T.blocked : T.wrong;
+};
+poll();
+</script>
+</html>

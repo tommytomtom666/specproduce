@@ -36,6 +36,9 @@ Every task has its own language model. They are set in the Django admin, *AI mod
 | Details of purchased parts | `moonshotai/kimi-k3.1-pro` | high |
 | Writing code | `anthropic/claude-opus-5.6` | medium |
 | Review of the finished model | `anthropic/claude-opus-5.6` | medium |
+| Circuit | `moonshotai/kimi-k3.1-pro` | high |
+| Software | `anthropic/claude-opus-5.6` | medium |
+| Review of circuit and software | `anthropic/claude-opus-5.6` | medium |
 
 - **Account:** the admin needs a login. Create it once with `docker compose exec specproduce python manage.py createsuperuser`, without Docker with
   `.venv/bin/python manage.py createsuperuser` (Windows: `.venv\Scripts\python manage.py createsuperuser`).
@@ -100,6 +103,38 @@ takes several minutes depending on the machine.
 - **Panels:** With `cutting_plan(p)` in the model you get a sheet with the layout of the raw panels.
 - FEM and MuJoCo run with the nominal dimensions. The parameter test checks geometry, collision and bending rules.
 - On Linux without a desktop gmsh needs `apt install libglu1-mesa libxft2 libxcursor1 libxinerama1`.
+
+## Electronics and software
+
+If a product contains electronics, `spec.json` gets two more sections. For everything else nothing changes, no agent more runs.
+
+| Section | Contents |
+|---|---|
+| `electronics` | devices with their component in the housing and their current, supply voltages, states such as *operate* and *charge*, battery, signals with the pin of the controller |
+| `software` | platform, functions including what happens on failures, settings with limits |
+
+Three agents work with it. They run after the analysis and before the model, so that a part they miss still gets room in the housing:
+
+1. The **electronics agent** writes `circuit.json`: parts with pins and nets, what conducts inside a switch, fuse or transistor, every wire with cross-section and colour, and what to measure before switching on for the first time.
+2. The **software agent** writes the folder `software/`: logic, tests with a simulated device, installation guide. Only `hardware.py` may touch the device. The app writes `board.py` with pins and settings from the specification, so every pin exists only once.
+3. The **electronics and software reviewer** takes part in the acceptance next to the two other reviewers. Its findings go back to the agent that can fix them, those on the housing to the code agent.
+
+**What the app checks without a language model:**
+
+- **Circuit:** every net wired, no short circuit in any state, no two sources against each other, no pin above its limit, also through a pull-up resistor. Peak current of every supply, fuse, switch and wire (8 A/mm², assumed), pull-ups for I2C and 1-Wire, defined level at inputs.
+- **Current paths:** a requirement can say that in the state *charge* the port reaches the battery through the thermal cut-out, and does not reach the controller. The app opens each protective part and looks whether current still gets through.
+- **Between the trades:** every device sits in a component, every signal is connected at exactly its pin, no pin is written as a fixed value in the program, every signal and setting is used.
+- **Software:** the tests run in the same lock as the CAD code, without network and other files. Where the lock is missing (Windows, macOS without Docker) they do not run, and the requirement stays open. The name of a test contains the requirement it proves: `test_a57_…` belongs to A-57.
+
+Requirements use the methods `circuit`, with a metric such as `elc_runtime_h` or with `paths`, and `software`. The rows `ERC` and `SW` stand for the circuit and all tests as a whole. If one of them is violated, the release for production is blocked.
+
+The design page shows the tabs *Schematic*, *Electronics* and *Software*. Files: `schematic.svg`, `.pdf` and `.png`, `wiring.csv`, `electrical_parts.csv`, `software.zip`. Electronics can also be added later to a finished design, as a [change](#changing-the-specification).
+
+**What stays with you:** nobody has measured anything. Compare the parts marked *unverified* with their data sheets, go through the measurements under *Before switching on for the first time*, and test every protection on the real device.
+The agents only design up to 60 V DC. Mains voltage belongs in a finished power supply, lithium cells only as a pack with its own protection circuit.
+Tests for safety, radio, electromagnetic compatibility and batteries are not included.
+
+The example *Octopus night light* shows all of it. It takes about an hour and 13 GB of memory to calculate, less memory with `SPECPRODUCE_PROCESSES=2` in `.env`, and is therefore only built on request: `python manage.py example 10_octopus_night_light`, with Docker `docker compose exec specproduce python manage.py example 10_octopus_night_light`.
 
 ## Changing and reusing
 
@@ -240,6 +275,7 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 - The code supplies both the model and most of its measured values. The lock keeps it away from your data, but not from measuring wrongly. The formulas and load cases in `model.py`
   are also written by the agent, so read them before you build something that has to carry a load.
 - The answers of the agents in the example *Snowboard strap binding* were written by Claude in advance. It is a demo of the change workflow, not a tested sports device.
+- The same goes for the electronics and software agents in the example *Octopus night light*. Its circuit and software were checked on paper and with a simulated device, nobody has built it. It is not a certified baby monitor.
 - Apart from the admin the server has no login, and it is only reachable on your own machine. Do not expose it to a network.
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 
@@ -248,5 +284,5 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
 `studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
-`studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+`studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

@@ -4,8 +4,12 @@ Between two points of the parameter test and between two runs usually only part 
 of the other parts are then already known. The key is the complete binary content of the bodies including tolerances, for pairs
 also their position relative to each other. If anything about it changes, it is recalculated. The export always checks the delivered model afresh.
 """
+import contextlib
+import ctypes
+import gc
 import hashlib
 import json
+import sys
 
 GRENZE = 200_000   # entries in the file
 known, new = {}, {}   # key: result. new only contains what was added since it was last collected
@@ -43,6 +47,15 @@ def remember(key: str, calculate):
 def begin():
     """Before every new model: the identifiers apply per body in memory, which is freed afterwards."""
     _solid.clear()
+
+
+def release():
+    """After a model: hand its memory back to the system. Otherwise every process of the parameter test keeps the peak of its largest case."""
+    _solid.clear()
+    gc.collect()
+    if sys.platform == "linux":
+        with contextlib.suppress(OSError, AttributeError):   # musl has no malloc_trim
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
 
 
 def identifier(t) -> str:
@@ -96,10 +109,12 @@ def sections_remembering(code: str):
             res = _original(self, args, tools, operation)
             if res.is_empty or res.children:
                 return res
-            if len(_sections) >= SECTIONS_MAX:
-                _sections.clear()
             data = BinTools.Write_s(res.wrapped, False, False, BinTools_FormatVersion.BinTools_FormatVersion_CURRENT)
+            if len(_sections) >= SECTIONS_MAX or sum(_held) + len(data) > SECTIONS_BYTES:
+                _sections.clear()
+                _held.clear()
             _sections[k] = (res, data)
+            _held.append(len(data))
             res = res._placed(deserialize_shape(data))   # the first time too, so that all cases continue with the same data
         args[0].copy_attributes_to(res, ["wrapped", "_NodeMixin__children"])
         return res
@@ -107,5 +122,5 @@ def sections_remembering(code: str):
     Shape._bool_op = _bool_op
 
 
-SECTIONS_MAX = 4000   # per process, limits memory use
-_sections, _original = {}, None
+SECTIONS_MAX, SECTIONS_BYTES = 4000, 50_000_000   # per process, limits memory use. The bodies themselves need several times the stored bytes
+_sections, _held, _original = {}, [], None

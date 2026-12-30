@@ -12,13 +12,15 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import changes, specs, workflow, agents, costs, execution, language_models, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
+from . import changes, controls, specs, workflow, agents, costs, execution, language_models, production, conversation, rebuild, postprocessing, memos, rulebook, software, specification, parts, toolbox
 from .models import Design, Project, Version, short_name
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
            "measurement.json": "application/json", "model.step": "application/step", "model.stl": "model/stl",
            "drawing.dxf": "image/vnd.dxf", "drawing.pdf": "application/pdf", "drawing.png": "image/png", "bom.csv": "text/csv; charset=utf-8",
-           "scene.json": "application/json", "scene.bin": "application/octet-stream"}
+           "scene.json": "application/json", "scene.bin": "application/octet-stream",
+           "circuit.json": "application/json", "schematic.svg": "image/svg+xml", "schematic.pdf": "application/pdf", "schematic.png": "image/png", "wiring.csv": "text/csv; charset=utf-8", "electrical_parts.csv": "text/csv; charset=utf-8",
+           "software.zip": "application/zip", "software_test.json": "application/json"}
 TYPES = {"dxf": "image/vnd.dxf", "pdf": "application/pdf", "png": "image/png", "json": "application/json", "step": "application/step"}
 PART_FILE = re.compile(r"part_K\d\d\.step|drawing_(?:K\d\d|section|inner)\.(?:dxf|pdf|png)|flat_pattern_K\d\d(?:_laser\.dxf|\.(?:dxf|pdf|png))|laser_K\d\d\.dxf|cutting_plan\.(?:dxf|pdf|png)|memo_\d{1,2}\.png|(?:fem|mbs)_[a-z0-9_]+\.json")
 
@@ -121,7 +123,7 @@ def design(request, pk):
     sheet_metal = [{"id": k, "name": next((z["name"] for z in listing if z["id"] == k), k), "item_rows": len(z), "bad": [r for r in z if not r["ok"]]}
              for k, z in (good.get("sheet_metal") or {}).items()]
     return render(request, "studio/design.html", {
-        "listing": listing, "sheets": sheets,
+        "listing": listing, "sheets": sheets, "controls": controls.view(v),
         "colours3d": colours3d, "scene": v.has("scene.json"),
         "verifications": verifications, "sheet_metal": sheet_metal, "views": [{"file": n["file"], "kind": n["kind"], "title": n["title"]} for n in verifications if v.has(n["file"])],
         "change": changes.head(v) if v.change else None, "tools": toolbox.source(v.folder),
@@ -345,8 +347,10 @@ def package(request, pk):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(v.folder.glob("*")):
-            if path.is_file() and _category(path.name):
+            if path.is_file() and _category(path.name) and path.name != "software.zip":
                 z.write(path, path.name)
+        for path in software.files(v.folder):
+            z.write(path, path.relative_to(v.folder).as_posix())
         for t in toolbox.listing(v.folder):   # model.py imports them
             z.write(t.path, f"tools/{t.path.name}")
     buffer.seek(0)
