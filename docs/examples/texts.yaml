@@ -187,8 +187,8 @@
   more:
   - title: {en: Two changes after the first design, de: Zwei Änderungen nach dem ersten Entwurf}
     text:
-    - en: Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model shows the unit without them.
-      de: Beide Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator und zunächst aus, das 3D-Modell zeigt das Gerät also ohne sie.
+    - en: Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model, drawings and results show the unit without them.
+      de: Beide Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator und zunächst aus, 3D-Modell, Zeichnungen und Ergebnisse zeigen das Gerät also ohne sie.
     head: [{en: Option, de: Option}, {en: Why, de: Warum}, {en: What is added, de: Was dazukommt}]
     rows:
     - [{en: Weatherproof with flat roof, de: Wetterfest mit Flachdach}, {en: Outdoors rain would collect on the level ceiling., de: Im Freien würde sich Regen auf der ebenen Decke sammeln.}, {en: "Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails", de: "Dach aus 2 mm Blech mit Gefälle nach hinten und Abtropfkanten, getragen von drei Schienen"}]

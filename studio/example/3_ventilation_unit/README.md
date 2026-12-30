@@ -20,7 +20,7 @@ The largest example, with frame, panels, doors, filter, heat exchanger and fan. 
 
 ## Two changes after the first design
 
-Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model shows the unit without them.
+Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model, drawings and results show the unit without them.
 
 | Option | Why | What is added |
 |---|---|---|
