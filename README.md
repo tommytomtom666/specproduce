@@ -1,4 +1,11 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="SpecProduce" width="420">
+  </picture>
+</p>
+
+<p align="center">
   <img src="docs/images/banner.jpg" alt="SpecProduce: words in, parts out. Rendering of the bundled ventilation unit" width="100%">
 </p>
 
