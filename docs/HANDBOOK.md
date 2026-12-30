@@ -6,8 +6,8 @@ You describe a part in words. The app develops it in three stages and saves ever
 
 | Stage | What happens | Result |
 |---|---|---|
-| 1 Analysis | A deep agent (LangChain) with Claude Opus 5.6 works through a system design method: use, requirements with level and test, black box, function structure, three concepts, utility analysis, rough calculations. A separate review agent rates the concepts. | `analysis.md`, `spec.json` |
-| 2 Code | A second deep agent turns this into parametric build123d code, from coarse to fine: coarse model, each subassembly, final assembly. It sees pictures of its model along the way. Then two independent review agents do the acceptance. | `model.py` |
+| 1 Analysis | A deep agent (LangChain), by default with Kimi K3.1 Pro, works through a system design method: use, requirements with level and test, black box, function structure, three concepts, utility analysis, rough calculations. A separate review agent rates the concepts. | `analysis.md`, `spec.json` |
+| 2 Code | A second deep agent, by default with Claude Opus 5.6, turns this into parametric build123d code, from coarse to fine: coarse model, each subassembly, final assembly. It sees pictures of its model along the way. Then two independent review agents do the acceptance. | `model.py` |
 | 3 Model | Without a language model: build from scratch, measure, export. | `model.step`, `drawing.dxf`, blanks, PDF, STL, FEM and MuJoCo results, `measurement.json` |
 
 ## Starting
@@ -21,9 +21,30 @@ Without Docker you need Python 3.12 or [uv](https://docs.astral.sh/uv/).
 - macOS, Linux: `./start.sh`
 
 The first start downloads the packages (several hundred MB) and asks for the API key. It comes from the
-[Claude Console](https://platform.claude.com) or [OpenRouter](https://openrouter.ai/keys) and is then stored only in `.env`. The provider bills
+[OpenRouter](https://openrouter.ai/keys) or, for Claude models, from the [Claude Console](https://platform.claude.com) and is then stored only in `.env`. The provider bills
 the API usage, independently of a claude.ai subscription.
 The page opens at http://127.0.0.1:8000/. Another port: `start.bat --port 8080`.
+
+## Choosing the AI models
+
+Every task has its own language model. They are set in the Django admin, *AI models* in the navigation or http://127.0.0.1:8000/admin/.
+
+| Task | Default | Thinking effort |
+|---|---|---|
+| Specification and research | `moonshotai/kimi-k3.1-pro` | high |
+| Concept review | `moonshotai/kimi-k3.1-pro` | high |
+| Details of purchased parts | `moonshotai/kimi-k3.1-pro` | high |
+| Writing code | `anthropic/claude-opus-5.6` | medium |
+| Review of the finished model | `anthropic/claude-opus-5.6` | medium |
+
+- **Account:** the admin needs a login. Create it once with `docker compose exec specproduce python manage.py createsuperuser`, without Docker with
+  `.venv/bin/python manage.py createsuperuser` (Windows: `.venv\Scripts\python manage.py createsuperuser`).
+- **Names** are those of the [OpenRouter list](https://openrouter.ai/models). When you save, the app asks OpenRouter whether the model exists, can call tools, can look at
+  pictures where that is needed, and knows the chosen effort. Kimi K3.1 Pro only knows low, high and max.
+- **Keys:** `OPENROUTER_API_KEY` covers all models. If `ANTHROPIC_API_KEY` is set as well, Claude models use that one. All other models, Kimi included, only run through
+  OpenRouter. If a key is missing, the app names the model it is missing for.
+- **Providers:** many companies offer Kimi at OpenRouter, at different prices. OpenRouter picks one. You can exclude providers in the settings of your OpenRouter account.
+- A change applies from the next step of a run. `SPECPRODUCE_MODEL` and `SPECPRODUCE_EFFORT` in `.env` are only starting values for the first start.
 
 ## V-model
 
@@ -40,8 +61,8 @@ The page opens at http://127.0.0.1:8000/. Another port: `start.bat --port 8080`.
 - **Speed:** The agent builds with `quick_build` in seconds, calculates FEM and MuJoCo cases one at a time and changes many places in one call. The full run comes at the end.
 - If stage 2 breaks off, for example because the OpenRouter credit is used up, a restart continues at the same point, even in the middle of a subassembly.
 - **Saving tokens:** Each subassembly starts with a fresh conversation and an extract: its own requirements, parts and functions, and only task and interface of the others.
-- **Cost:** The *Cost* tab of a design shows calls, tokens and estimated dollars per agent and per step, so you can see what is expensive. The dollars come from list
-  prices without web searches, the bill of the provider counts. Other prices go into `SPECPRODUCE_PRICES`, see `.env.example`.
+- **Cost:** The *Cost* tab of a design shows model, calls, tokens and dollars per agent and per step, so you can see what is expensive. OpenRouter reports the
+  billed amount with every answer. With a key from Anthropic the dollars are estimated from list prices without web searches, the bill of the provider counts. Other prices go into `SPECPRODUCE_PRICES`, see `.env.example`.
 
 ### Main and interface dimensions
 
@@ -219,7 +240,7 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 - The code supplies both the model and most of its measured values. The lock keeps it away from your data, but not from measuring wrongly. The formulas and load cases in `model.py`
   are also written by the agent, so read them before you build something that has to carry a load.
 - The answers of the agents in the example *Snowboard strap binding* were written by Claude in advance. It is a demo of the change workflow, not a tested sports device.
-- The server has no login and is only reachable on your own machine. Do not expose it to a network.
+- Apart from the admin the server has no login, and it is only reachable on your own machine. Do not expose it to a network.
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 
 ## Structure

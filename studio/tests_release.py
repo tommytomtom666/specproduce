@@ -74,21 +74,23 @@ class Costs(tests.Basis):
         self.assertEqual(costs.split(u), {"fresh": 400_000, "cache_written": 200_000, "cache_read": 1_000_000, "output": 100_000})
         v = self.version()
         for _ in range(2):
-            costs.record(v, 1, "analysis", "Analysis agent", u)
+            costs.record(v, 1, "analysis", "Analysis agent", u, "claude-opus-5-6")
         r = Usage.objects.get()
         self.assertEqual((r.calls, r.fresh), (2, 800_000))
         self.assertAlmostEqual(r.dollars, 2 * (1.6 + 1.0 + 0.2 + 2.0))
         with self.settings(SPECPRODUCE_PRICES="1,1,1,1"):
-            self.assertEqual(costs.price(), (1, 1, 1, 1))
-        with self.settings(SPECPRODUCE_MODEL="anthropic/claude-opus-5.6"):
-            self.assertEqual(costs.price()[0], 4)
-        with self.settings(SPECPRODUCE_MODEL="something-new"):
-            costs.record(v, 2, "B1", "Code agent", u)
+            self.assertEqual(costs.price("claude-opus-5-6"), (1, 1, 1, 1))
+        self.assertEqual(costs.price("anthropic/claude-opus-5.6")[0], 4)
+        self.assertEqual(costs.price("moonshotai/kimi-k3.1-pro")[3], 10)
+        costs.record(v, 2, "B1", "Code agent", u, "a/something-new-20261023", billed=0.5)   # the amount from the provider needs no price list
+        self.assertEqual((costs.overview(v)["incomplete"], round(costs.overview(v)["dollars"], 2)), (False, 10.1))
+        self.assertEqual(costs.overview(v)["agents"][1]["model"], "a/something-new")
+        costs.record(v, 2, "B1", "Code agent", u, "a/something-new")
         self.assertTrue(costs.overview(v)["incomplete"])
 
     def test_sub_agent_has_its_own_row(self):
         say = lambda text="", *tools: AIMessage(text, tool_calls=[{"name": n, "args": a, "id": str(i)} for i, (n, a) in enumerate(tools)],  # noqa: E731
-                                                usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15})
+                                                usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}, response_metadata={"model_name": "claude-opus-5-6"})
         run = [(False, [say("", ("task", {"subagent_type": "concept-reviewer"}))]), (True, [say("Finding")]), (False, [say("Done")])]
         v = self.version()
         with mock.patch.object(workflow, "_steps_start", return_value=iter(run)):

@@ -165,23 +165,63 @@ class Event(models.Model):
         ordering = ["pk"]
 
 
+class AIModel(models.Model):
+    """Which language model does a task, one row per task. Edited in the admin, read by language_models.py."""
+    class Task(models.TextChoices):
+        SPECIFICATION = "specification", "Specification and research"
+        CONCEPT_REVIEW = "concept_review", "Concept review"
+        PARTS = "parts", "Details of purchased parts"
+        CODE = "code", "Writing code"
+        MODEL_REVIEW = "model_review", "Review of the finished model"
+
+    class Effort(models.TextChoices):
+        LOW = "low", "low"
+        MEDIUM = "medium", "medium"
+        HIGH = "high", "high"
+        XHIGH = "xhigh", "xhigh"
+        MAX = "max", "max"
+
+    USED_FOR = {"specification": "Stage 1: requirements, concepts, calculations, changes by specification, web search",
+                "concept_review": "Stage 1: independent rating of the concepts",
+                "parts": "Suggestion for an uploaded part, from STEP file and data sheet",
+                "code": "Stage 2: build123d code, rework, notes on the model",
+                "model_review": "Stage 2: visual and technical reviewer"}
+
+    task = models.CharField(max_length=20, choices=Task.choices, unique=True, editable=False)
+    model = models.CharField(max_length=120)
+    effort = models.CharField("thinking effort", max_length=10, choices=Effort.choices)
+
+    class Meta:
+        verbose_name, verbose_name_plural = "AI model", "AI models"
+
+    def __str__(self):
+        return self.get_task_display()
+
+    def clean(self):
+        from . import language_models
+        self.model = self.model.strip()
+        if self.model and self.effort:
+            language_models.check(self.task, self.model, self.effort)
+
+
 class Usage(models.Model):
     """What one agent consumed in one step, see costs.py."""
     version = models.ForeignKey(Version, on_delete=models.CASCADE, related_name="usage")
     stage = models.PositiveSmallIntegerField()
     step = models.CharField(max_length=40)
     agent = models.CharField(max_length=60)
+    model = models.CharField(max_length=120, blank=True)
     calls = models.PositiveIntegerField(default=0)
     fresh = models.PositiveBigIntegerField(default=0, help_text="Input tokens that did not come from the cache")
     cache_written = models.PositiveBigIntegerField(default=0)
     cache_read = models.PositiveBigIntegerField(default=0)
     output = models.PositiveBigIntegerField(default=0)
-    dollars = models.FloatField(default=0, help_text="Estimate from the price list")
+    dollars = models.FloatField(default=0, help_text="Amount reported by OpenRouter, otherwise an estimate from the price list")
     unpriced = models.PositiveIntegerField(default=0, help_text="Calls for which no price was known")
 
     class Meta:
         ordering = ["pk"]
-        constraints = [models.UniqueConstraint(fields=["version", "stage", "step", "agent"], name="usage_unique")]
+        constraints = [models.UniqueConstraint(fields=["version", "stage", "step", "agent", "model"], name="usage_unique")]
 
 
 class Order(models.Model):

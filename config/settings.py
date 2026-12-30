@@ -19,25 +19,34 @@ SECRET_KEY = _key.read_text()
 
 DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]   # start --terminal adds its address
-INSTALLED_APPS = ["django.contrib.staticfiles", "studio"]
+INSTALLED_APPS = ["django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions", "django.contrib.messages",
+                  "django.contrib.staticfiles", "studio"]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True,
-              "OPTIONS": {"context_processors": ["django.template.context_processors.request"]}}]
+              "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth",
+                                                 "django.contrib.messages.context_processors.messages"]}}]
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": DATA_DIR / "db.sqlite3",
                          "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"}}}
+AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+                            {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"}]
+SESSION_COOKIE_NAME = "specproduce_session"   # cookies apply to all ports of localhost, another Django app there has its own
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "en"
 TIME_ZONE = os.environ.get("SPECPRODUCE_TIMEZONE", "UTC")
 USE_TZ = True
 STATIC_URL = "/static/"
 
-SPECPRODUCE_MODEL = os.environ.get("SPECPRODUCE_MODEL", "claude-opus-5-6")
-SPECPRODUCE_EFFORT = os.environ.get("SPECPRODUCE_EFFORT", "medium")
-SPECPRODUCE_PRICES = os.environ.get("SPECPRODUCE_PRICES", "")   # dollars per million tokens: new input, cache write, cache read, output. Empty: list in studio/costs.py
+# Which model does which task is set in the admin (studio/language_models.py has the defaults). These two only replace the defaults on first start
+SPECPRODUCE_MODEL = os.environ.get("SPECPRODUCE_MODEL", "")
+SPECPRODUCE_EFFORT = os.environ.get("SPECPRODUCE_EFFORT", "")
+SPECPRODUCE_PRICES = os.environ.get("SPECPRODUCE_PRICES", "")   # dollars per million tokens: new input, cache write, cache read, output. Empty: amount from OpenRouter or list in studio/costs.py
 SPECPRODUCE_REVIEW_ROUNDS = int(os.environ.get("SPECPRODUCE_REVIEW_ROUNDS", "3"))   # maximum number of rounds in which independent agents review the model

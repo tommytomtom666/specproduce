@@ -18,13 +18,16 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from . import workflow, agents, api, execution, extract, production, conversation, configurator, postprocessing, memos, prompts, specification, parts, views, preview, tools, knowledge
+from . import workflow, agents, api, execution, extract, language_models, production, conversation, configurator, postprocessing, memos, prompts, specification, parts, views, preview, tools, knowledge
 from .cad import image
 from .cad.code_check import check
-from .models import WorkStep, Order, Design, Project, Version
+from .models import AIModel, WorkStep, Order, Design, Project, Version
 
 EX = Path(__file__).parent / "example" / "1_mounting_bracket"
 ANALYSIS, SPEC, CODE = ((EX / n).read_text(encoding="utf-8") for n in ("analysis.md", "spec.json", "model.py"))
+
+
+CREDIT = agents.credit   # the tests must not ask OpenRouter
 
 
 class Playbook(BaseChatModel):
@@ -68,7 +71,8 @@ class Basis(TransactionTestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        for c in (override_settings(DATA_DIR=self.tmp), mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"})):
+        for c in (override_settings(DATA_DIR=self.tmp), mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "OPENROUTER_API_KEY": "or-test"}),
+                  mock.patch.object(agents, "credit", lambda *tasks: None), mock.patch.object(language_models, "_catalogue", side_effect=OSError("no network in tests"))):
             c.__enter__()
             self.addCleanup(c.__exit__, None, None, None)
 
@@ -201,6 +205,7 @@ class AgentRun(Basis):
         srv = HTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.shutdown)
+        AIModel.objects.create(task="specification", model="claude-opus-5-6", effort="medium")
         v = self.version(web_research=True)
         with mock.patch.dict(os.environ, {"ANTHROPIC_BASE_URL": f"http://127.0.0.1:{srv.server_port}", "NO_PROXY": "127.0.0.1"}):
             workflow.run_pass(v)
@@ -228,22 +233,143 @@ class AgentRun(Basis):
 
         def open_up(query, timeout):
             return io.BytesIO(json.dumps({"data": replies[query.full_url.rsplit("/", 1)[1]]}).encode())
-        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "or-test"}), mock.patch("urllib.request.urlopen", open_up):
-            del os.environ["ANTHROPIC_API_KEY"]
-            self.assertAlmostEqual(agents.credit(), 3.5)
+        with mock.patch("urllib.request.urlopen", open_up):
+            self.assertAlmostEqual(CREDIT("specification"), 3.5)
             replies["credits"]["total_credits"] = 200
-            self.assertAlmostEqual(agents.credit(), 23.6)
+            self.assertAlmostEqual(CREDIT(), 23.6)
+            self.assertIsNone(CREDIT("code"))   # Claude uses the key from Anthropic
 
-    def test_openrouter(self):
-        """With an OpenRouter key, address, model name, login and web search go to OpenRouter, an Anthropic key takes precedence."""
-        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "or-test"}):
-            self.assertFalse(agents.over_openrouter())
-            del os.environ["ANTHROPIC_API_KEY"]
-            self.assertTrue(agents.key_present())
-            m = agents.language_model()
-            self.assertEqual((m.model, m.anthropic_api_url), ("anthropic/claude-opus-5.6", "https://openrouter.ai/api"))
-            self.assertEqual(m._client.auth_headers.get("Authorization"), "Bearer or-test")
-            self.assertEqual(agents.web_search_()["type"], "web_search_20260209")
+    def test_model_per_task(self):
+        """Kimi specifies and researches over OpenRouter, Claude writes the code, over Anthropic if there is a key for it."""
+        m = agents.language_model("specification")
+        self.assertEqual((m.model, m.effort, m.anthropic_api_url), ("moonshotai/kimi-k3.1-pro", "high", "https://openrouter.ai/api"))
+        self.assertEqual(m._client.auth_headers, {"Authorization": "Bearer or-test"})   # the key from Anthropic does not go to OpenRouter
+        self.assertNotIn("x-api-key", {k.lower() for k in m._client.default_headers})
+        self.assertEqual(agents.web_search_()["type"], "openrouter:web_search")
+        m = agents.language_model("code")
+        self.assertEqual((m.model, m.effort, m.anthropic_api_url), ("claude-opus-5-6", "medium", "https://api.anthropic.com"))
+        del os.environ["ANTHROPIC_API_KEY"]
+        self.assertTrue(agents.key_present())
+        m = agents.language_model("code")
+        self.assertEqual((m.model, m.anthropic_api_url), ("anthropic/claude-opus-5.6", "https://openrouter.ai/api"))
+        AIModel.objects.create(task="specification", model="claude-sonnet-5-6", effort="low")
+        self.assertEqual(agents.language_model("specification").model, "anthropic/claude-sonnet-5.6")
+        self.assertEqual(agents.web_search_()["type"], "web_search_20260209")
+
+    def test_missing_key_names_the_model(self):
+        del os.environ["OPENROUTER_API_KEY"]
+        self.assertFalse(agents.key_present())
+        self.assertTrue(agents.key_present("code"))
+        v = self.version()
+        workflow.run_pass(v)
+        v.refresh_from_db()
+        self.assertIn("moonshotai/kimi-k3.1-pro is missing", v.error)
+        self.assertIn("OPENROUTER_API_KEY", v.error)
+        self.assertContains(self.client.get(f"/project/{v.design.project_id}/designs"), "moonshotai/kimi-k3.1-pro is missing")
+        for task in ("specification", "concept_review"):
+            AIModel.objects.create(task=task, model="claude-opus-5-6", effort="medium")
+        self.assertTrue(agents.key_present())
+
+    def test_kimi_over_openrouter(self):
+        """The real request goes to a local stand-in for OpenRouter: web search, tool calls and billed amount of a model that is not Claude."""
+        receive, turns = [], [
+            [{"type": "thinking", "thinking": "Search first", "signature": ""},
+             {"type": "server_tool_use", "id": "srv1", "name": "web_search", "input": {"query": "DIN 912"}},
+             {"type": "web_search_tool_result", "tool_use_id": "srv1", "content": [{"type": "web_search_result", "url": "https://x.y", "title": "t", "encrypted_content": "e", "page_age": None}]},
+             {"type": "tool_use", "id": "t1", "name": "write_file", "input": {"file_path": "/analysis.md", "content": ANALYSIS}},
+             {"type": "tool_use", "id": "t2", "name": "write_file", "input": {"file_path": "/spec.json", "content": SPEC}}],
+            [{"type": "text", "text": "Analysis done."}]]
+
+        def events(blocks):
+            u = {"input_tokens": 1000, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+            yield {"type": "message_start", "message": {"id": "m", "type": "message", "role": "assistant", "model": "moonshotai/kimi-k3.1-pro-20261023", "content": [], "stop_reason": None, "stop_sequence": None, "usage": u}}
+            for i, b in enumerate(blocks):
+                empty = {"thinking": {"thinking": ""}, "text": {"text": ""}, "tool_use": {"input": {}}, "server_tool_use": {"input": {}}}.get(b["type"], {})
+                yield {"type": "content_block_start", "index": i, "content_block": b | empty}
+                delta = {"thinking": lambda: {"type": "thinking_delta", "thinking": b["thinking"]}, "text": lambda: {"type": "text_delta", "text": b["text"]}}.get(
+                    b["type"], lambda: {"type": "input_json_delta", "partial_json": json.dumps(b["input"])} if "input" in b else None)()
+                if delta:
+                    yield {"type": "content_block_delta", "index": i, "delta": delta}
+                yield {"type": "content_block_stop", "index": i}
+            yield {"type": "message_delta", "delta": {"stop_reason": "tool_use" if len(blocks) > 1 else "end_turn", "stop_sequence": None}, "usage": u | {"output_tokens": 500, "cost": 0.0123}}
+            yield {"type": "message_stop"}
+
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                receive.append((self.path, dict(self.headers), json.loads(self.rfile.read(int(self.headers["content-length"])))))
+                self.send_response(200)
+                self.send_header("content-type", "text/event-stream")
+                self.end_headers()
+                for e in events(turns.pop(0)):
+                    self.wfile.write(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode())
+
+            def log_message(self, *a):
+                pass
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        v = self.version(web_research=True, release_needed=True)
+        with mock.patch.dict(os.environ, {"OPENROUTER_BASE_URL": f"http://127.0.0.1:{srv.server_port}", "NO_PROXY": "127.0.0.1"}):
+            workflow.run_pass(v)
+        v.refresh_from_db()
+        self.assertEqual(v.status, "release", v.error)
+        path, headers, a = receive[0]
+        self.assertEqual((path, a["model"], a["output_config"]["effort"]), ("/v1/messages", "moonshotai/kimi-k3.1-pro", "high"))
+        self.assertIn({"type": "openrouter:web_search", "parameters": {"max_uses": 8}}, a["tools"])
+        self.assertEqual(headers["x-session-id"], receive[1][1]["x-session-id"])
+        self.assertIn("web_search_tool_result", str(receive[1][2]["messages"]))
+        r = v.usage.get()
+        self.assertEqual((r.model, r.calls, r.unpriced, r.output), ("moonshotai/kimi-k3.1-pro", 2, 0, 1000))
+        self.assertAlmostEqual(r.dollars, 0.0246)
+        self.assertContains(self.client.get(f"/design/{v.design_id}/"), "moonshotai/kimi-k3.1-pro")
+
+
+class Admin(Basis):
+    def login(self):
+        from django.contrib.auth.models import User
+        self.client.force_login(User.objects.create_superuser("tom", password="x"))
+
+    def save(self, **change):
+        rows = list(AIModel.objects.order_by("pk"))
+        data = {"form-TOTAL_FORMS": len(rows), "form-INITIAL_FORMS": len(rows), "_save": "Save"}
+        for i, r in enumerate(rows):
+            data |= {f"form-{i}-id": r.pk, f"form-{i}-model": r.model, f"form-{i}-effort": r.effort} | ({f"form-{i}-{k}": w for k, w in change.items() if k != "task"} if r.task == change["task"] else {})
+        return self.client.post("/admin/studio/aimodel/", data)
+
+    def test_needs_a_login(self):
+        r = self.client.get("/admin/studio/aimodel/")
+        self.assertRedirects(r, "/admin/login/?next=/admin/studio/aimodel/")
+        self.assertContains(self.client.get(r.url), "createsuperuser")
+        self.login()
+        self.client.logout()
+        self.assertNotContains(self.client.get(r.url), "createsuperuser")
+
+    def test_change_a_model(self):
+        self.login()
+        self.assertContains(self.client.get("/admin/studio/aimodel/"), "moonshotai/kimi-k3.1-pro", count=3)
+        self.assertEqual(self.save(task="code", model=" anthropic/claude-sonnet-5.6 ", effort="high").status_code, 302)
+        self.assertEqual(agents.language_model("code").model, "claude-sonnet-5-6")
+        self.assertEqual(language_models.of("code"), ("anthropic/claude-sonnet-5.6", "high"))
+        self.assertEqual(language_models.of("model_review")[0], "anthropic/claude-opus-5.6")
+        self.assertEqual(self.client.get("/admin/studio/aimodel/add/").status_code, 403)
+
+    def test_checks_the_entry_against_openrouter(self):
+        self.login()
+        self.client.get("/admin/studio/aimodel/")
+        m = {"supported_parameters": ["tools"], "architecture": {"input_modalities": ["text"]}, "reasoning": {"supported_efforts": ["max", "high", "low"]}}
+        with mock.patch.object(language_models, "_catalogue", mock.Mock(return_value={"a/text": m, "a/no-tools": m | {"supported_parameters": []}})):
+            self.assertContains(self.save(task="specification", model="a/typo"), "does not know a/typo")
+            self.assertContains(self.save(task="specification", model="a/no-tools"), "cannot call tools")
+            self.assertContains(self.save(task="code", model="a/text"), "cannot look at images")
+            self.assertContains(self.save(task="specification", model="a/text", effort="medium"), "This model knows: low, high, max")
+            self.assertEqual(language_models.of("specification")[0], "moonshotai/kimi-k3.1-pro")
+            self.assertEqual(language_models.DEFAULTS["specification"][0], language_models.of("specification")[0])
+
+    def test_env_file_gives_the_starting_values(self):
+        with self.settings(SPECPRODUCE_MODEL="claude-opus-5-6"):
+            language_models.ensure()
+        self.assertEqual({m.model for m in AIModel.objects.all()}, {"claude-opus-5-6"})
+        self.assertEqual(AIModel.objects.count(), 5)
 
 
 class Pages(Basis):
@@ -270,9 +396,9 @@ class Pages(Basis):
 
     def test_without_key(self):
         with mock.patch.dict(os.environ):
-            del os.environ["ANTHROPIC_API_KEY"]
+            del os.environ["ANTHROPIC_API_KEY"], os.environ["OPENROUTER_API_KEY"]
             p = Project.create_new("P")
-            self.assertContains(self.client.get(f"/project/{p.pk}/designs"), "not connected yet")
+            self.assertContains(self.client.get(f"/project/{p.pk}/designs"), "OPENROUTER_API_KEY=…")
             r = self.client.post(f"/project/{p.pk}/new", {"description": "A bracket with two holes"})
         self.assertEqual(r.status_code, 400)
         self.assertEqual(Design.objects.count(), 0)
@@ -624,7 +750,7 @@ def metrics(p, parts):
         v = self.ready()
         (v.folder / "model.py").write_text(self.COARSE)
         content = {t.name: t for t in tools.code_tools(v)}["quick_build"].invoke({"subassembly": ""})
-        data = agents.language_model()._get_request_payload([HumanMessage("x"), AIMessage("", tool_calls=[{"name": "quick_build", "args": {}, "id": "c1"}]), ToolMessage(content, tool_call_id="c1")])
+        data = agents.language_model("code")._get_request_payload([HumanMessage("x"), AIMessage("", tool_calls=[{"name": "quick_build", "args": {}, "id": "c1"}]), ToolMessage(content, tool_call_id="c1")])
         block = data["messages"][-1]["content"][0]
         self.assertEqual((block["type"], block["content"][1]["type"], block["content"][1]["source"]["media_type"]), ("tool_result", "image", "image/png"))
 

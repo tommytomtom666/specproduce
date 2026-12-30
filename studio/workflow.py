@@ -14,6 +14,7 @@ from django.db import close_old_connections, transaction
 from django.db.models import F, Max
 
 from . import agents, changes, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, specs, parts, toolbox, tools, knowledge
+from .language_models import NoKey, Task
 from .models import Design, Version
 
 log = logging.getLogger(__name__)
@@ -143,7 +144,7 @@ def run_pass(v: Version, ab: int = 1, llm=None):
     except Exception as e:
         if not Version.objects.filter(pk=v.pk).exists():
             return
-        if not isinstance(e, StageError):
+        if not isinstance(e, (StageError, NoKey)):
             log.exception("Version %s, stage %s", v.pk, stage)
         if {k.__name__ for k in type(e).__mro__} & {"BadRequestError", "GraphRecursionError"}:
             conversation.forget(v)   # this conversation cannot be continued, the step starts fresh next time
@@ -184,7 +185,7 @@ def stage_analysis(v, llm=None):
         error = _analysis_error(v)
         return error and "The app has checked the files and cannot continue like this. Please correct:\n\n" + error
 
-    error, _ = _work(v, lambda s: agents.analysis_agent(v, llm, s), "analysis", 1, lambda: rebuild.order_analysis(v) if rebuild.first(v) else prompts.order_analysis(v) + rebuild.note(v), check, before=lambda: _check_credit(v))
+    error, _ = _work(v, lambda s: agents.analysis_agent(v, llm, s), "analysis", 1, lambda: rebuild.order_analysis(v) if rebuild.first(v) else prompts.order_analysis(v) + rebuild.note(v), check, before=lambda: _check_credit(Task.SPECIFICATION, Task.CONCEPT_REVIEW))
     conversation.forget(v, "analysis")
     if error:
         raise StageError(_analysis_error(v))
@@ -204,7 +205,7 @@ def stage_change(v, llm=None):
         error, notes, _ = changes.check(v, v.folder / "change")
         return "The app has checked the change and cannot build it like this. Please correct:\n\n" + "\n".join(error) if error else ""
 
-    error, _ = _work(v, lambda s: agents.change_agent(v, llm, s), "change", 1, lambda: changes.order(v, moved), check, before=lambda: _check_credit(v))
+    error, _ = _work(v, lambda s: agents.change_agent(v, llm, s), "change", 1, lambda: changes.order(v, moved), check, before=lambda: _check_credit(Task.SPECIFICATION, Task.CONCEPT_REVIEW))
     conversation.forget(v, "change")
     changes.fetch(v)   # also an unfinished change stays visible and can be corrected by hand
     if error:
@@ -303,7 +304,7 @@ def _process(v, llm, name, title, order, group, full):
         if not v.has("model.py"):
             raise StageError("The agent did not write any code.")
 
-    _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: _with_context(v, order()), check, before=lambda: _check_credit(v), to=to)
+    _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: _with_context(v, order()), check, before=lambda: _check_credit(Task.CODE), to=to)
     conversation.forget(v, name)
     if missing := untested():
         raise StageError("\n".join(missing))
@@ -372,7 +373,7 @@ def _acceptance(v, llm):
             raise StageError("The model cannot be built.\n" + m["error"])
         nr = len(rounds) + 1
         v.log(2, f"Acceptance, round {nr} of at most {at_most}")
-        _check_credit(v)
+        _check_credit(Task.MODEL_REVIEW)
         reports = _check(v, llm, roles, prior, reply, nr)
         defects = [b | {"reviewer": prompts.ROLES[role][0]} for role, x in reports.items() for b in x["defects"]]
         verdicts = reports["visibility"]["visual_verdicts"]
@@ -420,8 +421,8 @@ def _remember(v, state, name, reply=""):
     (v.folder / "progress.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
 
-def _check_credit(v):
-    rest = agents.credit()
+def _check_credit(*tasks):
+    rest = agents.credit(*tasks)
     if rest is not None and rest < CREDIT_MIN:
         raise StageError(f"OpenRouter only has {rest:.2f} $ left. Please top up or raise the limit and restart the stage, "
                            "it continues at the same point.")
@@ -560,7 +561,8 @@ def _log_entry(v, stage, n, who, step, agent=None) -> str:
     if u:
         Version.objects.filter(pk=v.pk).update(tokens_in=F("tokens_in") + u.get("input_tokens", 0),
                                                tokens_out=F("tokens_out") + u.get("output_tokens", 0))
-        costs.record(v, stage, step, agent or who, u)
+        meta = getattr(n, "response_metadata", None) or {}
+        costs.record(v, stage, step, agent or who, u, meta.get("model_name") or "", meta.get("cost"))
     text = (n.text if isinstance(n.text, str) else n.text()).strip()
     if text:
         v.log(stage, f"{who}: {text}", "text")
@@ -589,15 +591,16 @@ def _dest(a) -> str:
 
 def _message(e: Exception) -> str:
     text = str(e)
-    if isinstance(e, StageError):
+    if isinstance(e, (StageError, NoKey)):
         return text
     fixed = {"AuthenticationError": "The API key is not accepted. Please check it in the .env file and restart the server.",
             "PaymentRequiredError": "The credit or limit at OpenRouter is used up. Please raise it and restart the stage, it continues at the same point.",
-            "RateLimitError": "The rate limit of the Claude API has been reached. Please try again later.",
-            "APIConnectionError": "The Claude API cannot be reached. Please check the internet connection and proxy.",
+            "RateLimitError": "The rate limit of the language model provider has been reached. Please try again later.",
+            "APIConnectionError": "The language model provider cannot be reached. Please check the internet connection and proxy.",
+            "NotFoundError": "The provider does not know this language model. Please check the name in the admin under AI models.",
             "ModelRefusalError": "The language model declined the request.",
             "GraphRecursionError": "The agent did not find a result after 250 steps."}
-    # LongChain derives its own classes such as AnthropicAuthenticationError from those of the SDK
+    # LangChain derives its own classes such as AnthropicAuthenticationError from those of the SDK
     for class_ in type(e).__mro__:
         if class_.__name__ in fixed:
             return f"{fixed[class_.__name__]}\n({text[:300]})"

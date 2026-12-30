@@ -1,6 +1,6 @@
 """What do the language model runs of a version cost, by step and agent? Every answer of the model is counted when it is logged.
 
-Tokens are exact, the amount is an estimate from the price list below. The bill of the provider counts.
+Tokens are exact. OpenRouter reports the billed amount with every answer, otherwise the amount is an estimate from the price list below.
 """
 from __future__ import annotations
 
@@ -12,12 +12,13 @@ from django.db.models import F, Sum
 from .models import Usage
 
 # Dollars per million tokens: (new input, written to the cache for 5 minutes, read from the cache, output). As of December 2026
+# Kimi: price at Moonshot, other providers at OpenRouter differ
 PRICES = {"opus-5-6": (4, 5, 0.20, 20), "opus-5-5": (4, 5, 0.20, 20), "sonnet-5-6": (2, 2.5, 0.10, 10), "sonnet-5-5": (2, 2.5, 0.10, 10),
-          "fable-5-2": (8, 10, 0.20, 40)}
+          "fable-5-2": (8, 10, 0.20, 40), "kimi-k3-1-pro": (2, 2, 0.20, 10)}
 STEPS = {"analysis": "Analysis", "change": "Specifying the change", "coarse": "Coarse model", "part": "Design", "memos": "Notes on the model", "rebuild": "Rebuild", "overall": "Final assembly"}
 
 
-def price() -> tuple | None:
+def price(model) -> tuple | None:
     """None if the price of the model is unknown. SPECPRODUCE_PRICES="4,5,0.2,20" overrides the list."""
     if own := settings.SPECPRODUCE_PRICES:
         try:
@@ -25,8 +26,7 @@ def price() -> tuple | None:
             return p if len(p) == 4 and min(p) >= 0 else None
         except ValueError:
             return None
-    model = settings.SPECPRODUCE_MODEL.replace(".", "-")
-    return next((p for name, p in PRICES.items() if re.search(rf"{name}(?!\d)", model)), None)
+    return next((p for name, p in PRICES.items() if re.search(rf"{name}(?!\d)", model.replace(".", "-"))), None)
 
 
 def split(usage: dict) -> dict:
@@ -37,11 +37,13 @@ def split(usage: dict) -> dict:
     return {"fresh": max(0, (usage.get("input_tokens") or 0) - written - read), "cache_written": written, "cache_read": read, "output": usage.get("output_tokens") or 0}
 
 
-def record(version, stage, step, agent, usage):
-    n, p = split(usage), price()
-    cost = (n["fresh"] * p[0] + n["cache_written"] * p[1] + n["cache_read"] * p[2] + n["output"] * p[3]) / 1e6 if p else 0
-    row, _ = Usage.objects.get_or_create(version=version, stage=stage, step=step[:40], agent=agent[:60])
-    Usage.objects.filter(pk=row.pk).update(calls=F("calls") + 1, dollars=F("dollars") + cost, unpriced=F("unpriced") + (0 if p else 1),
+def record(version, stage, step, agent, usage, model="", billed=None):
+    """billed is the amount in dollars that the provider reported itself."""
+    model = re.sub(r"-20\d{6}$", "", model)   # OpenRouter appends the date of the release
+    n, p = split(usage), price(model)
+    cost = billed if billed is not None else (n["fresh"] * p[0] + n["cache_written"] * p[1] + n["cache_read"] * p[2] + n["output"] * p[3]) / 1e6 if p else 0
+    row, _ = Usage.objects.get_or_create(version=version, stage=stage, step=step[:40], agent=agent[:60], model=model[:120])
+    Usage.objects.filter(pk=row.pk).update(calls=F("calls") + 1, dollars=F("dollars") + cost, unpriced=F("unpriced") + (0 if p or billed is not None else 1),
                                            **{k: F(k) + w for k, w in n.items()})
 
 
@@ -63,7 +65,7 @@ def overview(version) -> dict | None:
         r.title = title(r.step, names)
     agents = {}
     for r in rows:
-        a = agents.setdefault(r.agent, {"agent": r.agent, "calls": 0, "dollars": 0.0})
+        a = agents.setdefault((r.agent, r.model), {"agent": r.agent, "model": r.model, "calls": 0, "dollars": 0.0})
         a["calls"] += r.calls
         a["dollars"] += r.dollars
     return {"rows": rows, "agents": sorted(agents.values(), key=lambda a: -a["dollars"]), "dollars": sum(r.dollars for r in rows), "calls": sum(r.calls for r in rows),

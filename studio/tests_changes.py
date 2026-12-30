@@ -237,7 +237,7 @@ class Change(VModel):
         base = self.finished()
         b = base.design
         with mock.patch.object(agents, "key_present", lambda: False):
-            self.assertContains(self.client.post(f"/design/{b.pk}/change/new", {"wish": "The block needs a lid."}), "without an API key", status_code=400)
+            self.assertContains(self.client.post(f"/design/{b.pk}/change/new", {"wish": "The block needs a lid."}), "You can write the change yourself", status_code=400)
             self.client.post(f"/design/{b.pk}/change/new", {"wish": "The block needs a lid.", "title": "Lid", "by_hand": "1"})
             v = b.versions.get(number=2)
             self.assertContains(self.client.get(f"/version/{v.pk}/change"), "delta.yaml is still empty")
@@ -245,7 +245,7 @@ class Change(VModel):
                 self.client.post(f"/version/{v.pk}/change/store", {"name": name, "text": text})
             toolbox.save(b.project.folder, "lids", TOOL)
             toolbox.pass_along(v)
-            self.assertContains(self.client.post(f"/version/{v.pk}/change/release"), "Please add your own model.py", status_code=400)
+            self.assertContains(self.client.post(f"/version/{v.pk}/change/release"), "Or add your own model.py", status_code=400)
             bad = SimpleUploadedFile("model.py", b"import os")
             self.assertContains(self.client.post(f"/version/{v.pk}/change/release", {"model": bad}), "rejected", status_code=400)
             with self.now(None):

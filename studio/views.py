@@ -12,7 +12,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import changes, specs, workflow, agents, costs, execution, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
+from . import changes, specs, workflow, agents, costs, execution, language_models, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
 from .models import Design, Project, Version, short_name
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
@@ -61,7 +61,7 @@ def new(request, pk):
     if len(text) < 10:
         return designs_page(request, p, 400, message="Please describe the design in at least one sentence.", entry=text)
     if not agents.key_present():
-        return designs_page(request, p, 400, message="The agent cannot work without an API key.", entry=text)
+        return designs_page(request, p, 400, message=language_models.missing_key(), entry=text)
     base_design = Version.objects.filter(pk=request.POST.get("base_design") or 0, status__in=[S.DONE, S.DEVIATION]).first()
     if base_design and base_design != specs.ensure(base_design.design):
         return designs_page(request, p, 400, message=f"A new design can only build on the version in force of {base_design.design.title}.", entry=text)
@@ -130,7 +130,7 @@ def design(request, pk):
         "memos": _notestate(v), "memos_at_most": memos.AT_MOST, "notable": specs.ensure(b) in (None, v) and not v.running and v.status in (S.DONE, S.DEVIATION) and v.has("model.py") and v.has("scene.json"),
         "origin": v.text("origin.txt").strip(), "b": b, "v": v, "versions": versions, "spec": spec, "measurement": measurement if measurement and measurement.get("ok") else None,
         "analysis": _html(specification.tables_insert_into(v.text("analysis.md"), spec) if spec else v.text("analysis.md")), "code": v.text("model.py"), "stage": stage,
-        "utility_values": spec.utility_values() if spec else [], "key": agents.key_present(),
+        "utility_values": spec.utility_values() if spec else [], "key": agents.key_present(), "missing_key": language_models.missing_key(),
         "levels": _levels(good), "costs": costs.overview(v), "cost_total": costs.of_design(b), "acceptance": _acceptance(v),
         "stages": [(1, "Analysis", "Requirements with tests, variants, sizing"), (2, "Code", "from coarse to fine, then acceptance"),
                    (3, "Model", "STEP, DXF and measurement")],
@@ -162,7 +162,7 @@ def proposal(request, pk, what):
             v = changes.accepted(v.design) or v
         else:
             if not agents.key_present():
-                raise ValueError("The agent cannot work without an API key.")
+                raise ValueError(language_models.missing_key())
             v, stage = changes.repeat(v)
             workflow.launch(v, ab=stage)
     except ValueError as e:
@@ -247,7 +247,7 @@ def _memos(request, b, basis):
         if not spec or not basis.has("model.py") or basis.status not in (S.DONE, S.DEVIATION):
             raise ValueError("Notes need a version with a finished model.")
         if not agents.key_present():
-            raise ValueError("The agent cannot work without an API key.")
+            raise ValueError(language_models.missing_key())
         listing = memos.lies(request.POST["memos"], spec)
         v = changes.propose(b, basis, "Notes on the model:\n" + memos.as_text(listing, spec), targeted=True, web_research=basis.web_research)
     except ValueError as e:

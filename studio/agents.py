@@ -1,10 +1,10 @@
-"""Deep Agents (LongChain) for stage 1 and stage 2, language model Claude Opus 5.6."""
+"""Deep Agents (LangChain) for stage 1 and stage 2. Which language model does which task: language_models.py."""
 from __future__ import annotations
 
 import json
 import os
-import re
 import urllib.request
+import uuid
 from importlib.metadata import version as package_version
 
 from deepagents import create_deep_agent
@@ -15,25 +15,46 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import changes, prompts, rebuild, rulebook, specification, parts, tools, knowledge
+from . import changes, language_models, prompts, rebuild, rulebook, specification, parts, tools, knowledge
+from .language_models import OPENROUTER, Task
 
 ONLY_READING = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
-OPENROUTER = "https://openrouter.ai/api"   # speaks the same Messages API there as Anthropic
 
 
-def key_present() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENROUTER_API_KEY"))
+class Chat(ChatAnthropic):
+    """ChatAnthropic plus what OpenRouter adds to the Messages API: the billed amount and web search for all models."""
+
+    @property
+    def _client_params(self):
+        """With both keys set, LangChain would read the one from Anthropic too. It must not go to OpenRouter."""
+        params = dict(super()._client_params)
+        if "auth_token" in params:
+            params.pop("api_key", None)
+        return params
+
+    def _make_message_chunk_from_anthropic_event(self, event, **kw):
+        chunk, block = super()._make_message_chunk_from_anthropic_event(event, **kw)
+        if chunk is not None and event.type == "message_delta" and (cost := getattr(event.usage, "cost", None)) is not None:
+            chunk.response_metadata["cost"] = cost
+        return chunk, block
+
+    def bind_tools(self, tools, **kw):
+        own = [t for t in tools if isinstance(t, dict) and str(t.get("type", "")).startswith("openrouter:")]
+        if not own:
+            return super().bind_tools(tools, **kw)
+        bound = super().bind_tools([t for t in tools if t not in own], **kw)
+        return bound.bind(tools=[*bound.kwargs["tools"], *own])
 
 
-def over_openrouter() -> bool:
-    """A key from Anthropic takes precedence if both are set."""
-    return bool(os.environ.get("OPENROUTER_API_KEY")) and not os.environ.get("ANTHROPIC_API_KEY")
+def key_present(*tasks) -> bool:
+    """Without tasks: everything a complete run needs."""
+    return not language_models.missing_key(*tasks)
 
 
-def credit() -> float | None:
+def credit(*tasks) -> float | None:
     """What can still be spent at OpenRouter, in dollars: the smallest of deposited credit, key limit and budgets.
-    None if it cannot be determined."""
-    if not over_openrouter():
+    None if it cannot be determined or none of the tasks uses OpenRouter."""
+    if not os.environ.get("OPENROUTER_API_KEY") or not any(language_models.over_openrouter(language_models.of(t)[0]) for t in tasks or language_models.RUN):
         return None
     basis = os.environ.get("OPENROUTER_BASE_URL", OPENROUTER)
 
@@ -52,20 +73,26 @@ def credit() -> float | None:
     return min((g for g in limits if g is not None), default=None)
 
 
-def web_search_() -> dict:
-    # OpenRouter only accepts the older version of the tool
-    return {"type": "web_search_20260209" if over_openrouter() else "web_search_20260318", "name": "web_search", "max_uses": 8}
+def web_search_(task=Task.SPECIFICATION) -> dict:
+    model = language_models.of(task)[0]
+    if not language_models.over_openrouter(model):
+        return {"type": "web_search_20260318", "name": "web_search", "max_uses": 8}
+    if language_models.is_claude(model):   # OpenRouter only accepts the older version of the tool
+        return {"type": "web_search_20260209", "name": "web_search", "max_uses": 8}
+    return {"type": "openrouter:web_search", "parameters": {"max_uses": 8}}
 
 
-def language_model():
-    # Opus 5.6 always thinks, effort controls how much. Streaming, so that long answers do not hit a time limit.
+def language_model(task):
+    """The model set for this task. Streaming, so that long answers do not hit a time limit."""
+    if missing := language_models.missing_key(task):
+        raise language_models.NoKey(missing)
+    model, effort = language_models.of(task)
     access = {}
-    model = settings.SPECPRODUCE_MODEL
-    if over_openrouter():
+    if language_models.over_openrouter(model):
         access = {"base_url": os.environ.get("OPENROUTER_BASE_URL", OPENROUTER), "auth_token": os.environ["OPENROUTER_API_KEY"]}
-        if "/" not in model:   # claude-opus-5-6 is called anthropic/claude-opus-5.6 there
-            model = "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
-    return ChatAnthropic(model=model, max_tokens=64000, effort=settings.SPECPRODUCE_EFFORT, streaming=True, max_retries=4, **access)
+        if not language_models.is_claude(model):   # many providers offer the same model: stay with one per conversation, otherwise its cache is lost
+            access["default_headers"] = {"x-session-id": uuid.uuid4().hex}
+    return Chat(model=language_models.name_for(model), max_tokens=64000, effort=effort, streaming=True, max_retries=4, **access)
 
 
 def _write_permissions(*files):
@@ -98,11 +125,11 @@ def analysis_agent(version, llm=None, cache=None):
     schema = json.dumps(specification.Specification.model_json_schema(), ensure_ascii=False)
     market = prompts.MARKET_WITH if version.web_research else prompts.MARKET_WITHOUT
     return create_deep_agent(
-        model=llm or language_model(),
+        model=llm or language_model(Task.SPECIFICATION),
         tools=[specification_checking, tools.change(version, "analysis.md", "spec.json", "variants.md")] + ([web_search_()] if version.web_research else []),
         system_prompt=prompts.ANALYSIS.replace("{market}", market).replace("{scope}", prompts.SCOPE[version.scope]).replace("{schema}", schema),
         subagents=[{"name": "concept-reviewer", "description": "Evaluates variants or reviews the concept independently. Only reads files.",
-                    "system_prompt": prompts.CONCEPT_REVIEWER, "tools": [], "permissions": ONLY_READING}],
+                    "model": llm or language_model(Task.CONCEPT_REVIEW), "system_prompt": prompts.CONCEPT_REVIEWER, "tools": [], "permissions": ONLY_READING}],
         backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
         permissions=_write_permissions("/analysis.md", "/spec.json", "/variants.md"),
         checkpointer=cache,
@@ -115,7 +142,7 @@ def change_agent(version, llm=None, cache=None):
     market = prompts.MARKET_WITH if version.web_research else prompts.MARKET_WITHOUT
     schema = json.dumps(changes.Delta.model_json_schema(), ensure_ascii=False)
     return create_deep_agent(
-        model=llm or language_model(),
+        model=llm or language_model(Task.SPECIFICATION),
         tools=tools.change_tools(version) + ([web_search_()] if version.web_research else []),
         system_prompt=prompts.CHANGE.replace("{market}", market).replace("{schema}", schema),
         backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
@@ -138,7 +165,7 @@ def scope_error(version, spec) -> list[str]:
 def code_agent(version, llm=None, cache=None):
     """One conversation covers one step. The store keeps it on disk so that it can continue after an abort."""
     return create_deep_agent(
-        model=llm or language_model(),
+        model=llm or language_model(Task.CODE),
         tools=tools.code_tools(version),
         system_prompt=prompts.CODE.replace("{b3d}", package_version("build123d")),
         backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
@@ -152,7 +179,7 @@ def check_agent(version, role, store, llm=None):
     """Independent reviewer with an empty conversation. Its report ends up in store."""
     tests = [a["id"] for a in prompts.visual_tests(version.data("spec.json"))] if role == "visibility" else []
     return create_deep_agent(
-        model=llm or language_model(),
+        model=llm or language_model(Task.MODEL_REVIEW),
         tools=[tools.inspect(version), tools.trial(version), tools.reporting(store, tests)],
         system_prompt=prompts.REVIEWER.replace("{role}", prompts.ROLES[role][1]),
         backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
@@ -168,6 +195,6 @@ def part_suggestion(project, file_name, geometry, keywords, llm=None) -> parts.S
     order = (f"Project: {project.name}\n{project.description}\n\nFile name: {file_name or 'without'}\nMeasured on the STEP model (mm): "
                f"{json.dumps(geometry, ensure_ascii=False) if geometry else 'no model'}\n\nDetails from the user or text from the data sheet:\n{keywords or 'none'}\n\n"
                f"Knowledge base of the project:\n{memos or 'empty'}")
-    # Opus 5.6 does not allow forced tool calls, hence the JSON schema as output format
-    chain = (llm or language_model()).with_structured_output(parts.Suggestion, method="json_schema")
+    # Claude Opus 5.6 does not allow forced tool calls, hence the JSON schema as output format
+    chain = (llm or language_model(Task.PARTS)).with_structured_output(parts.Suggestion, method="json_schema")
     return chain.invoke([{"role": "system", "content": prompts.PART}, {"role": "user", "content": order}])

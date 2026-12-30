@@ -18,7 +18,7 @@
   <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-0b5d5e">
   <img alt="Django 6.1" src="https://img.shields.io/badge/Django-6.1-0b5d5e">
   <img alt="CAD: build123d" src="https://img.shields.io/badge/CAD-build123d-0b5d5e">
-  <img alt="Agents: Claude Opus 5.6" src="https://img.shields.io/badge/Agents-Claude_Opus_5.6-c8501e">
+  <img alt="Agents: Kimi K3.1 Pro and Claude Opus 5.6" src="https://img.shields.io/badge/Agents-Kimi_K3.1_Pro_%2B_Claude_Opus_5.6-c8501e">
   <img alt="Runs in Docker" src="https://img.shields.io/badge/Docker-compose_up-18262b">
 </p>
 
@@ -63,7 +63,8 @@ The page does not respond until that is done, `docker compose logs -f` shows the
 
 | | |
 |---|---|
-| **API key** | From the [Claude Console](https://platform.claude.com) or [OpenRouter](https://openrouter.ai/keys). Only needed for new designs. Examples, configurator, checks and export work without one. After changing `.env`, run `docker compose up -d`. |
+| **API key** | From [OpenRouter](https://openrouter.ai/keys), it covers all models. A key from the [Claude Console](https://platform.claude.com) is enough if you only choose Claude models. Only needed for new designs. Examples, configurator, checks and export work without one. After changing `.env`, run `docker compose up -d`. |
+| **AI models** | Kimi K3.1 Pro writes specifications and researches, Claude Opus 5.6 writes the code. Choose another model per task in the admin at `/admin/`. Create the account for it once: `docker compose exec specproduce python manage.py createsuperuser` |
 | **Projects** | Live in the Docker volume `data` and survive restarts and updates. `docker compose down -v` deletes them. |
 | **Another port** | `SPECPRODUCE_PORT=8080` in `.env` |
 | **Apple Silicon** | Runs emulated as x86_64 and therefore slower, because gmsh for Linux only exists that way. Starting without Docker is faster there. |
@@ -195,7 +196,7 @@ analysis and code of the other examples in advance.
 
 | Area | Building blocks |
 |---|---|
-| Agents | LangChain Deep Agents, Claude Opus 5.6 |
+| Agents | LangChain Deep Agents. Kimi K3.1 Pro and Claude Opus 5.6 by default, adjustable per task |
 | CAD | Python, build123d (Open CASCADE), ezdxf |
 | Simulation | gmsh, scikit-fem, MuJoCo |
 | Interface | Django, HTMX, Tailwind CSS, three.js |
@@ -210,7 +211,7 @@ docker compose run --rm -e SPECPRODUCE_DATA=/tmp/test specproduce python manage.
 ## Security
 
 > [!WARNING]
-> **Do not expose this to a network.** SpecProduce has no login and runs code written by a language model. That is why the port is
+> **Do not expose this to a network.** Apart from the admin for the AI models SpecProduce has no login, and it runs code written by a language model. That is why the port is
 > bound to `127.0.0.1`.
 
 The container runs without root, with a read-only file system and without Linux capabilities. Inside it, every CAD process with generated code is

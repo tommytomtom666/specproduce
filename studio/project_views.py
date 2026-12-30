@@ -12,7 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, specs, workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import changes, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .views import _html, three_d
@@ -223,7 +223,7 @@ def designs_page(request, p, status=200, **extra):
     done = [(b, v) for b in Design.objects.select_related("project") if (v := specs.ensure(b))]
     preselection = next((v.pk for b, v in done if b.project_id == p.basis_id), None) if p.basis_id and not p.designs.exists() else None
     return render(request, "studio/designs.html", {"done": done, "base_design": preselection, "scopes": Version.Scope.choices, "project": p, "tab": "designs", "designs": p.designs.prefetch_related("versions"),
-                                                    "key": agents.key_present(), "env_file": settings.ENV_LOCATION, "isolated": all(execution.isolation().values()),
+                                                    "key": agents.key_present(), "missing_key": language_models.missing_key(), "isolated": all(execution.isolation().values()),
                                                     "knowledge": len(knowledge.listing(p))} | extra, status=status)
 
 
@@ -382,7 +382,7 @@ def _parts_page(request, p, pending=None, new=False, status=200, **extra):
         t.in_use = in_use.get(t.number, [])
     return render(request, "studio/parts.html", {
         "project": p, "tab": "parts", "parts": all_items, "pending": pending, "new": new or not (all_items or pending), "in_use": in_use.get(pending.number, []) if pending else [],
-        "a": pending.a if pending else None, "process": PROCESS.items(), "key": agents.key_present(), "folder": parts.basis(p),
+        "a": pending.a if pending else None, "process": PROCESS.items(), "key": agents.key_present(language_models.Task.PARTS), "folder": parts.basis(p),
         "text": pending.text if pending else "", "memos": _html(pending.text) if pending else "", "data_text": parts.data_text(pending.a.data) if pending else "", "colours3d": {}} | extra, status=status)
 
 
@@ -416,7 +416,7 @@ def part_suggestion(request, pk):
     """The agent pre-fills the fields, only the user saves them."""
     p = get_object_or_404(Project, pk=pk)
     entry = request.POST.dict() | {"processing": request.POST.getlist("processing")}
-    context = {"a": entry, "process": PROCESS.items(), "key": agents.key_present(), "pending": entry.get("so_far"), "text": entry.get("text", ""), "data_text": entry.get("data", "")}
+    context = {"a": entry, "process": PROCESS.items(), "key": agents.key_present(language_models.Task.PARTS), "pending": entry.get("so_far"), "text": entry.get("text", ""), "data_text": entry.get("data", "")}
     try:
         if not context["key"]:
             raise ValueError("Without an API key the agent cannot suggest anything.")

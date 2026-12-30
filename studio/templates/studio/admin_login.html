@@ -1,0 +1,6 @@
+{% extends "admin/login.html" %}
+{% block content %}
+{% if no_account %}<p class="errornote">There is no account yet. Create one in a terminal, then log in here:<br><br>
+With Docker: <code>docker compose exec specproduce python manage.py createsuperuser</code><br>
+Without Docker: <code>.venv/bin/python manage.py createsuperuser</code> (Windows: <code>.venv\Scripts\python manage.py createsuperuser</code>)</p>{% endif %}
+{{ block.super }}{% endblock %}

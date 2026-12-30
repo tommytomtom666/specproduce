@@ -1,0 +1,5 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+<p class="help">Changes apply from the next step of a run. Claude models run with a key from Anthropic or OpenRouter, all others only through OpenRouter.
+Write the names as in the <a href="https://openrouter.ai/models" target="_blank" rel="noopener">list of OpenRouter</a>. The keys themselves stay in the .env file.</p>
+{{ block.super }}{% endblock %}

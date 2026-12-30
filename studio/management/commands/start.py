@@ -8,7 +8,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from studio import workflow, agents, api, execution, production
+from studio import workflow, agents, api, execution, language_models, production
 
 
 def only_interface(app):
@@ -33,14 +33,15 @@ class Command(BaseCommand):
 
     def handle(self, *args, port, without_browser, in_container=False, terminal=None, **kw):
         call_command("migrate", verbosity=0)
+        language_models.ensure()
         call_command("example", verbosity=0)
         workflow.clean_up()
         api.token()
         if not production.park_file().exists():
             production.park_file().write_text(production.park_text(), encoding="utf-8")
         if not agents.key_present() and sys.stdin.isatty():
-            self.stdout.write("The agent needs an API key from Anthropic (https://platform.claude.com) or OpenRouter (https://openrouter.ai/keys).")
-            key = getpass.getpass("Paste the API key, the input stays invisible (empty = later): ").strip()
+            self.stdout.write(language_models.missing_key())
+            key = getpass.getpass("Paste the API key from OpenRouter (https://openrouter.ai/keys) or Anthropic (https://platform.claude.com), the input stays invisible (empty = later): ").strip()
             if key:
                 name = "OPENROUTER_API_KEY" if key.startswith("sk-or-") else "ANTHROPIC_API_KEY"
                 with open(settings.ENV_FILE, "a", encoding="utf-8") as f:

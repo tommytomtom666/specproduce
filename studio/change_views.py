@@ -3,7 +3,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
-from . import agents, changes, execution, specs, toolbox, workflow
+from . import agents, changes, execution, language_models, specs, toolbox, workflow
 from .cad.code_check import check as check_code
 from .models import Design, Project, Version
 from .views import _html
@@ -24,7 +24,7 @@ def change_new(request, pk):
         if len(wish) < 10:
             raise ValueError("Please describe the change in at least one sentence.")
         if not by_hand and not agents.key_present():
-            raise ValueError("The AI cannot work without an API key. You can write the change yourself.")
+            raise ValueError(language_models.missing_key() + " You can write the change yourself.")
         v = changes.create(b, wish, request.POST.get("title", ""))
     except ValueError as e:
         from .project_views import configurator_page
@@ -113,7 +113,7 @@ def change_answer(request, pk):
     try:
         _editable(v)
         if not agents.key_present():
-            raise ValueError("The AI cannot work without an API key. Please correct the documents yourself.")
+            raise ValueError(language_models.missing_key() + " Please correct the documents yourself.")
         asked = changes.questions(v)
         changes.answer(v, [{"question": q["question"], "answer": request.POST.get(f"answer_{i}", "")} for i, q in enumerate(asked)], request.POST.get("remark", ""))
     except ValueError as e:
@@ -133,7 +133,7 @@ def change_release(request, pk):
             if bad := check_code(code):
                 raise ValueError("The code was rejected:\n" + "\n".join(bad))
         elif not agents.key_present():
-            raise ValueError("The AI cannot write code without an API key. Please add your own model.py.")
+            raise ValueError(language_models.missing_key() + " Or add your own model.py.")
         changes.apply(v)
     except ValueError as e:
         return _change_page(request, v, 400, release_error="The file must be UTF-8." if isinstance(e, UnicodeDecodeError) else str(e))
