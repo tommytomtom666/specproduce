@@ -26,7 +26,7 @@
   <a href="https://tommytomtom666.github.io/specproduce/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#whats-inside">What's inside</a> ·
+  <a href="#the-platform">The platform</a> ·
   <a href="#sample-projects">Sample projects</a> ·
   <a href="#security">Security</a> ·
   <a href="docs/HANDBOOK.md">Handbook</a>
@@ -88,26 +88,50 @@ flowchart LR
 The process follows the V-model: down the left side from coarse to fine, up the right side every level is tested against what was required on the left.
 Review agents look at the result with an empty memory and are not allowed to change anything.
 
-## What's inside
+## The platform
+
+SpecProduce covers the way from the first sentence to the job on the shop floor, for a single bracket as well as for an assembly of several hundred parts.
+
+| Step | What you can do |
+|---|---|
+| **Specify** | Describe the task in words. Add guidelines and notes to the knowledge base, your own design rules to the rulebook, and purchased parts with STEP file and data sheet values to the parts library. Or start from a finished STEP model. |
+| **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. The app shows what each agent costs. |
+| **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules. What needs a real test is listed. The design is also tested at the limits of its parameters. |
+| **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. A reduced customer view shows only the fields you choose. |
+| **Change** | Write notes on the 3D model, add a new option by specification, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
+| **Produce** | STEP, STL, DXF and PDF, bill of materials, flat patterns, cutting plan, and a process plan for your machine park. An interface passes released orders on to other software. |
+
+### Design and verify
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/configurator.png" alt="Configurator with rulebook"><br>
-<b>Configurator and rulebook.</b> Drag a slider and the model rebuilds. Rules such as "a table over 1500 mm gets a centre support" apply by themselves.</td>
-<td width="50%"><img src="docs/images/explosion.png" alt="Exploded view of the ventilation unit"><br>
-<b>Large assemblies.</b> About 310 parts in the ventilation unit, with bill of materials and collision check. Explode and section it in the browser.</td>
-</tr>
-<tr>
-<td><img src="docs/images/fem.png" alt="FEM result"><br>
+<td width="50%" valign="top"><img src="docs/images/checks.png" alt="Linear axis beside its list of requirements with target, actual value and result"><br>
+<b>Requirements with proof.</b> Each requirement shows target, actual value and result. What the app cannot judge is marked for you to check.</td>
+<td width="50%" valign="top"><img src="docs/images/fem.png" alt="FEM result"><br>
 <b>Strength, heat, motion.</b> FEM with gmsh and scikit-fem, doors and flaps in MuJoCo. The results count as the test of a requirement.</td>
-<td><img src="docs/images/drawing.png" alt="Assembly drawing"><br>
-<b>Drawings and cutting.</b> Sheets for the assembly and single parts, laser DXF for sheet metal, a cutting plan for panels.</td>
 </tr>
 <tr>
-<td><img src="docs/images/linear_axis.png" alt="Linear axis with swappable purchased parts"><br>
-<b>Real purchased parts.</b> Upload STEP and data sheet values, swap the motor in the configurator, and the hole pattern follows.</td>
-<td><img src="docs/images/rebuild.png" alt="Rebuild of a table from STEP and DXF"><br>
+<td width="50%" valign="top"><img src="docs/images/explosion.png" alt="Exploded view of the ventilation unit"><br>
+<b>Large assemblies.</b> About 310 parts in the ventilation unit, with bill of materials and collision check. Explode and section it in the browser.</td>
+<td width="50%" valign="top"><img src="docs/images/rebuild.png" alt="Rebuild of a table from STEP and DXF"><br>
 <b>STEP becomes parametric.</b> Upload a finished model, have it rebuilt, and compare it with the original body by body.</td>
+</tr>
+</table>
+
+### Configure and change
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/configurator.png" alt="Configurator with rulebook"><br>
+<b>Configurator and rulebook.</b> Drag a slider and the model rebuilds. Rules such as "a table over 1500 mm gets a centre support" apply by themselves.</td>
+<td width="50%" valign="top"><img src="docs/images/linear_axis.png" alt="Linear axis with swappable purchased parts"><br>
+<b>Real purchased parts.</b> Upload STEP and data sheet values, swap the motor in the configurator, and the hole pattern follows.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/notes.png" alt="Two numbered notes on the 3D model of a table"><br>
+<b>Notes on the model.</b> Click a part, write what should change, and send all notes together. The agent changes only what is affected.</td>
+<td width="50%" valign="top"><img src="docs/images/manual_edit.png" alt="Form for placing a hole on the carriage plate"><br>
+<b>Editing by hand.</b> Click the place for a hole or cut-out. It keeps its distance to the edge in every later version and appears in the drawing.</td>
 </tr>
 </table>
 
@@ -117,8 +141,18 @@ code and parts can be written again, and functions that keep coming back collect
 
 <img src="docs/images/change.png" alt="Review of a change: proposal, questions and assumptions" width="100%">
 
-Also: click change requests onto the 3D model as notes, build new projects on old ones, place holes by hand, edit parts in Inventor via STEP,
-machine park and process plan, an interface for production planning. It is all in the [handbook](docs/HANDBOOK.md).
+### Produce
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/drawing.png" alt="Assembly drawing"><br>
+<b>Drawings and cutting.</b> Sheets for the assembly and single parts, laser DXF for sheet metal, a cutting plan for panels.</td>
+<td width="50%" valign="top"><img src="docs/images/process_plan.png" alt="Process plan of a table with workstations, times and release"><br>
+<b>Process plan and release.</b> Work steps with workstation, time and documents. The release is blocked as long as a mandatory requirement is violated or not measured. Machines and times are sample values until you enter your own.</td>
+</tr>
+</table>
+
+The [handbook](docs/HANDBOOK.md) describes every function in detail.
 
 ## Sample projects
 
