@@ -3,7 +3,7 @@ import ast
 import json
 import re
 
-from . import execution, toolbox
+from . import execution, specification, toolbox
 from .cad import rules
 
 CODE_MAX = 26_000   # Characters of code per extract, the rest is in the outline and can be looked up
@@ -221,7 +221,7 @@ def for_whole(version, state, measurement=None, components=()) -> str:
     z = ["\n\n# Extract for this step. If something is missing, use look_up instead of reading whole files.",
          "## Subassemblies\n" + "\n".join(f"- {b['id']} {b['name']}: {b['task']} Parts: "
                                        + ", ".join(f"{k['id']} {k['name']}" for k in spec["components"] if k["id"] in b["components"]) for b in spec.get("subassemblies") or []),
-         "## Requirements\n" + "\n".join(f"- {a['id']} {a.get('reference') or 'System'}: {a['text']}" for a in spec["requirements"]),
+         "## Requirements\n" + "\n".join(f"- {a['id']} {a.get('reference') or 'System'}: {a['text']}" + "".join(f" [{specification.scenario_text(s)}]" for s in a.get("scenarios") or []) for a in spec["requirements"]),
          "## Parameters\n" + ", ".join(f"{p['name']} = {p['value']:g}" for p in spec["parameter"])]
     if all_dimensions := dimensions(spec):
         z.append("## Main dimensions, binding. metrics() measures each one under its name\n" + all_dimensions)

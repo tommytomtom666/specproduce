@@ -12,7 +12,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import changes, workflow, agents, costs, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
+from . import changes, specs, workflow, agents, costs, execution, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
 from .models import Design, Project, Version, short_name
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
@@ -62,9 +62,11 @@ def new(request, pk):
         return designs_page(request, p, 400, message="Please describe the design in at least one sentence.", entry=text)
     if not agents.key_present():
         return designs_page(request, p, 400, message="The agent cannot work without an API key.", entry=text)
-    b = Design.objects.create(project=p, title=Truncator(text).chars(60), description=text)
     base_design = Version.objects.filter(pk=request.POST.get("base_design") or 0, status__in=[S.DONE, S.DEVIATION]).first()
+    if base_design and base_design != specs.ensure(base_design.design):
+        return designs_page(request, p, 400, message=f"A new design can only build on the version in force of {base_design.design.title}.", entry=text)
     scope = request.POST.get("scope") if request.POST.get("scope") in Version.Scope.values else Version.Scope.AUTO
+    b = Design.objects.create(project=p, title=Truncator(text).chars(60), description=text)
     v = workflow.create_version(b, text, release_needed="release" in request.POST, web_research="web_research" in request.POST, base_design=base_design, scope=scope)
     workflow.launch(v)
     return redirect("design", b.pk)
@@ -124,7 +126,8 @@ def design(request, pk):
         "verifications": verifications, "sheet_metal": sheet_metal, "views": [{"file": n["file"], "kind": n["kind"], "title": n["title"]} for n in verifications if v.has(n["file"])],
         "change": changes.head(v) if v.change else None, "tools": toolbox.source(v.folder),
         "project": b.project, "tab": "designs", "specification": _html(v.text("specification.md")),
-        "memos": _notestate(v), "memos_at_most": memos.AT_MOST, "notable": not v.running and v.status in (S.DONE, S.DEVIATION) and v.has("model.py") and v.has("scene.json"),
+        "proposal": _proposal(v), "elsewhere": force if (force := specs.ensure(b)) and force != v else None,
+        "memos": _notestate(v), "memos_at_most": memos.AT_MOST, "notable": specs.ensure(b) in (None, v) and not v.running and v.status in (S.DONE, S.DEVIATION) and v.has("model.py") and v.has("scene.json"),
         "origin": v.text("origin.txt").strip(), "b": b, "v": v, "versions": versions, "spec": spec, "measurement": measurement if measurement and measurement.get("ok") else None,
         "analysis": _html(specification.tables_insert_into(v.text("analysis.md"), spec) if spec else v.text("analysis.md")), "code": v.text("model.py"), "stage": stage,
         "utility_values": spec.utility_values() if spec else [], "key": agents.key_present(),
@@ -136,6 +139,35 @@ def design(request, pk):
         "original": rebuild.present(v), "hand": [postprocessing.short(a) for a in postprocessing.listing(v)], "manualdocuments": postprocessing.replaced_documents(v),
         "events": v.events.all(), "last_item_event": latest.pk if latest else 0,
     })
+
+
+def _proposal(v):
+    """Notes, a larger change or new code that is waiting to be accepted."""
+    if not v.to_accept or v.running:
+        return None
+    built, stale = v.status in (S.DONE, S.DEVIATION), changes.stale(v)
+    return {"built": built, "stale": stale, "again": stale and changes.can_repeat(v), "rows": changes.proposal_rows(v) if built else [],
+            "violated": execution.violated(v.data("measurement.json") or {}) if built else []}
+
+
+@require_POST
+def proposal(request, pk, what):
+    """Accept, discard or repeat a version that is not a change with documents of its own."""
+    v = get_object_or_404(Version.objects.select_related("design__project", "predecessor"), pk=pk, change="")
+    try:
+        if what == "accept":
+            changes.accept(v)
+        elif what == "discard":
+            changes.discard(v)
+            v = changes.accepted(v.design) or v
+        else:
+            if not agents.key_present():
+                raise ValueError("The agent cannot work without an API key.")
+            v, stage = changes.repeat(v)
+            workflow.launch(v, ab=stage)
+    except ValueError as e:
+        return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
+    return _to_version(v)
 
 
 def _notestate(v):
@@ -200,7 +232,10 @@ def change(request, pk):
     text = request.POST.get("change_text", "").strip()
     if not text or not agents.key_present() or not basis.has("model.py"):
         return _to_version(basis)
-    v = workflow.create_version(b, text, basis, release_needed="release" in request.POST, web_research=basis.web_research)
+    try:
+        v = changes.propose(b, basis, text, release_needed="release" in request.POST, web_research=basis.web_research)
+    except ValueError as e:
+        return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
     workflow.launch(v)
     return _to_version(v)
 
@@ -214,10 +249,10 @@ def _memos(request, b, basis):
         if not agents.key_present():
             raise ValueError("The agent cannot work without an API key.")
         listing = memos.lies(request.POST["memos"], spec)
+        v = changes.propose(b, basis, "Notes on the model:\n" + memos.as_text(listing, spec), targeted=True, web_research=basis.web_research)
     except ValueError as e:
         return HttpResponse(str(e), status=400, content_type="text/plain; charset=utf-8")
-    v = workflow.create_version(b, "Notes on the model:\n" + memos.as_text(listing, spec), basis, targeted=True, web_research=basis.web_research)
-    (v.folder / "memos.json").write_text(json.dumps({"memos": listing}, ensure_ascii=False, indent=1), encoding="utf-8")
+    memos.keep(v, listing)
     workflow.launch(v, ab=2)
     return _to_version(v)
 

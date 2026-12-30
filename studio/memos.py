@@ -36,6 +36,10 @@ def lies(raw: str, spec: dict) -> list[dict]:
     return out
 
 
+def keep(v, listing):
+    (v.folder / "memos.json").write_text(json.dumps({"memos": listing}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def _names(spec):
     return {k["id"]: k["name"] for k in spec.get("components") or []}
 

@@ -1,0 +1,3 @@
+<div class="datatable"><table><thead><tr><th></th><th>What</th><th>Content</th></tr></thead><tbody>
+      {% for r in rows %}<tr><td class="whitespace-nowrap font-semibold {% if r.kind == 'added' %}text-good{% elif r.kind == 'removed' %}text-danger{% else %}text-warn{% endif %}">{% if r.kind == 'added' %}New{% elif r.kind == 'removed' %}Removed{% else %}Changed{% endif %}</td><td class="whitespace-nowrap">{{ r.title }}<span class="muted block">{{ r.id }}</span></td><td>{{ r.text }}{% for z in r.lines %}<span class="muted block">{{ z }}</span>{% endfor %}{% if r.fields %}<span class="muted block">Changed: {{ r.fields }}</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>

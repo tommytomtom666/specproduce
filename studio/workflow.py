@@ -68,8 +68,8 @@ def create_version(design: Design, instruction: str, predecessor=None, **fields)
         parts.pass_along(v)
         tools.presets_pass_along(v)
         toolbox.pass_along(v, v.base_design, predecessor)
-        if v.targeted:   # without a new analysis the rules of the previous version still apply
-            rulebook.write(v.folder, rulebook.state(predecessor)["rules"])
+        if v.targeted:
+            rulebook.pass_along(v)
     else:   # only new dimensions: same parts, tools and rules as before
         toolbox.adopt(predecessor.folder, v.folder)
         if predecessor.has("parts"):
@@ -197,13 +197,14 @@ def stage_analysis(v, llm=None):
 def stage_change(v, llm=None):
     """Specifies a change to a finished design. Afterwards the user reviews it, only then is anything built."""
     v.log(1, "Stage 1: specifying the change")
+    moved = changes.rebase(v)
     _rules_pass_along(v)
 
     def check():
         error, notes, _ = changes.check(v, v.folder / "change")
         return "The app has checked the change and cannot build it like this. Please correct:\n\n" + "\n".join(error) if error else ""
 
-    error, _ = _work(v, lambda s: agents.change_agent(v, llm, s), "change", 1, lambda: changes.order(v), check, before=lambda: _check_credit(v))
+    error, _ = _work(v, lambda s: agents.change_agent(v, llm, s), "change", 1, lambda: changes.order(v, moved), check, before=lambda: _check_credit(v))
     conversation.forget(v, "change")
     changes.fetch(v)   # also an unfinished change stays visible and can be corrected by hand
     if error:
@@ -219,7 +220,7 @@ def _analysis_error(v) -> str:
         spec = specification.load(v.text("spec.json"))
     except ValueError as e:
         return "The specification is invalid:\n" + specification.error_text(e)
-    if missing := [*spec.v_model()[0], *agents.scope_error(v, spec)]:
+    if missing := [*spec.v_model()[0], *agents.scope_error(v, spec), *specification.untested_options(v.data("spec.json"), v.data("previous/spec.json"))]:
         return "The requirements are not fully covered by levels and tests:\n" + "\n".join(missing)
     if missing := [] if rebuild.first(v) else spec.interfaces():
         return "The dimensions that hold the design together are missing:\n" + "\n".join(missing)
@@ -279,11 +280,15 @@ def _process(v, llm, name, title, order, group, full):
     # What was already violated before the notes does not have to be fixed along the way
     old = v.predecessor.data("measurement.json") if v.targeted and v.predecessor else None
     tolerated = {p["id"] for p in execution.violated(old)} if old else set()
+    if v.targeted and v.predecessor:   # nor what the rulebook only demands since then, it is reported but was not asked for
+        known = rulebook.state(v.predecessor)["rules"]
+        tolerated |= {r["id"] for r in rulebook.state(v)["rules"] if r not in known}
+    untested = lambda: specification.untested_options(v.data("spec.json"), v.data("previous/spec.json")) if v.targeted else []  # noqa: E731
 
     def check():
         m = _measure(v, full)
         if execution.passed(m, group, tolerated):
-            return ""
+            return "\n".join(f"{x}. Add it with option_test_add" for x in untested())
         v.log(2, f"Gate “{title}” not passed yet")
         return "The step has not passed yet. The app measured:\n\n" + execution.report(m, group)
 
@@ -300,6 +305,8 @@ def _process(v, llm, name, title, order, group, full):
 
     _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: _with_context(v, order()), check, before=lambda: _check_credit(v), to=to)
     conversation.forget(v, name)
+    if missing := untested():
+        raise StageError("\n".join(missing))
     return _measure(v, full), reply
 
 
@@ -386,8 +393,8 @@ def _check(v, llm, roles, prior, reply, nr):
     for role in roles:
         name = prompts.ROLES[role][0]
         reports[role] = {}
-        text = prompts.order_reviewer(role, v, prior, reply)
-        order = tools.image_content(tools.image.overview(v.folder, spec), text) if role == "visibility" else text
+        text = prompts.order_reviewer(role, v, prior, reply) + changes.for_reviewer(v)
+        order = [*tools.image_content(tools.image.overview(v.folder, spec), text), *tools.configuration_images(v)] if role == "visibility" else text + tools.configuration_list(v)
         jobs.append((agents.check_agent(v, role, reports[role], llm.get(role) or llm["code"]), order, name))
     _run_all(jobs, v, 2, f"acceptance{nr}")
     missing = [x for x, role in zip(jobs, reports) if not reports[role]]
@@ -448,11 +455,12 @@ def stage_model(v):
         changes.after_build(v)
     if m["valid"]:
         specs.after_build(v)
-        if not v.change and not v.only_parameter:   # tools of a change wait until the change is accepted
+        if not v.change and not v.to_accept and not v.only_parameter:   # tools of a change wait until the change is accepted
             for x in toolbox.promote(v):
                 v.log(3, x)
     conversation.forget(v)
-    shutil.rmtree(v.folder / "fem_cache", ignore_errors=True)
+    for name in ("fem_cache", "configurations"):
+        shutil.rmtree(v.folder / name, ignore_errors=True)
     (v.folder / "check_cache.json").unlink(missing_ok=True)
     _status(v, S.DEVIATION if pending or critical else S.DONE)
 

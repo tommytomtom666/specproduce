@@ -147,8 +147,9 @@ class Agents(Basis):
         rulebook.write(v.folder, [rule(1, [], [("thickness", ">=", 5)])])
         for text in (extract.whole(v), extract.for_whole(v, {}), extract.look_up(v, ["RB-01"])):
             self.assertIn('"id":"RB-01"', text)
+        rulebook.save(v.design.project, rulebook.Rulebook(rules=[rule(1, [], [("thickness", ">=", 5.5)])]))
         n = workflow.create_version(v.design, "Note", v, targeted=True)
-        self.assertEqual(rulebook.state(n)["rules"], rulebook.state(v)["rules"])
+        self.assertEqual(rulebook.state(n)["rules"], rulebook.for_(v.design))   # notes, too, follow the rulebook of today
         rulebook.write(n.folder, [rule(1, [], [("thickness", ">=", 6)]), rule(2, [], [("thickness", "<=", 9)])])
         self.assertEqual([z.split(":")[0] for z in extract.rules_difference(v, n).splitlines()], ["- Rule RB-01 changed", "- Rule RB-02 new"])
         self.assertEqual(extract.rules_difference(v, v), "")

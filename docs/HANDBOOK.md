@@ -86,6 +86,9 @@ takes several minutes depending on the machine.
   together. For each note the agent gets part, place and picture and changes only what is affected. The analysis does not run again. Then the app
   recalculates everything, a visual reviewer looks at the result, and the page shows which parts have changed. If a wish goes beyond single parts,
   the agent says so and asks for a new analysis.
+- **What counts:** Each design has one specification in force. Notes, larger changes, uploaded code and *Write the code again* start from its version and are only proposals until you choose
+  *Accept* on the design page, which lists what they change in the specification. If something else was accepted in the meantime, *Build again* repeats notes and larger changes on the new state.
+  A version with other dimensions from the configurator is a variant and never becomes the standard by itself.
 - **Larger change in words:** The analysis is adapted instead of rewritten. The app carries over subassemblies whose requirements do not change, without
   a language model, if they pass the tests.
 - **Building on a project:** Choose a finished design when creating a project or design. Expert values, requirements, tests, calculations, code,
@@ -105,10 +108,14 @@ A slider only moves what the design already knows. For everything else, such as 
 3. **Build.** Only after *Approve and build* does the code agent implement the tasks. Subassemblies the change does not touch are carried over without a language model.
    Instead of the agent you can upload your own `model.py`.
 4. **Try and accept.** The new option is already in the configurator, marked as not accepted. *Accept* makes the change part of the specification in force, *Discard* leaves everything as it was.
+   *Revise* takes a built change back to the review. If another change was accepted in the meantime, *Review and build again* merges both first.
 
 - **Options** are whole numbers from 0 to 1, shown as Yes and No, and are off by default, so the design without the option stays the same.
 - **Scenarios** are requirements of the kind "when weatherproof is on and the intake is on top, then the free opening is at least 0.2 m²". The app really builds every scenario and measures it.
   FEM only runs for the values that are set, so build a version with the option switched on before you rely on its strength.
+- Every option has to be switched over in at least one scenario, no matter whether it comes from the analysis, a note, an upload or a change.
+- The reviewers get the approved change with your answers and pictures of up to four configurations, those of the change first. They can look at the others themselves.
+- If the code agent adds a forgotten part, it is entered in the change, so you see it before accepting.
 - Without an API key you write the documents and the code yourself. All checks are the same.
 - Examples: the ventilation unit has the changes *Weatherproof with flat roof* and *Intake on top*, the snowboard binding has *Cut-outs in the foot holder*.
 
@@ -126,6 +133,7 @@ tools/                       functions this project uses again and again
 ```
 
 The Markdown files follow the OpenSpec format and pass `openspec validate --all --strict`. *Write the code again* starts a new version from the specification alone, without the old code.
+It uses the rulebook of today and stops with a message if the specification no longer complies with it.
 
 ### Tools of the project
 

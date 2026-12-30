@@ -18,7 +18,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import specification
+from . import rulebook, specification
 from .models import short_name
 
 DOCUMENTS = ("spec.json", "analysis.md", "rules.json")
@@ -104,15 +104,27 @@ def publish(v) -> Path:
             shutil.copy2(v.folder / name, dest / name)
         else:
             (dest / name).unlink(missing_ok=True)
+    _rules_of_today(v, dest)
     (dest / "spec.md").write_text(spec_md(raw), encoding="utf-8")
     (dest / "state.json").write_text(json.dumps({"design": v.design_id, "title": raw["designation"], "version": v.number}, ensure_ascii=False), encoding="utf-8")
     write_index(v.design.project)
     return dest
 
 
+def _rules_of_today(v, dest):
+    """rules.json follows the rulebook of the project, which may have been edited since the version was built."""
+    try:
+        rules = rulebook.for_(v.design)
+    except ValueError:   # rulebook.yaml is faulty right now, its page says so
+        return
+    if rules or (dest / "rules.json").exists():
+        rulebook.write(dest, rules, rulebook.state(v)["wish"])
+
+
 def after_build(v):
-    """After every successful build. A pure variant of the configurator does not change the specification, and a change only counts once it is accepted."""
-    if v.change or v.only_parameter and valid(v.design):
+    """After every successful build. A pure variant of the configurator does not change the specification, and everything else that builds on a specification
+    in force only counts once it is accepted."""
+    if v.change or v.to_accept or v.only_parameter and valid(v.design):
         return
     try:
         publish(v)
@@ -123,8 +135,9 @@ def after_build(v):
 def ensure(design):
     """For projects from before this folder existed: put the latest real version in force. Returns the version in force or None."""
     if v := valid(design):
+        _rules_of_today(v, folder(design))
         return v
-    built = design.versions.filter(status__in=["done", "deviation"], change="")
+    built = design.versions.filter(status__in=["done", "deviation"], change="", to_accept=False)
     if v := built.filter(only_parameter=False).last() or built.last():
         try:
             publish(v)
@@ -180,14 +193,18 @@ def as_zip(project) -> bytes:
 
 # ---------------------------------------------------------------- And back: code from the specification
 def rebuild(design):
-    """New version whose code is written from the specification in force alone. The old model.py is not shown to the agent."""
-    from . import postprocessing, workflow
-    d = folder(design)
-    latest = design.built
-    v = workflow.create_version(design, "Code written again from the specification in force, without the previous code.")
-    for name in DOCUMENTS:
+    """New version whose code is written from the specification in force alone. The old model.py is not shown to the agent. ValueError if the rulebook has
+    changed so much that the specification does not comply any more: the code agent could not repair that."""
+    from . import changes, workflow
+    base, d, rules = ensure(design), folder(design), rulebook.for_(design)
+    if f := rulebook.check_specification(rules, json.loads((d / "spec.json").read_text(encoding="utf-8")))[0]:
+        raise ValueError("The specification in force does not comply with the rulebook of today. Start a change that brings it in line, or adjust the rulebook:\n" + "\n".join(f))
+    v = workflow.create_version(design, "Code written again from the specification in force, without the previous code.", to_accept=True)
+    v.predecessor = base   # only now, so that its code does not land in the folder
+    v.save(update_fields=["predecessor"])
+    for name in DOCUMENTS[:2]:
         if (d / name).exists():
             shutil.copy2(d / name, v.folder / name)
-    if latest:
-        postprocessing.adopt(latest.folder, v.folder)
+    rulebook.write(v.folder, rules)
+    changes.manual_work(v)
     return v

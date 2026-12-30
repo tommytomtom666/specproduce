@@ -10,7 +10,7 @@ import math
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from .specification import error_text
+from .specification import error_text, is_option
 
 HEAD = """# Configurator for this design, generated automatically from the parameters.
 # Here you define what can be adjusted in the customer view:
@@ -66,11 +66,6 @@ def file(design):
 
 
 NEW = "Newly added"
-
-
-def is_option(p) -> bool:
-    """Something that is either there or not, such as a roof. The configurator shows it as yes or no."""
-    return bool(p.get("integer")) and p["min"] == 0 and p["max"] == 1
 
 
 def step_size(p):

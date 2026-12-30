@@ -61,7 +61,7 @@ V-model. Develop from coarse to fine and define the test for every requirement s
   of the model (part present, accessible, covered, fastened, sensibly arranged), write down exactly what must be visible.
   scenario: for everything that is optional or only exists at certain parameter values, such as a roof that can be switched on. scenarios lists the configurations
   with when (parameter -> value) and then (metrics with limits). The app builds each configuration and measures it, check_spec stays null. Also list the combinations of
-  options that influence each other. metrics() returns 0 for what is not there.
+  options that influence each other. Every option (integer parameter from 0 to 1) is switched over in at least one scenario. metrics() returns 0 for what is not there.
   trial: only if none of this works, with why_not_virtual. Even then, first ask whether part of the requirement can be verified virtually.
 - Every connection that carries load gets a verification, including the bolts (calculation is sufficient).
 - Subassemblies are listed in spec.json in the order in which they are developed: first whatever carries the others. Say under interfaces in words what connects them.
@@ -185,7 +185,7 @@ Contract of /model.py:
   need again, such as a recurring assembly, a cut-out with collar or a load assumption, you save with tool_save as a tool: arguments instead of fixed dimensions, no
   access to p, a docstring with units. What only occurs once stays in model.py.
 - Requirements with scenarios apply to the parameter values named there. The app builds these configurations in the full run, not in quick_build. metrics() has to return
-  the metrics named there for every configuration, 0 if the part is not there.
+  the metrics named there for every configuration, 0 if the part is not there. After model_build look at every configuration with model_inspect: in the nominal model options are switched off.
 
 Rules:
 - Every dimension comes from p or is calculated from p. No unexplained numbers.
@@ -348,7 +348,7 @@ ORDER_OVERALL = ("Step final assembly. All subassemblies are worked out. Look at
 ORDER_MEMOS = """The user has left notes on the finished 3D model. /model.py and /spec.json are the finished state. Implement every note.
 - Change only what a note asks for and what has to grow along with it, such as the hole pattern in the counterpart. All other parts stay as they are.
 - The location is the clicked point in part coordinates. If a part occurs several times, the note applies to all of them unless it clearly means only one.
-- New dimensions are added as parameters (parameter_set_value). If a note changes a dimension from main_dimensions, use main_dimension_set and adapt all subassemblies under used_by. If a note contradicts a requirement, the user's wish applies: adapt_limit. If it endangers
+- New dimensions are added as parameters (parameter_set_value). If a note creates an option from 0 to 1, add a test that switches it over with option_test_add. If a note changes a dimension from main_dimensions, use main_dimension_set and adapt all subassemblies under used_by. If a note contradicts a requirement, the user's wish applies: adapt_limit. If it endangers
   safety or function, implement it anyway as far as possible and warn in the summary.
   This also applies to the rulebook: if the wish violates a rule, implement it and name the rule in the summary.
 - If a note asks for a different concept instead of individual parts, call needs_new_analysis before you change anything.

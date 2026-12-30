@@ -26,7 +26,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from . import configurator, execution, extract, parts, postprocessing, rulebook, specification, specs, toolbox
-from .models import Version, short_name
+from .models import Design, Version, short_name
 
 S = Version.Status
 DOCUMENTS = ("proposal.md", "design.md", "tasks.md", "delta.yaml", "questions.yaml")
@@ -124,12 +124,37 @@ def is_open(v) -> bool:
 
 
 def open_origin(v):
-    """The open change that this version implements or, as a variant of the configurator, comes from. Otherwise None."""
+    """The version waiting to be accepted that this one is or, as a variant of the configurator, comes from: an open change or a proposal. Otherwise None."""
     while v:
         if v.change:
             return v if is_open(v) else None
+        if v.to_accept:
+            return v
         v = v.predecessor if v.only_parameter else None
     return None
+
+
+def accepted(design):
+    """Latest finished version that customers, production and later versions may build on: the one in force or a variant of it."""
+    force = specs.valid(design)
+    for v in design.versions.filter(status__in=[S.DONE, S.DEVIATION]).order_by("-number"):
+        root = v
+        while root.only_parameter and not root.to_accept and root.predecessor and root != force:
+            root = root.predecessor
+        if root == force or not force and not open_origin(v):
+            return v
+    return None
+
+
+def manual_work(v):
+    """Holes placed by hand and permitted deviations from an original belong to variants that are not the specification. They move along from the latest one."""
+    if latest := accepted(v.design):
+        shutil.rmtree(v.folder / "hand", ignore_errors=True)
+        (v.folder / "hand.json").unlink(missing_ok=True)
+        postprocessing.adopt(latest.folder, v.folder)
+        for d in (v.folder / "original" / "exceptions.json",):
+            if d.parent.is_dir() and (latest.folder / "original" / d.name).exists():
+                shutil.copy2(latest.folder / "original" / d.name, d)
 
 
 def write(v, name, content):
@@ -255,10 +280,7 @@ def check(v, basis=None) -> tuple[list[str], list[str], dict | None]:
     pf, ph = parts.check(merged, parts.all_items(v.design.project))
     rf, rh = rulebook.check_specification(with_rules(rulebook.for_(v.design), d), merged)
     f, h = [*f, *pf, *rf], [*h, *ph, *rh]
-    new = {p.name for p in d.added.parameter}
-    tried = {n for a in merged["requirements"] for c in a.get("scenarios") or [] for n in c["when"]}
-    if new and (missing := sorted(p.name for p in d.added.parameter if configurator.is_option(p.model_dump()) and p.name not in tried)):
-        f.append(f"No scenario ever switches {', '.join(missing)}. Every new option needs a requirement with the method scenario")
+    f += specification.untested_options(merged, raw)
     for name in ("proposal.md", "tasks.md"):
         if not (basis / name).exists() or not (basis / name).read_text(encoding="utf-8").strip():
             f.append(f"{name} is missing")
@@ -318,8 +340,8 @@ def answer(v, answers: list[dict], remark: str):
 
 
 # ---------------------------------------------------------------- What the agents get
-def order(v) -> str:
-    """Task for the agent that specifies the change."""
+def order(v, moved="") -> str:
+    """Task for the agent that specifies the change. moved comes from rebase()."""
     h, base = head(v), v.predecessor
     t = [f"The user wants this change to a finished design:\n\n{v.instruction}"]
     if v.has("change/delta.yaml") and h.get("answers"):
@@ -327,6 +349,8 @@ def order(v) -> str:
                  "turn answered assumptions into requirements with source User, and remove answered questions from questions.yaml:")
     if h.get("answers"):
         t.append("\n".join(f"- {a['question']} {a['answer']}".replace("-  ", "- ") for a in h["answers"]))
+    if moved:
+        t.append(moved)
     t.append("# The design in force\n## Specification without variants and evaluation\n" + json.dumps(extract._spec_short(base.data("spec.json")), **extract.COMPACT)
              + "\n\n## analysis.md\n" + base.text("analysis.md") + extract.rule_part(v) + "\n\n## Outline of the code\n" + extract.outline_(base.text("model.py")))
     t.append("## Tools of the project\n" + (toolbox.overview(v.folder) or "None yet."))
@@ -340,7 +364,31 @@ def for_code(v) -> str:
     return (f"\n\n# This version implements the change “{head(v).get('title', '')}”, approved by the user\n## proposal.md\n{text(v, 'proposal.md')}\n\n## design.md\n{text(v, 'design.md')}\n\n"
             f"## tasks.md\n{text(v, 'tasks.md')}\n\nWork through the open tasks that belong to this step and tick them off with tasks_done as soon as they are really finished. "
             "With the nominal parameters the model stays as it was, unless the change says otherwise. Build every configuration from the scenarios with trial and check it before you finish: "
-            "the app builds and measures all of them in the full run.")
+            "the app builds and measures all of them in the full run. After model_build, model_inspect shows each of them with configuration."
+            + (f"\n\n/{BEFORE} is the code of this change from an earlier build on an older state of the design. Take over what still fits." if v.has(BEFORE) else ""))
+
+
+def _request(v):
+    """What the user asked for with this version, in one line."""
+    return " ".join((f"{head(v).get('title', '')}: {v.instruction}" if v.change else v.instruction).split())[:600]
+
+
+def for_reviewer(v) -> str:
+    """Addition to the task of every reviewer: what has been agreed since the first description, and the approved change itself."""
+    earlier, p, t = [], v.predecessor, ""
+    while p and p.predecessor_id:
+        if not p.only_parameter or p.to_accept:
+            earlier.append(_request(p))
+        p = p.predecessor
+    if earlier:
+        t += "\n\nSince the task was written, the user has accepted these changes. Where they differ from the task, they apply:\n" + "\n".join(f"- {x}" for x in reversed(earlier))
+    if v.change:
+        t += (f"\n\n# The change under review, approved by the user\n## proposal.md\n{text(v, 'proposal.md')}\n\n## design.md\n{text(v, 'design.md')}\n\n## What changes in the specification\n"
+              + "\n".join(f"- {r['kind']} {r['title']} {r['id']}: {r['text']}" + "".join(f" [{x}]" for x in r.get("lines") or []) for r in rows(v)))
+        if answers := head(v).get("answers"):
+            t += "\n\n## Answers of the user\n" + "\n".join(f"- {a['question']} {a['answer']}".replace("-  ", "- ") for a in answers)
+        t += "\n\nFirst check whether the change is implemented as approved, then whether anything else broke in the process."
+    return t + "\n\nThe approved /spec.json is binding. What it says differently from the task is not a defect."
 
 
 def tick(v, numbers: list[str]) -> list[str]:
@@ -350,28 +398,77 @@ def tick(v, numbers: list[str]) -> list[str]:
     return [n for n in numbers if n not in known]
 
 
+def supplement(v, component: dict, subassembly: str, remark: str):
+    """The code agent has added a forgotten component. It becomes part of the change, so that the user sees it before accepting."""
+    raw, sub = delta(v).model_dump(), next(b for b in v.data("spec.json")["subassemblies"] if b["id"] == subassembly)
+    raw["added"]["components"].append(component)
+    if own := next((b for kind in ("added", "modified") for b in raw[kind]["subassemblies"] if b["id"] == subassembly), None):
+        own["components"] = sub["components"]
+    else:
+        raw["modified"]["subassemblies"].append(sub)
+    raw["notes"].append(remark)
+    write(v, "delta.yaml", dump(raw))
+    _generate_specs(v)
+
+
 # ---------------------------------------------------------------- Approve, accept, discard
+BEFORE = "built_before.py"
+KEEP = {"previous", "change", "knowledge", "parts", "presets", "tools", toolbox.STATE, "original", "machine_park.yaml", "hand", "hand.json", BEFORE}
+
+
+def rebase(v) -> str:
+    """If another specification has come into force since the change was written: continue on its model. Returns what the specifying agent has to know, otherwise ""."""
+    now, raw, other = _in_force(v)
+    if not other:
+        return ""
+    try:
+        merge(raw, delta(v), other)
+        conflicts = ""
+    except ValueError as e:
+        conflicts = "\nThese conflicts have to be solved:\n" + str(e)
+    (v.folder / "previous").mkdir(exist_ok=True)
+    for name in ("analysis.md", "spec.json", "model.py"):
+        shutil.copy2(now.folder / name, v.folder / "previous" / name)
+    toolbox.adopt(now.folder, v.folder)
+    toolbox.pass_along(v)
+    v.predecessor = now
+    v.save(update_fields=["predecessor"])
+    _update_head(v, base_version=now.number)
+    return ("Since the change was written, another specification has come into force. The design below is the new state. Every entry under modified has to contain the new state of the design "
+            "plus this change, nothing that was accepted may get lost." + conflicts)
+
+
+def reopen(v):
+    """A change that is already built goes back to the review, to revise it or because another one was accepted in the meantime. Its documents stay, its code is kept as a template."""
+    if not is_open(v) or v.running or head(v).get("state") != "approved":
+        raise ValueError("Only an open change that has been approved and is not running can be built again.")
+    from . import conversation
+    conversation.forget(v)
+    _clean_configurator(v)
+    Version.objects.filter(pk__in=[x.pk for x in _variants(v)[1:]]).update(status=S.REJECTED)
+    if v.has("model.py"):
+        (v.folder / "model.py").replace(v.folder / BEFORE)
+    for d in v.folder.iterdir():
+        if d.name not in KEEP:
+            shutil.rmtree(d) if d.is_dir() else d.unlink()
+    write(v, "tasks.md", TASK.sub(lambda m: f"{m[1]} {m[3]}{m[5]}", text(v, "tasks.md")))
+    _update_head(v, state="open")
+    Version.objects.filter(pk=v.pk).update(status=S.RELEASE, error="", stop=False)
+
+
 def apply(v):
     """The user has approved the change: its specification becomes the task of stage 2. ValueError if it cannot be built like this."""
     if f := check(v)[0]:
         raise ValueError("\n".join(f))
-    now, raw, other = _in_force(v)
+    rebase(v)
+    now, raw, _ = _in_force(v)
     d = delta(v)
-    if other:   # another change was accepted since: continue on its model
-        for name in ("analysis.md", "spec.json", "model.py"):
-            shutil.copy2(now.folder / name, v.folder / "previous" / name)
-        toolbox.adopt(now.folder, v.folder)
-        toolbox.pass_along(v)
-        v.predecessor = now
-        v.save(update_fields=["predecessor"])
-        _update_head(v, base_version=now.number)
     _update_head(v, state="approved")
     (v.folder / "spec.json").write_text(json.dumps(merge(raw, d), ensure_ascii=False, indent=2), encoding="utf-8")
     (v.folder / "analysis.md").write_text(specification.tables_remove(now.text("analysis.md")).rstrip() + f"\n\n## Change: {head(v).get('title', v.change)}\n\n{v.instruction}\n\n"
                                           + re.sub(r"(?m)^(#+) ", r"#\1 ", text(v, "design.md")).strip() + "\n", encoding="utf-8")
     rulebook.write(v.folder, with_rules(rulebook.for_(v.design), d))
-    if latest := v.design.built:   # holes placed by hand belong to variants that are not the specification
-        postprocessing.adopt(latest.folder, v.folder)
+    manual_work(v)
 
 
 def after_build(v):
@@ -403,10 +500,21 @@ def _archive(v, state, **fields):
 
 def accept(v) -> list[str]:
     """The specification of this version is in force from now on. Returns what else happened."""
-    if not is_open(v) or v.status not in (S.DONE, S.DEVIATION):
+    if not (is_open(v) or v.to_accept) or v.status not in (S.DONE, S.DEVIATION):
         raise ValueError("Only an open change with a finished model can be accepted.")
-    if specs.valid(v.design) and specs.valid(v.design).pk != v.predecessor_id:
+    if stale(v):
         raise ValueError("Another change was accepted in the meantime. Please build this change again so that both are in the model.")
+    if v.to_accept:
+        done = toolbox.promote(v)
+        Version.objects.filter(pk=v.pk).update(to_accept=False)
+        v.to_accept = False
+        if v.only_parameter:   # uploaded code brings its own name along
+            Design.objects.filter(pk=v.design_id).update(title=v.data("spec.json")["designation"])
+            v.design.refresh_from_db()
+        specs.publish(v)
+        for x in (*done, "Accepted. The specification of this version is now in force."):
+            v.log(3, x)
+        return done
     d, done = delta(v), []
     if d.rules:
         book = rulebook.load(v.design.project)
@@ -423,17 +531,34 @@ def accept(v) -> list[str]:
     return done
 
 
-def discard(v):
-    """The change is dropped, its model and all variants made from it no longer appear in the configurator."""
-    if not is_open(v) or v.running:
-        raise ValueError("Only an open change that is not running can be discarded.")
-    d = _yaml_or_none(v)
+def stale(v) -> bool:
+    """Has another specification come into force since this version was started?"""
+    now = specs.valid(v.design)
+    return bool(now) and now.pk != v.predecessor_id
+
+
+def _variants(v) -> list:
+    """The version and everything the configurator made from it."""
     variants, pending = [v], [v.pk]
     while pending:
         more = list(v.design.versions.filter(predecessor_id__in=pending, only_parameter=True))
         variants, pending = variants + more, [x.pk for x in more]
-    Version.objects.filter(pk__in=[x.pk for x in variants]).update(status=S.REJECTED)
-    _archive(v, "discarded")
+    return variants
+
+
+def discard(v):
+    """The change is dropped, its model and all variants made from it no longer appear in the configurator."""
+    if not (is_open(v) or v.to_accept) or v.running:
+        raise ValueError("Only an open change that is not running can be discarded.")
+    Version.objects.filter(pk__in=[x.pk for x in _variants(v)]).update(status=S.REJECTED, to_accept=False)
+    if v.change:
+        _clean_configurator(v)
+        _archive(v, "discarded")
+
+
+def _clean_configurator(v):
+    """Takes the options and presets of a change out of the configurator again."""
+    d = _yaml_or_none(v)
     names = {s.name[:60] for a in d.added.requirements for s in a.scenarios} if d else set()
     f = configurator.file(v.design)
     if names and f.exists():
@@ -449,6 +574,61 @@ def discard(v):
         f.write_text(configurator.as_text(k), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- Proposals: notes, larger change, new code
+def propose(design, basis, instruction, **fields) -> Version:
+    """New version that does not go through the documents of a change, but only counts once it is accepted, too. It has to build on the version in force, otherwise
+    accepted changes would get lost or the dimensions of a variant would become the standard. ValueError says where to start."""
+    from . import workflow
+    force = specs.ensure(design)
+    if force and basis.pk != force.pk:
+        raise ValueError(f"This only works on version {force.number}, whose specification is in force. Version {basis.number} is a variant, an older state or not accepted yet.")
+    v = workflow.create_version(design, instruction, basis, to_accept=bool(force), **fields)
+    manual_work(v)
+    return v
+
+
+def can_repeat(v) -> bool:
+    return v.to_accept and not v.only_parameter   # uploaded code has to be adapted by whoever wrote it
+
+
+def repeat(v) -> tuple[Version, int]:
+    """The same request on the specification that is in force by now. Returns (new version, stage to start with). The old proposal is discarded."""
+    from . import memos
+    if not can_repeat(v) or v.running:
+        raise ValueError("This version cannot be built again.")
+    force = specs.valid(v.design)
+    if v.targeted:
+        listing = memos.lies(json.dumps(v.data("memos.json")["memos"]), force.data("spec.json"))
+        n = propose(v.design, force, v.instruction, targeted=True, web_research=v.web_research)
+        memos.keep(n, listing)
+        stage = 2
+    elif v.has("previous/spec.json"):
+        n, stage = propose(v.design, force, v.instruction, release_needed=v.release_needed, web_research=v.web_research), 1
+    else:
+        n, stage = specs.rebuild(v.design), 2
+    discard(v)
+    return n, stage
+
+
+def proposal_rows(v) -> list[dict]:
+    """What a proposal changes in the specification in force, in the same rows as a change."""
+    base = v.predecessor and v.predecessor.data("spec.json")
+    try:
+        old, new = (specification.load(json.dumps(x)).model_dump() for x in (base, v.data("spec.json")))
+    except (ValueError, TypeError):
+        return []
+    d = {"added": {}, "modified": {}, "removed": {}}
+    for field in FIELDS:
+        a, b = ({_key(x): x for x in s[field]} for s in (old, new))
+        d["added"][field] = [x for k, x in b.items() if k not in a]
+        d["modified"][field] = [x for k, x in b.items() if k in a and a[k] != x]
+        d["removed"][field] = [k for k in a if k not in b]
+    for field in ("assumptions", "notes"):
+        d[field] = [x for x in new[field] if x not in old[field]]
+        d["removed"][field] = [x for x in old[field] if x not in new[field]]
+    return _rows(Delta.model_validate(d), old)
+
+
 def _yaml_or_none(v):
     try:
         return delta(v)
@@ -458,20 +638,34 @@ def _yaml_or_none(v):
 
 # ---------------------------------------------------------------- Lists for the pages
 def listing(project, design=None) -> dict:
-    """{"open": [...], "archive": [...]}, each {version, title, state}"""
+    """{"open": [...], "archive": [...]}, each {version, title, state, url}. Proposals only appear as long as they are open."""
     out = {"open": [], "archive": []}
+    for v in Version.objects.filter(design__project=project, to_accept=True).select_related("design").order_by("-pk"):
+        if design is None or v.design_id == design.pk:
+            out["open"].append({"v": v, "title": title(v), "state": "open", "url": url(v)})
     for v in Version.objects.filter(design__project=project).exclude(change="").select_related("design").order_by("-pk"):
         if design is None or v.design_id == design.pk:
             h = head(v)
-            out["open" if is_open(v) else "archive"].append({"v": v, "title": h.get("title", v.change), "state": h.get("state", ""), "finished": h.get("finished", "")})
+            out["open" if is_open(v) else "archive"].append({"v": v, "title": h.get("title", v.change), "state": h.get("state", ""), "finished": h.get("finished", ""), "url": url(v)})
     return out
+
+
+def title(v) -> str:
+    return head(v).get("title", v.change) if v.change else _title(v.instruction.removeprefix("Notes on the model:\n"))
+
+
+def url(v) -> str:
+    return f"/version/{v.pk}/change" if v.change else f"/design/{v.design_id}/?v={v.number}"
 
 
 def rows(v) -> list[dict]:
     """The delta in readable rows for the review: [{kind, title, id, text, lines, fields}]"""
-    d, now = _yaml_or_none(v), _in_force(v)[1]
-    if not d:
-        return []
+    d = _yaml_or_none(v)
+    # Once accepted, the change is part of the specification in force: compare with what it was built on
+    return _rows(d, _in_force(v)[1] if is_open(v) or not v.predecessor else v.predecessor.data("spec.json")) if d else []
+
+
+def _rows(d: Delta, now: dict) -> list[dict]:
     out = []
 
     def say(field, x):

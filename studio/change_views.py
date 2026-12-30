@@ -79,7 +79,7 @@ def _change_page(request, v, status=200, **extra):
     m = (v.data("measurement.json") or {}) if v.status in (S.DONE, S.DEVIATION, S.ERROR) else {}
     latest = v.events.last()
     return render(request, "studio/change.html", {
-        "project": v.design.project, "tab": "specifications", "b": v.design, "v": v, "head": h, "title": h.get("title", v.change), "is_open": is_open, "step": step, "finished": finished,
+        "project": v.design.project, "tab": "specifications", "b": v.design, "v": v, "head": h, "title": h.get("title", v.change), "is_open": is_open, "stale": is_open and changes.stale(v), "reopenable": is_open and not v.running and h.get("state") == "approved", "step": step, "finished": finished,
         "steps": [(i, *x) for i, x in enumerate(STEPS, 1)], "documents": documents, "rows": changes.rows(v), "errors": error, "notes": notes, "questions": questions, "editable": editable,
         "answers": h.get("answers") or [], "key": agents.key_present(), "tasks": changes.tasks(changes.text(v, "tasks.md")), "violated": execution.violated(m) if m.get("ok") else [],
         "configurations": [(a, s) for a in m.get("checks") or [] for s in a.get("scenarios") or []], "built": bool(m.get("ok")) and v.status in (S.DONE, S.DEVIATION),
@@ -145,6 +145,17 @@ def change_release(request, pk):
 
 
 @require_POST
+def change_reopen(request, pk):
+    """Back to the review: revise, or build again on the specification that is in force by now."""
+    v = _version(pk)
+    try:
+        changes.reopen(v)
+    except ValueError as e:
+        return _change_page(request, v, 400, release_error=str(e))
+    return redirect("change_page", pk)
+
+
+@require_POST
 def change_accept(request, pk):
     v = _version(pk)
     try:
@@ -167,7 +178,10 @@ def change_discard(request, pk):
 # ---------------------------------------------------------------- Specification folder
 @require_GET
 def specifications(request, pk):
-    p = get_object_or_404(Project, pk=pk)
+    return _specifications(request, get_object_or_404(Project, pk=pk))
+
+
+def _specifications(request, p, status=200, **extra):
     in_force = []
     for b in p.designs.all():
         if v := specs.ensure(b):
@@ -176,7 +190,7 @@ def specifications(request, pk):
     d = chosen["folder"] / "spec.md" if chosen else None
     return render(request, "studio/specifications.html", {
         "project": p, "tab": "specifications", "in_force": in_force, "chosen": chosen, "html": _html(d.read_text(encoding="utf-8")) if d and d.exists() else "",
-        "changes": changes.listing(p), "folder": specs.basis(p), "key": agents.key_present()})
+        "changes": changes.listing(p), "folder": specs.basis(p), "key": agents.key_present()} | extra, status=status)
 
 
 @require_GET
@@ -195,7 +209,10 @@ def specification_rebuild(request, pk):
     b = get_object_or_404(Design, pk=pk)
     if not specs.ensure(b) or not agents.key_present():
         return redirect("project_specifications", b.project_id)
-    v = specs.rebuild(b)
+    try:
+        v = specs.rebuild(b)
+    except ValueError as e:
+        return _specifications(request, b.project, 400, error=str(e))
     workflow.launch(v, ab=2)
     return redirect(f"/design/{b.pk}/?v={v.number}")
 

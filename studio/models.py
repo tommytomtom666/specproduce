@@ -107,6 +107,7 @@ class Version(models.Model):
     base_design = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="derived", help_text="Finished version of another design on which the analysis builds")
     targeted = models.BooleanField(default=False, help_text="Notes on the model: change only the affected parts without a new analysis")
     change = models.SlugField(max_length=70, blank=True, help_text="Folder of the change under openspec/changes/ that this version implements, see changes.py")
+    to_accept = models.BooleanField(default=False, help_text="Notes, larger change, uploaded or rewritten code: counts only once the user has accepted it, see changes.py")
     scope = models.CharField(max_length=12, choices=Scope.choices, default=Scope.AUTO)
     instruction = models.TextField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.WAITING)

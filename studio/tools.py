@@ -34,6 +34,7 @@ class Look(BaseModel):
     section_position: float = Field(default=0, description="Position of the section plane in mm")
     motion: str = Field(default="", description="Name of a calculated MuJoCo case, shows the moving parts in their position")
     share: float = Field(default=1.0, description="0 start, 1 end of the motion")
+    configuration: str = Field(default="", description="Name of a scenario from /spec.json: shows the model with these parameters, such as an option switched on. Exists after model_build")
 
 
 class Findings(BaseModel):
@@ -53,6 +54,9 @@ def image_content(im, text) -> list[dict]:
     return [{"type": "text", "text": text}, {"type": "image", "base64": base64.b64encode(image.png(im)).decode(), "mime_type": "image/png"}]
 
 
+CONFIGURATION_IMAGES = 4   # Pictures cost tokens in every review round, further configurations can be looked at with model_inspect
+
+
 def groups(version) -> list[dict]:
     return (version.data("spec.json") or {}).get("subassemblies") or []
 
@@ -63,6 +67,47 @@ def _components(version, names):
     return {k for n in names for k in zu.get(n, [n])}
 
 
+def configurations(version) -> list[tuple[str, dict, Path]]:
+    """[(scenario, parameters, folder with its 3D mesh)] of the last full run, each set of parameters once. Those of a change come first."""
+    index = version.folder / "configurations" / "index.json"
+    if not index.exists():
+        return []
+    built, out = {json.dumps(x["when"], sort_keys=True): index.parent / x["folder"] for x in json.loads(index.read_text(encoding="utf-8"))}, {}
+    old = {a["id"]: a for a in (version.data("previous/spec.json") or {}).get("requirements") or []}
+    for a in sorted(version.data("spec.json")["requirements"], key=lambda a: old.get(a["id"]) == a):
+        for s in a.get("scenarios") or []:
+            key = json.dumps(s["when"], sort_keys=True)
+            if key in built and (built[key] / "scene.json").exists():
+                out.setdefault(key, (s["name"], s["when"], built[key]))
+    return list(out.values())
+
+
+def _configuration(version, name) -> Path:
+    known = configurations(version)
+    when = next((s["when"] for a in version.data("spec.json")["requirements"] for s in a.get("scenarios") or [] if s["name"] == name), None)
+    if folder := next((f for _, w, f in known if w == when), None):
+        return folder
+    raise ValueError(f"No built configuration {name!r}. " + (f"There are: {', '.join(n for n, _, _ in known)}" if known else "model_build creates them"))
+
+
+def configuration_list(version) -> str:
+    if not (known := configurations(version)):
+        return ""
+    return ("\n\nWhat is optional is switched off in the nominal model. These configurations are built as well, model_inspect shows them with configuration:\n"
+            + "\n".join(f"- {n} ({', '.join(f'{k} = {w:g}' for k, w in when.items())})" for n, when, _ in known)
+            + "\nJudge a requirement about an option in a configuration where it is switched on.")
+
+
+def configuration_images(version) -> list[dict]:
+    """For the visual reviewer: the configurations as a list, the first ones with pictures."""
+    if not (known := configurations(version)):
+        return []
+    spec, out = version.data("spec.json"), [{"type": "text", "text": configuration_list(version).strip()}]
+    for name, _, folder in known[:CONFIGURATION_IMAGES]:
+        out += image_content(image.overview(folder, spec, title=name), f"Configuration “{name}”")
+    return out
+
+
 def stock_sheet(version, camera_views: list[Look]):
     spec, orders = version.data("spec.json"), []
     for b in camera_views[:4]:
@@ -70,14 +115,16 @@ def stock_sheet(version, camera_views: list[Look]):
             raise ValueError(f"Direction {b.direction!r} does not exist, possible are {', '.join(image.CAMERA_VIEWS)}")
         if b.section_axis not in ("", "x", "y", "z"):
             raise ValueError("section_axis is x, y or z")
-        parts = image.load(version.folder, spec, b.motion, b.share)
+        if b.configuration and b.motion:
+            raise ValueError("Motions are only calculated for the nominal parameters, not for a configuration")
+        parts = image.load(_configuration(version, b.configuration) if b.configuration else version.folder, spec, b.motion, b.share)
         dest, travel = _components(version, b.parts), _components(version, b.hide)
         parts = [t for t in parts if t["k"] not in travel and (not b.only_these or not dest or t["k"] in dest)]
         focus_ = [t for t in parts if t["k"] in dest]
         if not parts or dest and not focus_:
             raise ValueError(f"No parts for {b.parts or 'this selection'}")
         orders.append((parts, b.direction, {"cutout": focus_ or None, "section": (b.section_axis, b.section_position) if b.section_axis else None,
-                                              "title": " ".join([*b.parts, b.direction, b.motion]).strip()}))
+                                              "title": " ".join([b.configuration, *b.parts, b.direction, b.motion]).strip()}))
     return image.several(orders)
 
 
@@ -202,15 +249,18 @@ def code_tools(version):
             return f"ERROR: subassembly {subassembly} does not exist"
         spec["components"].append(component.model_dump())
         dest["components"].append(component.id)
-        spec.setdefault("notes", []).append(f"{component.id} {component.name} added while designing: {cause}")
+        remark = f"{component.id} {component.name} added while designing: {cause}"
+        spec.setdefault("notes", []).append(remark)
         if error := write_spec(spec):
             return "ERROR, nothing added:\n" + error
+        if version.change:
+            changes.supplement(version, component.model_dump(), subassembly, remark)
         return f"{component.id} added. build(p) now has to deliver it."
 
     # Only for notes on the model: what the user explicitly wants may change the specification. Every change is then listed under notes.
     @tool
     def parameter_set_value(parameter: specification.Parameter, memo: int, cause: str) -> str:
-        """Changes value and limits of a parameter or creates a new one because a note from the user demands it."""
+        """Changes value and limits of a parameter or creates a new one because a note from the user demands it. A new option (0 to 1) also needs option_test_add."""
         spec, new = version.data("spec.json"), parameter.model_dump()
         old = next((p for p in spec["parameter"] if p["name"] == parameter.name), None)
         if old:
@@ -266,6 +316,17 @@ def code_tools(version):
         return "ERROR, nothing changed:\n" + error if error else f"{component} removed. build(p) must no longer deliver it."
 
     @tool
+    def option_test_add(requirement: specification.Requirement, memo: int, cause: str) -> str:
+        """Adds a requirement with the method scenario for an option that a note created. The app then builds the model with the option switched over and measures it."""
+        spec = version.data("spec.json")
+        if not requirement.test or requirement.test.method != "scenario":
+            return "ERROR: only requirements with the method scenario"
+        spec["requirements"].append(requirement.model_dump())
+        spec.setdefault("notes", []).append(f"Note {memo}: {requirement.id} added. {cause}")
+        error = write_spec(spec)
+        return "ERROR, nothing changed:\n" + error if error else f"{requirement.id} added. metrics() has to return its metrics, 0 if the option is off."
+
+    @tool
     def needs_new_analysis(cause: str) -> str:
         """Stops if the notes change the concept and not just individual parts. The user then decides on a new analysis."""
         (version.folder / "zu_large.txt").write_text(cause[:600], encoding="utf-8")
@@ -279,7 +340,7 @@ def code_tools(version):
 
     return [blocks_replace, change(version, "model.py"), look_up(version), quick_build, verification_calculating, model_build, component_add_missing, inspect(version), trial(version),
             toolbox.agent_tool(version), *([tasks_done] if version.change else []),
-            *([parameter_set_value, main_dimension_set, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
+            *([parameter_set_value, option_test_add, main_dimension_set, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
 
 
 def look_up(version):
@@ -305,7 +366,7 @@ def change_tools(version):
 def inspect(version):
     @tool
     def model_inspect(camera_views: list[Look]):
-        """Shows up to four pictures of the last built model: zoom to parts, sections, hidden parts or the end position of a motion."""
+        """Shows up to four pictures of the last built model: zoom to parts, sections, hidden parts, the end position of a motion or a configuration with an option switched on."""
         if not version.has("scene.json"):
             return "ERROR: There is no built model yet."
         try:

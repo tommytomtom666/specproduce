@@ -13,7 +13,7 @@ from django.urls import path, reverse
 from django.http import Http404
 from django.views.decorators.csrf import csrf_exempt
 
-from . import production, configurator
+from . import changes, production, configurator
 from .models import WorkStep, Order, Design, Feedback
 from .specification import PROCESS
 
@@ -154,7 +154,7 @@ def feedback(request, pk):
 @endpoint("GET")
 def configuration(request, pk):
     b = get_object_or_404(Design, pk=pk)
-    v = b.built
+    v = changes.accepted(b)   # what is not accepted yet stays inside the app
     if not v:
         raise Http404
     spec = v.data("spec.json")

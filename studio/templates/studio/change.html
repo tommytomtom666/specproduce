@@ -26,11 +26,14 @@
     <div class="flex flex-wrap gap-2"><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}&v={{ v.number }}">Try in the configurator</a><a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">Model and drawings</a></div></div>
   {% include "studio/_change_configurations.html" %}
   {% if violated %}<h3 class="mt-5 mb-1">Requirements not met</h3><ul class="list-disc pl-5">{% for p in violated %}<li>{{ p.id }} {{ p.text }}{% if p.verdict %}: {{ p.verdict }}{% endif %}</li>{% endfor %}</ul>{% endif %}
-  <div class="mt-5 flex flex-wrap gap-2 border-t border-stroke pt-4"><form method="post" action="{% url 'change_accept' v.pk %}">{% csrf_token %}<button class="btn main">Accept{% if violated %} anyway{% endif %}</button></form>
+  <div class="mt-5 flex flex-wrap gap-2 border-t border-stroke pt-4">{% if stale %}<p class="w-full">Another change was accepted in the meantime. Build this one again so that both are in the model. You see the merged specification before anything runs.</p>
+    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn main">Review and build again</button></form>{% else %}<form method="post" action="{% url 'change_accept' v.pk %}">{% csrf_token %}<button class="btn main">Accept{% if violated %} anyway{% endif %}</button></form>
+    <form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">Revise</button></form>{% endif %}
     <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">Discard change</button></form></div>
 </section>
 {% elif is_open and not editable %}
 <div class="my-5 flex flex-wrap gap-2">{% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>Continue building</button></form>{% endif %}
+  {% if reopenable %}<form method="post" action="{% url 'change_reopen' v.pk %}">{% csrf_token %}<button class="btn">Revise</button></form>{% endif %}
   <a class="btn" href="{% url 'design' b.pk %}?v={{ v.number }}">Log and files</a>
   <form method="post" action="{% url 'change_discard' v.pk %}">{% csrf_token %}<button class="btn">Discard change</button></form></div>
 {% endif %}
@@ -38,9 +41,7 @@
 <div class="mt-5 grid items-start gap-5 {% if editable %}lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]{% endif %}">
   <div class="flex min-w-0 flex-col gap-5">
     {% if rows %}<section class="card p-5"><h2 class="mb-2">What changes in the specification</h2>
-      <div class="datatable"><table><thead><tr><th></th><th>What</th><th>Content</th></tr></thead><tbody>
-      {% for r in rows %}<tr><td class="whitespace-nowrap font-semibold {% if r.kind == 'added' %}text-good{% elif r.kind == 'removed' %}text-danger{% else %}text-warn{% endif %}">{% if r.kind == 'added' %}New{% elif r.kind == 'removed' %}Removed{% else %}Changed{% endif %}</td><td class="whitespace-nowrap">{{ r.title }}<span class="muted block">{{ r.id }}</span></td><td>{{ r.text }}{% for z in r.lines %}<span class="muted block">{{ z }}</span>{% endfor %}{% if r.fields %}<span class="muted block">Changed: {{ r.fields }}</span>{% endif %}</td></tr>{% endfor %}
-      </tbody></table></div></section>{% endif %}
+      {% include "studio/_change_rows.html" %}</section>{% endif %}
     {% if documents %}<section class="card">
       <div class="choice" role="tablist">{% for d in documents %}<button role="tab" data-group="document" data-dest="doc-{{ d.id }}" aria-selected="{% if entry_name %}{% if d.name == entry_name %}true{% else %}false{% endif %}{% else %}{{ forloop.first|yesno:'true,false' }}{% endif %}">{{ d.title }}</button>{% endfor %}</div>
       {% for d in documents %}<div id="doc-{{ d.id }}" class="p-5" {% if entry_name %}{% if d.name != entry_name %}hidden{% endif %}{% elif not forloop.first %}hidden{% endif %}>

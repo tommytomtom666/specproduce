@@ -15,6 +15,7 @@ import json
 import multiprocessing
 import os
 import random
+import shutil
 import struct
 import sys
 import traceback
@@ -243,7 +244,7 @@ def configuration_key(when) -> str:
     return json.dumps({k: float(w) for k, w in when.items()}, sort_keys=True)
 
 
-def one_configuration(folder, when):
+def one_configuration(folder, when, image=None):
     """Builds and measures the model with other parameters, for the scenarios of a requirement. Runs in its own process."""
     b = {"collision": 0, "pairs": [], "invalid": []}
     try:
@@ -254,6 +255,9 @@ def one_configuration(folder, when):
         memento.begin()
         metal_sheets = metal_sheets_start(model, q, t)
         manual_work.apply_an(folder, t, metal_sheets, only_sections=True)
+        if image:   # for the reviewers, who otherwise only see the model with all options as set
+            image.mkdir(parents=True, exist_ok=True)
+            write_scene(image, t)
         masses_from_library(spec, t)
         values, b["pairs"] = base_values(t, spec)
         b["collision"], b["invalid"] = values["collision_mm3"], invalid(t)
@@ -349,7 +353,12 @@ def _main_run(folder, export, preview, only, cache, pending):
         pending.callback(pool.shutdown, wait=False, cancel_futures=True)
         jobs = launch_stress_test(pool, folder, spec, single)
         wanted = {configuration_key(s["when"]): s["when"] for a in spec["requirements"] for s in a.get("scenarios") or []}
-        configurations = {k: pool.submit(one_configuration, folder, w) for k, w in wanted.items()}
+        images = folder / "configurations"
+        shutil.rmtree(images, ignore_errors=True)
+        if wanted and not export:
+            images.mkdir()
+            (images / "index.json").write_text(json.dumps([{"when": w, "folder": str(i)} for i, w in enumerate(wanted.values())]), encoding="utf-8")
+        configurations = {k: pool.submit(one_configuration, folder, w, None if export else images / str(i)) for i, (k, w) in enumerate(wanted.items())}
     metal_sheets = metal_sheets_start(model, p, parts)
     hand, replaced = manual_work.apply_an(folder, parts, metal_sheets)
     blanks = {k: metal_sheets.pop(k) for k in replaced if k in metal_sheets}   # their flat pattern no longer applies to the replaced part

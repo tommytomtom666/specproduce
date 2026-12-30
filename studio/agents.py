@@ -87,7 +87,7 @@ def analysis_agent(version, llm=None, cache=None):
             t += ". Note: the chosen variant is not the one with the highest utility value. Justify this or change the choice."
         error, notes = parts.check(version.data("spec.json"), parts.all_items(version.design.project))
         f, h = s.v_model()
-        f += scope_error(version, s) + ([] if rebuild.first(version) else s.interfaces())
+        f += scope_error(version, s) + specification.untested_options(version.data("spec.json"), version.data("previous/spec.json")) + ([] if rebuild.first(version) else s.interfaces())
         rf, rh = rulebook.check_specification(rulebook.state(version)["rules"], version.data("spec.json"))
         error, notes = [*f, *error, *rf], [*h, *notes, *rh]
         t += "".join(f"\nERROR: {x}" for x in error) + "".join(f"\nNote: {x}" for x in notes)

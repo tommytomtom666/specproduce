@@ -13,6 +13,23 @@ AUTO_METRICS = {"mass_kg", "volume_mm3", "collision_mm3", "length_x_mm", "width_
 AUTO_PREFIXES = ("fem_", "mbs_")   # the app calculates these from fem(p, part) and motion(p, part)
 
 
+def is_option(p) -> bool:
+    """Something that is either there or not, such as a roof. The configurator shows it as yes or no."""
+    return bool(p.get("integer")) and p["min"] == 0 and p["max"] == 1
+
+
+def _untested(spec) -> list[str]:
+    cases = [s["when"] for a in spec["requirements"] for s in a.get("scenarios") or []]
+    return [p["name"] for p in spec["parameter"] if is_option(p) and not any(w.get(p["name"], p["value"]) != p["value"] for w in cases)]
+
+
+def untested_options(spec: dict, old: dict | None = None) -> list[str]:
+    """Every option has to be switched over in at least one scenario, however it got into the specification. What an older one already lacked does not count."""
+    known = set(_untested(old)) if old else set()
+    missing = sorted(n for n in _untested(spec) if n not in known)
+    return [f"No scenario ever switches {', '.join(missing)}. Every new option needs a requirement with the method scenario"] if missing else []
+
+
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

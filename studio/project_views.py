@@ -12,7 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import changes, specs, workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .views import _html, three_d
@@ -69,6 +69,8 @@ def project(request, pk):
     if not done:
         return redirect("project_designs", pk)
     b, v = next((x for x in done if str(x[0].pk) == request.GET.get("design")), done[0])
+    if not changes.open_origin(v):   # a variant of an older specification does not hide the one in force
+        v = changes.accepted(b) or v
     if (nr := request.GET.get("v", "")).isdecimal():
         v = b.versions.filter(number=nr, status__in=[Version.Status.DONE, Version.Status.DEVIATION]).first() or v
     return _configurator(request, v, {"project": p, "tab": "configurator", "done": done})
@@ -85,7 +87,7 @@ def configurator_page(request, b, **extra):
 def customer_view(request, pk):
     b = get_object_or_404(Design, pk=pk)
     # Customers only get what has been accepted
-    v = next((x for x in b.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION]).order_by("-number") if not changes.open_origin(x)), None)
+    v = changes.accepted(b)
     if not v:
         raise Http404
     return _configurator(request, v, {"customer": True, "project": b.project, "adopted": nr if (nr := request.GET.get("version", "")).isdecimal() else None})
@@ -108,7 +110,7 @@ def _configurator(request, v, context, status=200):
         f["rule"] = notes[f["name"]]
     if "customer" not in context:
         origin = changes.open_origin(v)
-        context |= {"origin": origin, "origin_title": changes.head(origin).get("title", "") if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
+        context |= {"origin": origin, "origin_title": changes.title(origin) if origin else "", "origin_url": changes.url(origin) if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
                     "key_present": agents.key_present(), "accepted": "accepted" in request.GET}
     return render(request, "studio/configurator.html", {
         "b": v.design, "v": v, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
@@ -218,7 +220,7 @@ def preset(request, pk):
 
 # ---------------------------------------------------------------- Designs
 def designs_page(request, p, status=200, **extra):
-    done = [(b, v) for b in Design.objects.select_related("project") if (v := b.built)]
+    done = [(b, v) for b in Design.objects.select_related("project") if (v := specs.ensure(b))]
     preselection = next((v.pk for b, v in done if b.project_id == p.basis_id), None) if p.basis_id and not p.designs.exists() else None
     return render(request, "studio/designs.html", {"done": done, "base_design": preselection, "scopes": Version.Scope.choices, "project": p, "tab": "designs", "designs": p.designs.prefetch_related("versions"),
                                                     "key": agents.key_present(), "env_file": settings.ENV_LOCATION, "isolated": all(execution.isolation().values()),
@@ -578,7 +580,7 @@ def _plan(request, v, preset_name="studio/_process_plan.html", **extra):
 @require_GET
 def project_production(request, pk):
     p = get_object_or_404(Project, pk=pk)
-    done = [(b, v) for b in p.designs.all() if (v := b.built)]
+    done = [(b, v) for b in p.designs.all() if (v := changes.accepted(b) or b.built)]
     b, v = next((x for x in done if str(x[0].pk) == request.GET.get("design")), done[0] if done else (None, None))
     context = {"project": p, "tab": "production", "done": done,
                "orders": Order.objects.filter(version__design__project=p).select_related("version__design").prefetch_related("steps")}

@@ -99,20 +99,24 @@ def adopt(start: Path, to: Path):
 
 # ---------------------------------------------------------------- Finished code instead of agent
 def put_code(v, files: dict[str, str], was="") -> Version:
-    """Specification and code created outside the app. After that only stage 3 runs. Returns v or, if v is already built, the new version."""
-    from .workflow import create_version
+    """Specification and code created outside the app. After that only stage 3 runs. Returns v or, if v is already built, the new version, which then has to be accepted."""
+    from . import changes
     try:
         spec = specification.load(files["spec.json"])
     except ValueError as e:
         raise ValueError("spec.json is invalid:\n" + specification.error_text(e)) from e
     if error := check(files["model.py"]):
         raise ValueError("model.py is rejected:\n" + "\n".join(error))
+    old = v.data("spec.json")
+    if missing := specification.untested_options(json.loads(files["spec.json"]), old):
+        raise ValueError("\n".join(missing))
     if not waiting(v):
-        v = create_version(v.design, was.strip()[:300] or "New code from outside", v, only_parameter=True)
+        v = changes.propose(v.design, v, was.strip()[:300] or "New code from outside", only_parameter=True)
     for name, text in files.items():
         (v.folder / name).write_text(text, encoding="utf-8")
-    Design.objects.filter(pk=v.design_id).update(title=spec.designation)
-    v.design.title = spec.designation
+    if not v.to_accept:
+        Design.objects.filter(pk=v.design_id).update(title=spec.designation)
+        v.design.title = spec.designation
     rulebook.pass_along(v)
     return v
 

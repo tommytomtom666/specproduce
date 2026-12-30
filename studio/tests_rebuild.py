@@ -125,7 +125,11 @@ class Rebuild(Basis):
         spec["parameter"].append({"name": "centre_hole", "value": 0, "min": 0, "max": 1, "unit": "pcs", "description": "Hole in the middle", "integer": True})
         code = CODE.replace("        part -= w\n    return part", "        part -= w\n    if p[\"centre_hole\"]:\n        part -= Pos(0, p[\"depth\"] / 2, 0) * Cylinder(4, 50)\n    return part")
         self.assertNotEqual(code, CODE)
-        self.client.post(f"/version/{v.pk}/original/code", {"model": SimpleUploadedFile("m.py", code.encode()), "spec": SimpleUploadedFile("s.json", json.dumps(spec).encode()), "was": "Centre hole"})
+        send = lambda: self.client.post(f"/version/{v.pk}/original/code", {"model": SimpleUploadedFile("m.py", code.encode()), "spec": SimpleUploadedFile("s.json", json.dumps(spec).encode()), "was": "Centre hole"})  # noqa: E731
+        self.assertContains(send(), "No scenario ever switches centre_hole", status_code=400)
+        spec["requirements"].append({"id": "A-99", "text": "Hole in the middle", "kind": "F", "source": "User", "test": {"method": "scenario", "description": "Volume with the hole"},
+                                     "scenarios": [{"name": "With hole", "when": {"centre_hole": 1}, "then": [{"metric": "volume_mm3", "op": ">=", "limit": 1}]}]})
+        send()
         n = v.design.newest
         self.assertEqual((n.number, n.instruction, n.status), (2, "Centre hole", "done"), n.error)
         self.client.post(f"/version/{n.pk}/parameter", {"centre_hole": "1"})

@@ -32,8 +32,9 @@ def file_name(title, suffix_=".md"):
 
 
 def specifications(project):
-    """The generated specification.md of the latest built version of each design."""
-    return [(b, v) for b in project.designs.all() if (v := b.built) and v.has("specification.md")]
+    """The generated specification.md of the version in force of each design."""
+    from . import specs   # needs this module indirectly
+    return [(b, v) for b in project.designs.all() if (v := specs.ensure(b)) and v.has("specification.md")]
 
 
 def pass_along(version):
