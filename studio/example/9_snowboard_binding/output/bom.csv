@@ -1,0 +1,13 @@
+﻿Item;Qty;Description;Article number;Drawing number;Material;Type;Total mass kg
+1;1;Disc;;SP-7-v2-K01;PA6 GF30;Made part;0.053
+2;4;Disc screw M6 x 12;;;A2-70;Purchased part;0.021
+3;1;Foot holder;;SP-7-v2-K03;PA6 GF30;Made part;0.470
+4;1;Heel hoop;;SP-7-v2-K04;EN AW-6061 T6;Made part;0.090
+5;4;Hoop screw M6;;;A2-70;Purchased part;0.021
+6;1;Footbed;;SP-7-v2-K06;EVA;Made part;0.018
+7;1;Highback;;SP-7-v2-K07;PA12;Made part;0.102
+8;2;Highback screw M6;;;A2-70;Purchased part;0.010
+9;1;Ankle strap;;SP-7-v2-K09;TPU;Made part;0.061
+10;1;Toe strap;;SP-7-v2-K10;TPU;Made part;0.037
+11;4;Strap screw M6;;;A2-70;Purchased part;0.020
+12;2;Ratchet;;;EN AW-6061 T6;Purchased part;0.033

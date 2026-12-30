@@ -1,0 +1,121 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 0.22942,
+  "volume_mm3": 29224.93,
+  "length_x_mm": 80.0,
+  "width_y_mm": 60.0,
+  "height_z_mm": 40.0,
+  "solid_count": 1,
+  "collision_mm3": 0.0,
+  "bores_count": 4,
+  "hole_spacing_mm": 50.0,
+  "edge_distance_ratio": 1.7727
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "stress_test": {
+  "cases": 20,
+  "passed": 20,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Width 80 mm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "length_x_mm is exactly 80.",
+   "metric": "length_x_mm",
+   "op": "==",
+   "target": 80,
+   "actual": 80.0,
+   "status": "met"
+  },
+  {
+   "id": "A-02",
+   "text": "Base leg 60 mm deep",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "width_y_mm is exactly 60.",
+   "metric": "width_y_mm",
+   "op": "==",
+   "target": 60,
+   "actual": 60.0,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "Wall leg 40 mm high",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "height_z_mm is exactly 40.",
+   "metric": "height_z_mm",
+   "op": "==",
+   "target": 40,
+   "actual": 40.0,
+   "status": "met"
+  },
+  {
+   "id": "A-04",
+   "text": "Four through holes for M6",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "bores_count is exactly 4.",
+   "metric": "bores_count",
+   "op": "==",
+   "target": 4,
+   "actual": 4,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "Edge distance at least 1.5 times the hole diameter",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "edge_distance_ratio is at least 1.5.",
+   "metric": "edge_distance_ratio",
+   "op": ">=",
+   "target": 1.5,
+   "actual": 1.7727,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "Mass at most 0.30 kg",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "mass_kg is at most 0.3.",
+   "metric": "mass_kg",
+   "op": "<=",
+   "target": 0.3,
+   "actual": 0.22942,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "Carries 100 N on the base leg, lever arm 47 mm",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Screw the bracket on, apply 100 N at the edge, no permanent deformation.",
+   "status": "trial"
+  }
+ ],
+ "bom": []
+}

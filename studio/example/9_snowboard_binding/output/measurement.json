@@ -1,0 +1,572 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 0.93524,
+  "volume_mm3": 768698.88,
+  "length_x_mm": 297.0,
+  "width_y_mm": 145.0,
+  "height_z_mm": 287.5,
+  "solid_count": 23,
+  "collision_mm3": 0.0,
+  "clear_width": 112.0,
+  "holder_length": 230.0,
+  "holder_width": 124.0,
+  "wall_top": 88.0,
+  "heel_space_mm": 62.0,
+  "highback_top_mm": 280.0,
+  "stance_deg": 15.0,
+  "pattern_mm": 40.0,
+  "disc_gap_mm": 0.5,
+  "seat_diameter": 92.0,
+  "instep_room_mm": 125.1752,
+  "holder_mass_kg": 0.47,
+  "foot_room_mm": 110.0,
+  "solids_holder": 1,
+  "highback_peak_x_mm": -132.1143,
+  "cutout_count_side": 0,
+  "fem_holder_stress_mpa": 5.22,
+  "fem_holder_stress_tip_mpa": 17.76,
+  "fem_holder_deformation_mm": 0.4486,
+  "fem_holder_safety": 17.25
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "fem": [
+  {
+   "name": "holder",
+   "title": "Foot holder under strap pull",
+   "kind": "strength",
+   "assumption": "Clamped on the seat of the disc, ankle strap 500 N upwards on each side, highback 500 N backwards through the hoop screws. PA6 GF30 conditioned, short-term, without notch effect of the fibres",
+   "values": {
+    "stress_mpa": 5.22,
+    "stress_tip_mpa": 17.76,
+    "deformation_mm": 0.4486,
+    "safety": 17.25
+   },
+   "mesh": {
+    "last_n": [
+     -500.0,
+     0.0,
+     1000.0
+    ],
+    "node_set": 2897,
+    "elements": 8249,
+    "degrees_of_freedom": 50892,
+    "mesh_mm": 9
+   }
+  }
+ ],
+ "stress_test": {
+  "cases": 27,
+  "passed": 27,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Fits boards with the 4 x 4 screw pattern",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "pattern_mm is the distance between two neighbouring disc screws.",
+   "metric": "pattern_mm",
+   "op": "==",
+   "target": 40,
+   "actual": 40.0,
+   "status": "met"
+  },
+  {
+   "id": "A-02",
+   "text": "Stance angle can be set on the disc",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "stance_deg is the angle between screw pattern and foot axis, at the default setting 15 degrees.",
+   "metric": "stance_deg",
+   "op": "==",
+   "target": 15,
+   "actual": 15.0,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "Two straps hold instep and toes, a highback supports the lower leg",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "The pictures show an ankle strap over the instep, a toe strap over the toes and a highback behind the heel, all fastened to the foot holder.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-04",
+   "text": "No interference between the parts",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "collision_mm3 over all pairs of parts.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "The whole binding is light",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "mass_kg of one binding with screws.",
+   "metric": "mass_kg",
+   "op": "<=",
+   "target": 1.2,
+   "actual": 0.93524,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "The disc clamps the foot holder and does not rest on the board",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "disc_gap_mm is the distance from the board to the underside of the disc.",
+   "metric": "disc_gap_mm",
+   "op": ">=",
+   "target": 0.3,
+   "actual": 0.5,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "Boots up to 108 mm wide fit between the side walls",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "measurement",
+   "test": "clear_width between the inner faces of the walls above the footbed.",
+   "metric": "clear_width",
+   "op": ">=",
+   "target": 108,
+   "actual": 112.0,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Foot holder withstands the pull of the ankle strap",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K03",
+   "method": "fem",
+   "test": "Case holder: 500 N on each side upwards, 500 N backwards at the hoop, safety against yielding.",
+   "metric": "fem_holder_safety",
+   "op": ">=",
+   "target": 2.5,
+   "actual": 17.25,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Foot holder stays stiff so that steering is direct",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K03",
+   "method": "fem",
+   "test": "Case holder: largest deformation.",
+   "metric": "fem_holder_deformation_mm",
+   "op": "<=",
+   "target": 1.5,
+   "actual": 0.4486,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "Highback reaches the calf",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "measurement",
+   "test": "highback_top_mm is its upper edge above the board.",
+   "metric": "highback_top_mm",
+   "op": ">=",
+   "target": 240,
+   "actual": 280.0,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "The boot fits under the open ankle strap",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "measurement",
+   "test": "instep_room_mm from the footbed to the inside of the ankle strap at its highest point.",
+   "metric": "instep_room_mm",
+   "op": ">=",
+   "target": 110,
+   "actual": 125.1752,
+   "status": "met"
+  },
+  {
+   "id": "A-12",
+   "text": "Ratchets hold and open at -20 °C with gloves",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "trial",
+   "test": "Load test in the cold chamber with 500 N, then open with gloves.",
+   "status": "trial"
+  },
+  {
+   "id": "A-13",
+   "text": "With cut-outs the foot holder is clearly lighter and keeps webs that can be moulded",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "scenario",
+   "test": "Webs from pocket to pocket and the distance to the edge are measured on the outer face of the wall, the saving against the same part without cut-outs.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "With cut-outs",
+     "when": {
+      "cutouts": 1.0
+     },
+     "checks": [
+      {
+       "metric": "cutout_count_side",
+       "op": "==",
+       "target": 4.0,
+       "actual": 4,
+       "ok": true
+      },
+      {
+       "metric": "cutout_web_mm",
+       "op": ">=",
+       "target": 8.0,
+       "actual": 9.0,
+       "ok": true
+      },
+      {
+       "metric": "cutout_margin_mm",
+       "op": ">=",
+       "target": 8.0,
+       "actual": 9.0,
+       "ok": true
+      },
+      {
+       "metric": "cutout_saving_percent",
+       "op": ">=",
+       "target": 25.0,
+       "actual": 33.7603,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Cut-outs in the smallest foot holder",
+     "when": {
+      "cutouts": 1.0,
+      "base_length": 215.0,
+      "wall_height": 76.0,
+      "inner_width": 104.0
+     },
+     "checks": [
+      {
+       "metric": "cutout_web_mm",
+       "op": ">=",
+       "target": 8.0,
+       "actual": 9.0,
+       "ok": true
+      },
+      {
+       "metric": "cutout_margin_mm",
+       "op": ">=",
+       "target": 8.0,
+       "actual": 8.7196,
+       "ok": true
+      },
+      {
+       "metric": "cutout_saving_percent",
+       "op": ">=",
+       "target": 25.0,
+       "actual": 28.1034,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Many cut-outs with wide webs",
+     "when": {
+      "cutouts": 1.0,
+      "cutout_count": 5.0,
+      "cutout_web": 14.0,
+      "wall_height": 105.0
+     },
+     "checks": [
+      {
+       "metric": "cutout_count_side",
+       "op": "==",
+       "target": 5.0,
+       "actual": 5,
+       "ok": true
+      },
+      {
+       "metric": "cutout_web_mm",
+       "op": ">=",
+       "target": 13.9,
+       "actual": 14.0,
+       "ok": true
+      },
+      {
+       "metric": "cutout_margin_mm",
+       "op": ">=",
+       "target": 6.0,
+       "actual": 7.7243,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "3 configurations built and measured: With cut-outs, Cut-outs in the smallest foot holder, Many cut-outs with wide webs"
+  },
+  {
+   "id": "D-seat_diameter",
+   "text": "Diameter of the recess for the disc in the sole plate",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "seat_diameter",
+   "op": "==",
+   "target": 92.0,
+   "actual": 92.0,
+   "status": "met"
+  },
+  {
+   "id": "D-clear_width",
+   "text": "Between the inner faces of the side walls",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2, B4",
+   "used_by": [
+    "B2",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "clear_width",
+   "op": "==",
+   "target": 112.0,
+   "actual": 112.0,
+   "status": "met"
+  },
+  {
+   "id": "D-holder_width",
+   "text": "Between the outer faces of the side walls",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2, B3, B4",
+   "used_by": [
+    "B2",
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "holder_width",
+   "op": "==",
+   "target": 124.0,
+   "actual": 124.0,
+   "status": "met"
+  },
+  {
+   "id": "D-wall_top",
+   "text": "From the board to the upper edge of the side walls at the heel",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2, B3, B4",
+   "used_by": [
+    "B2",
+    "B3",
+    "B4"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "wall_top",
+   "op": "==",
+   "target": 88.0,
+   "actual": 88.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 1,
+   "name": "Disc",
+   "material": "PA6 GF30",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.053
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 4,
+   "name": "Disc screw M6 x 12",
+   "material": "A2-70",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0214
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 1,
+   "name": "Foot holder",
+   "material": "PA6 GF30",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.47
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 1,
+   "name": "Heel hoop",
+   "material": "EN AW-6061 T6",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0902
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 4,
+   "name": "Hoop screw M6",
+   "material": "A2-70",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0205
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 1,
+   "name": "Footbed",
+   "material": "EVA",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0176
+  },
+  {
+   "pos": 7,
+   "id": "K07",
+   "qty": 1,
+   "name": "Highback",
+   "material": "PA12",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.1019
+  },
+  {
+   "pos": 8,
+   "id": "K08",
+   "qty": 2,
+   "name": "Highback screw M6",
+   "material": "A2-70",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0096
+  },
+  {
+   "pos": 9,
+   "id": "K09",
+   "qty": 1,
+   "name": "Ankle strap",
+   "material": "TPU",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.061
+  },
+  {
+   "pos": 10,
+   "id": "K10",
+   "qty": 1,
+   "name": "Toe strap",
+   "material": "TPU",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.037
+  },
+  {
+   "pos": 11,
+   "id": "K11",
+   "qty": 4,
+   "name": "Strap screw M6",
+   "material": "A2-70",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0197
+  },
+  {
+   "pos": 12,
+   "id": "K12",
+   "qty": 2,
+   "name": "Ratchet",
+   "material": "EN AW-6061 T6",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0333
+  }
+ ]
+}

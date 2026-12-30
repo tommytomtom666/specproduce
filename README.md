@@ -158,31 +158,32 @@ The [handbook](docs/HANDBOOK.md) describes every function in detail.
 ## Sample projects
 
 Eight projects come with SpecProduce, from a single part to a complete unit. Each one shows a different function.
+The [examples folder](studio/example) has a page for each with specification, drawings, bill of materials and check results. On the [website](https://tommytomtom666.github.io/specproduce/#samples) you can turn the models in 3D.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/samples/snowboard_binding.jpg" alt="Two snowboard bindings side by side, the right one with cut-outs in the foot holder"><br>
-<b>Snowboard binding: change by specification.</b> Left the finished design, right the same binding after the wish for cut-outs in the foot holder. The change was written as a specification following <a href="https://openspec.dev">OpenSpec</a>, reviewed, built and measured: 159 g lighter. Now it is an option in the configurator. The AI answers were written in advance. It is a demo, not a tested sports device.</td>
-<td width="50%" valign="top"><img src="docs/images/samples/linear_axis.jpg" alt="Two linear axes with different stepper motors"><br>
-<b>Linear axis: swap purchased parts.</b> In front with a NEMA 17 motor, behind with a NEMA 23. Hole pattern, plate and axis height follow the data sheet of the motor.</td>
+<td width="50%" valign="top"><a href="studio/example/9_snowboard_binding/README.md"><img src="docs/images/samples/snowboard_binding.jpg" alt="Two snowboard bindings side by side, the right one with cut-outs in the foot holder"></a><br>
+<b>Snowboard binding: change by specification.</b> Left the finished design, right the same binding after the wish for cut-outs in the foot holder. The change was written as a specification following <a href="https://openspec.dev">OpenSpec</a>, reviewed, built and measured: 159 g lighter. Now it is an option in the configurator. The AI answers were written in advance. It is a demo, not a tested sports device. <a href="studio/example/9_snowboard_binding/README.md">All results</a></td>
+<td width="50%" valign="top"><a href="studio/example/6_linear_axis/README.md"><img src="docs/images/samples/linear_axis.jpg" alt="Two linear axes with different stepper motors"></a><br>
+<b>Linear axis: swap purchased parts.</b> In front with a NEMA 17 motor, behind with a NEMA 23. Hole pattern, plate and axis height follow the data sheet of the motor. <a href="studio/example/6_linear_axis/README.md">All results</a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/samples/rule_table.jpg" alt="A short table in front of a long one with centre supports and a split top"><br>
-<b>Rope cross table with rulebook: rules that apply by themselves.</b> Set to 2400 × 800 mm, the table gets two centre supports, a split and thicker top and a second rope cross from the rulebook.</td>
-<td width="50%" valign="top"><img src="docs/images/samples/table_rebuild.jpg" alt="Line drawing of the uploaded table next to a smaller rebuilt table"><br>
-<b>Table from STEP and DXF: finished models become parametric.</b> The lines show the uploaded STEP file. From it came code that can be adjusted, here as a coffee table.</td>
+<td width="50%" valign="top"><a href="studio/example/7_rule_table/README.md"><img src="docs/images/samples/rule_table.jpg" alt="A short table in front of a long one with centre supports and a split top"></a><br>
+<b>Rope cross table with rulebook: rules that apply by themselves.</b> Set to 2400 × 800 mm, the table gets two centre supports, a split and thicker top and a second rope cross from the rulebook. <a href="studio/example/7_rule_table/README.md">All results</a></td>
+<td width="50%" valign="top"><a href="studio/example/8_table_rebuild/README.md"><img src="docs/images/samples/table_rebuild.jpg" alt="Line drawing of the uploaded table next to a smaller rebuilt table"></a><br>
+<b>Table from STEP and DXF: finished models become parametric.</b> The lines show the uploaded STEP file. From it came code that can be adjusted, here as a coffee table. <a href="studio/example/8_table_rebuild/README.md">All results</a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/samples/rope_cross_table.jpg" alt="Table with its panels laid out as in the cutting plan"><br>
-<b>Rope cross table: cutting plan and drawings.</b> All panels of the table fit on one raw board of 2500 × 1250 mm. The cutting plan shows how, for a build with nothing but a saw.</td>
-<td width="50%" valign="top"><img src="docs/images/samples/mounting_bracket.jpg" alt="Three mounting brackets in different sizes"><br>
-<b>Mounting bracket: new dimensions without AI.</b> One parametric code, three sizes. The configurator rebuilds the part without a language model.</td>
+<td width="50%" valign="top"><a href="studio/example/4_rope_cross_table/README.md"><img src="docs/images/samples/rope_cross_table.jpg" alt="Table with its panels laid out as in the cutting plan"></a><br>
+<b>Rope cross table: cutting plan and drawings.</b> All panels of the table fit on one raw board of 2500 × 1250 mm. The cutting plan shows how, for a build with nothing but a saw. <a href="studio/example/4_rope_cross_table/README.md">All results</a></td>
+<td width="50%" valign="top"><a href="studio/example/1_mounting_bracket/README.md"><img src="docs/images/samples/mounting_bracket.jpg" alt="Three mounting brackets in different sizes"></a><br>
+<b>Mounting bracket: new dimensions without AI.</b> One parametric code, three sizes. The configurator rebuilds the part without a language model. <a href="studio/example/1_mounting_bracket/README.md">All results</a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/samples/spirulina.jpg" alt="Spirulina unit with open hood, paddle wheel and harvest tray"><br>
-<b>Spirulina unit: designed by the agents, moved in simulation.</b> Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns.</td>
-<td width="50%" valign="top"><img src="docs/images/samples/ventilation_unit.jpg" alt="Ventilation unit with open doors, filter and fan"><br>
-<b>Ventilation unit: large assemblies with collision check.</b> About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes.</td>
+<td width="50%" valign="top"><a href="studio/example/5_spirulina/README.md"><img src="docs/images/samples/spirulina.jpg" alt="Spirulina unit with open hood, paddle wheel and harvest tray"></a><br>
+<b>Spirulina unit: designed by the agents, moved in simulation.</b> Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns. <a href="studio/example/5_spirulina/README.md">All results</a></td>
+<td width="50%" valign="top"><a href="studio/example/3_ventilation_unit/README.md"><img src="docs/images/samples/ventilation_unit.jpg" alt="Ventilation unit with open doors, filter and fan"></a><br>
+<b>Ventilation unit: large assemblies with collision check.</b> About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes. <a href="studio/example/3_ventilation_unit/README.md">All results</a></td>
 </tr>
 </table>
 

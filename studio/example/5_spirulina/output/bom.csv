@@ -1,0 +1,52 @@
+﻿Item;Qty;Description;Article number;Drawing number;Material;Type;Total mass kg
+1;2;Side rail 50x50x3;;SP-3-v1-K01;EN AW-6060 T66;Made part;7.583
+2;7;Cross member 50x50x3;;SP-3-v1-K02;EN AW-6060 T66;Made part;11.619
+3;6;Leg 50x50x3;;SP-3-v1-K03;EN AW-6060 T66;Made part;5.117
+4;6;Gusset plate lengthwise;;SP-3-v1-K04;1.4404;Made part;2.947
+5;4;Gusset plate crosswise;;SP-3-v1-K05;1.4404;Made part;2.339
+6;14;Bracket cross member;;SP-3-v1-K06;1.4404;Made part;0.985
+7;6;Adjustable foot;;;Stainless steel 1.4301;Purchased part;3.396
+8;7;Support strip 3 mm;;;EPDM;Purchased part;1.285
+9;1;Culture tank;;SP-3-v1-K09;1.4404;Made part;48.766
+10;1;Baffle;;SP-3-v1-K10;1.4404;Made part;3.765
+11;1;Drain valve;;;Stainless steel 1.4408;Purchased part;0.782
+12;1;Wheel shaft 20 h9;;;1.4404;Purchased part;1.475
+13;2;Wheel spider;;SP-3-v1-K13;1.4404;Made part;1.713
+14;6;Paddle;;SP-3-v1-K14;1.4404;Made part;4.271
+15;1;Bearing block tank rim;;SP-3-v1-K15;PE-HD;Made part;0.086
+16;1;Bearing block baffle;;SP-3-v1-K16;PE-HD;Made part;0.141
+17;1;Shaft coupling;;;Stainless steel 1.4305;Purchased part;0.217
+18;1;Gear motor 12 V 8 Nm IP65;;;Steel and copper, averaged;Purchased part;1.997
+19;1;Motor bracket;;SP-3-v1-K19;1.4404;Made part;1.201
+20;1;Control box 12 V IP65;;;Plastic housing, averaged;Purchased part;0.741
+21;1;Hood gable left with air inlet;;SP-3-v1-K21;1.4404;Made part;4.264
+22;1;Middle rib;;SP-3-v1-K22;1.4404;Made part;1.617
+23;1;Hood angle front bottom 70x25;;SP-3-v1-K23;1.4404;Made part;2.692
+24;1;Hood angle rear bottom 25x25;;SP-3-v1-K24;1.4404;Made part;1.414
+25;1;Hood angle front top 25x25;;SP-3-v1-K25;1.4404;Made part;1.414
+26;1;Hood angle rear top 25x25;;SP-3-v1-K26;1.4404;Made part;1.414
+27;2;Roof sheet multiwall 10 mm;;;Polycarbonate multiwall sheet;Purchased part;4.624
+28;2;Front panel multiwall 10 mm;;;Polycarbonate multiwall sheet;Purchased part;1.126
+29;2;Rear panel multiwall 10 mm;;;Polycarbonate multiwall sheet;Purchased part;1.685
+30;1;Hood seal 3 mm;;;EPDM;Purchased part;0.553
+31;1;Insect screen air inlet;;;Stainless steel 1.4401 mesh;Purchased part;0.176
+32;1;Ventilation cover;;SP-3-v1-K32;1.4404;Made part;0.844
+33;3;Hinge bracket U-shape;;SP-3-v1-K33;1.4404;Made part;1.159
+34;3;Hinge;;;Stainless steel 1.4301;Purchased part;0.260
+35;2;Gas spring stroke 300 mm 150 N;;;Stainless steel V4A, averaged;Purchased part;1.171
+36;1;Hood handle;;;Stainless steel 1.4301;Purchased part;0.134
+37;2;Toggle latch lockable;;;Stainless steel 1.4301;Purchased part;1.750
+38;1;Harvest tray;;SP-3-v1-K38;1.4404;Made part;4.102
+39;2;Harvest bracket;;SP-3-v1-K39;1.4404;Made part;6.151
+40;2;Sieve frame;;SP-3-v1-K40;1.4404;Made part;2.435
+41;1;Filter cloth 40 micrometres;;;PA6.6 cloth;Purchased part;0.020
+42;1;Pre-screen 200 micrometres;;;PA6.6 cloth;Purchased part;0.020
+43;2;Support strip 15 mm;;SP-3-v1-K43;PE-HD;Made part;0.123
+44;1;Submersible pump 12 V;;;Plastic housing, averaged;Purchased part;0.490
+45;1;Delivery line;;;Silicone hose food-safe;Purchased part;0.071
+46;1;Return line 1/2 inch;;;PP pipe food-safe;Purchased part;0.048
+47;1;Hood gable right with fan opening;;SP-3-v1-K47;1.4404;Made part;4.696
+48;1;Fan 12 V 120x120x25;;;Plastic housing, averaged;Purchased part;0.082
+49;1;Insect screen fan;;;Stainless steel 1.4401 mesh;Purchased part;0.051
+50;1;Coupling cover;;SP-3-v1-K50;1.4404;Made part;0.247
+51;4;Anchor lug;;SP-3-v1-K51;1.4404;Made part;1.252

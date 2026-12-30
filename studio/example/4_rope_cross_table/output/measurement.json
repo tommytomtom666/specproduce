@@ -1,0 +1,373 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 24.69996,
+  "volume_mm3": 37780087.04,
+  "length_x_mm": 1200.0,
+  "width_y_mm": 640.0,
+  "height_z_mm": 750.5,
+  "solid_count": 15,
+  "collision_mm3": 0.0,
+  "top_underside": 721.0,
+  "side_height": 721.0,
+  "lashing_notch": 631.0,
+  "side_clear_width": 882.0,
+  "calc_tipping_load_kg": 79.4666,
+  "legroom_width_mm": 882.0,
+  "legroom_depth_mm": 310.5,
+  "rope_over_plate_mm": 10.5,
+  "rope_length_m": 13.2782,
+  "calc_rope_cross_travel_mm": 13.042,
+  "slot_play_deg": 0.5729,
+  "bores": 0,
+  "parts_too_large": 0,
+  "plates_count": 1,
+  "fem_edge_stress_mpa": 3.27,
+  "fem_edge_stress_tip_mpa": 3.27,
+  "fem_edge_deformation_mm": 6.8457,
+  "fem_edge_safety": 3.36
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "fem": [
+  {
+   "name": "edge",
+   "title": "50 kg on the middle of the long edge",
+   "kind": "strength",
+   "assumption": "Top, sides, web and strut count as firmly connected, the ropes are missing. In reality the loosely resting top gives way a little more. Instead of the yield strength, the bending strength of P2 chipboard counts.",
+   "values": {
+    "stress_mpa": 3.27,
+    "stress_tip_mpa": 3.27,
+    "deformation_mm": 6.8457,
+    "safety": 3.36
+   },
+   "mesh": {
+    "last_n": [
+     0.0,
+     0.0,
+     -490.5
+    ],
+    "node_set": 10037,
+    "elements": 29166,
+    "degrees_of_freedom": 177402,
+    "mesh_mm": 24
+   }
+  }
+ ],
+ "stress_test": {
+  "cases": 35,
+  "passed": 35,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Only pressed panels and climbing rope, no screws, no glue",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "Only panels and rope can be seen, no screws or fittings.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-02",
+   "text": "Only saw cuts from the panel edge, no drilling and no cut-out within the surface",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "bores is exactly 0.",
+   "metric": "bores",
+   "op": "==",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "Parts do not interfere",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "collision_mm3 is at most 1.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-04",
+   "text": "Does not tip when 75 kg sit on the table end",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "calculation",
+   "test": "calc_tipping_load_kg is at least 75.",
+   "metric": "calc_tipping_load_kg",
+   "op": ">=",
+   "target": 75,
+   "actual": 79.4666,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "50 kg on the long edge: safety against fracture at least 2",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "fem",
+   "test": "fem_edge_safety is at least 2.",
+   "metric": "fem_edge_safety",
+   "op": ">=",
+   "target": 2,
+   "actual": 3.36,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "50 kg on the long edge: at most 5 mm deformation",
+   "kind": "W",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "fem",
+   "test": "fem_edge_deformation_mm is at most 5.",
+   "metric": "fem_edge_deformation_mm",
+   "op": "<=",
+   "target": 5,
+   "actual": 6.8457,
+   "status": "violated"
+  },
+  {
+   "id": "A-07",
+   "text": "Ropes visibly stabilise the table: crosses alone hold 100 N lengthwise with at most 15 mm of travel",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "calculation",
+   "test": "calc_rope_cross_travel_mm is at most 15.",
+   "metric": "calc_rope_cross_travel_mm",
+   "op": "<=",
+   "target": 15,
+   "actual": 13.042,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Every part fits on the raw panel",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "parts_too_large is exactly 0.",
+   "metric": "parts_too_large",
+   "op": "==",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Legroom between the sides at least 600 mm",
+   "kind": "W",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "legroom_width_mm is at least 600.",
+   "metric": "legroom_width_mm",
+   "op": ">=",
+   "target": 600,
+   "actual": 882.0,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "Everything from one raw panel",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "plates_count is at most 1.",
+   "metric": "plates_count",
+   "op": "<=",
+   "target": 1,
+   "actual": 1,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "At most 20 m of rope",
+   "kind": "W",
+   "level": "Part",
+   "reference": "K05",
+   "method": "measurement",
+   "test": "rope_length_m is at most 20.",
+   "metric": "rope_length_m",
+   "op": "<=",
+   "target": 20,
+   "actual": 13.2782,
+   "status": "met"
+  },
+  {
+   "id": "A-12",
+   "text": "The rope protrudes at most 13 mm above the table surface",
+   "kind": "W",
+   "level": "Part",
+   "reference": "K05",
+   "method": "measurement",
+   "test": "rope_over_plate_mm is at most 13.",
+   "metric": "rope_over_plate_mm",
+   "op": "<=",
+   "target": 13,
+   "actual": 10.5,
+   "status": "met"
+  },
+  {
+   "id": "D-top_underside",
+   "text": "Floor to the underside of the table top",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "top_underside",
+   "op": "==",
+   "target": 721.0,
+   "actual": 721.0,
+   "status": "met"
+  },
+  {
+   "id": "D-side_height",
+   "text": "Floor to the upper edge of the sides, on which the top rests",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "side_height",
+   "op": "==",
+   "target": 721.0,
+   "actual": 721.0,
+   "status": "met"
+  },
+  {
+   "id": "D-side_clear_width",
+   "text": "Clear width between the two sides, inner face to inner face",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "side_clear_width",
+   "op": "==",
+   "target": 882.0,
+   "actual": 882.0,
+   "status": "met"
+  },
+  {
+   "id": "D-lashing_notch",
+   "text": "Floor to the upper edge of the side notch that holds the top lashing",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "lashing_notch",
+   "op": "==",
+   "target": 631.0,
+   "actual": 631.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 1,
+   "name": "Table top",
+   "material": "Chipboard P2",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 9.4398
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 2,
+   "name": "Side",
+   "material": "Chipboard P2",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 10.9419
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 1,
+   "name": "Web",
+   "material": "Chipboard P2",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.5688
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 1,
+   "name": "Strut",
+   "material": "Chipboard P2",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.235
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 8,
+   "name": "Top lashing, turn",
+   "material": "Climbing rope polyamide",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.1977
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 2,
+   "name": "Cross rope",
+   "material": "Climbing rope polyamide",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.3168
+  }
+ ]
+}

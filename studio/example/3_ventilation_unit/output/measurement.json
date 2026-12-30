@@ -1,0 +1,1985 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 301.84087,
+  "volume_mm3": 438156202.2,
+  "length_x_mm": 2006.0,
+  "width_y_mm": 863.0,
+  "height_z_mm": 903.0,
+  "solid_count": 310,
+  "collision_mm3": 0.0,
+  "casing_length": 2000.0,
+  "filter_post": 620.0,
+  "fan_post": 1180.0,
+  "clear_width": 700.0,
+  "partition_width": 686.0,
+  "separation_mm": 5.0,
+  "filter_removal_clearance_b_mm": 202.0,
+  "filter_removal_clearance_h_mm": 52.0,
+  "calc_filter_velocity_ms": 1.9815,
+  "calc_register_velocity_ms": 2.2144,
+  "register_distance_door_mm": 388.0,
+  "fan_intake_distance_mm": 302.5,
+  "doors_count": 2,
+  "sheet_metal_rule_violations": 0,
+  "fem_upright_stress_mpa": 4.42,
+  "fem_upright_stress_tip_mpa": 6.28,
+  "fem_upright_deformation_mm": 0.0647,
+  "fem_upright_safety": 36.17,
+  "fem_motor_bracket_stress_mpa": 83.23,
+  "fem_motor_bracket_stress_tip_mpa": 83.23,
+  "fem_motor_bracket_deformation_mm": 0.5797,
+  "fem_motor_bracket_safety": 2.82,
+  "fem_base_frame_stress_mpa": 93.83,
+  "fem_base_frame_stress_tip_mpa": 322.73,
+  "fem_base_frame_deformation_mm": 2.9432,
+  "fem_base_frame_safety": 2.5,
+  "fem_heat_heat_flow_w": 0.107,
+  "fem_heat_t_outer_max_c": 1.42,
+  "fem_heat_t_inner_min_c": 14.36,
+  "fem_heat_kb": 0.929,
+  "fem_heat_without_heat_flow_w": 0.221,
+  "fem_heat_without_t_outer_max_c": 4.47,
+  "fem_heat_without_t_inner_min_c": 5.61,
+  "fem_heat_without_kb": 0.777,
+  "mbs_filter_door_door_max_deg": 101.2996,
+  "mbs_filter_door_door_finish_deg": -101.2996,
+  "mbs_filter_door_door_bearing_force_n": 84.5,
+  "mbs_filter_door_door_bearing_moment_nm": 23.028,
+  "mbs_filter_door_door_mass_kg": 8.078,
+  "mbs_filter_door_door_hinge_n": 90.6,
+  "mbs_filter_door_collision_mm3": 0.0,
+  "mbs_fan_drive_unit_crosswise_max_mm": 0.0105,
+  "mbs_fan_drive_unit_crosswise_finish_mm": -0.0038,
+  "mbs_fan_drive_unit_crosswise_spring_force_n": 0.496,
+  "mbs_fan_drive_unit_crosswise_amplitude_mm": 0.00381,
+  "mbs_fan_drive_unit_high_max_mm": 0.0114,
+  "mbs_fan_drive_unit_high_finish_mm": -0.0007,
+  "mbs_fan_drive_unit_high_spring_force_n": 0.496,
+  "mbs_fan_drive_unit_high_amplitude_mm": 0.00382,
+  "mbs_fan_drive_unit_bearing_force_n": 1.06,
+  "mbs_fan_drive_unit_bearing_moment_nm": 1.809,
+  "mbs_fan_drive_unit_mass_kg": 27.581
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "sheet_metal": {
+  "K14": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 399359,
+    "target": 399359,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K15": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 399359,
+    "target": 399359,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K16": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 377978,
+    "target": 377978,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K17": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 377978,
+    "target": 377978,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K18": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 541895,
+    "target": 541895,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 762.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K19": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 541895,
+    "target": 541895,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 762.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K20": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 371519,
+    "target": 371519,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 15.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 32,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K21": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 371519,
+    "target": 371519,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 15.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 32,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K22": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 397933,
+    "target": 397933,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K23": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 397933,
+    "target": 397933,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K24": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 540470,
+    "target": 540470,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 760.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K25": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 540470,
+    "target": 540470,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 760.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K26": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 256261,
+    "target": 256261,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 86.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K27": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 256261,
+    "target": 256261,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.0,
+    "target": 1.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 20,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 86.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 712.4,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K35": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 1014172,
+    "target": 1014172,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 40,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 26.0,
+    "target": 6,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 282.0,
+    "target": 4.5,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 36,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 2000.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K36": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 328827,
+    "target": 328827,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 794.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K38": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 310337,
+    "target": 310337,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.5,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 25,
+    "target": 9.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 55.0,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 730.6,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K39": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 379222,
+    "target": 379222,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.5,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 54,
+    "target": 9.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 640.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K43": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 327287,
+    "target": 327287,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.5,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 25,
+    "target": 9.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 20.0,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 730.6,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K44": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 414272,
+    "target": 414272,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.5,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 35,
+    "target": 9.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 26.0,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 22,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 740.6,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K45": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 144982,
+    "target": 144982,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 1.5,
+    "target": 1.5,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 58,
+    "target": 9.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 640.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K48": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 960493,
+    "target": 960493,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2,
+    "target": 2,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 25,
+    "target": 12,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 214.0,
+    "target": 4,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 250,
+    "target": 2,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 728.8,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K52": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 509493,
+    "target": 509493,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 60,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 89.5,
+    "target": 6,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 55.5,
+    "target": 4.5,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 9,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 435.6,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K53": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 594113,
+    "target": 594113,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 29.5,
+    "target": 6,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 9,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 469.2,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K55": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 267254,
+    "target": 267254,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 40,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 19.5,
+    "target": 6,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 168.5,
+    "target": 4.5,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 9,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 686.0,
+    "target": 3000,
+    "ok": true
+   }
+  ]
+ },
+ "sheet_metal_violations": [],
+ "fem": [
+  {
+   "name": "upright",
+   "title": "Post at 1000 Pa negative pressure",
+   "kind": "strength",
+   "assumption": "Ends clamped, panels themselves do not contribute",
+   "values": {
+    "stress_mpa": 4.42,
+    "stress_tip_mpa": 6.28,
+    "deformation_mm": 0.0647,
+    "safety": 36.17
+   },
+   "mesh": {
+    "last_n": [
+     0.0,
+     0.0,
+     469.2
+    ],
+    "node_set": 7581,
+    "elements": 23391,
+    "degrees_of_freedom": 138420,
+    "mesh_mm": 9
+   }
+  },
+  {
+   "name": "motor_bracket",
+   "title": "Motor bracket at 2 g",
+   "kind": "strength",
+   "assumption": "Dampers as rigid feet, motor bolted as a solid cylinder",
+   "values": {
+    "stress_mpa": 83.23,
+    "stress_tip_mpa": 83.23,
+    "deformation_mm": 0.5797,
+    "safety": 2.82
+   },
+   "mesh": {
+    "last_n": [
+     0.0,
+     0.0,
+     -373.2
+    ],
+    "node_set": 12212,
+    "elements": 40345,
+    "degrees_of_freedom": 226800,
+    "mesh_mm": 14
+   }
+  },
+  {
+   "name": "base_frame",
+   "title": "Side rail during crane lifting at 2 g",
+   "kind": "strength",
+   "assumption": "Unit mass 302 kg from the model, load evenly on the top flange",
+   "values": {
+    "stress_mpa": 93.83,
+    "stress_tip_mpa": 322.73,
+    "deformation_mm": 2.9432,
+    "safety": 2.5
+   },
+   "mesh": {
+    "last_n": [
+     0.0,
+     0.0,
+     -2959.9
+    ],
+    "node_set": 6392,
+    "elements": 19057,
+    "degrees_of_freedom": 113934,
+    "mesh_mm": 18
+   }
+  },
+  {
+   "name": "heat",
+   "title": "Thermal bridge corner profile, PA strips",
+   "kind": "heat",
+   "assumption": "20 °C inside, 0 °C outside, heat transfer 8 and 23 W/(m² K), air in the chambers 0.1 W/(m K)",
+   "values": {
+    "heat_flow_w": 0.107,
+    "t_outer_max_c": 1.42,
+    "t_inner_min_c": 14.36,
+    "kb": 0.929
+   },
+   "mesh": {
+    "node_set": 3307,
+    "elements": 12896,
+    "degrees_of_freedom": 21745,
+    "mesh_mm": 10.0
+   }
+  },
+  {
+   "name": "heat_without",
+   "title": "Thermal bridge corner profile, aluminium strips for comparison",
+   "kind": "heat",
+   "assumption": "20 °C inside, 0 °C outside, heat transfer 8 and 23 W/(m² K), air in the chambers 0.1 W/(m K)",
+   "values": {
+    "heat_flow_w": 0.221,
+    "t_outer_max_c": 4.47,
+    "t_inner_min_c": 5.61,
+    "kb": 0.777
+   },
+   "mesh": {
+    "node_set": 3307,
+    "elements": 12896,
+    "degrees_of_freedom": 21745,
+    "mesh_mm": 10.0
+   }
+  }
+ ],
+ "mbs": [
+  {
+   "name": "filter_door",
+   "title": "Open filter door by hand",
+   "assumption": "Hand force 20 N over 0.7 s, friction hinges with 3 Nm in total and damping 2 Nm s so that the door does not hit the stop",
+   "values": {
+    "door_max_deg": 101.2996,
+    "door_finish_deg": -101.2996,
+    "door_bearing_force_n": 84.5,
+    "door_bearing_moment_nm": 23.028,
+    "door_mass_kg": 8.078,
+    "door_hinge_n": 90.6,
+    "collision_mm3": 0.0
+   },
+   "collisions": [],
+   "exaggeration": 1
+  },
+  {
+   "name": "fan",
+   "title": "Fan on vibration dampers",
+   "assumption": "Balance quality G 6.3, 2400 rpm, excitation 6.3 N, per damper 22 N/mm, sideways as in height",
+   "values": {
+    "drive_unit_crosswise_max_mm": 0.0105,
+    "drive_unit_crosswise_finish_mm": -0.0038,
+    "drive_unit_crosswise_spring_force_n": 0.496,
+    "drive_unit_crosswise_amplitude_mm": 0.00381,
+    "drive_unit_high_max_mm": 0.0114,
+    "drive_unit_high_finish_mm": -0.0007,
+    "drive_unit_high_spring_force_n": 0.496,
+    "drive_unit_high_amplitude_mm": 0.00382,
+    "drive_unit_bearing_force_n": 1.06,
+    "drive_unit_bearing_moment_nm": 1.809,
+    "drive_unit_mass_kg": 27.581
+   },
+   "collisions": [],
+   "exaggeration": 300
+  }
+ ],
+ "stress_test": {
+  "cases": 17,
+  "passed": 17,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Filter, heat exchanger and fan are installed in this order",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "In the longitudinal section, filter, heat exchanger and fan lie one behind the other in air direction.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-02",
+   "text": "Doors for opening the filter and fan section",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "measurement",
+   "test": "doors_count is at least 2.",
+   "metric": "doors_count",
+   "op": ">=",
+   "target": 2,
+   "actual": 2,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "Frame thermally broken: metal inside and outside do not touch anywhere",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "separation_mm is at least 4.",
+   "metric": "separation_mm",
+   "op": ">=",
+   "target": 4,
+   "actual": 5.0,
+   "status": "met"
+  },
+  {
+   "id": "A-04",
+   "text": "Thermal bridging factor kb at the corner profile",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "fem",
+   "test": "fem_heat_kb is at least 0.75.",
+   "metric": "fem_heat_kb",
+   "op": ">=",
+   "target": 0.75,
+   "actual": 0.929,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "Production drawings for all made parts, sheets with flat pattern",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "Every made part in the bill of materials has a drawing sheet, every bent part also a flat pattern.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-06",
+   "text": "All bent parts comply with the bending rules",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "sheet_metal_rule_violations is at most 0.",
+   "metric": "sheet_metal_rule_violations",
+   "op": "<=",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "No interference of the parts",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "collision_mm3 is at most 1.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Air velocity at the filter in m/s",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "calculation",
+   "test": "calc_filter_velocity_ms is at most 2.5.",
+   "metric": "calc_filter_velocity_ms",
+   "op": "<=",
+   "target": 2.5,
+   "actual": 1.9815,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Air velocity at the heat exchanger in m/s",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B5",
+   "method": "calculation",
+   "test": "calc_register_velocity_ms is at most 2.5.",
+   "metric": "calc_register_velocity_ms",
+   "op": "<=",
+   "target": 2.5,
+   "actual": 2.2144,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "Post bends at most 4 mm/m at 1000 Pa, i.e. 2.7 mm at 680 mm",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "fem",
+   "test": "fem_upright_deformation_mm is at most 2.7.",
+   "metric": "fem_upright_deformation_mm",
+   "op": "<=",
+   "target": 2.7,
+   "actual": 0.0647,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "Post at 1000 Pa: safety against yielding",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "fem",
+   "test": "fem_upright_safety is at least 1.5.",
+   "metric": "fem_upright_safety",
+   "op": ">=",
+   "target": 1.5,
+   "actual": 36.17,
+   "status": "met"
+  },
+  {
+   "id": "A-12",
+   "text": "Motor bracket at 2 g: safety against yielding",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K52",
+   "method": "fem",
+   "test": "fem_motor_bracket_safety is at least 2.",
+   "metric": "fem_motor_bracket_safety",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.82,
+   "status": "met"
+  },
+  {
+   "id": "A-13",
+   "text": "Side rail during crane lifting at 2 g: safety against yielding",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K35",
+   "method": "fem",
+   "test": "fem_base_frame_safety is at least 2.",
+   "metric": "fem_base_frame_safety",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.5,
+   "status": "met"
+  },
+  {
+   "id": "A-14",
+   "text": "Filter door opens at least 90 degrees with 20 N of hand force",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "mbs",
+   "test": "mbs_filter_door_door_max_deg is at least 90.",
+   "metric": "mbs_filter_door_door_max_deg",
+   "op": ">=",
+   "target": 90,
+   "actual": 101.2996,
+   "status": "met"
+  },
+  {
+   "id": "A-15",
+   "text": "Filter door does not hit anything when opening",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "mbs",
+   "test": "mbs_filter_door_collision_mm3 is at most 1.",
+   "metric": "mbs_filter_door_collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-16",
+   "text": "Force per hinge in N",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "mbs",
+   "test": "mbs_filter_door_door_hinge_n is at most 500.",
+   "metric": "mbs_filter_door_door_hinge_n",
+   "op": "<=",
+   "target": 500,
+   "actual": 90.6,
+   "status": "met"
+  },
+  {
+   "id": "A-17",
+   "text": "Vibration force in the dampers at most 20 % of the unbalance force of 6.3 N",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B6",
+   "method": "mbs",
+   "test": "mbs_fan_drive_unit_high_spring_force_n is at most 1.27.",
+   "metric": "mbs_fan_drive_unit_high_spring_force_n",
+   "op": "<=",
+   "target": 1.27,
+   "actual": 0.496,
+   "status": "met"
+  },
+  {
+   "id": "A-18",
+   "text": "Filter can be pulled out through the door: clearance in height",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "measurement",
+   "test": "filter_removal_clearance_h_mm is at least 20.",
+   "metric": "filter_removal_clearance_h_mm",
+   "op": ">=",
+   "target": 20,
+   "actual": 52.0,
+   "status": "met"
+  },
+  {
+   "id": "A-19",
+   "text": "Filter can be pulled out through the door: clearance in width",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B4",
+   "method": "measurement",
+   "test": "filter_removal_clearance_b_mm is at least 20.",
+   "metric": "filter_removal_clearance_b_mm",
+   "op": ">=",
+   "target": 20,
+   "actual": 202.0,
+   "status": "met"
+  },
+  {
+   "id": "A-20",
+   "text": "Casing fits on a pallet 800 mm wide plus fittings",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "width_y_mm is at most 900.",
+   "metric": "width_y_mm",
+   "op": "<=",
+   "target": 900,
+   "actual": 863.0,
+   "status": "met"
+  },
+  {
+   "id": "A-21",
+   "text": "Casing airtight to the desired tightness class",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "trial",
+   "test": "Leakage measurement to EN 1886 on the finished casing.",
+   "status": "trial"
+  },
+  {
+   "id": "D-casing_length",
+   "text": "Outer length of the casing without duct connection frames",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "casing_length",
+   "op": "==",
+   "target": 2000.0,
+   "actual": 2000.0,
+   "status": "met"
+  },
+  {
+   "id": "D-filter_post",
+   "text": "Front end of the casing to the centre of the post between filter and coil section",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3, B4, B5",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "filter_post",
+   "op": "==",
+   "target": 620.0,
+   "actual": 620.0,
+   "status": "met"
+  },
+  {
+   "id": "D-fan_post",
+   "text": "Front end of the casing to the centre of the post between coil and fan section",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3, B5, B6",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3",
+    "B5",
+    "B6"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "fan_post",
+   "op": "==",
+   "target": 1180.0,
+   "actual": 1180.0,
+   "status": "met"
+  },
+  {
+   "id": "D-clear_width",
+   "text": "Clear width inside, from inner sheet to inner sheet",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B4, B5, B6",
+   "used_by": [
+    "B1",
+    "B2",
+    "B4",
+    "B5",
+    "B6"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "clear_width",
+   "op": "==",
+   "target": 700.0,
+   "actual": 700.0,
+   "status": "met"
+  },
+  {
+   "id": "D-partition_width",
+   "text": "Width of filter wall, coil wall and fan wall, leaves 7 mm on each side for the sealing strip",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B4, B5, B6",
+   "used_by": [
+    "B1",
+    "B4",
+    "B5",
+    "B6"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "partition_width",
+   "op": "==",
+   "target": 686.0,
+   "actual": 686.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 4,
+   "name": "Outer profile lengthwise",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 9.4211
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 4,
+   "name": "Outer profile crosswise",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.4076
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 4,
+   "name": "Outer profile vertical",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.4076
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 4,
+   "name": "Inner profile lengthwise",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 5.6039
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 4,
+   "name": "Inner profile crosswise",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.9756
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 4,
+   "name": "Inner profile vertical",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.0013
+  },
+  {
+   "pos": 7,
+   "id": "K07",
+   "qty": 40,
+   "name": "Insulating strip",
+   "material": "PA66 GF25",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 3.0609
+  },
+  {
+   "pos": 8,
+   "id": "K08",
+   "qty": 4,
+   "name": "Post outside",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.9388
+  },
+  {
+   "pos": 9,
+   "id": "K09",
+   "qty": 4,
+   "name": "Post inside",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.7264
+  },
+  {
+   "pos": 10,
+   "id": "K10",
+   "qty": 4,
+   "name": "Rail outside",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.9388
+  },
+  {
+   "pos": 11,
+   "id": "K11",
+   "qty": 4,
+   "name": "Rail inside",
+   "material": "EN AW-6060 T66",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.7264
+  },
+  {
+   "pos": 12,
+   "id": "K12",
+   "qty": 8,
+   "name": "Corner node",
+   "material": "PA6 GF30",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.946
+  },
+  {
+   "pos": 13,
+   "id": "K13",
+   "qty": 16,
+   "name": "Post connector",
+   "material": "EN AW-6060",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.3124
+  },
+  {
+   "pos": 14,
+   "id": "K14",
+   "qty": 3,
+   "name": "Panel filter section, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 9.4049
+  },
+  {
+   "pos": 15,
+   "id": "K15",
+   "qty": 3,
+   "name": "Panel filter section, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 9.4049
+  },
+  {
+   "pos": 16,
+   "id": "K16",
+   "qty": 3,
+   "name": "Panel coil section, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 8.9014
+  },
+  {
+   "pos": 17,
+   "id": "K17",
+   "qty": 3,
+   "name": "Panel coil section, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 8.9014
+  },
+  {
+   "pos": 18,
+   "id": "K18",
+   "qty": 3,
+   "name": "Panel fan section, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 12.7616
+  },
+  {
+   "pos": 19,
+   "id": "K19",
+   "qty": 3,
+   "name": "Panel fan section, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 12.7616
+  },
+  {
+   "pos": 20,
+   "id": "K20",
+   "qty": 1,
+   "name": "Panel pipe connection, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.9164
+  },
+  {
+   "pos": 21,
+   "id": "K21",
+   "qty": 1,
+   "name": "Panel pipe connection, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.9164
+  },
+  {
+   "pos": 22,
+   "id": "K22",
+   "qty": 1,
+   "name": "Filter door, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.1238
+  },
+  {
+   "pos": 23,
+   "id": "K23",
+   "qty": 1,
+   "name": "Filter door, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.1238
+  },
+  {
+   "pos": 24,
+   "id": "K24",
+   "qty": 1,
+   "name": "Fan door, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.2427
+  },
+  {
+   "pos": 25,
+   "id": "K25",
+   "qty": 1,
+   "name": "Fan door, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.2427
+  },
+  {
+   "pos": 26,
+   "id": "K26",
+   "qty": 2,
+   "name": "End panel, outer sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.0233
+  },
+  {
+   "pos": 27,
+   "id": "K27",
+   "qty": 2,
+   "name": "End panel, inner sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.0233
+  },
+  {
+   "pos": 28,
+   "id": "K28",
+   "qty": 14,
+   "name": "Insulating core",
+   "material": "Mineral wool",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 19.4319
+  },
+  {
+   "pos": 29,
+   "id": "K29",
+   "qty": 14,
+   "name": "Edge strip",
+   "material": "PVC-U",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.9939
+  },
+  {
+   "pos": 30,
+   "id": "K30",
+   "qty": 14,
+   "name": "Perimeter seal",
+   "material": "EPDM",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 1.8775
+  },
+  {
+   "pos": 31,
+   "id": "K31",
+   "qty": 72,
+   "name": "Panel clamp",
+   "material": "1.4301",
+   "kind": "Made part",
+   "article": "DUMMY-2001",
+   "mass_kg": 1.444
+  },
+  {
+   "pos": 32,
+   "id": "K32",
+   "qty": 4,
+   "name": "Hinge, frame part",
+   "material": "1.4301",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.2858
+  },
+  {
+   "pos": 33,
+   "id": "K33",
+   "qty": 4,
+   "name": "Hinge, door part",
+   "material": "1.4301",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.3625
+  },
+  {
+   "pos": 34,
+   "id": "K34",
+   "qty": 4,
+   "name": "Lever latch",
+   "material": "PA6 GF30",
+   "kind": "Purchased part",
+   "article": "DUMMY-1004",
+   "mass_kg": 0.228
+  },
+  {
+   "pos": 35,
+   "id": "K35",
+   "qty": 2,
+   "name": "Base frame side rail",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 15.9225
+  },
+  {
+   "pos": 36,
+   "id": "K36",
+   "qty": 4,
+   "name": "Base frame cross member",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 10.3252
+  },
+  {
+   "pos": 37,
+   "id": "K37",
+   "qty": 1,
+   "name": "Compact filter 592 × 592 × 292",
+   "material": "Glass fibre, plastic",
+   "kind": "Purchased part",
+   "article": "DUMMY-1001",
+   "mass_kg": 6.14
+  },
+  {
+   "pos": 38,
+   "id": "K38",
+   "qty": 1,
+   "name": "Filter wall",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.4361
+  },
+  {
+   "pos": 39,
+   "id": "K39",
+   "qty": 1,
+   "name": "Filter support",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.9769
+  },
+  {
+   "pos": 40,
+   "id": "K40",
+   "qty": 4,
+   "name": "Filter clamp",
+   "material": "1.4301",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.6741
+  },
+  {
+   "pos": 41,
+   "id": "K41",
+   "qty": 12,
+   "name": "Sealing strip partition",
+   "material": "EPDM",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 1.2943
+  },
+  {
+   "pos": 42,
+   "id": "K42",
+   "qty": 1,
+   "name": "Heat exchanger",
+   "material": "Cu/Al",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 50.6159
+  },
+  {
+   "pos": 43,
+   "id": "K43",
+   "qty": 1,
+   "name": "Coil wall",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.5692
+  },
+  {
+   "pos": 44,
+   "id": "K44",
+   "qty": 1,
+   "name": "Condensate tray",
+   "material": "1.4301",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.2728
+  },
+  {
+   "pos": 45,
+   "id": "K45",
+   "qty": 2,
+   "name": "Tray support",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.2762
+  },
+  {
+   "pos": 46,
+   "id": "K46",
+   "qty": 1,
+   "name": "Condensate drain",
+   "material": "1.4301",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.4705
+  },
+  {
+   "pos": 47,
+   "id": "K47",
+   "qty": 3,
+   "name": "Pipe penetration",
+   "material": "PA6",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.2788
+  },
+  {
+   "pos": 48,
+   "id": "K48",
+   "qty": 1,
+   "name": "Fan wall",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 7.5399
+  },
+  {
+   "pos": 49,
+   "id": "K49",
+   "qty": 1,
+   "name": "Inlet cone",
+   "material": "DX51D+Z275",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 1.6331
+  },
+  {
+   "pos": 50,
+   "id": "K50",
+   "qty": 1,
+   "name": "Impeller 355",
+   "material": "Aluminium",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 2.697
+  },
+  {
+   "pos": 51,
+   "id": "K51",
+   "qty": 1,
+   "name": "Motor",
+   "material": "Mixed",
+   "kind": "Purchased part",
+   "article": "DUMMY-1002",
+   "mass_kg": 15.0
+  },
+  {
+   "pos": 52,
+   "id": "K52",
+   "qty": 1,
+   "name": "Motor bracket",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.9995
+  },
+  {
+   "pos": 53,
+   "id": "K53",
+   "qty": 1,
+   "name": "Base plate",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.6638
+  },
+  {
+   "pos": 54,
+   "id": "K54",
+   "qty": 4,
+   "name": "Vibration damper",
+   "material": "NR/steel",
+   "kind": "Purchased part",
+   "article": "DUMMY-1003",
+   "mass_kg": 0.18
+  },
+  {
+   "pos": 55,
+   "id": "K55",
+   "qty": 2,
+   "name": "Cross member fan",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.1959
+  },
+  {
+   "pos": 56,
+   "id": "K56",
+   "qty": 2,
+   "name": "Reveal",
+   "material": "PVC-U",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.835
+  },
+  {
+   "pos": 57,
+   "id": "K57",
+   "qty": 2,
+   "name": "Duct connection frame",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.7853
+  },
+  {
+   "pos": 58,
+   "id": "K58",
+   "qty": 2,
+   "name": "Gusset plate",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 1.2205
+  }
+ ]
+}

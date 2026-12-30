@@ -1,0 +1,198 @@
+# Texts of the example pages. build.py combines them with the results of the app.
+# view: parameters of the 3D model on the page, if it should not show the initial state.
+- folder: 1_mounting_bracket
+  slug: mounting-bracket
+  title: {en: Mounting bracket, de: Montagewinkel}
+  fn: {en: New dimensions without AI, de: Neue Maße ohne KI}
+  picture: mounting_bracket
+  alt: {en: Three mounting brackets in different sizes, de: Drei Montagewinkel in verschiedenen Größen}
+  about:
+    en: The smallest example, a single bent part. It shows that a design in SpecProduce is parametric code. The three brackets in the picture come from the same file, only the dimensions differ. The configurator needs a few seconds for a new size, no language model and no API key.
+    de: Das kleinste Beispiel, ein einzelnes Biegeteil. Es zeigt, dass ein Entwurf in SpecProduce parametrischer Code ist. Die drei Winkel im Bild stammen aus derselben Datei, nur die Maße sind anders. Für eine neue Größe braucht der Konfigurator wenige Sekunden, kein Sprachmodell und keinen API-Key.
+  more:
+  - title: {en: One code, many sizes, de: "Ein Code, viele Größen"}
+    text:
+    - en: These are the three sizes in the picture. Every size runs through the same checks before it becomes a version.
+      de: Das sind die drei Größen aus dem Bild. Jede Größe durchläuft dieselben Prüfungen, bevor sie eine Version wird.
+    head: [{en: Bracket, de: Winkel}, {en: Width, de: Breite}, {en: Depth, de: Tiefe}, {en: Height, de: Höhe}, {en: Hole spacing, de: Lochabstand}]
+    rows:
+    - [{en: As ordered, de: Wie bestellt}, 80 mm, 60 mm, 40 mm, 50 mm]
+    - [{en: Large, de: Groß}, 130 mm, 60 mm, 75 mm, 50 mm]
+    - [{en: Deep, de: Tief}, 70 mm, 90 mm, 50 mm, 40 mm]
+- folder: 6_linear_axis
+  slug: linear-axis
+  part: K05
+  title: {en: Linear axis, de: Linearachse}
+  fn: {en: Swap purchased parts, de: Kaufteile tauschen}
+  picture: linear_axis
+  alt: {en: Two linear axes with different stepper motors, de: Zwei Linearachsen mit verschiedenen Schrittmotoren}
+  about:
+    en: Eight purchased parts are in the parts library as STEP files with values from data sheets. The plates and the bracket are designed around them. Choose the stronger NEMA 23 motor, and hole pattern, plate and axis height follow. If the coupling no longer fits the shaft, the check says so.
+    de: Acht Kaufteile liegen als STEP-Dateien mit Werten aus Datenblättern in der Teilebibliothek. Platten und Halter sind um sie herum konstruiert. Mit dem stärkeren NEMA-23-Motor passen sich Lochbild, Platte und Achshöhe an. Passt die Kupplung nicht mehr zur Welle, meldet das die Prüfung.
+  note:
+    en: The STEP models of the purchased parts are simplified rebuilds from data sheet dimensions.
+    de: Die STEP-Modelle der Kaufteile sind vereinfachte Nachbauten nach Datenblattmaßen.
+  more:
+  - title: {en: Swap a purchased part, de: Kaufteil tauschen}
+    text:
+    - en: The configurator offers every part of the library that fits the same place. The dimensions come from its data record, so the neighbouring parts follow. Two swaps are prepared.
+      de: Der Konfigurator bietet jedes Teil der Bibliothek an, das an dieselbe Stelle passt. Die Maße kommen aus seinem Datensatz, deshalb passen sich die Nachbarteile an. Zwei Tausche sind vorbereitet.
+    head: [{en: Part, de: Teil}, {en: Installed, de: Eingebaut}, {en: Alternative, de: Alternative}, {en: What follows, de: Was sich anpasst}]
+    rows:
+    - [{en: Stepper motor, de: Schrittmotor}, NEMA 17, NEMA 23, {en: "Hole pattern, motor plate and axis height", de: "Lochbild, Motorplatte und Achshöhe"}]
+    - [{en: Coupling, de: Kupplung}, 5 × 8 mm, 6.35 × 8 mm, {en: Bore for the thicker motor shaft, de: Bohrung für die dickere Motorwelle}]
+    links:
+    - {file: parts, en: Data records and STEP files of the purchased parts, de: Datensätze und STEP-Dateien der Kaufteile}
+- folder: 9_snowboard_binding
+  slug: snowboard-binding
+  title: {en: Snowboard binding, de: Snowboardbindung}
+  fn: {en: Change by specification, de: Änderung per Spezifikation}
+  picture: snowboard_binding
+  alt: {en: "Two snowboard bindings side by side, the right one with cut-outs in the foot holder", de: "Zwei Snowboardbindungen nebeneinander, die rechte mit Ausschnitten in der Fußhalterung"}
+  view: {cutouts: 1}
+  view_note: {en: "Shown with the option for cut-outs switched on. Results and drawings below belong to the binding without cut-outs.", de: "Gezeigt mit eingeschalteter Option für die Ausschnitte. Ergebnisse und Zeichnungen weiter unten gelten für die Bindung ohne Ausschnitte."}
+  about:
+    en: "The binding was finished when the wish came up to make it lighter. No slider could do that. The change was therefore first written as a specification, with proposal, design, tasks and tests, and only built after approval. The cut-outs are now an option in the configurator."
+    de: "Die Bindung war fertig, als der Wunsch kam, sie leichter zu machen. Das konnte kein Schieberegler. Die Änderung wurde deshalb zuerst als Spezifikation geschrieben, mit Vorschlag, Entwurf, Aufgaben und Prüfungen, und erst nach der Freigabe gebaut. Die Ausschnitte sind jetzt eine Option im Konfigurator."
+  note:
+    en: This is a demo of the change workflow, not a tested sports device. The AI answers, including the ones to the questions, were written in advance. Building, measuring and FEM ran for real.
+    de: Das ist eine Demo des Änderungsablaufs, kein geprüftes Sportgerät. Die KI-Antworten und die Antworten auf die Rückfragen wurden vorab geschrieben. Bauen, Messen und FEM liefen echt.
+  more:
+  - title: {en: How the change was made, de: So entstand die Änderung}
+    text:
+    - en: "The wish was: The foot holder should get cut-outs in the side walls so that it becomes lighter. It should be an option in the configurator."
+      de: "Der Wunsch war: Die Fußhalterung soll Ausschnitte in den Seitenwänden bekommen, damit sie leichter wird. Das soll eine Option im Konfigurator sein."
+    - en: "The change is a folder of its own, following the idea of OpenSpec. It says why, what changes and what does not. New requirements bring their tests with them. After approval they became part of the specification."
+      de: "Die Änderung ist ein eigener Ordner nach dem Vorbild von OpenSpec. Er sagt, warum, was sich ändert und was nicht. Neue Anforderungen bringen ihre Prüfungen gleich mit. Nach der Freigabe wurden sie Teil der Spezifikation."
+    head: [{en: Step, de: Schritt}, {en: Result, de: Ergebnis}]
+    rows:
+    - [{en: Proposal, de: Vorschlag}, {en: "Pockets in both side walls with slanted webs, two windows in the sole plate. Highback and heel hoop stay as they are.", de: "Taschen in beiden Seitenwänden mit schrägen Stegen, zwei Fenster in der Sohlplatte. Highback und Fersenbügel bleiben, wie sie sind."}]
+    - [{en: Specification, de: Spezifikation}, {en: "Three new parameters and requirement A-13 with three scenarios: webs of at least 8 mm, at least 25 % less mass, no collisions.", de: "Drei neue Parameter und Anforderung A-13 mit drei Szenarien: Stege mindestens 8 mm, mindestens 25 % weniger Masse, keine Kollisionen."}]
+    - [{en: Approval, de: Freigabe}, {en: The specification only counts after Accept., de: Die Spezifikation gilt erst nach der Annahme.}]
+    - [{en: New version, de: Neue Version}, {en: "All old and new checks run. With cut-outs the foot holder is 34 % lighter, 159 g. The option is off by default, so existing sizes stay the same.", de: "Alle alten und neuen Prüfungen laufen. Mit Ausschnitten ist die Fußhalterung 34 % leichter, das sind 159 g. Die Option ist zunächst aus, bestehende Größen bleiben also gleich."}]
+    links:
+    - {file: changes/1_cut_outs_in_the_foot_holder/proposal.md, en: Read the proposal, de: Vorschlag lesen (englisch)}
+    - {file: changes/1_cut_outs_in_the_foot_holder/design.md, en: Read the design, de: Entwurf lesen (englisch)}
+    - {file: changes/1_cut_outs_in_the_foot_holder/delta.yaml, en: Changes to the specification with all scenarios, de: Änderungen an der Spezifikation mit allen Szenarien (englisch)}
+- folder: 7_rule_table
+  slug: rule-table
+  title: {en: Rope cross table with rulebook, de: Seilkreuz-Tisch mit Regelbuch}
+  fn: {en: Rules that apply by themselves, de: "Regeln, die von selbst greifen"}
+  picture: rule_table
+  alt: {en: A short table in front of a long one with centre supports and a split top, de: Ein kurzer Tisch vor einem langen mit Mittelstützen und geteilter Platte}
+  view: {length: 2400, width: 800, overhang: 200, rope_deep: 60}
+  view_note: {en: "Set to 2400 × 800 mm. The rulebook added the centre supports, the split top and the second rope cross. Results and drawings below belong to the size of 1200 × 640 mm.", de: "Eingestellt auf 2400 × 800 mm. Mittelstützen, geteilte Platte und zweites Seilkreuz kommen aus dem Regelbuch. Ergebnisse und Zeichnungen weiter unten gelten für 1200 × 640 mm."}
+  about:
+    en: Design knowledge belongs in rules, not in the head of one person. Here seven rules say what a table needs when it gets longer, wider or lower. The configurator applies them without a language model and takes them back when the condition no longer holds.
+    de: Konstruktionswissen gehört in Regeln, nicht in den Kopf einer einzelnen Person. Hier sagen sieben Regeln, was ein Tisch braucht, wenn er länger, breiter oder niedriger wird. Der Konfigurator wendet sie ohne Sprachmodell an und nimmt sie zurück, wenn die Bedingung nicht mehr gilt.
+  note: {en: All limits in the rulebook are assumptions., de: Alle Grenzwerte im Regelbuch sind Annahmen.}
+  more:
+  - title: {en: The seven rules, de: Die sieben Regeln}
+    text:
+    - en: At 1200 × 640 mm no rule has to change anything. At 2400 × 800 mm, as in the 3D model, the table gets two centre supports, a split top, 22 mm panels and a second rope cross.
+      de: Bei 1200 × 640 mm muss keine Regel eingreifen. Bei 2400 × 800 mm wie im 3D-Modell bekommt der Tisch zwei Mittelstützen, eine geteilte Platte, 22 mm dicke Platten und ein zweites Seilkreuz.
+    head: [{en: Rule, de: Regel}, {en: What it says, de: Was sie sagt}]
+    rows:
+    - [{en: Centre support for long tables, de: Mittelstütze für lange Tische}, {en: Above 1500 mm in length the table gets at least one support in the middle., de: Über 1500 mm Länge bekommt der Tisch mindestens eine Stütze in der Mitte.}]
+    - [{en: Split a very long table top, de: Sehr lange Platte teilen}, {en: Above 2000 mm in length the table top consists of two halves., de: Über 2000 mm Länge besteht die Tischplatte aus zwei Hälften.}]
+    - [{en: Panel joint needs two supports, de: Plattenstoß braucht zwei Stützen}, {en: A split top rests on one centre support each to the left and right of the joint., de: Eine geteilte Platte liegt links und rechts vom Stoß auf je einer Mittelstütze.}]
+    - [{en: Wide tables need thicker panels, de: Breite Tische brauchen dickere Platten}, {en: Above 700 mm in width the panel is at least 22 mm thick., de: Über 700 mm Breite ist die Platte mindestens 22 mm dick.}]
+    - [{en: Second rope cross for widely spaced sides, de: Zweites Seilkreuz bei großem Abstand der Wangen}, {en: "If the sides stand far apart, a rope cross is also tensioned at the front.", de: "Stehen die Wangen weit auseinander, wird auch vorn ein Seilkreuz gespannt."}]
+    - [{en: Second rope cross for low tables, de: Zweites Seilkreuz bei niedrigen Tischen}, {en: Low tables get a rope cross at the front and at the back., de: Niedrige Tische bekommen vorn und hinten ein Seilkreuz.}]
+    - [{en: Heaviest wooden part, de: Schwerstes Holzteil}, {en: No wooden part weighs more than 25 kg., de: Kein Holzteil wiegt mehr als 25 kg.}]
+    links:
+    - {file: rulebook.yaml, en: Rulebook with conditions and reasons, de: Regelbuch mit Bedingungen und Begründungen (englisch)}
+- folder: 8_table_rebuild
+  slug: table-rebuild
+  title: {en: Table from STEP and DXF, de: Tisch aus STEP und DXF}
+  fn: {en: Finished models become parametric, de: Fertige Modelle werden parametrisch}
+  picture: table_rebuild
+  alt: {en: Line drawing of the uploaded table next to a smaller rebuilt table, de: Strichzeichnung des hochgeladenen Tisches neben einem kleineren Nachbau}
+  about:
+    en: The starting point was a STEP file with five DXF drawings, without any code. The app measured both, the table was rebuilt as parametric code, and the result was compared with the original body by body. Afterwards length, width, height and more can be changed.
+    de: Ausgangspunkt war eine STEP-Datei mit fünf DXF-Zeichnungen, ohne Code. Die App hat beides vermessen, der Tisch wurde als parametrischer Code nachgebaut und Körper für Körper mit dem Original verglichen. Danach lassen sich Länge, Breite, Höhe und mehr ändern.
+  more:
+  - title: {en: Compared with the original, de: Verglichen mit dem Original}
+    text:
+    - en: Before the code may be changed, it has to prove itself. Built with the dimensions of the upload, all 15 bodies match the STEP file in shape and position within the limit of 0.1 mm. The measured deviation is 0 mm.
+      de: Bevor der Code geändert werden darf, muss er sich beweisen. Mit den Maßen des Uploads gebaut, stimmen alle 15 Körper in Form und Lage mit der STEP-Datei überein, erlaubt sind 0,1 mm. Gemessen wurden 0 mm Abweichung.
+    - en: These sizes are stored as presets in the configurator. Only the first was in the uploaded files.
+      de: Diese Größen sind im Konfigurator als Vorgaben gespeichert. Nur die erste stand in den hochgeladenen Dateien.
+    head: [{en: Preset, de: Vorgabe}, {en: Length, de: Länge}, {en: Width, de: Breite}, {en: Height, de: Höhe}]
+    rows:
+    - [{en: Original, de: Original}, 1200 mm, 640 mm, 740 mm]
+    - [{en: Desk, de: Schreibtisch}, 1400 mm, 700 mm, 740 mm]
+    - [{en: Dining table, de: Esstisch}, 1900 mm, 850 mm, 740 mm]
+    - [{en: Coffee table, de: Couchtisch}, 1000 mm, 600 mm, 450 mm]
+    links:
+    - {file: original, en: The uploaded files, de: Die hochgeladenen Dateien}
+    - {file: analysis.md, en: How dimensions became formulas, de: Wie aus Maßen Formeln wurden (englisch)}
+- folder: 4_rope_cross_table
+  slug: rope-cross-table
+  part: K02
+  title: {en: Rope cross table, de: Seilkreuz-Tisch}
+  fn: {en: Cutting plan and drawings, de: Zuschnittplan und Zeichnungen}
+  picture: rope_cross_table
+  alt: {en: Table with its panels laid out as in the cutting plan, de: "Tisch mit seinen Platten, ausgelegt wie im Zuschnittplan"}
+  about:
+    en: A table made of pressed wood panels and a climbing rope, without screws and glue, for someone who only has a saw. The app places all panels on one raw board of 2500 × 1250 mm and draws a sheet for every part.
+    de: Ein Tisch aus Holzpressplatten und einem Kletterseil, ohne Schrauben und Leim, für jemanden, der nur eine Säge hat. Die App legt alle Platten auf eine Rohplatte von 2500 × 1250 mm und zeichnet für jedes Teil ein Blatt.
+  more:
+  - title: {en: From the model to the saw, de: Vom Modell an die Säge}
+    text:
+    - en: The cutting plan leaves 3 mm for every saw cut and is available as PDF and DXF. Each part also has its own sheet with all notches and slots. The side panel is shown below as an example.
+      de: Der Zuschnittplan rechnet 3 mm je Sägeschnitt ein und liegt als PDF und DXF vor. Dazu hat jedes Teil ein eigenes Blatt mit allen Kerben und Schlitzen. Unten steht als Beispiel die Wange.
+    - en: One wish was not met. With 50 kg on the middle of the long edge the top gives way by 6.8 mm instead of 5 mm. SpecProduce shows this openly, since wishes do not stop a design.
+      de: Ein Wunsch wurde verfehlt. Mit 50 kg auf der Mitte der Längskante gibt die Platte 6,8 mm nach statt 5 mm. SpecProduce zeigt das offen an, denn Wünsche halten einen Entwurf nicht auf.
+- folder: 5_spirulina
+  slug: spirulina
+  title: {en: Spirulina unit, de: Spirulina-Anlage}
+  fn: {en: "Designed by the agents, moved in simulation", de: "Von den Agenten entworfen, in der Simulation bewegt"}
+  picture: spirulina
+  alt: {en: "Spirulina unit with open hood, paddle wheel and harvest tray", de: "Spirulina-Anlage mit offener Haube, Schaufelrad und Ernteschale"}
+  about:
+    en: The agents of the app developed this unit themselves, from three sentences and a page of expert values. They compared three concepts, had them rated by an independent reviewer, calculated yield, drive and frame, and wrote the code.
+    de: Diese Anlage haben die Agenten der App selbst entwickelt, aus wenigen Sätzen und einer Seite Fachwerte. Sie haben drei Konzepte verglichen, von einem unabhängigen Prüfer bewerten lassen, Ertrag, Antrieb und Gestell gerechnet und den Code geschrieben.
+  note:
+    en: The run was in German, the texts were translated afterwards. Motor and pump are placeholders.
+    de: Der Lauf war auf Deutsch, die englischen Texte wurden danach übersetzt. Motor und Pumpe sind Platzhalter.
+  more:
+  - title: {en: What the agent run took, de: Was der Agentenlauf brauchte}
+    text:
+    - en: This is the only example from a real run of the agents. A reviewer with a fresh view rated the concepts and checked the calculations. After approval of the analysis, code, measurement and simulation followed.
+      de: Das ist das einzige Beispiel aus einem echten Lauf der Agenten. Ein Prüfer mit unabhängigem Blick hat die Konzepte bewertet und die Rechnungen geprüft. Nach der Freigabe der Analyse folgten Code, Messung und Simulation.
+    head: [{en: Quantity, de: Größe}, {en: Value, de: Wert}]
+    rows:
+    - [{en: Language model, de: Sprachmodell}, Claude Opus 5.6]
+    - [{en: Duration, de: Dauer}, {en: 59 minutes, de: 59 Minuten}]
+    - [{en: API cost, de: API-Kosten}, {en: 11.21 US dollars, de: "11,21 US-Dollar"}]
+    - [{en: Tokens read, de: Gelesene Token}, {en: 5.6 million, de: "5,6 Millionen"}]
+    - [{en: Tokens written, de: Geschriebene Token}, {en: "275,000", de: "275.000"}]
+    links:
+    - {file: agent_run.json, en: Log of the run, de: Protokoll des Laufs (englisch)}
+    - {file: analysis.md, en: Analysis with the three concepts, de: Analyse mit den drei Konzepten (englisch)}
+- folder: 3_ventilation_unit
+  part: K52
+  slug: ventilation-unit
+  title: {en: Ventilation unit, de: Lüftungsgerät}
+  fn: {en: Large assemblies with collision check, de: Große Baugruppen mit Kollisionsprüfung}
+  picture: ventilation_unit
+  alt: {en: "Ventilation unit with open doors, filter and fan", de: "Lüftungsgerät mit offenen Türen, Filter und Ventilator"}
+  about:
+    en: The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof and an intake on top were added later as changes.
+    de: Das größte Beispiel, mit Rahmen, Paneelen, Türen, Filter, Wärmetauscher und Ventilator. Die App prüft jedes Teil gegen jedes andere, rechnet die Festigkeit der Motorkonsole und den Wärmestrom durch den thermisch getrennten Rahmen und bewegt die Tür. Ein Flachdach und eine Ansaugung von oben kamen später als Änderungen dazu.
+  note:
+    en: Purchased parts are dummies with sample values.
+    de: Die Kaufteile sind Platzhalter mit Beispielwerten.
+  more:
+  - title: {en: Two changes after the first design, de: Zwei Änderungen nach dem ersten Entwurf}
+    text:
+    - en: Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model shows the unit without them.
+      de: Beide Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator und zunächst aus, das 3D-Modell zeigt das Gerät also ohne sie.
+    head: [{en: Option, de: Option}, {en: Why, de: Warum}, {en: What is added, de: Was dazukommt}]
+    rows:
+    - [{en: Weatherproof with flat roof, de: Wetterfest mit Flachdach}, {en: Outdoors rain would collect on the level ceiling., de: Im Freien würde sich Regen auf der ebenen Decke sammeln.}, {en: "Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails", de: "Dach aus 2 mm Blech mit Gefälle nach hinten und Abtropfkanten, getragen von drei Schienen"}]
+    - [{en: Intake on top, de: Ansaugung oben}, {en: Many sites have no room for a duct at the end of the unit., de: Oft ist am Ende des Geräts kein Platz für einen Kanal.}, {en: "Chamber in front of the filter, cut-out in ceiling and roof, collar and rain hood", de: "Kammer vor dem Filter, Ausschnitt in Decke und Dach, Kragen und Regenhaube"}]
+    links:
+    - {file: changes/1_weatherproof_flat_roof/proposal.md, en: "Proposal for the flat roof", de: Vorschlag für das Flachdach (englisch)}
+    - {file: changes/2_intake_on_top/proposal.md, en: "Proposal for the intake on top", de: Vorschlag für die Ansaugung oben (englisch)}
