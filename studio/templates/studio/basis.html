@@ -6,13 +6,13 @@
 <title>{% block title %}SpecProduce{% endblock %}</title>
 <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0,"responseHandling":[{"code":"204","swap":false},{"code":"...","swap":true}]}'>
 <link rel="stylesheet" href="{% static 'studio/app.css' %}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 14V3h3v8h9v3z' fill='%230b5c63'/></svg>">
+<link rel="icon" href="{% static 'studio/logo.svg' %}" type="image/svg+xml">
 <script src="{% static 'studio/vendor/htmx.min.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block frame %}
 <header class="flex flex-wrap items-center gap-x-6 gap-y-1 bg-ink px-4 py-3 text-white md:px-6">
-  <a class="font-semibold" href="{% url 'start' %}">SpecProduce</a>
+  <a class="inline-flex items-center gap-2 font-semibold" href="{% url 'start' %}"><img src="{% static 'studio/logo.svg' %}" alt="" width="28" height="28">SpecProduce</a>
   <nav class="flex gap-1 overflow-x-auto" aria-label="Sections">
     <a class="rounded px-3 py-1 hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">Projects</a>
     <a class="rounded px-3 py-1 hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">Machine park</a>
