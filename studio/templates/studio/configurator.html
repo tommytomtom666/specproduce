@@ -6,8 +6,9 @@
   <div><h1>{{ title|say }}</h1>
     {% if not customer %}<p class="mt-1.5 flex flex-wrap items-center gap-1.5"><span class="muted">{% translate "Starts from" %} <a class="textlink" href="{% url 'design' b.pk %}?v={{ v.number }}">{% blocktranslate with number=v.number %}Version {{ number }}{% endblocktranslate %}</a></span>{% include "studio/_version_state.html" with x=row %}<a class="textlink ml-2 text-sm" href="{% url 'project_versions' project.pk %}#design-{{ b.pk }}">{% translate "All versions" %}</a></p>
     {% if done|length > 1 %}<p class="muted mt-1">{% translate "Other configurators in this project:" %} {% for x, y in done %}{% if x.pk != b.pk %}<a class="textlink" href="?design={{ x.pk }}">{{ x.title|say }}</a> {% endif %}{% endfor %}</p>{% endif %}{% endif %}</div>
-  {% if not customer %}<div class="flex flex-wrap gap-2"><a class="btn small" href="{% url 'configurator_file' b.pk %}">{% translate "Customise configurator" %}</a><a class="btn small" href="{% url 'customer_view' b.pk %}">{% translate "Open customer view" %}</a></div>{% else %}{% include "studio/_language.html" %}{% endif %}
+  {% if not customer %}<div class="flex flex-wrap gap-2"><a class="btn small" href="{% url 'configurator_file' b.pk %}">{% translate "Configure the configurator" %}</a></div>{% else %}{% include "studio/_language.html" %}{% endif %}
 </div>
+{% if not customer and not origin %}{% include "studio/_published.html" %}{% endif %}
 {% if adopted %}<p class="note success mb-4" role="status">{% blocktranslate %}Applied as version {{ adopted }}. Drawings and bill of materials are being created.{% endblocktranslate %}</p>{% endif %}
 {% if accepted and not origin %}<p class="note success mb-4" role="status">{% translate "The change is accepted. It is part of the design and of the specification in force from now on." %}</p>{% endif %}
 {% if origin and not customer %}<div class="note mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2"><p>{% blocktranslate with origin_title=origin_title|say %}This version comes from the change “{{ origin_title }}”, which has not been accepted yet. Try it out here first.{% endblocktranslate %}</p><a class="btn small" href="{{ origin_url }}">{% translate "Accept or discard" %}</a></div>{% endif %}
@@ -18,11 +19,7 @@
 <form method="post" action="{% url 'parameter' v.pk %}" class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">{% csrf_token %}
   {% if customer %}<input type="hidden" name="customer" value="1">{% endif %}
   <section class="card lg:sticky lg:top-4">
-    <div class="control">
-      <label>{% translate "Explode" %} <input type="range" id="explosion" min="0" max="1" step="0.01" value="0"></label>
-      <label>{% translate "Cut open" %} <input type="range" id="section_position" min="0" max="1" step="0.005" value="0"></label>
-      <label>{% translate "across" %} <select id="section_axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
-    </div>
+    {% include "studio/_view_control.html" %}
     {% include "studio/_threed.html" %}
     {% include "studio/_rules.html" %}
     <div id="preview" class="border-t border-stroke p-4" aria-live="polite">{% include "studio/_preview.html" %}</div>
@@ -33,17 +30,7 @@
       {% if swappable %}<fieldset class="mb-6"><legend class="mb-3 font-semibold">{% translate "Components from the parts library" %}</legend>
         <div class="flex flex-col gap-3">{% for t in swappable %}<div class="flex items-center justify-between gap-3"><label for="{{ t.input_field }}">{{ t.name|say }}</label>
           <select id="{{ t.input_field }}" name="{{ t.input_field }}" data-article class="min-w-0 rounded border border-margin bg-white px-2 py-1">{% for x in t.choice %}<option value="{{ x.number }}" {% if x.number == t.article.number %}selected{% endif %}>{{ x.a.designation|say }}</option>{% endfor %}</select></div>{% endfor %}</div></fieldset>{% endif %}
-      {% for g in groups %}<fieldset class="mb-6"><legend class="mb-3 font-semibold">{{ g.name|say }}</legend>
-        <div class="flex flex-col gap-4">{% for f in g.fields %}
-        <div>
-          <div class="flex items-center justify-between gap-3"><label for="p-{{ f.name }}">{{ f.label|say }}{% if not f.visible %} <span class="muted">{% translate "(internal only)" %}</span>{% endif %}</label>
-          {% if f.option and not f.selection %}<select id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" class="flex-none rounded border border-margin bg-white px-2 py-1"><option value="0" {% if not f.value %}selected{% endif %}>{% translate "No" %}</option><option value="1" {% if f.value %}selected{% endif %}>{% translate "Yes" %}</option></select>
-          {% elif f.selection %}<select id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" class="rounded border border-margin bg-white px-2 py-1">{% for a in f.selection %}<option value="{{ a|stringformat:'g' }}" {% if a == f.value %}selected{% endif %}>{{ a|floatformat:"-3" }} {{ f.unit }}</option>{% endfor %}</select>
-          {% else %}<span class="flex flex-none items-center gap-1.5"><input id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" type="number" class="w-24 rounded border border-margin bg-white px-2 py-1 text-right tabular-nums" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{% if f.integer %}1{% else %}any{% endif %}" value="{{ f.value|stringformat:'g' }}" required><span class="muted w-9">{{ f.unit }}</span></span>{% endif %}</div>
-          {% if not f.selection and not f.option %}<input type="range" data-input_field="{{ f.name }}" class="mt-1.5 w-full" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{{ f.step|stringformat:'g' }}" value="{{ f.value|stringformat:'g' }}" aria-label="{% blocktranslate with label=f.label|say %}{{ label }}, slider{% endblocktranslate %}">
-          <div class="muted flex justify-between tabular-nums"><span>{{ f.min|floatformat:"-3" }}</span><span>{{ f.max|floatformat:"-3" }}</span></div>{% endif %}
-          <p id="rule-{{ f.name }}" class="mt-1 text-sm font-semibold text-accent empty:hidden">{{ f.rule|say }}</p>
-        </div>{% endfor %}</div></fieldset>{% endfor %}
+      {% include "studio/_fields.html" %}
     </div>
     <button class="btn main w-full">{% if customer %}{% translate "Apply this configuration" %}{% else %}{% blocktranslate %}Build as version {{ next_number }}{% endblocktranslate %}{% endif %}</button>
     <p class="muted mt-2">{% if customer %}{% translate "Creates a new version with drawings and bill of materials." %}{% else %}{% translate "It then appears under Versions. Rebuilds everything with the same code: STEP, drawings, FEM, MuJoCo, process plan. Without a language model, a few minutes for large assemblies." %}{% endif %}</p>

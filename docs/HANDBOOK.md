@@ -201,12 +201,38 @@ Under *Tools* you can read, edit and add them. They run in the same locked proce
 
 - **Project:** a folder for one product, with its designs, parts, rules and knowledge. Its tabs *Overview*, *Configurator*, *Versions* and *Production* hold the work,
   *Specifications*, *Rulebook*, *Parts*, *Knowledge* and *Tools* hold what it rests on.
-- **Configurator:** the sliders of a finished design. Every design has exactly one. *Configurators* in the navigation lists all of them with their project and their versions.
+- **Configurator:** the sliders of a finished design. Every design brings one along. *Configurators* in the navigation lists all of them with their project, their published versions and their orders.
+- **Published configurator version:** a fixed state of the configurator with a page of its own, see [Configurators and orders](#configurators-and-orders).
+- **Order:** what users put together there. *Orders* in the navigation lists all of them, open requests first. Once released, every position is a *production order* under *Production*.
 - **Version:** every state built from a design. *Versions* in the project lists them, newest first, with what created them and what is new. **In force** is the version whose
   specification counts. A variant from the configurator does not change that, a change does once you accept it.
 
 **Language:** the switch at the top right chooses German or English and is remembered in the browser. Without a choice the browser language decides. Analyses, specifications and code
 stay in the language in which they were written, the agents write English. How to add texts: [`frontend/README.md`](../frontend/README.md#texts-and-languages).
+
+## Configurators and orders
+
+SpecProduce is a configurator for configurators: you set up what others may adjust, and publish it.
+
+1. **Set up.** *Configure the configurator* on the configurator page shows all dimensions in a table: visible or not, name, group, limits, step size, fixed values. It writes `configurator.yaml`,
+   which can also be edited as text. Presets are saved on the configurator page, dependencies belong in the rulebook.
+2. **Publish.** This is always a deliberate click. The published version keeps the version of the design, the fields and limits, and the rules of that day. If the project changes afterwards,
+   the configurator page says what its users do not see yet. Only the version in force or a variant of it can be published, and only if every mandatory requirement is met.
+3. **Order.** On the page of the published configurator, users set dimensions and add them to an order as a position with name and quantity. Limits and rules are checked again on the server.
+   Each position is then built completely in the background: exact model, checks, drawings, bill of materials. The same configuration is only built once.
+4. **Special wishes.** Users can add holes and cut-outs to a single position, by clicking the place in the model or by describing it. You decide in the setup table for which parts, up to which size
+   and how close to an edge; parts that carry load can require your check at the release. The text field needs an API key: the language model (task *parts and data sheets*) only fills in the form, it writes no code,
+   and the app checks its entries against your limits and shows them in the model. Every other wish goes along as text. The project settles it before the release, for example with a change.
+5. **Request and release.** The user sends the order as a request, after that it is locked. You release it, give it back or decline it with an answer. At the release all positions become
+   production orders, or none if something stands in the way. The process plan uses the machine park of that day.
+
+**While a slider is pulled,** the browser stretches every part at once, with values the app works out once per version in the background. The exact model follows by itself a few seconds later and replaces it.
+Only the exact model counts for checks, drawings and orders. The stretched one can be off by a few millimetres, and parts that a rule adds only appear with the exact model.
+
+Versions built for an order never become the basis of anything else in the project and do not appear in the version list. *Take no new orders* closes an old configurator version, existing orders go on.
+A project with orders cannot be deleted.
+
+**Not built yet:** logins and groups. Everybody who can open the app can also publish and release, so it still belongs on your own machine only.
 
 ## Projects
 
@@ -227,7 +253,6 @@ designs/<number>/
 The agent reads knowledge, parts, machine park and the specifications of the other designs. What it knew at the time is stored with the version.
 
 - **Configurator:** opens with the project and controls the parameters. New values give a new version without a language model and without cost.
-  The *customer view* shows only the fields that are visible in `configurator.yaml`. It, too, runs on this machine only.
 - **Rulebook:** rules such as "table longer than 1500 mm, then at least one centre support", maintained in the app. The configurator sets the parameters
   accordingly and takes the change back when the condition no longer applies. The app checks rules on metrics (mass, FEM) on the finished model. Values may be
   formulas. The agents get the rules as `rules.json` and cannot continue if the specification violates them. Parts that only appear above a certain
@@ -294,6 +319,6 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
-`studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
+`studio/parts.py` parts library, `studio/configurator.py`, `studio/publishing.py` with `studio/order_views.py` published configurators and orders, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
 `studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

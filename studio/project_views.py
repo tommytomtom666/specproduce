@@ -8,11 +8,11 @@ from datetime import date, datetime, timezone
 import yaml
 from django.conf import settings
 from django.db.models import ProtectedError
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, publishing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .wording import say
@@ -54,7 +54,7 @@ def project_delete(request, pk):
     try:
         get_object_or_404(Project, pk=pk).discard()
     except ProtectedError:
-        return HttpResponse(say("This project contains production orders. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
+        return HttpResponse(say("This project contains orders. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
     return redirect("start")
 
 
@@ -84,7 +84,7 @@ def project(request, pk):
         v = changes.accepted(b) or v
     if (nr := request.GET.get("v", "")).isdecimal():
         v = b.versions.filter(number=nr, status__in=[Version.Status.DONE, Version.Status.DEVIATION]).first() or v
-    return _configurator(request, v, {"project": p, "tab": "configurator", "done": done})
+    return _configurator(request, v, {"project": p, "tab": "configurator", "done": done, "wish": request.GET.get("wish", "")[:2000]})
 
 
 def configurator_page(request, b, **extra):
@@ -98,6 +98,8 @@ def configurator_page(request, b, **extra):
 def customer_view(request, pk):
     b = get_object_or_404(Design, pk=pk)
     # Customers only get what has been accepted
+    if newest := b.publications.filter(closed=False).first():
+        return redirect("published", newest.key)
     v = changes.accepted(b)
     if not v:
         raise Http404
@@ -122,7 +124,7 @@ def _configurator(request, v, context, status=200):
     if "customer" not in context:
         origin = changes.open_origin(v)
         context |= {"origin": origin, "origin_title": changes.title(origin) if origin else "", "origin_url": changes.url(origin) if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
-                    "key_present": agents.key_present(), "accepted": "accepted" in request.GET}
+                    "key_present": agents.key_present(), "accepted": "accepted" in request.GET, "published": (out := overview.published(v.design)), "news": publishing.news(out[0], v) if out else [], "next_publication": out[0].number + 1 if out else 1}
     return render(request, "studio/configurator.html", {
         "b": v.design, "v": v, "row": overview.row(v), "next_number": v.design.versions.last().number + 1, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
         "in_force": res.in_force if res else [], "rule_error": rule_error, "new_ruled": bool(res and res.new_ruled),
@@ -138,27 +140,31 @@ def _deviations(m):
 
 @require_POST
 def preview_start_run(request, pk):
-    v = get_object_or_404(Version, pk=pk)
+    return start_preview(request, get_object_or_404(Version, pk=pk), "customer" in request.POST)
+
+
+def start_preview(request, v, customer, k=None, rules=None, hand=None):
+    """k and rules come from a published configurator, otherwise today's apply."""
     spec = v.data("spec.json")
     if not spec or not v.has("model.py"):
         raise Http404
     try:
-        res = rulebook.new_dimensions(v, request.POST, "customer" in request.POST)
-        new, swapped = (res.spec, []) if "customer" in request.POST else parts.swap_article(res.spec, request.POST, parts.all_items(v.design.project))
+        res = rulebook.new_dimensions(v, request.POST, customer, k, rules)
+        new, swapped = (res.spec, []) if customer else parts.swap_article(res.spec, request.POST, parts.all_items(v.design.project))
     except ValueError as e:
-        return _with_rules(request, v, render(request, "studio/_preview.html", {"v": v, "entry_error": str(e)}), None)
-    if res.unchanged and not swapped:   # back to the initial state, whose model already exists
+        return _with_rules(request, v, render(request, "studio/_preview.html", {"v": v, "entry_error": str(e)}), None, customer, k)
+    if res.unchanged and not swapped and not hand:   # back to the initial state, whose model already exists
         m = v.data("measurement.json")
-        r = render(request, "studio/_preview.html", {"v": v, "state": {"done": True, "measurement": m}, "basis": m["metrics"], "deviations": _deviations(m), "customer": "customer" in request.POST})
+        r = render(request, "studio/_preview.html", {"v": v, "state": {"done": True, "measurement": m}, "basis": m["metrics"], "deviations": _deviations(m), "customer": customer})
         r["HX-Trigger"] = json.dumps({"model": {"basis": f"/version/{v.pk}/file/"}})
-        return _with_rules(request, v, r, res)
-    return _with_rules(request, v, _preview(request, v, preview.launch(v, new, rules=res.rules), False, "customer" in request.POST), res)
+        return _with_rules(request, v, r, res, customer, k)
+    return _with_rules(request, v, _preview(request, v, preview.launch(v, new, [*postprocessing.listing(v), *hand] if hand else None, rules=res.rules), False, customer), res, customer, k)
 
 
-def _with_rules(request, v, reply, res):
+def _with_rules(request, v, reply, res, customer, k):
     """Attaches to the preview what the rulebook changes in the fields. HTMX swaps these places along the way (hx-swap-oob)."""
-    customer, spec = "customer" in request.POST, v.data("spec.json")
-    fields = [f for g in configurator.view(configurator.load(v.design, spec), spec, only_visible=customer) for f in g["fields"]] if request.headers.get("HX-Request") else []
+    spec = v.data("spec.json")
+    fields = [f for g in configurator.view(k or configurator.load(v.design, spec), spec, only_visible=customer) for f in g["fields"]] if request.headers.get("HX-Request") else []
     if fields:
         reply.write(render(request, "studio/_rules.html", {"in_force": res.in_force if res else [], "customer": customer, "project": v.design.project, "swap": True,
                                                               "fields": rulebook.field_notes(res, fields, customer)}).content)
@@ -189,6 +195,20 @@ def preview_file(request, pk, key, name):
     return FileResponse(open(d, "rb"), content_type=category)
 
 
+@require_GET
+def stretch(request, pk):
+    """How the parts move with the dimensions, for the picture while a slider is pulled. Not there yet is no error."""
+    d = preview.stretch(get_object_or_404(Version, pk=pk))
+    return JsonResponse(d or {"steps": {}})
+
+
+def _wish_parts(v, k):
+    """Made parts with what users may do to them. Purchased parts stay as they are."""
+    own = {w.part: w for w in k.wishes}
+    listing = [(z["id"], z["name"]) for z in (v.data("measurement.json") or {}).get("bom") or [] if z["kind"] != "Purchased part"]
+    return [{"id": n, "name": name, "w": own.get(n)} for n, name in (listing or [("", v.design.title)])]
+
+
 @require_http_methods(["GET", "POST"])
 def configurator_file(request, pk):
     """The configurator as YAML for tailoring."""
@@ -199,14 +219,23 @@ def configurator_file(request, pk):
     d = configurator.file(b)
     text = d.read_text(encoding="utf-8") if d.exists() else configurator.as_text(configurator.from_specification(spec))
     if request.method == "POST":
-        text = request.POST.get("text", "").replace("\r\n", "\n")
         try:
+            text = configurator.as_text(configurator.from_form(configurator.load(b, spec), request.POST)) if "form" in request.POST else request.POST.get("text", "").replace("\r\n", "\n")
             configurator.lies(text)
             d.write_text(text, encoding="utf-8")
             message = "Saved."
         except ValueError as e:
             error = str(e)
-    context = {"b": b, "v": v, "project": b.project, "tab": "configurator", "text": text, "message": message, "error": error}
+    try:
+        k = configurator.load(b, spec)
+        groups = configurator.view(k, spec)
+        own = {f.parameter: f for g in k.groups for f in g.fields}
+        for g in groups:
+            for f in g["fields"]:
+                f["choice"] = "; ".join(f"{x:g}" for x in own[f["name"]].selection or [])
+    except ValueError as e:
+        k, groups, error = None, [], error or str(e)
+    context = {"b": b, "v": v, "project": b.project, "tab": "configurator", "text": text, "message": message, "error": error, "k": k, "groups": groups, "parts": _wish_parts(v, k) if k else []}
     return render(request, "studio/_message.html" if request.headers.get("HX-Request") else "studio/configurator_file.html", context)
 
 

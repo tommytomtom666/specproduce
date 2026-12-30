@@ -1,6 +1,8 @@
 """What is where: designs with their configurator, versions with their origin. Used by the start page, the configurator list, the project overview and the version list."""
 from __future__ import annotations
 
+from django.db.models import Count
+
 from . import changes, specs
 from .models import Design, Project, Version
 
@@ -18,10 +20,15 @@ def row(v, force=None) -> dict:
 def design(b) -> dict:
     """A design with its versions, newest first, and the version its configurator starts from. None there means: no configurator yet."""
     force = specs.ensure(b)
-    versions = [row(v, force) for v in b.versions.select_related("design__project", "predecessor").order_by("-number")]
+    versions = [row(v, force) for v in b.versions.filter(for_order=False).select_related("design__project", "predecessor").order_by("-number")]
     base = changes.accepted(b) or b.built
-    return {"b": b, "versions": versions, "newest": versions[0] if versions else None, "force": force, "configurator": base, "image": base if base and base.has("drawing.png") else None,
+    return {"b": b, "published": published(b), "versions": versions, "newest": versions[0] if versions else None, "force": force, "configurator": base, "image": base if base and base.has("drawing.png") else None,
             "running": next((x["v"] for x in versions if x["v"].running), None), "open": [x for x in versions if x["state"] == "open" and not x["v"].running]}
+
+
+def published(b) -> list:
+    """Its published configurator versions, newest first, with the number of orders."""
+    return list(b.publications.annotate(orders=Count("customer_orders")))
 
 
 def designs(p) -> list[dict]:
@@ -30,7 +37,7 @@ def designs(p) -> list[dict]:
 
 def recent(p, count=5) -> list[dict]:
     """The latest versions across all designs of a project."""
-    return [row(v) for v in Version.objects.filter(design__project=p).select_related("design__project", "predecessor").order_by("-created", "-pk")[:count]]
+    return [row(v) for v in Version.objects.filter(design__project=p, for_order=False).select_related("design__project", "predecessor").order_by("-created", "-pk")[:count]]
 
 
 def configurators() -> list[dict]:

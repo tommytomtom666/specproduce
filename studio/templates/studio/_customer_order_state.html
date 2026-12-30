@@ -1,0 +1,1 @@
+<span class="badge {% if a.status == 'released' %}good{% elif a.status == 'requested' %}warn{% endif %}">{{ a.get_status_display|say }}</span>

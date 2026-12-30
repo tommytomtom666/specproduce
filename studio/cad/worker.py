@@ -1,9 +1,10 @@
 """Runs as a separate process: builds the model, measures it, exports STEP/STL/DXF.
 
-Usage: python -I worker.py <version folder> [--export | --preview | --only=fem_arm,mbs_door | --probe=<script>] [--dest=<file>]
+Usage: python -I worker.py <version folder> [--export | --preview | --only=fem_arm,mbs_door | --probe=<script> | --stretch] [--dest=<file>]
 --preview builds only geometry, metrics and 3D mesh, without FEM, MuJoCo, parameter test and drawings.
 --only      like --preview, but also calculates the named FEM and MuJoCo cases.
 --probe    runs a small script and writes what it prints.
+--stretch  builds small and large values of every parameter and notes how each part grows and moves, see stretch().
 Result: measurement.json in the version folder, otherwise the file given by --dest.
 """
 import contextlib
@@ -601,6 +602,41 @@ def orders(folder, model, spec, parts, metal_sheets, values, item_rows):
     return files, sheets
 
 
+def samples(x) -> list:
+    """Values of a parameter at which stretch() looks: all of a short list of whole numbers, otherwise four over the range."""
+    if x.get("integer") and x["max"] - x["min"] <= 6:
+        return list(range(int(x["min"]), int(x["max"]) + 1))
+    return sorted({value(x, x["min"] + (x["max"] - x["min"]) * i / 3) for i in range(4)})
+
+
+def stretch(folder: Path) -> dict:
+    """How far does the bounding box of every part move with every parameter? With this the browser stretches the mesh it already has while a slider is pulled.
+    {"base": {parameter: value}, "steps": {parameter: [[value, {part: [6 differences] or null if the part is missing there}], ...]}}. Unchanged parts are left out."""
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    model, base = load_model(folder), {x["name"]: value(x, x["value"]) for x in spec["parameter"]}
+
+    def boxes(p):
+        return {f"{k}.{i}": [*b.min, *b.max] for k, v in build_version(model, p, copy.deepcopy(spec)).items() for i, t in enumerate(v, 1) for b in [t.bounding_box()]}
+
+    start, steps = boxes(base), {}
+    for x in spec["parameter"]:
+        if x["min"] >= x["max"]:
+            continue
+        row = [[base[x["name"]], {}]]
+        for w in samples(x):
+            if w == base[x["name"]]:
+                continue
+            try:
+                there = boxes(base | {x["name"]: w})
+            except Exception:   # not every value goes with the others, the neighbours have to do
+                continue
+            moved = {k: [round(q - r, 2) for q, r in zip(there[k], b)] if k in there else None for k, b in start.items()}
+            row.append([w, {k: d for k, d in moved.items() if d is None or any(abs(q) >= 0.01 for q in d)}])
+        if any(d for _, d in row):
+            steps[x["name"]] = sorted(row, key=lambda z: z[0])
+    return {"ok": True, "base": base, "steps": steps}
+
+
 def probe(folder: Path, script_code: Path) -> dict:
     """Small experiment by the agent. The script may import from model if model.py already exists."""
     import io
@@ -625,6 +661,9 @@ def main():
     try:
         if "probe" in values:
             res = probe(folder, Path(values["probe"]))
+        elif "--stretch" in sys.argv:
+            os.nice(10)   # whoever is waiting for a model goes first
+            res = stretch(folder)
         else:
             only = frozenset(filter(None, values.get("only", "").split(",")))
             res = main_run(folder, "--export" in sys.argv, "--preview" in sys.argv or bool(only), only)
@@ -632,7 +671,12 @@ def main():
         trace = [z for z in traceback.format_exception(e) if "model.py" in z or "/tools/" in z or z.startswith(type(e).__name__)]
         res = {"ok": False, "error": ("".join(trace) or repr(e))[-3000:]}
     dest = Path(values["dest"]) if "dest" in values else folder / "measurement.json"
-    dest.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    text = json.dumps(res, ensure_ascii=False, indent=None if "--stretch" in sys.argv else 1)
+    if "--stretch" in sys.argv:   # is read while other pages are open, so in one go
+        dest.with_suffix(".tmp").write_text(text, encoding="utf-8")
+        dest.with_suffix(".tmp").replace(dest)
+    else:
+        dest.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,9 @@ import time
 from . import execution, postprocessing, rulebook, parts, toolbox
 
 KEEP = 12
+STRETCH = "stretch.json"
+_preparing: dict[int, subprocess.Popen] = {}   # version -> process
+_tried: set[tuple] = set()   # once per start of the server, also if it fails
 _active_run: dict[int, tuple[str, subprocess.Popen]] = {}   # design -> (key, process)
 _lock = threading.Lock()
 
@@ -58,6 +61,28 @@ def launch(version, spec, hand=None, rules=None) -> str:
             [sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], cwd=dest, env=execution.environment(tmp),
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         return s
+
+
+def prepare(version):
+    """Works out once per version how its parts move with the dimensions, so that the browser can show a change at once. Runs in the background, everything works without it."""
+    dest, code = version.folder / STRETCH, execution.code_errors(version.folder)
+    source = max((version.folder / n).stat().st_mtime for n in ("model.py", "spec.json"))
+    with _lock:
+        old = _preparing.get(version.pk)
+        if dest.exists() and dest.stat().st_mtime >= source or code or old and old.poll() is None or (version.pk, source) in _tried:
+            return
+        _tried.add((version.pk, source))
+        tmp = version.design.folder / "preview" / f"stretch_{version.number}"
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        _preparing[version.pk] = subprocess.Popen(
+            [sys.executable, "-I", str(execution.WORKER), str(version.folder), "--stretch", f"--dest={dest}"], cwd=version.folder, env=execution.environment(tmp),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def stretch(version) -> dict | None:
+    d = version.data(STRETCH)
+    return d if d and d.get("ok") else None
 
 
 def _clear_up(basis):

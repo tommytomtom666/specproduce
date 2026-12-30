@@ -120,6 +120,13 @@ def _cut(a, shapes, kt):
         # some excess at the front against coincident faces, at the back only for through cuts
         c = start - 0.05, end + (0.05 if a["through"] != "depth" else 0)
         sections.append((_solid(a, axis, point - n * sum(c) / 2, c[1] - c[0]), point - n * (start + end) / 2))
+    if edge := a.get("edge"):   # a wish from a published configurator: the same cut, wider by the distance, has to lie in the material as well
+        wide = a | ({"d": a["d"] + 2 * edge} if a["kind"] == "hole" else {"b": a["b"] + 2 * edge, "h": a["h"] + 2 * edge})
+        wide_area = np.pi * wide["d"] ** 2 / 4 if a["kind"] == "hole" else wide["b"] * wide["h"]
+        for start, end in walls:
+            left = t - _solid(wide, axis, point - n * (start + end) / 2, end - start)
+            if sum(s.volume for s in t.solids()) - sum(s.volume for s in left.solids()) < 0.995 * wide_area * (end - start):
+                raise DoesNotFit(f"is closer than {edge:g} mm to an edge, a bend or another opening")
     new, previous = t, sum(s.volume for s in t.solids())
     for k, _ in sections:
         new = new - k

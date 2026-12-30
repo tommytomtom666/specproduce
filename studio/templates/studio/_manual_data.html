@@ -1,0 +1,2 @@
+<span id="part_count" hidden {% for z in listing %}data-{{ z.id|lower }}="{{ z.qty }}" {% endfor %}></span>
+{{ hand|json_script:"manuallist" }}<script id="part_names" type="application/json">{ {% for z in listing %}"{{ z.id }}": "{{ z.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} }</script>

@@ -1,11 +1,32 @@
 {% extends "studio/basis.html" %}
-{% block title %}{% blocktranslate with title=b.title|say %}Customise configurator · {{ title }}{% endblocktranslate %}{% endblock %}
+{% block title %}{% blocktranslate with title=b.title|say %}Configure the configurator · {{ title }}{% endblocktranslate %}{% endblock %}
 {% block content %}
-<h1>{% translate "Customise configurator" %}</h1>
-<p class="mt-1 mb-5 max-w-[75ch]">{% blocktranslate with title=b.title|say %}Here you decide which dimensions of {{ title }} appear in the customer view, in which groups and with which limits.{% endblocktranslate %}</p>
-<form method="post" hx-post="{% url 'configurator_file' b.pk %}" hx-target="#message" class="max-w-4xl">{% csrf_token %}
+<h1>{% translate "Configure the configurator" %}</h1>
+<p class="mt-1 mb-5 max-w-[75ch]">{% translate "Here you decide what its users may adjust: which fields they see, how these are called and how far they go. The rulebook takes care of everything that depends on something else. Users see the changes once you publish again." %}</p>
+<div id="message" class="mb-4 empty:hidden">{% include "studio/_message.html" %}</div>
+{% if k %}<form method="post" action="{% url 'configurator_file' b.pk %}">{% csrf_token %}<input type="hidden" name="form" value="1">
+  <label class="mb-4 flex max-w-xl flex-col gap-1">{% translate "Name of the configurator" %} <input class="entry" name="title" maxlength="120" value="{{ k.title }}"></label>
+  <section class="card datatable px-5 py-2 [&_td]:align-middle"><table><thead><tr><th>{% translate "Visible" %}</th><th>{% translate "Name of the field" %}</th><th>{% translate "Group" %}</th><th>{% translate "from" %}</th><th>{% translate "to" %}</th><th>{% translate "Step size" %}</th><th>{% translate "Only these values" %}</th></tr></thead><tbody>
+  {% for g in groups %}{% for f in g.fields %}<tr>
+    <td><input type="checkbox" name="visible-{{ f.name }}" {% if f.visible %}checked{% endif %} aria-label="{% translate "Visible" %}: {{ f.label|say }}"></td>
+    <td><input class="entry min-w-56" name="label-{{ f.name }}" maxlength="120" value="{{ f.label }}" aria-label="{% translate "Name of the field" %}"></td>
+    <td><input class="entry min-w-36" name="group-{{ f.name }}" maxlength="80" value="{{ g.name }}" aria-label="{% translate "Group" %}"></td>
+    {% if f.option %}<td colspan="4" class="muted">{% translate "Yes or no" %}<input type="hidden" name="min-{{ f.name }}" value="{{ f.min|stringformat:'g' }}"><input type="hidden" name="max-{{ f.name }}" value="{{ f.max|stringformat:'g' }}"></td>
+    {% else %}<td><input class="entry w-24! text-right" name="min-{{ f.name }}" inputmode="decimal" value="{{ f.min|stringformat:'g' }}" aria-label="{% translate "from" %}"></td><td><input class="entry w-24! text-right" name="max-{{ f.name }}" inputmode="decimal" value="{{ f.max|stringformat:'g' }}" aria-label="{% translate "to" %}"></td><td><input class="entry w-20! text-right" name="step-{{ f.name }}" inputmode="decimal" value="{{ f.step|stringformat:'g' }}" aria-label="{% translate "Step size" %}"></td>
+    <td><input class="entry w-36!" name="choice-{{ f.name }}" value="{{ f.choice }}" placeholder="600; 700" aria-label="{% translate "Only these values" %}"></td>{% endif %}</tr>{% endfor %}{% endfor %}
+  </tbody></table></section>
+  <p class="muted mt-2 mb-8">{% translate "Limits wider than the model allows have no effect. You save presets on the configurator page." %}</p>
+  <h2>{% translate "Special wishes" %}</h2>
+  <p class="mt-1 mb-3 max-w-[75ch]">{% translate "Where may users place holes and cut-outs themselves? The app checks size and distance on the model. Everything else they can only send you as a wish." %}</p>
+  <section class="card datatable max-w-4xl px-5 py-2 [&_td]:align-middle"><table><thead><tr><th>{% translate "Part" %}</th><th>{% translate "Holes and cut-outs" %}</th><th>{% translate "Largest size in mm" %}</th><th>{% translate "Least distance to edges in mm" %}</th></tr></thead><tbody>
+  {% for x in parts %}<tr><td><input type="hidden" name="wish-part" value="{{ x.id }}">{{ x.id }} {{ x.name|say }}</td>
+    <td><select class="entry" name="wish-{{ x.id }}" aria-label="{% translate "Holes and cut-outs" %}: {{ x.name|say }}"><option value="">{% translate "Not allowed" %}</option><option value="yes" {% if x.w.allowed == "yes" %}selected{% endif %}>{% translate "Allowed" %}</option><option value="confirm" {% if x.w.allowed == "confirm" %}selected{% endif %}>{% translate "Allowed, I check it at the release" %}</option></select></td>
+    <td><input class="entry w-24! text-right" name="largest-{{ x.id }}" inputmode="decimal" value="{% if x.w %}{{ x.w.largest|stringformat:'g' }}{% else %}20{% endif %}" aria-label="{% translate "Largest size in mm" %}"></td><td><input class="entry w-24! text-right" name="edge-{{ x.id }}" inputmode="decimal" value="{% if x.w %}{{ x.w.edge|stringformat:'g' }}{% else %}8{% endif %}" aria-label="{% translate "Least distance to edges in mm" %}"></td></tr>{% endfor %}</tbody></table></section>
+  <div class="mt-6 flex flex-wrap gap-2"><button class="btn main">{% translate "Save" %}</button><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}">{% translate "To the configurator" %}</a><a class="btn" href="{% url 'project_rulebook' project.pk %}">{% translate "To the rulebook" %}</a></div>
+</form>{% endif %}
+<details class="mt-8 max-w-4xl" {% if not k %}open{% endif %}><summary class="muted">{% translate "Edit as text file (configurator.yaml)" %}</summary>
+<form method="post" action="{% url 'configurator_file' b.pk %}" class="mt-3">{% csrf_token %}
   <label class="sr-only" for="text">configurator.yaml</label><textarea id="text" name="text" class="yaml" spellcheck="false">{{ text }}</textarea>
-  <div id="message" class="my-3">{% include "studio/_message.html" %}</div>
-  <div class="flex flex-wrap gap-2"><button class="btn main">{% translate "Save" %}</button><a class="btn" href="{% url 'project' project.pk %}?design={{ b.pk }}">{% translate "To the configurator" %}</a><a class="btn" href="{% url 'customer_view' b.pk %}">{% translate "Customer view" %}</a></div>
-</form>
+  <button class="btn mt-3">{% translate "Save" %}</button>
+</form></details>
 {% endblock %}

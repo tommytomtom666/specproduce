@@ -40,6 +40,7 @@ class _Section(_Basis):
     through: Literal["wall", "everything", "depth"] = "wall"
     depth: float | None = Field(default=None, gt=0, le=5000)
     depth_from: float = 0
+    edge: float | None = Field(default=None, ge=0, le=1000, description="Least distance to every edge, set by the publisher of a configurator")
 
     @model_validator(mode="after")
     def _depth(self):
@@ -96,6 +97,11 @@ def adopt(start, to):
         shutil.copy2(start / "hand.json", to / "hand.json")
     if (start / "hand").is_dir():
         shutil.copytree(start / "hand", to / "hand", dirs_exist_ok=True)
+
+
+def text(a):
+    """Row of the order page: what, where and what for."""
+    return short(a) + (f", {a['remark']}" if a.get("remark") else "")
 
 
 def short(a):

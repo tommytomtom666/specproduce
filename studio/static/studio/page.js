@@ -61,6 +61,7 @@ const manualform = document.getElementById("manualform");
 if (manualform) {
   const $ = id => document.getElementById(id), names = JSON.parse($("part_names").textContent);
   let hand = JSON.parse($("manuallist").textContent), spot = null;
+  const allowed = manualform.dataset.allowed ? JSON.parse(manualform.dataset.allowed) : null;   // published configurator: only these parts
   const sides = [["left", "right"], ["front", "rear"], ["lower", "upper"]], comma = x => Number(x).toLocaleString(document.documentElement.lang, { useGrouping: false });
   const text = a => a.kind === "hole" ? fill("Hole Ø {0} mm", comma(a.d)) : a.kind === "cutout" ? fill("Cut-out {0} × {1} mm", comma(a.b), comma(a.h)) : say("Edited file from Inventor");
   const draw = () => {
@@ -79,6 +80,12 @@ if (manualform) {
   const check = () => $("hand").dispatchEvent(new Event("changed", { bubbles: true }));
   document.addEventListener("spot", e => {
     const d = e.detail, axis = d.n.findIndex(x => Math.abs(x) > .999);
+    manualform.closest("details")?.setAttribute("open", "");
+    if (allowed && !allowed[d.part]) {
+      $("manualspot").hidden = true; $("manualhelp").hidden = false; spot = null;
+      $("manualhelp").textContent = fill("{0} cannot be changed here. Please describe your wish to the project below.", names[d.part] ?? say("Design"));
+      return;
+    }
     $("manualspot").hidden = axis < 0; $("manualhelp").hidden = axis >= 0;
     if (axis < 0) { $("manualhelp").textContent = say("This face is inclined or curved. Please choose a flat face."); spot = null; return; }
     const crosswise = [[1, 2], [0, 2], [0, 1]][axis], plus = d.n[axis] > 0;
@@ -105,12 +112,28 @@ if (manualform) {
   $("manualadd").addEventListener("click", () => {
     if (!spot) return;
     const z = id => Number($(id).value), kind = $("manualkind").value, nr = Math.max(0, ...hand.map(a => Number(a.id.slice(1)))) + 1;
-    const a = { id: `H${nr}`, kind, ...spot, u: { start: $("uvon").value, mm: z("umm") }, v: { start: $("vvon").value, mm: z("vmm") }, through: $("through").value, remark: $("manualremark").value.trim() };
+    const a = { id: `H${nr}`, kind, ...spot, u: { start: $("ustart").value, mm: z("umm") }, v: { start: $("vstart").value, mm: z("vmm") }, through: $("through").value, remark: $("manualremark").value.trim() };
     if (kind === "hole") a.d = z("hole_d"); else { a.b = z("cut_w"); a.h = z("cut_h"); }
     if (a.through === "depth") a.depth = z("depth");
     hand.push(a); draw(); check();
   });
+  $("wishsend")?.addEventListener("click", async e => {
+    const text = $("wishtext").value.trim(), reply = $("wishreply"), button = e.target;
+    if (!text) { $("wishtext").focus(); return; }
+    button.disabled = true; reply.textContent = say("One moment, the wish is being entered.");
+    try {
+      const body = new FormData(); body.append("text", text); body.append("csrfmiddlewaretoken", document.querySelector("[name=csrfmiddlewaretoken]").value);
+      const a = await (await fetch(button.dataset.to, { method: "POST", body })).json();
+      reply.textContent = a.error ?? a.understood;
+      if (a.entries?.length) {
+        const nr = Math.max(0, ...hand.map(x => Number(x.id.slice(1))));
+        hand.push(...a.entries.map((x, i) => ({ ...x, id: `H${nr + i + 1}` }))); $("wishtext").value = ""; draw(); check();
+      } else if (a.request) { $("request").value = [$("request").value.trim(), a.request].filter(Boolean).join("\n"); $("wishtext").value = ""; }
+    } catch { reply.textContent = say("That did not work. Please click the place in the model."); }
+    button.disabled = false;
+  });
   draw();
+  if (allowed && hand.length) check();
 }
 
 // ---------- Notes on the model: click, write the request, send them together
@@ -283,6 +306,39 @@ async function load3d(el) {
   document.querySelectorAll("[data-part]").forEach(c => c.addEventListener("change", visible));
   document.querySelectorAll("[data-all_items]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-part]").forEach(c => c.checked = b.dataset.all_items === "1"); visible(); }));
 
+  // ---- While a slider is pulled: every part is stretched and moved by what the server worked out for this dimension, the exact model follows
+  const entered = () => Object.fromEntries([...(fields?.querySelectorAll('[name][data-input_field]') ?? [])].map(x => [x.name, Number(x.value)]));
+  let steps = {}, shown = entered(), asked = shown;
+  if (fields && el.dataset.stretch) fetch(el.dataset.stretch).then(a => a.json()).then(d => { steps = d.steps; stretch(); }).catch(() => {});
+  const moved = (row, w, id) => {   // difference to the base at this value, null if the part does not exist there
+    const at = row.findIndex(z => z[0] >= w), hi = row[at < 0 ? row.length - 1 : at], lo = at < 1 ? hi : row[at - 1];
+    const a = lo[1][id], b = hi[1][id], q = hi[0] === lo[0] ? 0 : Math.min(1, (w - lo[0]) / (hi[0] - lo[0]));
+    if (a === null || b === null) return (q < .5 ? a : b) === null ? null : (a ?? b);
+    return a || b ? [0, 1, 2, 3, 4, 5].map(i => (a?.[i] ?? 0) * (1 - q) + (b?.[i] ?? 0) * q) : undefined;
+  };
+  function stretch() {
+    const now = entered(), different = Object.keys(steps).filter(n => n in now && now[n] !== shown[n]);
+    for (const s of pieces) {
+      const b = s.g.boundingBox, lo = b.min.toArray(), hi = b.max.toArray();
+      let there = true;
+      for (const n of different) {
+        const x = moved(steps[n], now[n], s.id), y = moved(steps[n], shown[n], s.id);
+        if (x === null) there = false;
+        else for (let i = 0; i < 3; i++) { lo[i] += (x?.[i] ?? 0) - (y?.[i] ?? 0); hi[i] += (x?.[i + 3] ?? 0) - (y?.[i + 3] ?? 0); }
+      }
+      for (const o of s.gr.children) {
+        o.visible = there;
+        "xyz".split("").forEach((a, i) => {
+          const size = b.max[a] - b.min[a], k = size > .01 ? Math.max(.001, (hi[i] - lo[i]) / size) : 1;
+          o.scale[a] = k; o.position[a] = lo[i] - b.min[a] * k;
+        });
+      }
+    }
+    male();
+  }
+  fields?.addEventListener("input", stretch);
+  fields?.addEventListener("changed", () => { asked = entered(); stretch(); });
+
   // ---- Configurator preview: new geometry, view and controls stay
   let wished_scene = "";
   document.body.addEventListener("model", async e => {
@@ -291,6 +347,7 @@ async function load3d(el) {
       const new_items = await lies(site);
       if (site !== wished_scene) return;   // a newer preview has arrived in the meantime
       extendAt(new_items);
+      shown = asked; stretch();   // the slider may already be somewhere else again
       if ($("explosion")) $("explosion").dispatchEvent(new Event("input"));
       if ($("section_position")) cut();
       visible();

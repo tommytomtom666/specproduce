@@ -206,6 +206,19 @@ def check_agent(version, role, store, llm=None):
     )
 
 
+def wish(publication, text, llm=None):
+    """Turns the wish of a configurator user into holes and cut-outs of the form. No code, the app checks and draws the result."""
+    from . import publishing   # publishing needs the workflow, which needs this file
+
+    v = publication.version
+    names, boxes = {z["id"]: z for z in v.data("measurement.json").get("bom") or []}, v.data("identifiers.json") or {}
+    listing = [{"part": w.part, "name": names.get(w.part, {}).get("name", publication.title), "instances": names.get(w.part, {}).get("qty", 1), "largest_mm": w.largest, "least_distance_to_edges_mm": w.edge}
+               | ({"size_xyz_mm": [round(b - a, 1) for a, b in zip(boxes[w.part]["min"], boxes[w.part]["max"])]} if w.part in boxes else {}) for w in publishing.config(publication).wishes]
+    order = f"Product: {publication.title}\n\nParts that may be changed:\n{json.dumps(listing, ensure_ascii=False, indent=1)}\n\nOther parts: {', '.join(z['name'] for k, z in names.items() if k not in {x['part'] for x in listing}) or 'none'}\n\nWish of the user:\n<wish>\n{text}\n</wish>"
+    chain = (llm or language_model(Task.PARTS)).with_structured_output(publishing.WishAnswer, method="json_schema")
+    return chain.invoke([{"role": "system", "content": prompts.WISH}, {"role": "user", "content": order}])
+
+
 def part_suggestion(project, file_name, geometry, keywords, llm=None) -> parts.Suggestion:
     """Pre-fills the details of an uploaded part. The user checks and saves them."""
     memos = "\n\n".join(f"## {d['name']}\n{(project.folder / 'knowledge' / d['name']).read_text(encoding='utf-8', errors='replace')[:6000]}" for d in knowledge.listing(project)[:10])

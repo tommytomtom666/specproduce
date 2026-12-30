@@ -145,7 +145,7 @@ def ensure(design):
     if v := valid(design):
         _rules_of_today(v, folder(design))
         return v
-    built = design.versions.filter(status__in=["done", "deviation"], change="", to_accept=False)
+    built = design.versions.filter(status__in=["done", "deviation"], change="", to_accept=False, for_order=False)
     if v := built.filter(only_parameter=False).last() or built.last():
         try:
             publish(v)

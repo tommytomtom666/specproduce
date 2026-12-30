@@ -182,11 +182,11 @@ class Result:
         return f"Dimensions: {t}" if t else "Rebuilt with the current rulebook"
 
 
-def new_dimensions(v, entries, only_visible=False) -> Result:
-    """Check inputs and apply today's rulebook. Raises ValueError with a message for the user."""
-    k = configurator.load(v.design, v.data("spec.json"))
+def new_dimensions(v, entries, only_visible=False, k=None, rules=None) -> Result:
+    """Check inputs and apply today's rulebook. Raises ValueError with a message for the user. A published configurator brings its own fields and rules."""
+    k = k or configurator.load(v.design, v.data("spec.json"))
     spec, _ = configurator.adopt(with_wish(v), entries, k, only_visible)
-    rules = for_(v.design)
+    rules = for_(v.design) if rules is None else rules
     wish = {p["name"]: p["value"] for p in spec["parameter"]}
     values, active = core.solve(rules, wish, spec["parameter"], {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection})
     so_far = {p["name"]: p["value"] for p in v.data("spec.json")["parameter"]}

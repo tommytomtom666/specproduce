@@ -141,13 +141,15 @@ def open_origin(v):
 def accepted(design):
     """Latest finished version that customers, production and later versions may build on: the one in force or a variant of it."""
     force = specs.valid(design)
-    for v in design.versions.filter(status__in=[S.DONE, S.DEVIATION]).order_by("-number"):
-        root = v
-        while root.only_parameter and not root.to_accept and root.predecessor and root != force:
-            root = root.predecessor
-        if root == force or not force and not open_origin(v):
-            return v
-    return None
+    return next((v for v in design.versions.filter(status__in=[S.DONE, S.DEVIATION], for_order=False).order_by("-number") if follows(v, force)), None)
+
+
+def follows(v, force) -> bool:
+    """Is it the version in force or a variant of it?"""
+    root = v
+    while root.only_parameter and not root.to_accept and root.predecessor and root != force:
+        root = root.predecessor
+    return root == force or not force and not open_origin(v)
 
 
 def manual_work(v):

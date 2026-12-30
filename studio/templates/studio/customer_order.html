@@ -1,0 +1,37 @@
+{% extends "studio/published_basis.html" %}
+{% block title %}{{ a.number }} · {{ p.title|say }}{% endblock %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-start justify-between gap-4"><div><h1>{{ a.number }}{% if a.name %} · {{ a.name }}{% endif %}</h1><p class="mt-1">{% include "studio/_customer_order_state.html" %}{% if a.due_date %} <span class="muted">{% blocktranslate with due_date=a.due_date|date:_("j M Y") %}due {{ due_date }}{% endblocktranslate %}</span>{% endif %}</p></div>
+  {% if a.draft %}<a class="btn" href="{% url 'published' p.key %}?order={{ a.number }}">{% translate "Configure another position" %}</a>{% endif %}</div>
+{% if error %}<p class="note error mb-4" role="alert">{{ error|say }}</p>{% endif %}
+{% if a.reply %}<div class="note mb-4"><strong>{% if a.status == "declined" %}{% translate "Declined:" %}{% else %}{% translate "Given back:" %}{% endif %}</strong> {{ a.reply }}</div>{% endif %}
+{% if release_errors %}<div class="note error mb-4" role="alert"><strong>{% translate "Not released yet:" %}</strong><ul class="list-disc pl-5">{% for x in release_errors %}<li>{% translate "Position" %} {{ x.number }}: {{ x.text|say }}</li>{% endfor %}</ul></div>{% endif %}
+<div id="positions">{% include "studio/_positions.html" %}</div>
+{% if a.draft %}
+<form method="post" action="{% url 'customer_order_action' a.number 'submit' %}" class="card mt-6 flex max-w-3xl flex-col gap-4 p-5">{% csrf_token %}
+  <h2>{% translate "Send the request" %}</h2>
+  <div class="grid gap-4 sm:grid-cols-2"><label class="flex flex-col gap-1">{% translate "Name or reference" %} <input class="entry" name="name" maxlength="120" value="{{ a.name }}"></label>
+  <label class="flex flex-col gap-1">{% translate "Wanted by" %} <input class="entry" type="date" name="due_date" value="{{ a.due_date|date:'Y-m-d' }}"></label></div>
+  <label class="flex flex-col gap-1">{% translate "Remark" %} <textarea class="entry" name="remark" rows="3" maxlength="2000">{{ a.remark }}</textarea></label>
+  <div class="flex flex-wrap items-center gap-2"><button class="btn main" {% if not positions %}disabled{% endif %}>{% translate "Send request" %}</button><button class="btn" formaction="{% url 'customer_order_action' a.number 'save' %}">{% translate "Save for later" %}</button></div>
+  <p class="muted">{% translate "It goes to the project, which checks and releases it. After that the positions can no longer be changed." %}</p>
+</form>
+<form method="post" action="{% url 'customer_order_action' a.number 'delete' %}" class="mt-6">{% csrf_token %}<button class="btn small danger">{% translate "Delete draft" %}</button></form>
+{% else %}{% if a.remark %}<p class="mt-5 max-w-[75ch] whitespace-pre-line"><strong>{% translate "Remark" %}:</strong> {{ a.remark }}</p>{% endif %}{% endif %}
+{% if a.status == "requested" %}
+<section class="card mt-6 max-w-3xl p-5">
+  <h2>{% translate "For the project: check the request" %}</h2>
+  <form method="post" action="{% url 'customer_order_action' a.number 'release' %}" class="mt-3 flex flex-col gap-4">{% csrf_token %}
+    {% for x in positions %}{% if x.obstacles.confirm or x.obstacles.blocked %}<div><strong>{% translate "Position" %} {{ x.x.number }}{% if x.x.label %}, {{ x.x.label }}{% endif %}</strong>
+      {% if x.obstacles.blocked %}<ul class="list-disc pl-5 text-danger">{% for y in x.obstacles.blocked %}<li>{{ y.id }} {{ y.text|say }}</li>{% endfor %}</ul>
+      {% else %}<p>{% translate "The app cannot verify these mandatory requirements:" %}</p><ul class="list-disc pl-5 text-sm">{% for y in x.obstacles.confirm %}<li>{{ y.id }} {{ y.text|say }}</li>{% endfor %}</ul>
+      <label class="mt-1 inline-flex items-center gap-2"><input type="checkbox" name="confirmed" value="{{ x.x.pk }}" required> {% translate "I have checked them myself and they are met." %}</label>{% endif %}</div>{% endif %}{% endfor %}
+    <div><button class="btn main" {% if not releasable %}disabled{% endif %}>{% translate "Release for production" %}</button>
+    <p class="muted mt-1">{% if building %}{% translate "Possible as soon as every model is finished. Please reload then." %}{% elif not releasable %}{% translate "Only possible once every mandatory requirement is met." %}{% else %}{% translate "Every position becomes a production order with its own process plan." %}{% endif %}</p></div>
+  </form>
+  <form method="post" action="{% url 'customer_order_action' a.number 'give_back' %}" class="mt-5 flex flex-col gap-3 border-t border-stroke pt-4">{% csrf_token %}
+    <label class="flex flex-col gap-1">{% translate "Or answer the user" %} <textarea class="entry" name="reply" rows="2" maxlength="2000" required placeholder="{% translate "What should change, or why it is not possible" %}"></textarea></label>
+    <div class="flex flex-wrap gap-2"><button class="btn">{% translate "Give back for changes" %}</button><button class="btn danger" formaction="{% url 'customer_order_action' a.number 'decline' %}">{% translate "Decline" %}</button></div>
+  </form>
+</section>{% endif %}
+{% endblock %}

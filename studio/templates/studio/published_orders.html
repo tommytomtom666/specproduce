@@ -1,0 +1,6 @@
+{% extends "studio/published_basis.html" %}
+{% block title %}{% translate "Orders" %} · {{ p.title|say }}{% endblock %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-start justify-between gap-4"><h1>{% translate "Orders" %}</h1>{% if not p.closed %}<a class="btn main" href="{% url 'published' p.key %}">{% translate "Configure for a new order" %}</a>{% endif %}</div>
+{% if orders %}{% include "studio/_order_rows.html" %}{% else %}<p class="muted">{% translate "None yet. Configure something and add it to an order." %}</p>{% endif %}
+{% endblock %}

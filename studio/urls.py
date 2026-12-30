@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import change_views as c
+from . import order_views as o
 from . import rebuild_views as n
 from . import project_views as p
 from . import views
@@ -8,6 +9,17 @@ from . import views
 urlpatterns = [
     path("", p.start, name="start"),
     path("configurators", p.configurators, name="configurators"),
+    path("version/<int:pk>/publish", o.publish, name="publish"),
+    path("configurator/<slug:key>/", o.published, name="published"),
+    path("configurator/<slug:key>/preview", o.published_preview, name="published_preview"),
+    path("configurator/<slug:key>/wish", o.wish, name="wish"),
+    path("configurator/<slug:key>/orders", o.published_orders, name="published_orders"),
+    path("configurator/<slug:key>/position", o.position_add, name="position_add"),
+    path("configurator/<slug:key>/close", o.close, name="publication_close"),
+    path("orders", o.orders, name="orders"),
+    path("customer_order/<str:number>/", o.customer_order, name="customer_order"),
+    path("customer_order/<str:number>/<slug:what>", o.customer_order_action, name="customer_order_action"),
+    path("position/<int:pk>", o.position_change, name="position_change"),
     path("project/new", p.project_new, name="project_new"),
     path("project/<int:pk>/", p.project, name="project"),
     path("project/<int:pk>/designs", p.project_designs, name="project_designs"),
@@ -63,6 +75,7 @@ urlpatterns = [
     path("version/<int:pk>/preview", p.preview_start_run, name="preview_start_run"),
     path("version/<int:pk>/preview/<slug:key>", p.preview_state, name="preview_state"),
     path("version/<int:pk>/preview/<slug:key>/<str:name>", p.preview_file, name="preview_file"),
+    path("version/<int:pk>/stretch", p.stretch, name="stretch"),
     path("version/<int:pk>/touch_up", p.touch_up, name="touch_up"),
     path("version/<int:pk>/touch_up/preview", p.manual_preview, name="manual_preview"),
     path("version/<int:pk>/touch_up/build", p.manual_build, name="manual_build"),

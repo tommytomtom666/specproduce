@@ -6,6 +6,7 @@ and leaves out those that no longer exist. The CAD model sets the outer limits, 
 from __future__ import annotations
 
 import math
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -47,10 +48,19 @@ class Preset(Strict):
     article: dict[str, str] = Field(default={}, description="component -> article number, for presets with swapped purchased parts")
 
 
+class Wishes(Strict):
+    """What users of the published configurator may do to one part themselves: holes and cut-outs."""
+    part: str
+    allowed: Literal["yes", "confirm"] = "yes"   # confirm: the project has to agree at the release, for parts that carry load
+    largest: float = Field(gt=0, le=5000, description="Largest diameter or side in mm")
+    edge: float = Field(default=5, ge=0, le=1000, description="Least distance to edges, bends and other openings in mm")
+
+
 class Configurator(Strict):
     title: str
     groups: list[Group]
     presets: list[Preset] = []
+    wishes: list[Wishes] = []
 
     @model_validator(mode="after")
     def unique(self):
@@ -58,6 +68,8 @@ class Configurator(Strict):
         double = {n for n in names if names.count(n) > 1}
         if double:
             raise ValueError("Duplicate parameters: " + ", ".join(sorted(double)))
+        if len({w.part for w in self.wishes}) != len(self.wishes):
+            raise ValueError("Under wishes every part may only appear once.")
         return self
 
 
@@ -98,6 +110,8 @@ def as_text(k: Configurator):
     for x in data["presets"]:
         if not x["article"]:
             del x["article"]
+    if not data["wishes"]:
+        del data["wishes"]
     return HEAD + yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
 
 
@@ -115,6 +129,43 @@ def load(design, spec) -> Configurator:
         k.groups.append(Group(name=NEW, fields=missing))
     k.groups = [g for g in k.groups if g.fields]
     return k
+
+
+def from_form(k: Configurator, entries) -> Configurator:
+    """The table of the page "Configure the configurator": which fields users see, how they are called and how far they go."""
+    def number(name, what):
+        text = entries.get(name, "").strip().replace(",", ".")
+        try:
+            return float(text) if text else None
+        except ValueError:
+            raise ValueError(f"{what}: {text} is not a number") from None
+
+    groups: dict[str, list] = {}
+    for g in k.groups:
+        for f in g.fields:
+            n = f.parameter
+            label = entries.get(f"label-{n}", "").strip()[:120] or f.label
+            choice = [x for x in entries.get(f"choice-{n}", "").replace(",", ".").split(";") if x.strip()]
+            try:
+                selection = [float(x) for x in choice] or None
+            except ValueError:
+                raise ValueError(f"{label}: separate the fixed values with semicolons, such as 600; 700") from None
+            low, high = number(f"min-{n}", label), number(f"max-{n}", label)
+            if low is not None and high is not None and low > high:
+                raise ValueError(f"{label}: the lower limit is above the upper one")
+            step = number(f"step-{n}", label)
+            if step is not None and step <= 0:
+                raise ValueError(f"{label}: the step must be greater than zero")
+            new = InputField(parameter=n, label=label, visible=f"visible-{n}" in entries, min=low, max=high, step=step, selection=selection)
+            groups.setdefault(entries.get(f"group-{n}", "").strip()[:80] or g.name, []).append(new)
+    wishes = []
+    for n in entries.getlist("wish-part"):
+        if (allowed := entries.get(f"wish-{n}", "")) in ("yes", "confirm"):
+            largest, edge = number(f"largest-{n}", n), number(f"edge-{n}", n)
+            if not largest or largest < 0 or (edge or 0) < 0:
+                raise ValueError(f"{n or 'Design'}: a largest size in mm is missing")
+            wishes.append(Wishes(part=n, allowed=allowed, largest=largest, edge=edge or 0))
+    return Configurator(title=entries.get("title", "").strip()[:120] or k.title, groups=[Group(name=n, fields=x) for n, x in groups.items()], presets=k.presets, wishes=wishes)
 
 
 def place_an(version):

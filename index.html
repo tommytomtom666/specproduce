@@ -5,14 +5,14 @@
      To add a sample project, copy an <article> in section "samples" and change both languages. -->
 <head>
 <meta charset="utf-8">
-<title>SpecProduce: parametric CAD from a written specification</title>
+<title>SpecProduce: text to CAD, and a configurator for your product</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Open source software that turns a written specification into parametric CAD models, with tested requirements, STEP, DXF, drawings and a bill of materials.">
+<meta name="description" content="Open source software that turns a written specification into parametric CAD models and every model into a configurator you set up, publish and take orders with.">
 <link rel="canonical" href="https://tommytomtom666.github.io/specproduce/">
 <meta property="og:url" content="https://tommytomtom666.github.io/specproduce/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SpecProduce: parametric CAD from a written specification">
-<meta property="og:description" content="Open source. Requirements, calculation, parametric model and test, with STEP, DXF, drawings and a bill of materials as output.">
+<meta property="og:title" content="SpecProduce: text to CAD, and a configurator for your product">
+<meta property="og:description" content="Open source. A description becomes a tested CAD model, and every model a configurator you set up, publish and take orders with.">
 <meta property="og:image" content="https://raw.githubusercontent.com/tommytomtom666/specproduce/main/docs/site/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -111,6 +111,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 }
 @media(max-width:640px){dl div{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr);gap:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(min-width:1000px){.flow.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}}
 </style>
 </head>
 <body>
@@ -118,14 +119,14 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 <header><nav class="in" aria-label="Main">
 <!-- Logo: docs/images/mark.svg is used here and in the browser tab. The README uses docs/images/logo.svg. -->
 <a class="brand" href="#top" id="top"><img src="docs/images/mark.svg" alt="" width="36" height="36">SpecProduce</a>
-<a href="#how"><span lang="en">How it works</span><span lang="de">Ablauf</span></a><a href="#features"><span lang="en">Functions</span><span lang="de">Funktionen</span></a><a href="#samples"><span lang="en">Sample projects</span><span lang="de">Musterprojekte</span></a><a href="#tech"><span lang="en">Technical data</span><span lang="de">Technische Daten</span></a><a href="#start"><span lang="en">Installation</span><span lang="de">Installation</span></a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
+<a href="#how"><span lang="en">How it works</span><span lang="de">Ablauf</span></a><a href="#configurators"><span lang="en">Configurators</span><span lang="de">Konfiguratoren</span></a><a href="#features"><span lang="en">Functions</span><span lang="de">Funktionen</span></a><a href="#samples"><span lang="en">Sample projects</span><span lang="de">Musterprojekte</span></a><a href="#tech"><span lang="en">Technical data</span><span lang="de">Technische Daten</span></a><a href="#start"><span lang="en">Installation</span><span lang="de">Installation</span></a><a class="keep" href="https://github.com/tommytomtom666/specproduce">GitHub</a>
 <div class="lang" role="group" aria-label="Language / Sprache"><button type="button" id="lang-en" data-l="en" aria-label="English">EN</button><button type="button" id="lang-de" data-l="de" aria-label="Deutsch">DE</button></div>
 </nav></header>
 <main>
 <section class="hero"><div class="in">
 <div class="lines">
-<h1><span lang="en">Parametric CAD from a written specification</span><span lang="de">Parametrisches CAD aus Spezifikationen</span></h1>
-<div><p><span lang="en">SpecProduce is an engineering platform. It turns a description into requirements, calculations and a tested 3D model. The output is STEP, DXF, drawings, a bill of materials and readable Python code.</span><span lang="de">SpecProduce ist eine Konstruktionsplattform. Aus einer Beschreibung werden Anforderungen, Berechnungen und ein geprüftes 3D-Modell. Das Ergebnis sind STEP, DXF, Zeichnungen, eine Stückliste und lesbarer Python-Code.</span></p>
+<h1><span lang="en">Text becomes CAD. CAD becomes your configurator.</span><span lang="de">Aus Text wird CAD. Aus CAD wird Ihr Konfigurator.</span></h1>
+<div><p><span lang="en">SpecProduce is an engineering platform. It turns a description into requirements, calculations and a tested 3D model. You then set up which dimensions others may adjust, publish the configurator and take orders with it, without programming.</span><span lang="de">SpecProduce ist eine Konstruktionsplattform. Aus einer Beschreibung werden Anforderungen, Berechnungen und ein geprüftes 3D-Modell. Danach legen Sie fest, welche Maße andere einstellen dürfen, veröffentlichen den Konfigurator und nehmen damit Aufträge an, ohne zu programmieren.</span></p>
 <div class="cta"><a class="btn main" href="#start"><span lang="en">Install</span><span lang="de">Installieren</span></a><a class="btn" href="#video"><span lang="en">Watch the demo</span><span lang="de">Demo ansehen</span></a></div></div>
 </div>
 <picture><source media="(max-width:640px)" srcset="docs/site/hero-spec-phone.jpg" width="1100" height="1275">
@@ -150,9 +151,26 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 <video controls preload="none" playsinline poster="docs/site/poster.jpg" width="1280" height="720"><source src="docs/video/specproduce.mp4" type="video/mp4"><a href="docs/video/specproduce.mp4">Download the video</a></video>
 </div></section>
 
+<section class="band" id="configurators"><div class="in">
+<h2><span lang="en">A configurator for configurators</span><span lang="de">Der Konfigurator für Konfiguratoren</span></h2>
+<p class="lead"><span lang="en">Most product configurators are programmed for one product. Here every design brings one along, whether it is a table, a machine axis or a snowboard binding. You only set it up.</span><span lang="de">Die meisten Produktkonfiguratoren werden für ein einzelnes Produkt programmiert. Hier bringt jeder Entwurf seinen eigenen mit, ob Tisch, Maschinenachse oder Snowboardbindung. Sie richten ihn nur noch ein.</span></p>
+<ol class="flow five">
+<li><h3><span lang="en">Set up</span><span lang="de">Einrichten</span></h3><p><span lang="en">Choose in a table which dimensions users see, what they are called and how far each may go.</span><span lang="de">In einer Tabelle wählen Sie, welche Maße die Nutzer sehen, wie sie heißen und wie weit jedes gehen darf.</span></p></li>
+<li><h3><span lang="en">Rules</span><span lang="de">Regeln</span></h3><p><span lang="en">“A table over 1500 mm gets a centre support.” The rulebook adjusts the rest and tells the user why.</span><span lang="de">„Ein Tisch über 1500 mm bekommt eine Mittelstütze.“ Das Regelbuch passt den Rest an und sagt dem Nutzer, warum.</span></p></li>
+<li><h3><span lang="en">Publish</span><span lang="de">Veröffentlichen</span></h3><p><span lang="en">The configurator gets its own page and a version number. It stays as published while you go on developing.</span><span lang="de">Der Konfigurator bekommt eine eigene Seite und eine Versionsnummer. Er bleibt so, während Sie weiterentwickeln.</span></p></li>
+<li><h3><span lang="en">Orders</span><span lang="de">Aufträge</span></h3><p><span lang="en">Ten of size 43, five of size 44: each position is built, checked and gets its own drawings and bill of materials.</span><span lang="de">Zehnmal Größe 43, fünfmal Größe 44: Jede Position wird gebaut, geprüft und bekommt eigene Zeichnungen und eine Stückliste.</span></p></li>
+<li><h3><span lang="en">Special wishes</span><span lang="de">Sonderwünsche</span></h3><p><span lang="en">“One more hole here, please.” Users click the place or describe it, within the limits you set for each part.</span><span lang="de">„Hier bitte noch ein Loch.“ Die Nutzer klicken die Stelle an oder beschreiben sie, in den Grenzen, die Sie je Teil festlegen.</span></p></li>
+</ol>
+<div class="feat">
+<article><img loading="lazy" src="docs/images/configurator_setup.png" width="1700" height="1063" alt="Table in which the fields of a configurator are set up" data-alt-de="Tabelle, in der die Felder eines Konfigurators eingerichtet werden"><h3><span lang="en">Set up without code</span><span lang="de">Einrichten ohne Code</span></h3><p><span lang="en">Fields, names, groups, limits and fixed values stand in one table. New sizes need no language model and cost nothing.</span><span lang="de">Felder, Namen, Gruppen, Grenzen und feste Werte stehen in einer Tabelle. Neue Größen brauchen kein Sprachmodell und kosten nichts.</span></p></article>
+<article><img loading="lazy" src="docs/images/order.png" width="1700" height="1063" alt="Order with two sizes of a snowboard binding" data-alt-de="Auftrag mit zwei Größen einer Snowboardbindung"><h3><span lang="en">Orders with several sizes</span><span lang="de">Aufträge mit mehreren Größen</span></h3><p><span lang="en">An order arrives as a request. Once you release it, every position becomes a production order with process plan.</span><span lang="de">Ein Auftrag kommt als Anfrage an. Geben Sie ihn frei, wird jede Position ein Fertigungsauftrag mit Arbeitsplan.</span></p></article>
+</div>
+<p class="note"><span lang="en">“Published” means a page inside the app, which runs on your machine. There is no login for outside users yet, so it does not belong on the internet.</span><span lang="de">„Veröffentlicht“ heißt: eine eigene Seite in der App, die auf Ihrem Rechner läuft. Eine Anmeldung für fremde Nutzer gibt es noch nicht, deshalb gehört sie nicht ins Internet.</span></p>
+</div></section>
+
 <section class="band" id="features"><div class="in">
 <h2><span lang="en">Functions</span><span lang="de">Funktionen</span></h2>
-<p class="lead"><span lang="en">The result is parametric code. Once a design exists, the configurator, checks and exports run without a language model and without API cost.</span><span lang="de">Das Ergebnis ist parametrischer Code. Sobald ein Entwurf besteht, laufen Konfigurator, Prüfungen und Exporte ohne Sprachmodell und ohne API-Kosten. Die Oberfläche der App ist auf Englisch.</span></p>
+<p class="lead"><span lang="en">The result is parametric code. Once a design exists, the configurator, checks and exports run without a language model and without API cost.</span><span lang="de">Das Ergebnis ist parametrischer Code. Sobald ein Entwurf besteht, laufen Konfigurator, Prüfungen und Exporte ohne Sprachmodell und ohne API-Kosten. Die Oberfläche der App gibt es auf Deutsch und Englisch.</span></p>
 <div class="feat">
 <article><img loading="lazy" src="docs/images/electronics.png" width="1700" height="1063" alt="Schematic of the octopus night light beside devices, signals and current paths" data-alt-de="Schaltplan des Oktopus-Nachtlichts neben Geräten, Signalen und Strompfaden"><h3><span lang="en">Circuit and software</span><span lang="de">Schaltung und Software</span></h3><p><span lang="en">If a product has electronics, two more agents draw the circuit and write the program, from the same specification as the housing. The app checks currents, voltages and pins, and tests the program with a simulated device. Nothing is measured on real hardware.</span><span lang="de">Hat ein Produkt Elektronik, zeichnen zwei weitere Agenten die Schaltung und schreiben das Programm, aus derselben Spezifikation wie das Gehäuse. Die App prüft Ströme, Spannungen und Pins und testet das Programm an einem simulierten Gerät. Auf echter Hardware wird nichts gemessen.</span></p></article>
 <article><img loading="lazy" src="docs/images/checks.png" width="1700" height="1063" alt="Linear axis beside its list of requirements with target, actual value and result" data-alt-de="Linearachse neben der Liste ihrer Anforderungen mit Soll, Ist und Ergebnis"><h3><span lang="en">Requirements with proof</span><span lang="de">Anforderungen mit Nachweis</span></h3><p><span lang="en">Every requirement shows target, actual value and result. What the app cannot judge is marked for you to check.</span><span lang="de">Jede Anforderung zeigt Soll, Ist und Ergebnis. Was die App nicht beurteilen kann, ist zum Selbstprüfen markiert.</span></p></article>

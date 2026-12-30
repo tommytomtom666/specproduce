@@ -1,6 +1,8 @@
 import json
+import re
 
 from django import template
+from django.utils.formats import number_format
 
 from studio import wording
 
@@ -48,3 +50,13 @@ def same(a, b):
 @register.filter
 def several(listing):
     return len(listing) > 1
+
+
+@register.filter
+def neat(value):
+    """Up to three decimals in the format of the language, without trailing zeros."""
+    try:
+        text = number_format(round(float(value), 3), 3, use_l10n=True)
+    except (TypeError, ValueError):
+        return value
+    return re.sub(r"[.,]?0+$", "", text) if re.search(r"[.,]\d{3}$", text) else text

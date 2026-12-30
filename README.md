@@ -11,6 +11,7 @@
 
 <p align="center">
   <b>You describe a part or a machine. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials, for devices with electronics also schematic, wiring list and software.</b><br>
+  And every design becomes a configurator that you set up, publish and take orders with, without writing a line of code.<br>
   For brackets, furniture, machine axes or whole units: SpecProduce is not tied to one product.
 </p>
 
@@ -26,6 +27,7 @@
   <a href="https://tommytomtom666.github.io/specproduce/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#a-configurator-for-configurators">Configurators</a> ·
   <a href="#the-platform">The platform</a> ·
   <a href="#sample-projects">Sample projects</a> ·
   <a href="#security">Security</a> ·
@@ -36,6 +38,15 @@
   <a href="https://github.com/tommytomtom666/specproduce/raw/main/docs/video/specproduce.mp4"><img src="docs/images/teaser.gif" alt="The configurator rebuilds a table for new dimensions" width="860"></a><br>
   <a href="https://github.com/tommytomtom666/specproduce/raw/main/docs/video/specproduce.mp4"><b>▶ Download the video tour</b></a> (2:33 min, 10 MB, with sound and subtitles)
 </p>
+
+**Two tools in one:**
+
+| | 💬 Text to CAD | 🎚️ A configurator for configurators |
+|---|---|---|
+| **You start with** | a description in words, or a finished STEP model | a finished design |
+| **You decide** | what the product must be able to do | what others may adjust, how far, and which rules apply |
+| **You get** | a tested, parametric 3D model with drawings and bill of materials | a configurator with a page of its own, where orders are put together |
+| **Language model** | writes requirements and code | not needed, new sizes cost no tokens |
 
 ## Why SpecProduce?
 
@@ -84,11 +95,34 @@ flowchart LR
   C --> M["<b>3 Model</b><br/>build, measure,<br/>simulate, export"]
   M -- "test failed" --> C
   M --> E["📐 STEP · DXF · PDF<br/>bill of materials<br/>schematic · software"]
-  K["🎚️ Configurator"] -- "new dimensions, no AI" --> M
+  E --> K["🎚️ <b>Your configurator</b><br/>set up, publish"] --> O["🛒 <b>Orders</b><br/>several sizes"]
+  O -- "new dimensions, no AI" --> M
 ```
 
 The process follows the V-model: down the left side from coarse to fine, up the right side every level is tested against what was required on the left.
 Review agents look at the result with an empty memory and are not allowed to change anything.
+
+## A configurator for configurators
+
+Most product configurators are programmed for one product. In SpecProduce the design itself brings one along, and you only set it up:
+
+1. **Set it up.** Choose in a table which dimensions users see, what they are called, and how far each may go. Save presets such as "size 43".
+2. **Add rules.** "A table over 1500 mm gets a centre support." The [rulebook](docs/HANDBOOK.md#projects) adjusts the rest by itself and tells the user why.
+3. **Publish.** The configurator gets a page of its own with a version number. It stays exactly as published, even while you go on developing the design.
+4. **Take orders.** Users put several positions into one order, such as 10 × size 43 and 5 × size 44. Each position is built and checked as an exact model and brings its own drawings and bill of materials.
+5. **Leave room for wishes.** "One more hole here, please." Users click the place or describe it, within the limits you set for each part. Bigger wishes reach you as text with the order.
+6. **Release.** The order reaches you as a request. You release it, and every position becomes a production order with process plan.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/configurator_setup.png" alt="Table in which the fields of a configurator are set up: visible, name, group, limits, step size"><br>
+<b>Setting up a configurator.</b> Which fields, which names, which limits.</td>
+<td width="50%" valign="top"><img src="docs/images/order.png" alt="Order with two sizes of a snowboard binding, each with dimensions, documents and bill of materials"><br>
+<b>An order made with it.</b> Two sizes of the same binding, each with its own documents.</td>
+</tr>
+</table>
+
+"Publish" means a page inside the app, which runs on your machine. There is no login for outside users yet, so do not put it on the internet.
 
 ## The platform
 
@@ -99,7 +133,8 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 | **Specify** | Describe the task in words. Add guidelines and notes to the knowledge base, your own design rules to the rulebook, and purchased parts with STEP file and data sheet values to the parts library. Or start from a finished STEP model. |
 | **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. If the product has electronics, one agent draws the circuit and another writes the software. The app shows what each agent costs. |
 | **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. What needs a real test is listed. The design is also tested at the limits of its parameters. |
-| **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. A reduced customer view shows only the fields you choose. |
+| **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. |
+| **Publish** | Set up which fields users see, publish the configurator as a fixed version with its own page, and collect orders with several sizes. |
 | **Change** | Write notes on the 3D model, add a new option by specification, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
 | **Produce** | STEP, STL, DXF and PDF, bill of materials, flat patterns, cutting plan, and a process plan for your machine park. An interface passes released orders on to other software. |
 

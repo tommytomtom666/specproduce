@@ -1936,3 +1936,102 @@ msgstr "Halle {0}"
 
 msgid "Workshop"
 msgstr "Werkstatt"
+
+msgid "Only the version in force or a variant of it can be published."
+msgstr "Nur die gültige Version oder eine Variante davon lässt sich veröffentlichen."
+
+msgid "Nothing has changed since the last published version."
+msgstr "Seit der letzten veröffentlichten Version hat sich nichts geändert."
+
+msgid "it starts from version {n}, not from version {n}"
+msgstr "sie geht von Version {0} aus, nicht von Version {1}"
+
+msgid "configurator or rulebook are faulty at the moment"
+msgstr "Konfigurator oder Regelbuch sind gerade fehlerhaft"
+
+msgid "fields, limits or presets were changed"
+msgstr "Felder, Grenzen oder Voreinstellungen wurden geändert"
+
+msgid "the rulebook was changed"
+msgstr "das Regelbuch wurde geändert"
+
+msgid "This order can no longer be changed."
+msgstr "Dieser Auftrag lässt sich nicht mehr ändern."
+
+msgid "This configurator version no longer takes new orders."
+msgstr "Diese Konfigurator-Version nimmt keine neuen Aufträge mehr an."
+
+msgid "The quantity must be between 1 and 100000."
+msgstr "Die Menge muss zwischen 1 und 100000 liegen."
+
+msgid "The order has no position yet."
+msgstr "Der Auftrag hat noch keine Position."
+
+msgid "These positions could not be built. Please remove or change them: {}"
+msgstr "Diese Positionen konnten nicht gebaut werden. Bitte entfernen oder ändern: {}"
+
+msgid "Only a request that was sent can be answered."
+msgstr "Nur eine gesendete Anfrage lässt sich beantworten."
+
+msgid "The due date is invalid."
+msgstr "Der Termin ist ungültig."
+
+msgid "There are orders for this design. It therefore cannot be deleted."
+msgstr "Zu diesem Entwurf gibt es Aufträge. Er lässt sich deshalb nicht löschen."
+
+msgid "This project contains orders. It therefore cannot be deleted."
+msgstr "Dieses Projekt enthält Aufträge. Es lässt sich deshalb nicht löschen."
+
+msgid "Requested"
+msgstr "Angefragt"
+
+msgid "Released"
+msgstr "Freigegeben"
+
+msgid "Declined"
+msgstr "Abgelehnt"
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Order"
+msgstr "Auftrag"
+
+msgid "{}: {} is not a number"
+msgstr "{0}: {1} ist keine Zahl"
+
+msgid "{}: separate the fixed values with semicolons, such as 600; 700"
+msgstr "{}: Trennen Sie die festen Werte mit Strichpunkt, zum Beispiel 600; 700"
+
+msgid "{}: the lower limit is above the upper one"
+msgstr "{}: Die untere Grenze liegt über der oberen"
+
+msgid "{}: the step must be greater than zero"
+msgstr "{}: Die Schrittweite muss größer als null sein"
+
+msgid "Under wishes every part may only appear once."
+msgstr "Unter den Wünschen darf jedes Teil nur einmal vorkommen."
+
+msgid "{}: a largest size in mm is missing"
+msgstr "{}: Das größte Maß in mm fehlt"
+
+msgid "More than {} holes and cut-outs in one position are not possible."
+msgstr "Mehr als {} Löcher und Ausschnitte in einer Position sind nicht möglich."
+
+msgid "{} cannot be changed in this configurator. Please describe it as a wish to the project."
+msgstr "{} lässt sich in diesem Konfigurator nicht ändern. Bitte beschreiben Sie es als Wunsch an das Projekt."
+
+msgid "{} is too large, at most {} mm are allowed there."
+msgstr "{} ist zu groß, dort sind höchstens {} mm erlaubt."
+
+msgid "Wish on a part that carries load: {}"
+msgstr "Wunsch an einem tragenden Teil: {}"
+
+msgid "Settled with the user: {}"
+msgstr "Mit dem Nutzer geklärt: {}"
+
+msgid "Without an API key the text field does not work. Please click the place in the model."
+msgstr "Ohne API-Schlüssel geht das Textfeld nicht. Bitte klicken Sie die Stelle im Modell an."
+
+msgid "Please describe your wish in a few words."
+msgstr "Bitte beschreiben Sie Ihren Wunsch in ein paar Worten."

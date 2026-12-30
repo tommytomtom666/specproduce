@@ -6,30 +6,14 @@
 {% if error %}<p class="note error mb-4" role="alert">{{ error|say }}</p>{% endif %}
 <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(21rem,1fr)]">
   <section class="card lg:sticky lg:top-4">
-    <div class="control">
-      <label>{% translate "Explode" %} <input type="range" id="explosion" min="0" max="1" step="0.01" value="0"></label>
-      <label>{% translate "Cut open" %} <input type="range" id="section_position" min="0" max="1" step="0.005" value="0"></label>
-      <label>{% translate "across" %} <select id="section_axis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
-    </div>
+    {% include "studio/_view_control.html" %}
     {% include "studio/_threed.html" %}
     <div id="preview" class="border-t border-stroke p-4" aria-live="polite">{% include "studio/_preview.html" %}</div>
   </section>
   <div class="flex flex-col gap-5">
     <section id="manualform" class="card p-5">
       <h2 class="mb-3">{% translate "Hole or cut-out" %}</h2>
-      <p id="manualhelp">{% translate "Click the place in the 3D model. Reach hidden parts by cutting open or exploding." %}</p>
-      <div id="manualspot" class="flex flex-col gap-3" hidden>
-        <p><strong id="manualpart"></strong> <span id="manualset" class="muted"></span></p>
-        <label class="flex items-center justify-between gap-3">{% translate "Shape" %} <select id="manualkind" class="entry w-48!"><option value="hole">{% translate "round hole" %}</option><option value="cutout">{% translate "rectangular cut-out" %}</option></select></label>
-        <label id="onlyhole" class="flex items-center justify-between gap-3">{% translate "Diameter in mm" %} <input id="hole_d" class="entry w-28! text-right" type="number" min="0.1" step="any" value="9"></label>
-        <div id="onlycutout" class="flex items-center justify-between gap-3" hidden><span>{% translate "Width × height in mm" %}</span><span class="flex items-center gap-1.5"><input id="cut_w" aria-label="{% translate "Width" %}" class="entry w-24! text-right" type="number" min="0.1" step="any" value="60"> × <input id="cut_h" aria-label="{% translate "Height" %}" class="entry w-24! text-right" type="number" min="0.1" step="any" value="40"></span></div>
-        {% for a in "uv" %}<div class="flex items-center justify-between gap-3"><span>{% translate "Centre in" %} <span id="{{ a }}axis"></span></span><span class="flex items-center gap-1.5"><input id="{{ a }}mm" aria-label="{% translate "Distance in mm" %}" class="entry w-20! px-2! text-right" type="number" step="any"> mm <select id="{{ a }}start" aria-label="{% translate "Reference" %}" class="entry w-52!"><option value="min"></option><option value="centre">{% translate "to the centre" %}</option><option value="max"></option></select></span></div>{% endfor %}
-        <p class="muted">{% translate "The distance to this edge stays the same when the part grows." %}</p>
-        <label class="flex items-center justify-between gap-3">{% translate "Depth" %} <select id="through" class="entry w-48!"><option value="wall">{% translate "through this wall" %}</option><option value="everything">{% translate "through the whole part" %}</option><option value="depth">{% translate "specific depth" %}</option></select></label>
-        <label id="onlydepth" class="flex items-center justify-between gap-3" hidden>{% translate "Depth in mm" %} <input id="depth" class="entry w-28! text-right" type="number" min="0.1" step="any" value="10"></label>
-        <label class="flex flex-col gap-1">{% translate "Purpose" %} <input id="manualremark" class="entry" maxlength="120" placeholder="{% translate "For example: cable gland for motor" %}"></label>
-        <button id="manualadd" type="button" class="btn self-start">{% translate "Add and check" %}</button>
-      </div>
+      {% include "studio/_manual_form.html" %}
     </section>
     <form method="post" action="{% url 'manual_build' v.pk %}" enctype="multipart/form-data" class="flex flex-col gap-5">{% csrf_token %}
       <section class="card p-5">
@@ -62,7 +46,6 @@
     </details>
   </div>
 </div>
-<span id="part_count" hidden {% for z in listing %}data-{{ z.id|lower }}="{{ z.qty }}" {% endfor %}></span>
-{{ hand|json_script:"manuallist" }}<script id="part_names" type="application/json">{ {% for z in listing %}"{{ z.id }}": "{{ z.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} }</script>
+{% include "studio/_manual_data.html" %}
 {% endblock %}
 {% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

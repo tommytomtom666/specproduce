@@ -16,6 +16,7 @@
   <nav class="flex gap-1 overflow-x-auto max-md:order-last max-md:w-full" aria-label="{% translate "Sections" %}">
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">{% translate "Projects" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'configurators' %}bg-white/15{% endif %}" href="{% url 'configurators' %}">{% translate "Configurators" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'orders' %}bg-white/15{% endif %}" href="{% url 'orders' %}">{% translate "Orders" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">{% translate "Machine park" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">{% translate "Interface" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10" href="{% url 'admin:studio_aimodel_changelist' %}">{% translate "AI models" %}</a>

@@ -99,7 +99,7 @@ def design(request, pk):
     b = get_object_or_404(Design.objects.select_related("project"), pk=pk)
     versions = list(b.versions.all())
     nr = request.GET.get("v", "")
-    v = next((x for x in versions if str(x.number) == nr), versions[-1])
+    v = next((x for x in versions if str(x.number) == nr), next((x for x in reversed(versions) if not x.for_order), versions[-1]))
     if rebuild.waiting(v):
         return redirect("original", v.pk)
     try:
@@ -324,7 +324,7 @@ def delete(request, pk):
     try:
         b.discard()
     except ProtectedError:
-        return HttpResponse(say("There are production orders for this design. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say("There are orders for this design. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
     return redirect("project_designs", project)
 
 

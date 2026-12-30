@@ -65,12 +65,12 @@ class Design(models.Model):
 
     @property
     def newest(self):
-        return self.versions.last()
+        return self.versions.filter(for_order=False).last()
 
     @property
     def built(self):
         """Latest version with a finished model, basis for configurator and process plan."""
-        return self.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION]).last()
+        return self.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION], for_order=False).last()
 
     def discard(self):
         from . import changes, specs
@@ -112,6 +112,7 @@ class Version(models.Model):
     instruction = models.TextField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.WAITING)
     only_parameter = models.BooleanField(default=False)
+    for_order = models.BooleanField(default=False, help_text="Built for a position of a customer order. Never the basis of anything else in the project")
     release_needed = models.BooleanField(default=False)
     web_research = models.BooleanField(default=False)
     stop = models.BooleanField(default=False)
@@ -140,6 +141,8 @@ class Version(models.Model):
     @property
     def kind(self):
         """How this version came about, in the words of the version list."""
+        if self.for_order:
+            return "Order"
         if self.change:
             return "Change"
         if self.instruction.startswith("Code written again from the specification"):
@@ -281,6 +284,75 @@ class Order(models.Model):
             return "cancelled"
         state = {s.status for s in self.steps.all()}
         return "done" if state == {"done"} else "pending" if state == {"pending"} else "running"
+
+
+class Publication(models.Model):
+    """A published configurator version. It keeps its version, fields, limits and rules, whatever happens in the project afterwards."""
+    design = models.ForeignKey(Design, on_delete=models.CASCADE, related_name="publications")
+    number = models.PositiveIntegerField()
+    key = models.SlugField(max_length=80, unique=True, help_text="Part of the address of its page")
+    version = models.ForeignKey(Version, on_delete=models.CASCADE, related_name="publications")
+    config = models.JSONField(help_text="Fields, limits and presets as in configurator.yaml on the day of publishing")
+    rules = models.JSONField(default=list, help_text="Rules of the rulebook on the day of publishing")
+    note = models.CharField(max_length=300, blank=True)
+    closed = models.BooleanField(default=False, help_text="No new orders. Existing ones go on")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-number"]
+        constraints = [models.UniqueConstraint(fields=["design", "number"], name="publication_unique")]
+
+    @property
+    def title(self):
+        return self.config["title"]
+
+
+class CustomerOrder(models.Model):
+    """What someone wants from a published configurator: several positions with their own dimensions. A request until the project releases it."""
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        REQUESTED = "requested", "Requested"
+        RELEASED = "released", "Released"
+        DECLINED = "declined", "Declined"
+
+    number = models.CharField(max_length=20, unique=True)
+    publication = models.ForeignKey(Publication, on_delete=models.PROTECT, related_name="customer_orders")
+    name = models.CharField(max_length=120, blank=True)
+    remark = models.TextField(blank=True)
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
+    reply = models.TextField(blank=True, help_text="Reason if the project declines or sends it back")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    @staticmethod
+    def following_number():
+        year_no = timezone.localdate().year
+        latest = CustomerOrder.objects.filter(number__startswith=f"AU-{year_no}-").aggregate(n=Max("number"))["n"]
+        return f"AU-{year_no}-{int(latest.rsplit('-', 1)[1]) + 1 if latest else 1:04d}"
+
+    @property
+    def draft(self):
+        return self.status == self.Status.DRAFT
+
+
+class Position(models.Model):
+    """One configuration in an order, such as 10 pieces of size 43. Its model, bill of materials and documents are a version of the design."""
+    customer_order = models.ForeignKey(CustomerOrder, on_delete=models.CASCADE, related_name="positions")
+    number = models.PositiveIntegerField()
+    label = models.CharField(max_length=80, blank=True)
+    qty = models.PositiveIntegerField()
+    values = models.JSONField(help_text="What was entered, before the rulebook")
+    hand = models.JSONField(default=list, help_text="Holes and cut-outs wished for this position, as in hand.json")
+    request = models.TextField(blank=True, help_text="Wish that needs a change by the project")
+    version = models.ForeignKey(Version, on_delete=models.PROTECT, related_name="positions")
+    production = models.OneToOneField(Order, null=True, blank=True, on_delete=models.PROTECT, related_name="position", help_text="Production order after the release")
+
+    class Meta:
+        ordering = ["customer_order", "number"]
+        constraints = [models.UniqueConstraint(fields=["customer_order", "number"], name="position_unique")]
 
 
 class WorkStep(models.Model):

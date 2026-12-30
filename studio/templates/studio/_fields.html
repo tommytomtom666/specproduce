@@ -1,0 +1,11 @@
+{% for g in groups %}<fieldset class="mb-6"><legend class="mb-3 font-semibold">{{ g.name|say }}</legend>
+        <div class="flex flex-col gap-4">{% for f in g.fields %}
+        <div>
+          <div class="flex items-center justify-between gap-3"><label for="p-{{ f.name }}">{{ f.label|say }}{% if not f.visible %} <span class="muted">{% translate "(internal only)" %}</span>{% endif %}</label>
+          {% if f.option and not f.selection %}<select id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" class="flex-none rounded border border-margin bg-white px-2 py-1"><option value="0" {% if not f.value %}selected{% endif %}>{% translate "No" %}</option><option value="1" {% if f.value %}selected{% endif %}>{% translate "Yes" %}</option></select>
+          {% elif f.selection %}<select id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" class="rounded border border-margin bg-white px-2 py-1">{% for a in f.selection %}<option value="{{ a|stringformat:'g' }}" {% if a == f.value %}selected{% endif %}>{{ a|neat }} {{ f.unit }}</option>{% endfor %}</select>
+          {% else %}<span class="flex flex-none items-center gap-1.5"><input id="p-{{ f.name }}" name="{{ f.name }}" data-input_field="{{ f.name }}" type="number" class="w-24 rounded border border-margin bg-white px-2 py-1 text-right tabular-nums" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{% if f.integer %}1{% else %}any{% endif %}" value="{{ f.value|stringformat:'g' }}" required><span class="muted w-9">{{ f.unit }}</span></span>{% endif %}</div>
+          {% if not f.selection and not f.option %}<input type="range" data-input_field="{{ f.name }}" class="mt-1.5 w-full" min="{{ f.min|stringformat:'g' }}" max="{{ f.max|stringformat:'g' }}" step="{{ f.step|stringformat:'g' }}" value="{{ f.value|stringformat:'g' }}" aria-label="{% blocktranslate with label=f.label|say %}{{ label }}, slider{% endblocktranslate %}">
+          <div class="muted flex justify-between tabular-nums"><span>{{ f.min|neat }}</span><span>{{ f.max|neat }}</span></div>{% endif %}
+          <p id="rule-{{ f.name }}" class="mt-1 text-sm font-semibold text-accent empty:hidden">{{ f.rule|say }}</p>
+        </div>{% endfor %}</div></fieldset>{% endfor %}

@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SpecProduce\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 19:46+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -161,6 +163,19 @@ msgstr "%(tokens_in)s Tokens gelesen, %(tokens_out)s geschrieben."
 msgid "Running …"
 msgstr "Läuft …"
 
+msgid "(internal only)"
+msgstr "(nur intern)"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Yes"
+msgstr "Ja"
+
+#, python-format
+msgid "%(label)s, slider"
+msgstr "%(label)s, Regler"
+
 msgid "Language"
 msgstr "Sprache"
 
@@ -168,7 +183,7 @@ msgid "These are sample machines. Enter your own machines below and set"
 msgstr "Das sind Beispielmaschinen. Tragen Sie unten Ihre eigenen Maschinen ein und setzen Sie"
 
 msgid "to"
-msgstr "auf"
+msgstr "bis"
 
 msgid "Workstation"
 msgstr "Arbeitsplatz"
@@ -215,6 +230,69 @@ msgstr "Prüfen und speichern"
 
 msgid "File:"
 msgstr "Datei:"
+
+msgid "Click the place in the 3D model. Reach hidden parts by cutting open or exploding."
+msgstr "Klicken Sie die Stelle im 3D-Modell an. Verdeckte Teile erreichen Sie durch Aufschneiden oder Auseinanderziehen."
+
+msgid "Shape"
+msgstr "Form"
+
+msgid "round hole"
+msgstr "rundes Loch"
+
+msgid "rectangular cut-out"
+msgstr "rechteckiger Ausschnitt"
+
+msgid "Diameter in mm"
+msgstr "Durchmesser in mm"
+
+msgid "Width × height in mm"
+msgstr "Breite × Höhe in mm"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Centre in"
+msgstr "Mitte in"
+
+msgid "Distance in mm"
+msgstr "Abstand in mm"
+
+msgid "Reference"
+msgstr "Bezug"
+
+msgid "to the centre"
+msgstr "zur Mitte"
+
+msgid "The distance to this edge stays the same when the part grows."
+msgstr "Der Abstand zu dieser Kante bleibt gleich, wenn das Teil wächst."
+
+msgid "Depth"
+msgstr "Tiefe"
+
+msgid "through this wall"
+msgstr "durch diese Wand"
+
+msgid "through the whole part"
+msgstr "durch das ganze Teil"
+
+msgid "specific depth"
+msgstr "bestimmte Tiefe"
+
+msgid "Depth in mm"
+msgstr "Tiefe in mm"
+
+msgid "Purpose"
+msgstr "Einsatzzweck"
+
+msgid "For example: cable gland for motor"
+msgstr "Zum Beispiel: Kabelverschraubung für Motor"
+
+msgid "Add and check"
+msgstr "Hinzufügen und prüfen"
 
 msgid "Not saved."
 msgstr "Nicht gespeichert."
@@ -271,6 +349,34 @@ msgstr "Montagehinweise"
 msgid "waiting for previous step"
 msgstr "wartet auf den vorigen Schritt"
 
+msgid "Order"
+msgstr "Auftrag"
+
+msgid "Configurator"
+msgstr "Konfigurator"
+
+msgid "Positions"
+msgstr "Positionen"
+
+msgid "Due date"
+msgstr "Liefertermin"
+
+#, python-format
+msgid "Configurator version %(number)s"
+msgstr "Konfigurator-Version %(number)s"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "None yet"
+msgstr "Noch keine"
+
+msgid "j M Y"
+msgstr "j. M Y"
+
+msgid "open"
+msgstr "offen"
+
 msgid "Suggestion from the agent. Please check, nothing has been saved yet."
 msgstr "Vorschlag des Agenten. Bitte prüfen, gespeichert ist noch nichts."
 
@@ -304,9 +410,6 @@ msgstr "Hersteller"
 msgid "Standard or type"
 msgstr "Norm oder Typ"
 
-msgid "Purpose"
-msgstr "Einsatzzweck"
-
 msgid "Assembly note"
 msgstr "Montagehinweis"
 
@@ -332,14 +435,81 @@ msgstr "Tauschgruppe, falls es Alternativen gibt, z. B. Schrittmotor"
 msgid "Further notes in Markdown"
 msgstr "Weitere Notizen in Markdown"
 
+msgid "Exact model, drawings and bill of materials are being created."
+msgstr "Genaues Modell, Zeichnungen und Stückliste werden erstellt."
+
+msgid "The model cannot be built like this."
+msgstr "So lässt sich das Modell nicht bauen."
+
+msgid "Built, but a mandatory requirement is not met"
+msgstr "Gebaut, aber eine Pflichtanforderung ist nicht erfüllt"
+
+msgid "Built and checked"
+msgstr "Gebaut und geprüft"
+
+msgid "Qty"
+msgstr "Menge"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Use as template"
+msgstr "Als Vorlage"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "pcs"
+msgstr "Stück"
+
+msgid "set by a rule"
+msgstr "durch eine Regel gesetzt"
+
+#, python-format
+msgid "entered %(value)s, adjusted by a rule"
+msgstr "eingegeben %(value)s, durch eine Regel angepasst"
+
+msgid "Special wishes"
+msgstr "Sonderwünsche"
+
+msgid "not in the model yet"
+msgstr "noch nicht im Modell"
+
+msgid "Start a change in the project"
+msgstr "Im Projekt eine Änderung beginnen"
+
+msgid "Drawing"
+msgstr "Zeichnung"
+
+msgid "STEP file"
+msgstr "STEP-Datei"
+
+msgid "All documents as ZIP"
+msgstr "Alle Unterlagen als ZIP"
+
+msgid "Production order"
+msgstr "Fertigungsauftrag"
+
+#, python-format
+msgid "Bill of materials, %(n)s item"
+msgid_plural "Bill of materials, %(n)s items"
+msgstr[0] "Stückliste, %(n)s Position"
+msgstr[1] "Stückliste, %(n)s Positionen"
+
+msgid "Qty per piece"
+msgstr "Menge je Stück"
+
+msgid "Qty in total"
+msgstr "Menge gesamt"
+
+msgid "This order has no position yet."
+msgstr "Dieser Auftrag hat noch keine Position."
+
 msgid "Presets"
 msgstr "Voreinstellungen"
 
 msgid "Initial state"
 msgstr "Ausgangszustand"
-
-msgid "The model cannot be built like this."
-msgstr "So lässt sich das Modell nicht bauen."
 
 msgid "The model is ready. Mass, collisions and requirements are still being checked."
 msgstr "Das Modell ist fertig. Masse, Kollisionen und Anforderungen werden noch geprüft."
@@ -396,9 +566,6 @@ msgstr "Maschinenpark"
 msgid "Steps"
 msgstr "Schritte"
 
-msgid "pcs"
-msgstr "Stück"
-
 msgid "Standard time"
 msgstr "Vorgabezeit"
 
@@ -407,12 +574,6 @@ msgstr "extern"
 
 msgid "Release for production"
 msgstr "Für die Fertigung freigeben"
-
-msgid "Qty"
-msgstr "Menge"
-
-msgid "Due date"
-msgstr "Liefertermin"
 
 msgid "The app cannot verify these mandatory requirements:"
 msgstr "Diese Pflichtanforderungen kann die App nicht prüfen:"
@@ -494,6 +655,50 @@ msgstr "automatisch"
 msgid "Apply"
 msgstr "Übernehmen"
 
+msgid "Published for orders"
+msgstr "Für Aufträge veröffentlicht"
+
+msgid "Publish for orders"
+msgstr "Für Aufträge veröffentlichen"
+
+#, python-format
+msgid "%(n)s order"
+msgid_plural "%(n)s orders"
+msgstr[0] "%(n)s Auftrag"
+msgstr[1] "%(n)s Aufträge"
+
+msgid "closed"
+msgstr "geschlossen"
+
+msgid "Its users do not see this yet:"
+msgstr "Das sehen die Nutzer noch nicht:"
+
+msgid "Up to date. What you change in the project only reaches users once you publish again."
+msgstr "Aktuell. Was Sie im Projekt ändern, sehen die Nutzer erst, wenn Sie erneut veröffentlichen."
+
+msgid "Not published yet. Publishing gives the configurator a page of its own, where users put together orders with several sizes. Fields, limits and rules stay there as they are now, even if you change the project."
+msgstr "Noch nicht veröffentlicht. Beim Veröffentlichen bekommt der Konfigurator eine eigene Seite, auf der Nutzer Aufträge mit mehreren Größen zusammenstellen. Felder, Grenzen und Regeln bleiben dort so, wie sie jetzt sind, auch wenn Sie das Projekt ändern."
+
+msgid "What is new (optional)"
+msgstr "Was ist neu (freiwillig)"
+
+#, python-format
+msgid "Publish as version %(next_publication)s"
+msgstr "Als Version %(next_publication)s veröffentlichen"
+
+msgid "All published versions"
+msgstr "Alle veröffentlichten Versionen"
+
+#, python-format
+msgid "from version %(number)s"
+msgstr "aus Version %(number)s"
+
+msgid "Take new orders again"
+msgstr "Wieder Aufträge annehmen"
+
+msgid "Take no new orders"
+msgstr "Keine neuen Aufträge"
+
 msgid "The rulebook applies"
 msgstr "Das Regelbuch greift"
 
@@ -512,19 +717,6 @@ msgstr "Was ist neu"
 msgid "Date"
 msgstr "Datum"
 
-msgid "State"
-msgstr "Stand"
-
-#, python-format
-msgid "from version %(number)s"
-msgstr "aus Version %(number)s"
-
-msgid "j M Y"
-msgstr "j. M Y"
-
-msgid "Configurator"
-msgstr "Konfigurator"
-
 msgid "In force"
 msgstr "Gültig"
 
@@ -533,6 +725,15 @@ msgstr "Wartet auf Übernahme"
 
 msgid "Newest"
 msgstr "Neueste"
+
+msgid "Explode"
+msgstr "Auseinanderziehen"
+
+msgid "Cut open"
+msgstr "Aufschneiden"
+
+msgid "across"
+msgstr "quer zu"
 
 msgid "There is no account yet. Create one in a terminal, then log in here:"
 msgstr "Es gibt noch kein Konto. Legen Sie eines im Terminal an und melden Sie sich dann hier an:"
@@ -554,6 +755,9 @@ msgstr "Projekte"
 
 msgid "Configurators"
 msgstr "Konfiguratoren"
+
+msgid "Orders"
+msgstr "Aufträge"
 
 msgid "Interface"
 msgstr "Schnittstelle"
@@ -663,9 +867,6 @@ msgstr "Diese Datei zählt. Die Anforderungen werden daraus erzeugt."
 msgid "Edit"
 msgstr "Bearbeiten"
 
-msgid "Save"
-msgstr "Speichern"
-
 msgid "Folder:"
 msgstr "Ordner:"
 
@@ -739,11 +940,8 @@ msgstr "Alle Versionen"
 msgid "Other configurators in this project:"
 msgstr "Weitere Konfiguratoren in diesem Projekt:"
 
-msgid "Customise configurator"
-msgstr "Konfigurator anpassen"
-
-msgid "Open customer view"
-msgstr "Kundenansicht öffnen"
+msgid "Configure the configurator"
+msgstr "Konfigurator einrichten"
 
 #, python-format
 msgid "Applied as version %(adopted)s. Drawings and bill of materials are being created."
@@ -772,30 +970,8 @@ msgstr "configurator.yaml ist fehlerhaft, alle Parameter werden gezeigt:"
 msgid "The rulebook has changed since version %(number)s. The fields already show what it requires today, the model only after the next build."
 msgstr "Das Regelbuch hat sich seit Version %(number)s geändert. Die Felder zeigen schon, was es heute verlangt, das Modell erst nach dem nächsten Bau."
 
-msgid "Explode"
-msgstr "Auseinanderziehen"
-
-msgid "Cut open"
-msgstr "Aufschneiden"
-
-msgid "across"
-msgstr "quer zu"
-
 msgid "Components from the parts library"
 msgstr "Komponenten aus der Teilebibliothek"
-
-msgid "(internal only)"
-msgstr "(nur intern)"
-
-msgid "No"
-msgstr "Nein"
-
-msgid "Yes"
-msgstr "Ja"
-
-#, python-format
-msgid "%(label)s, slider"
-msgstr "%(label)s, Regler"
 
 msgid "Apply this configuration"
 msgstr "Diese Konfiguration übernehmen"
@@ -850,21 +1026,71 @@ msgid "None. Accepted changes are in the"
 msgstr "Keine. Übernommene Änderungen stehen unter"
 
 #, python-format
-msgid "Customise configurator · %(title)s"
-msgstr "Konfigurator anpassen · %(title)s"
+msgid "Configure the configurator · %(title)s"
+msgstr "Konfigurator einrichten · %(title)s"
 
-#, python-format
-msgid "Here you decide which dimensions of %(title)s appear in the customer view, in which groups and with which limits."
-msgstr "Hier legen Sie fest, welche Maße von %(title)s in der Kundenansicht erscheinen, in welchen Gruppen und mit welchen Grenzen."
+msgid "Here you decide what its users may adjust: which fields they see, how these are called and how far they go. The rulebook takes care of everything that depends on something else. Users see the changes once you publish again."
+msgstr "Hier legen Sie fest, was die Nutzer einstellen dürfen: welche Felder sie sehen, wie diese heißen und wie weit sie gehen. Um alles, was von etwas anderem abhängt, kümmert sich das Regelbuch. Die Nutzer sehen die Änderungen, sobald Sie erneut veröffentlichen."
+
+msgid "Name of the configurator"
+msgstr "Name des Konfigurators"
+
+msgid "Visible"
+msgstr "Sichtbar"
+
+msgid "Name of the field"
+msgstr "Name des Feldes"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "from"
+msgstr "von"
+
+msgid "Step size"
+msgstr "Schrittweite"
+
+msgid "Only these values"
+msgstr "Nur diese Werte"
+
+msgid "Yes or no"
+msgstr "Ja oder nein"
+
+msgid "Limits wider than the model allows have no effect. You save presets on the configurator page."
+msgstr "Weitere Grenzen, als das Modell erlaubt, haben keine Wirkung. Voreinstellungen speichern Sie auf der Seite des Konfigurators."
+
+msgid "Where may users place holes and cut-outs themselves? The app checks size and distance on the model. Everything else they can only send you as a wish."
+msgstr "Wo dürfen Nutzer selbst Löcher und Ausschnitte setzen? Die App prüft Größe und Abstand am Modell. Alles andere können sie Ihnen nur als Wunsch schicken."
+
+msgid "Holes and cut-outs"
+msgstr "Löcher und Ausschnitte"
+
+msgid "Largest size in mm"
+msgstr "Größtes Maß in mm"
+
+msgid "Least distance to edges in mm"
+msgstr "Kleinster Abstand zu Kanten in mm"
+
+msgid "Not allowed"
+msgstr "Nicht erlaubt"
+
+msgid "Allowed"
+msgstr "Erlaubt"
+
+msgid "Allowed, I check it at the release"
+msgstr "Erlaubt, ich prüfe es bei der Freigabe"
 
 msgid "To the configurator"
 msgstr "Zum Konfigurator"
 
-msgid "Customer view"
-msgstr "Kundenansicht"
+msgid "To the rulebook"
+msgstr "Zum Regelbuch"
 
-msgid "Every finished design gets its configurator by itself. Here are all of them, with the project they belong to and the versions made with them."
-msgstr "Jeder fertige Entwurf bekommt von selbst seinen Konfigurator. Hier stehen alle, mit dem Projekt, zu dem sie gehören, und den Versionen, die damit entstanden sind."
+msgid "Edit as text file (configurator.yaml)"
+msgstr "Als Textdatei bearbeiten (configurator.yaml)"
+
+msgid "Every finished design gets its configurator by itself. Once you publish it, it has a page of its own, where orders are put together. Published versions stay as they are, whatever you change in the project."
+msgstr "Jeder fertige Entwurf bekommt von selbst seinen Konfigurator. Sobald Sie ihn veröffentlichen, hat er eine eigene Seite, auf der Aufträge zusammengestellt werden. Veröffentlichte Versionen bleiben, wie sie sind, egal was Sie im Projekt ändern."
 
 msgid "Project:"
 msgstr "Projekt:"
@@ -872,14 +1098,23 @@ msgstr "Projekt:"
 msgid "Open configurator"
 msgstr "Konfigurator öffnen"
 
+msgid "Edit in the project"
+msgstr "Im Projekt bearbeiten"
+
+msgid "Try and publish"
+msgstr "Ausprobieren und veröffentlichen"
+
+msgid "Published"
+msgstr "Veröffentlicht"
+
+msgid "Not published yet"
+msgstr "Noch nicht veröffentlicht"
+
 msgid "Newest version"
 msgstr "Neueste Version"
 
 msgid "Variants made with it"
 msgstr "Damit gebaute Varianten"
-
-msgid "None yet"
-msgstr "Noch keine"
 
 #, python-format
 msgid "%(n)s version in total"
@@ -892,6 +1127,67 @@ msgstr "Projekte, die darauf aufbauen"
 
 msgid "None yet. The first finished design brings its configurator along."
 msgstr "Noch keiner. Der erste fertige Entwurf bringt seinen Konfigurator mit."
+
+#, python-format
+msgid "due %(due_date)s"
+msgstr "fällig %(due_date)s"
+
+msgid "Configure another position"
+msgstr "Weitere Position konfigurieren"
+
+msgid "Declined:"
+msgstr "Abgelehnt:"
+
+msgid "Given back:"
+msgstr "Zurückgegeben:"
+
+msgid "Not released yet:"
+msgstr "Noch nicht freigegeben:"
+
+msgid "Send the request"
+msgstr "Anfrage senden"
+
+msgid "Name or reference"
+msgstr "Name oder Zeichen"
+
+msgid "Wanted by"
+msgstr "Gewünscht bis"
+
+msgid "Remark"
+msgstr "Bemerkung"
+
+msgid "Send request"
+msgstr "Anfrage senden"
+
+msgid "Save for later"
+msgstr "Für später speichern"
+
+msgid "It goes to the project, which checks and releases it. After that the positions can no longer be changed."
+msgstr "Sie geht an das Projekt, das sie prüft und freigibt. Danach lassen sich die Positionen nicht mehr ändern."
+
+msgid "Delete draft"
+msgstr "Entwurf des Auftrags löschen"
+
+msgid "For the project: check the request"
+msgstr "Für das Projekt: Anfrage prüfen"
+
+msgid "Possible as soon as every model is finished. Please reload then."
+msgstr "Möglich, sobald alle Modelle fertig sind. Bitte dann neu laden."
+
+msgid "Every position becomes a production order with its own process plan."
+msgstr "Jede Position wird ein Fertigungsauftrag mit eigenem Arbeitsplan."
+
+msgid "Or answer the user"
+msgstr "Oder dem Nutzer antworten"
+
+msgid "What should change, or why it is not possible"
+msgstr "Was sich ändern soll oder warum es nicht geht"
+
+msgid "Give back for changes"
+msgstr "Zum Ändern zurückgeben"
+
+msgid "Decline"
+msgstr "Ablehnen"
 
 msgid "Bundled example."
 msgstr "Mitgeliefertes Beispiel."
@@ -1002,9 +1298,6 @@ msgstr "Original und Vergleich"
 
 msgid "3D model"
 msgstr "3D-Modell"
-
-msgid "Drawing"
-msgstr "Zeichnung"
 
 msgid "Schematic"
 msgstr "Schaltplan"
@@ -1370,9 +1663,6 @@ msgstr "Fertiges Modell importieren"
 msgid "STEP and DXF become a configurator. The app first measures the files, which costs nothing. Then you decide whether the agent rebuilds the model."
 msgstr "Aus STEP und DXF wird ein Konfigurator. Die App vermisst zuerst die Dateien, das kostet nichts. Dann entscheiden Sie, ob der Agent das Modell nachbaut."
 
-msgid "STEP file"
-msgstr "STEP-Datei"
-
 msgid "Drawings as DXF, several if you like"
 msgstr "Zeichnungen als DXF, gern mehrere"
 
@@ -1534,6 +1824,12 @@ msgstr "Auftrag stornieren"
 
 msgid "Confirmed by hand at the release"
 msgstr "Bei der Freigabe von Hand bestätigt"
+
+msgid "Everything ordered with the published configurators. Requests wait for you: you release them for production, give them back or decline them."
+msgstr "Alles, was mit den veröffentlichten Konfiguratoren bestellt wurde. Anfragen warten auf Sie: Sie geben sie für die Fertigung frei, geben sie zurück oder lehnen sie ab."
+
+msgid "None yet. Publish a configurator first, then orders can be made with it."
+msgstr "Noch keine. Veröffentlichen Sie zuerst einen Konfigurator, dann sind damit Aufträge möglich."
 
 #, python-format
 msgid "%(title)s, original · SpecProduce"
@@ -1736,17 +2032,8 @@ msgstr "Verwendet als"
 msgid "Production · %(name)s"
 msgstr "Fertigung · %(name)s"
 
-msgid "Orders"
-msgstr "Aufträge"
-
-msgid "Order"
-msgstr "Auftrag"
-
 msgid "Design"
 msgstr "Entwurf"
-
-msgid "open"
-msgstr "offen"
 
 #, python-format
 msgid "Process plan: %(title)s"
@@ -1757,6 +2044,67 @@ msgstr ". Anderer Entwurf:"
 
 msgid "The process plan is created with the first finished design."
 msgstr "Der Arbeitsplan entsteht mit dem ersten fertigen Entwurf."
+
+#, python-format
+msgid "Configure %(title)s"
+msgstr "%(title)s konfigurieren"
+
+msgid "This configurator version no longer takes new orders. Existing orders go on."
+msgstr "Diese Konfigurator-Version nimmt keine neuen Aufträge mehr an. Bestehende laufen weiter."
+
+msgid "Holes and cut-outs are possible in:"
+msgstr "Löcher und Ausschnitte sind möglich in:"
+
+msgid "Write what you need"
+msgstr "Schreiben Sie, was Sie brauchen"
+
+msgid "For example: a 6 mm hole in the left side wall, 20 mm from the upper edge"
+msgstr "Zum Beispiel: ein 6-mm-Loch in der linken Seitenwand, 20 mm von der oberen Kante"
+
+msgid "Enter it for me"
+msgstr "Für mich eintragen"
+
+msgid "Anything else goes to the project as a wish"
+msgstr "Alles andere geht als Wunsch an das Projekt"
+
+msgid "What the fields cannot do goes to the project as a wish"
+msgstr "Was die Felder nicht können, geht als Wunsch an das Projekt"
+
+msgid "For example: a holder for a camera on the highback"
+msgstr "Zum Beispiel: ein Halter für eine Kamera am Highback"
+
+msgid "The project answers before the order is released. The model does not show it yet."
+msgstr "Das Projekt antwortet vor der Freigabe des Auftrags. Das Modell zeigt es noch nicht."
+
+msgid "Put into an order"
+msgstr "In einen Auftrag legen"
+
+msgid "Name of this position"
+msgstr "Name der Position"
+
+msgid "For example: size 43"
+msgstr "Zum Beispiel: Größe 43"
+
+msgid "New order"
+msgstr "Neuer Auftrag"
+
+msgid "Add to order"
+msgstr "In den Auftrag"
+
+msgid "The exact model, the drawings and the bill of materials are then created in the background. You can go on configuring meanwhile."
+msgstr "Genaues Modell, Zeichnungen und Stückliste entstehen danach im Hintergrund. Sie können inzwischen weiter konfigurieren."
+
+msgid "To the project"
+msgstr "Zum Projekt"
+
+msgid "Configure"
+msgstr "Konfigurieren"
+
+msgid "Configure for a new order"
+msgstr "Für neuen Auftrag konfigurieren"
+
+msgid "None yet. Configure something and add it to an order."
+msgstr "Noch keine. Konfigurieren Sie etwas und legen Sie es in einen Auftrag."
 
 #, python-format
 msgid "Rulebook · %(name)s"
@@ -1994,66 +2342,6 @@ msgstr ". Löcher und bearbeitete Teile wandern in jede spätere Version mit, au
 
 msgid "Hole or cut-out"
 msgstr "Loch oder Ausschnitt"
-
-msgid "Click the place in the 3D model. Reach hidden parts by cutting open or exploding."
-msgstr "Klicken Sie die Stelle im 3D-Modell an. Verdeckte Teile erreichen Sie durch Aufschneiden oder Auseinanderziehen."
-
-msgid "Shape"
-msgstr "Form"
-
-msgid "round hole"
-msgstr "rundes Loch"
-
-msgid "rectangular cut-out"
-msgstr "rechteckiger Ausschnitt"
-
-msgid "Diameter in mm"
-msgstr "Durchmesser in mm"
-
-msgid "Width × height in mm"
-msgstr "Breite × Höhe in mm"
-
-msgid "Width"
-msgstr "Breite"
-
-msgid "Height"
-msgstr "Höhe"
-
-msgid "Centre in"
-msgstr "Mitte in"
-
-msgid "Distance in mm"
-msgstr "Abstand in mm"
-
-msgid "Reference"
-msgstr "Bezug"
-
-msgid "to the centre"
-msgstr "zur Mitte"
-
-msgid "The distance to this edge stays the same when the part grows."
-msgstr "Der Abstand zu dieser Kante bleibt gleich, wenn das Teil wächst."
-
-msgid "Depth"
-msgstr "Tiefe"
-
-msgid "through this wall"
-msgstr "durch diese Wand"
-
-msgid "through the whole part"
-msgstr "durch das ganze Teil"
-
-msgid "specific depth"
-msgstr "bestimmte Tiefe"
-
-msgid "Depth in mm"
-msgstr "Tiefe in mm"
-
-msgid "For example: cable gland for motor"
-msgstr "Zum Beispiel: Kabelverschraubung für Motor"
-
-msgid "Add and check"
-msgstr "Hinzufügen und prüfen"
 
 msgid "Changes"
 msgstr "Änderungen"

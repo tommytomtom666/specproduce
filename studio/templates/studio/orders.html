@@ -1,0 +1,7 @@
+{% extends "studio/basis.html" %}
+{% block title %}{% translate "Orders" %} · SpecProduce{% endblock %}
+{% block content %}
+<h1>{% translate "Orders" %}</h1>
+<p class="mt-1 mb-6 max-w-[75ch]">{% translate "Everything ordered with the published configurators. Requests wait for you: you release them for production, give them back or decline them." %}</p>
+{% if orders %}{% include "studio/_order_rows.html" with with_configurator=1 %}{% else %}<p class="muted">{% translate "None yet. Publish a configurator first, then orders can be made with it." %} <a class="textlink" href="{% url 'configurators' %}">{% translate "Configurators" %}</a></p>{% endif %}
+{% endblock %}

@@ -88,3 +88,12 @@ msgstr "Pause"
 
 msgid "Play"
 msgstr "Abspielen"
+
+msgid "{0} cannot be changed here. Please describe your wish to the project below."
+msgstr "{0} lässt sich hier nicht ändern. Bitte beschreiben Sie Ihren Wunsch unten an das Projekt."
+
+msgid "One moment, the wish is being entered."
+msgstr "Einen Moment, der Wunsch wird eingetragen."
+
+msgid "That did not work. Please click the place in the model."
+msgstr "Das hat nicht geklappt. Bitte klicken Sie die Stelle im Modell an."
