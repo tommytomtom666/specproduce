@@ -18,6 +18,7 @@ import random
 import struct
 import sys
 import traceback
+import types
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -122,13 +123,38 @@ def invalid(parts) -> list[str]:
     return [f"{k}.{i}" if k else "the part" for k, v in parts.items() for i, t in enumerate(v, 1) if not memento.remember("g" + memento.identifier(t), lambda: check(t))]  # noqa: B023
 
 
-def check_requirements(spec, values, preview=False):
+def compared(pr, actual) -> bool:
+    target = pr["limit"]
+    eps = 1e-6 * max(1, abs(target))
+    return {"<=": actual <= target + eps, ">=": actual >= target - eps, "==": abs(actual - target) <= pr.get("tolerance", 0.01) + eps}[pr["op"]]
+
+
+def check_scenarios(scenarios, configurations):
+    """Row fields for a requirement that applies to certain configurations. configurations is None as long as they have not been built."""
+    if configurations is None:
+        return {"status": "pending"}
+    out, bad = [], []
+    for s in scenarios:
+        b = configurations[configuration_key(s["when"])]
+        values = b.get("values") or {}
+        item_rows = [{"metric": c["metric"], "op": c["op"], "target": c["limit"], "actual": (a := values.get(c["metric"])), "ok": isinstance(a, (int, float)) and compared(c, a)} for c in s["then"]]
+        error = b.get("error") or ("Collision " + "; ".join(b["pairs"][:3]) if b["collision"] > 1 else "invalid geometry at " + ", ".join(b["invalid"][:5]) if b["invalid"] else "")
+        out.append({"name": s["name"], "when": s["when"], "checks": item_rows, "error": error, "ok": not error and all(z["ok"] for z in item_rows)})
+        if not out[-1]["ok"]:
+            bad.append(f"{s['name']}: " + (error or "; ".join(f"{z['metric']} = {z['actual']} instead of {z['op']} {z['target']:g}" for z in item_rows if not z["ok"])))
+    return {"status": "violated" if bad else "met", "scenarios": out, "verdict": "; ".join(bad) or f"{len(out)} configuration{'s' * (len(out) > 1)} built and measured: {', '.join(s['name'] for s in out)}"}
+
+
+def check_requirements(spec, values, preview=False, configurations=None):
     res = []
     for a in spec["requirements"]:
         pr = a.get("check_spec")
         z = {"id": a["id"], "text": a["text"], "kind": a["kind"]}
         if test := a.get("test"):   # Level and test type from the V-model, older specifications know neither
             z |= {"level": a.get("level", "System"), "reference": a.get("reference"), "method": test["method"], "test": test["description"]}
+        if a.get("scenarios"):
+            res.append(z | check_scenarios(a["scenarios"], configurations))
+            continue
         if not pr:
             res.append(z | {"status": {"image": "visual check", "trial": "trial"}.get(z.get("method"), "manual")})
             continue
@@ -140,9 +166,7 @@ def check_requirements(spec, values, preview=False):
         if not isinstance(actual, (int, float)):
             res.append(z | {"status": "missing"})
             continue
-        eps = 1e-6 * max(1, abs(target))
-        ok = {"<=": actual <= target + eps, ">=": actual >= target - eps, "==": abs(actual - target) <= pr.get("tolerance", 0.01) + eps}[pr["op"]]
-        res.append(z | {"status": "met" if ok else "violated"})
+        res.append(z | {"status": "met" if compared(pr, actual) else "violated"})
     return res
 
 
@@ -167,6 +191,12 @@ def load_model(folder: Path):
     library.FOLDER = folder / "parts"
     spec = json.loads((folder / "spec.json").read_text(encoding="utf-8")) if (folder / "spec.json").exists() else {}
     library.ARTICLE = {k["id"]: k["article"] for k in spec.get("components") or [] if k.get("article")}
+    # tools/ next to model.py is the tool folder of the project: from tools.flat_roof import roof_sheet
+    for name in [n for n in sys.modules if n == "tools" or n.startswith("tools.")]:
+        del sys.modules[name]
+    sys.dont_write_bytecode = True
+    tools = sys.modules["tools"] = types.ModuleType("tools")
+    tools.__path__ = [str(folder / "tools")]
     ms = importlib.util.spec_from_file_location("model", folder / "model.py")
     model = importlib.util.module_from_spec(ms)
     sys.modules["model"] = model
@@ -174,9 +204,13 @@ def load_model(folder: Path):
     return model
 
 
+def _is_tool(path) -> bool:
+    return Path(path).parent.name == "tools"
+
+
 def error_spot(e) -> str:
     """Where in model.py an error occurred, from the call in build down to the line: this saves the agent from searching."""
-    trace = [f for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith("model.py")]
+    trace = [f for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith("model.py") or _is_tool(f.filename)]
     if not trace:
         return ""
     names = [f.name for f in trace if f.name.isidentifier()]
@@ -200,6 +234,32 @@ def one_case(folder, q, single):
         if spec.get("main_dimensions"):
             b["dimensions"] = [f"{z['metric']} = {z['actual']} instead of {z['target']:g}" for z in rules.check_dimensions(spec, q, model.metrics(dict(q), t[""][0] if single else t)) if z["status"] != "met"]
         b["sheet_metal"] = sheet_check(metal_sheets, t)[1] if metal_sheets else []
+    except Exception as e:
+        b["error"] = f"{type(e).__name__}: {str(e)[:200]}{error_spot(e)}"
+    return b, memento.fetch()
+
+
+def configuration_key(when) -> str:
+    return json.dumps({k: float(w) for k, w in when.items()}, sort_keys=True)
+
+
+def one_configuration(folder, when):
+    """Builds and measures the model with other parameters, for the scenarios of a requirement. Runs in its own process."""
+    b = {"collision": 0, "pairs": [], "invalid": []}
+    try:
+        spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+        model = load_model(folder)
+        q = {x["name"]: value(x, when.get(x["name"], x["value"])) for x in spec["parameter"]}
+        t = build_version(model, q, spec)
+        memento.begin()
+        metal_sheets = metal_sheets_start(model, q, t)
+        manual_work.apply_an(folder, t, metal_sheets, only_sections=True)
+        masses_from_library(spec, t)
+        values, b["pairs"] = base_values(t, spec)
+        b["collision"], b["invalid"] = values["collision_mm3"], invalid(t)
+        b["values"] = {k: round(w, 4) if isinstance(w, float) else w for k, w in model.metrics(dict(q), t[""][0] if "" in t else t).items()} | values
+        if metal_sheets:
+            b["values"]["sheet_metal_rule_violations"] = len(sheet_check(metal_sheets, t)[1])
     except Exception as e:
         b["error"] = f"{type(e).__name__}: {str(e)[:200]}{error_spot(e)}"
     return b, memento.fetch()
@@ -284,9 +344,12 @@ def _main_run(folder, export, preview, only, cache, pending):
     parts = build_version(model, p, spec)
     single = "" in parts
     if not preview:   # as soon as the model builds once, the cases run alongside everything else
-        pool = pending.enter_context(processes(cache, (folder / "model.py").read_text(encoding="utf-8")))
+        code = "".join(d.read_text(encoding="utf-8") for d in (folder / "model.py", *sorted((folder / "tools").glob("*.py"))))
+        pool = pending.enter_context(processes(cache, code))
         pending.callback(pool.shutdown, wait=False, cancel_futures=True)
         jobs = launch_stress_test(pool, folder, spec, single)
+        wanted = {configuration_key(s["when"]): s["when"] for a in spec["requirements"] for s in a.get("scenarios") or []}
+        configurations = {k: pool.submit(one_configuration, folder, w) for k, w in wanted.items()}
     metal_sheets = metal_sheets_start(model, p, parts)
     hand, replaced = manual_work.apply_an(folder, parts, metal_sheets)
     blanks = {k: metal_sheets.pop(k) for k in replaced if k in metal_sheets}   # their flat pattern no longer applies to the replaced part
@@ -345,7 +408,11 @@ def _main_run(folder, export, preview, only, cache, pending):
     write_scene(folder, parts)
     verifications()
     res["stress_test"] = stress_test(jobs, values, spec)
-    res |= {"checks": check_requirements(spec, values) + dimensions + rules.check(rulebook, p, values) + hand, "bom": [] if single else bom(spec, parts)}
+    built = {}
+    for k, j in configurations.items():
+        built[k], new_doc = j.result()
+        memento.known.update(new_doc)
+    res |= {"checks": check_requirements(spec, values, configurations=built) + dimensions + rules.check(rulebook, p, values) + hand, "bom": [] if single else bom(spec, parts)}
     if export:
         export_(folder, model, spec, parts, metal_sheets, values, res)
     return res
@@ -545,7 +612,7 @@ def main():
             only = frozenset(filter(None, values.get("only", "").split(",")))
             res = main_run(folder, "--export" in sys.argv, "--preview" in sys.argv or bool(only), only)
     except Exception as e:
-        trace = [z for z in traceback.format_exception(e) if "model.py" in z or z.startswith(type(e).__name__)]
+        trace = [z for z in traceback.format_exception(e) if "model.py" in z or "/tools/" in z or z.startswith(type(e).__name__)]
         res = {"ok": False, "error": ("".join(trace) or repr(e))[-3000:]}
     dest = Path(values["dest"]) if "dest" in values else folder / "measurement.json"
     dest.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")

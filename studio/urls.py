@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import change_views as c
 from . import rebuild_views as n
 from . import project_views as p
 from . import views
@@ -23,6 +24,11 @@ urlpatterns = [
     path("project/<int:pk>/rulebook/store", p.rule_store, name="rule_store"),
     path("project/<int:pk>/rulebook/delete", p.rule_delete, name="rule_delete"),
     path("project/<int:pk>/rulebook.yaml", p.rulebook_file, name="rulebook_file"),
+    path("project/<int:pk>/specifications", c.specifications, name="project_specifications"),
+    path("project/<int:pk>/specifications.zip", c.specifications_zip, name="specifications_zip"),
+    path("project/<int:pk>/tools", c.tools_page, name="project_tools"),
+    path("project/<int:pk>/tools/store", c.tool_store, name="tool_store"),
+    path("project/<int:pk>/tools/delete", c.tool_delete, name="tool_delete"),
     path("project/<int:pk>/parts", p.project_parts, name="project_parts"),
     path("project/<int:pk>/parts/store", p.part_store, name="part_store"),
     path("project/<int:pk>/parts/suggestion", p.part_suggestion, name="part_suggestion"),
@@ -33,11 +39,19 @@ urlpatterns = [
     path("project/<int:pk>/delete", p.project_delete, name="project_delete"),
     path("design/<int:pk>/", views.design, name="design"),
     path("design/<int:pk>/change", views.change, name="change"),
+    path("design/<int:pk>/change/new", c.change_new, name="change_new"),
+    path("design/<int:pk>/rebuild", c.specification_rebuild, name="specification_rebuild"),
     path("design/<int:pk>/delete", views.delete, name="delete"),
     path("design/<int:pk>/configurator", p.customer_view, name="customer_view"),
     path("design/<int:pk>/configurator.yaml", p.configurator_file, name="configurator_file"),
     path("version/<int:pk>/state", views.state, name="state"),
     path("version/<int:pk>/release_version", views.release_version, name="release_version"),
+    path("version/<int:pk>/change", c.change_page, name="change_page"),
+    path("version/<int:pk>/change/store", c.change_store, name="change_store"),
+    path("version/<int:pk>/change/answer", c.change_answer, name="change_answer"),
+    path("version/<int:pk>/change/release", c.change_release, name="change_release"),
+    path("version/<int:pk>/change/accept", c.change_accept, name="change_accept"),
+    path("version/<int:pk>/change/discard", c.change_discard, name="change_discard"),
     path("version/<int:pk>/stop", views.stop, name="stop"),
     path("version/<int:pk>/retry", views.retry, name="retry"),
     path("version/<int:pk>/parameter", views.parameter, name="parameter"),

@@ -1,0 +1,1 @@
+<ul class="flex flex-col gap-1">{% for t in tasks %}<li class="{% if t.done %}text-good{% else %}text-muted{% endif %}">{% if t.done %}☑{% else %}☐{% endif %} {{ t.number }} {{ t.text }}</li>{% endfor %}</ul>

@@ -1,0 +1,239 @@
+added:
+  parameter:
+  - name: weatherproof
+    value: 0
+    min: 0
+    max: 1
+    unit: ''
+    description: Weatherproof with flat roof
+    integer: true
+  - name: roof_overhang
+    value: 100
+    min: 60
+    max: 200
+    unit: mm
+    description: Overhang of the roof on all sides
+  - name: roof_slope
+    value: 2
+    min: 1.5
+    max: 5
+    unit: °
+    description: Slope of the roof, falls to the rear
+  - name: snow_load
+    value: 1.5
+    min: 0.5
+    max: 2
+    unit: kN/m²
+    description: Snow load on the roof
+  subassemblies:
+  - id: B7
+    name: Roof
+    task: Keeps rain and snow off the casing
+    interfaces: Three rails on the outer profiles of the frame, the ceiling panels carry nothing. The drip edge overhangs doors and duct connections
+    components:
+    - K59
+    - K60
+    - K61
+    - K62
+    - K63
+    - K64
+    - K65
+  components:
+  - id: K59
+    name: Roof sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c9d2d6'
+    optional: true
+    qty: weatherproof
+    envelope_mm:
+    - (casing_length + 2 * roof_overhang) / round_up((casing_length + 2 * roof_overhang) / 2900)
+    - cross_section + 2 * roof_overhang
+    - 40 + (cross_section + 2 * roof_overhang) * roof_slope * 0.01746
+  - id: K60
+    name: Roof rail front
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    optional: true
+    qty: weatherproof
+    envelope_mm:
+    - casing_length - 20
+    - 30
+    - 45 + (cross_section - 50) * roof_slope * 0.01746
+  - id: K61
+    name: Roof rail middle
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    optional: true
+    qty: weatherproof
+    envelope_mm:
+    - casing_length - 20
+    - 30
+    - 45 + (cross_section / 2 - 25) * roof_slope * 0.01746
+  - id: K62
+    name: Roof rail rear
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    optional: true
+    qty: weatherproof
+    envelope_mm:
+    - casing_length - 20
+    - 30
+    - 45
+  - id: K63
+    name: Cover strip over the roof joint
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c9d2d6'
+    optional: true
+    qty: weatherproof * (round_up((casing_length + 2 * roof_overhang) / 2900) - 1)
+    envelope_mm:
+    - 120
+    - cross_section + 2 * roof_overhang
+    - 2 + (cross_section + 2 * roof_overhang) * roof_slope * 0.01746
+  - id: K64
+    name: Rail seal
+    material: EPDM
+    density_kg_m3: 1200
+    kind: Purchased part
+    colour: '#2b2b2b'
+    optional: true
+    qty: 3 * weatherproof
+    envelope_mm:
+    - casing_length - 20
+    - 30
+    - 3 + 30 * roof_slope * 0.01746
+  - id: K65
+    name: Roof sheet, second half
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c9d2d6'
+    optional: true
+    qty: weatherproof * (round_up((casing_length + 2 * roof_overhang) / 2900) - 1)
+    envelope_mm:
+    - (casing_length + 2 * roof_overhang) / 2
+    - cross_section + 2 * roof_overhang
+    - 40 + (cross_section + 2 * roof_overhang) * roof_slope * 0.01746
+  requirements:
+  - id: A-22
+    text: On a weatherproof unit a flat roof covers the whole casing with an overhang
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B7
+    test:
+      method: scenario
+      description: The roof is built in every size without interference, and the smallest overhang is measured.
+    scenarios:
+    - name: Weatherproof
+      when:
+        weatherproof: 1
+      then:
+      - metric: roof_sheets_count
+        op: ==
+        limit: 1
+      - metric: roof_overhang_mm
+        op: '>='
+        limit: 95
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+      - metric: sheet_metal_rule_violations
+        op: <=
+        limit: 0
+    - name: Weatherproof, long unit with wide overhang
+      when:
+        weatherproof: 1
+        l_filter: 800
+        l_register: 700
+        l_fan: 1100
+        roof_overhang: 200
+      then:
+      - metric: roof_sheets_count
+        op: ==
+        limit: 2
+      - metric: roof_overhang_mm
+        op: '>='
+        limit: 195
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+      - metric: sheet_metal_rule_violations
+        op: <=
+        limit: 0
+  - id: A-23
+    text: The roof drains to the rear and is ventilated from below
+    kind: F
+    source: Assumption
+    level: Subassembly
+    reference: B7
+    test:
+      method: scenario
+      description: Slope and clear height under the rear rail are measured at the smallest slope.
+    scenarios:
+    - name: Weatherproof with the smallest slope
+      when:
+        weatherproof: 1
+        roof_slope: 1.5
+      then:
+      - metric: roof_slope_deg
+        op: '>='
+        limit: 1.49
+      - metric: roof_gap_mm
+        op: '>='
+        limit: 40
+  - id: A-24
+    text: The roof sheet carries the snow load and does not lift off in the wind
+    kind: F
+    source: Assumption
+    level: Subassembly
+    reference: B7
+    test:
+      method: scenario
+      description: Strip over two spans with the load from the parameter, suction 1.12 kN/m² spread over the screws.
+    scenarios:
+    - name: Weatherproof, deepest unit with the highest snow load
+      when:
+        weatherproof: 1
+        cross_section: 1000
+        snow_load: 2
+      then:
+      - metric: calc_roof_deflection_mm
+        op: <=
+        limit: 5
+      - metric: calc_roof_safety
+        op: '>='
+        limit: 1.5
+      - metric: calc_roof_uplift_n
+        op: <=
+        limit: 500
+modified:
+  main_dimensions:
+  - name: casing_length
+    value: l_filter + l_register + l_fan
+    unit: mm
+    description: Outer length of the casing without duct connection frames
+    used_by:
+    - B1
+    - B2
+    - B3
+    - B7
+    tolerance: 0.1
+removed:
+  assumptions:
+  - Indoor installation, no roof, no weather protection.
+assumptions:
+- Indoor installation unless weatherproof is chosen. Then the unit gets a flat roof with a slope to the rear.
+- 'Roof: snow 1.5 kN/m² as a default, wind 0.8 kN/m² with a factor of 1.4 for suction and pressure from below. Both depend on the place of installation.'
+notes:
+- The roof only covers the unit from above. Hoods or grilles for the openings at the ends are not included.
+- For outdoor use the seals of doors and panels have to be weather and UV resistant.

@@ -15,7 +15,7 @@ from langchain_anthropic import ChatAnthropic
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import prompts, rebuild, rulebook, specification, parts, tools, knowledge
+from . import changes, prompts, rebuild, rulebook, specification, parts, tools, knowledge
 
 ONLY_READING = [FilesystemPermission(operations=["write"], paths=["/**"], mode="deny")]
 OPENROUTER = "https://openrouter.ai/api"   # speaks the same Messages API there as Anthropic
@@ -107,6 +107,21 @@ def analysis_agent(version, llm=None, cache=None):
         permissions=_write_permissions("/analysis.md", "/spec.json", "/variants.md"),
         checkpointer=cache,
         name="analysis",
+    )
+
+
+def change_agent(version, llm=None, cache=None):
+    """Specifies a change to a finished design. Writes only the documents of the change."""
+    market = prompts.MARKET_WITH if version.web_research else prompts.MARKET_WITHOUT
+    schema = json.dumps(changes.Delta.model_json_schema(), ensure_ascii=False)
+    return create_deep_agent(
+        model=llm or language_model(),
+        tools=tools.change_tools(version) + ([web_search_()] if version.web_research else []),
+        system_prompt=prompts.CHANGE.replace("{market}", market).replace("{schema}", schema),
+        backend=FilesystemBackend(root_dir=version.folder, virtual_mode=True),
+        permissions=_write_permissions(*(f"/change/{n}" for n in changes.DOCUMENTS)),
+        checkpointer=cache or InMemorySaver(),
+        name="change",
     )
 
 

@@ -1,0 +1,4 @@
+{% if configurations %}<div class="datatable mt-3"><table><thead><tr><th>Configuration</th><th>Settings</th><th>Measured</th><th>Result</th></tr></thead><tbody>
+{% for a, s in configurations %}<tr><td>{{ s.name }}<small class="muted block">{{ a.id }}</small></td><td>{% for n, w in s.when.items %}<span class="block whitespace-nowrap"><code>{{ n }}</code> {{ w|floatformat:"-3" }}</span>{% endfor %}</td>
+<td>{% for c in s.checks %}<span class="block whitespace-nowrap tabular-nums {% if not c.ok %}text-danger{% endif %}">{{ c.metric }} {{ c.actual|stringformat:".4g" }} <span class="muted">{% if c.op == "==" %}={% elif c.op == ">=" %}≥{% else %}≤{% endif %} {{ c.target|stringformat:"g" }}</span></span>{% endfor %}{% if s.error %}<span class="text-danger">{{ s.error }}</span>{% endif %}</td><td><span class="res {{ s.ok|yesno:'met,violated' }}">{{ s.ok|yesno:"met,violated" }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}

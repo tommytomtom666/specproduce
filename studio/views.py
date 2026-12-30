@@ -12,7 +12,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
-from . import workflow, agents, costs, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts
+from . import changes, workflow, agents, costs, production, conversation, rebuild, postprocessing, memos, rulebook, specification, parts, toolbox
 from .models import Design, Project, Version, short_name
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
@@ -122,6 +122,7 @@ def design(request, pk):
         "listing": listing, "sheets": sheets,
         "colours3d": colours3d, "scene": v.has("scene.json"),
         "verifications": verifications, "sheet_metal": sheet_metal, "views": [{"file": n["file"], "kind": n["kind"], "title": n["title"]} for n in verifications if v.has(n["file"])],
+        "change": changes.head(v) if v.change else None, "tools": toolbox.source(v.folder),
         "project": b.project, "tab": "designs", "specification": _html(v.text("specification.md")),
         "memos": _notestate(v), "memos_at_most": memos.AT_MOST, "notable": not v.running and v.status in (S.DONE, S.DEVIATION) and v.has("model.py") and v.has("scene.json"),
         "origin": v.text("origin.txt").strip(), "b": b, "v": v, "versions": versions, "spec": spec, "measurement": measurement if measurement and measurement.get("ok") else None,
@@ -185,6 +186,8 @@ def state(request, pk):
 
 
 def _to_version(v):
+    if changes.is_open(v):   # everything about an open change happens on its own page
+        return redirect("change_page", v.pk)
     return redirect(f"/design/{v.design_id}/?v={v.number}")
 
 
@@ -248,6 +251,8 @@ def parameter(request, pk):
 @require_POST
 def release_version(request, pk):
     v = get_object_or_404(Version, pk=pk)
+    if v.change:   # is checked and merged first, see change_views.change_release
+        return redirect("change_page", pk)
     # Conditional update so that a double click does not start two runs
     if agents.key_present() and Version.objects.filter(pk=pk, status=S.RELEASE).update(status=S.WAITING):
         workflow.launch(v, ab=2 if v.has("spec.json") else 1)
@@ -307,5 +312,7 @@ def package(request, pk):
         for path in sorted(v.folder.glob("*")):
             if path.is_file() and _category(path.name):
                 z.write(path, path.name)
+        for t in toolbox.listing(v.folder):   # model.py imports them
+            z.write(t.path, f"tools/{t.path.name}")
     buffer.seek(0)
     return FileResponse(buffer, as_attachment=True, filename=_file_name(v, "package.zip"))

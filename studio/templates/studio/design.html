@@ -33,8 +33,8 @@
 {% if v.error %}<div class="note error mt-4" role="alert">{{ v.error }}</div>{% endif %}
 <div class="my-5 flex flex-wrap items-center gap-2">
   {% if v.running %}<form method="post" action="{% url 'stop' v.pk %}">{% csrf_token %}<button class="btn">Stop</button></form>{% endif %}
-  {% if v.status == 'release' %}<form method="post" action="{% url 'release_version' v.pk %}">{% csrf_token %}<button class="btn main" {% if not key %}disabled{% endif %}>Approve analysis and write code</button></form>{% endif %}
-  {% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>Restart stage {{ restart_from }}</button></form>{% endif %}
+  {% if change %}<a class="btn main" href="{% url 'change_page' v.pk %}">Open the change “{{ change.title }}”</a>{% elif v.status == 'release' %}<form method="post" action="{% url 'release_version' v.pk %}">{% csrf_token %}<button class="btn main" {% if not key %}disabled{% endif %}>Approve analysis and write code</button></form>{% endif %}
+  {% if not change %}{% if v.status == 'error' or v.status == 'stopped' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="{{ restart_from }}"><button class="btn main" {% if restart_from != 3 and not key %}disabled{% endif %}>Restart stage {{ restart_from }}</button></form>{% endif %}{% endif %}
   {% if v.targeted and v.status == 'error' %}<form method="post" action="{% url 'retry' v.pk %}">{% csrf_token %}<input type="hidden" name="ab" value="1"><button class="btn" {% if not key %}disabled{% endif %}>Start with a new analysis</button></form>{% endif %}
   {% if step %}<a class="btn main" href="{% url 'file' v.pk 'model.step' %}?download">Download STEP</a>{% endif %}
   {% if dxf %}<a class="btn main" href="{% url 'file' v.pk 'drawing.dxf' %}?download">Download DXF</a><a class="btn" href="{% url 'file' v.pk 'drawing.pdf' %}">Drawing as PDF</a>{% endif %}
@@ -120,7 +120,7 @@
     {% if analysis %}<div id="analysis" class="text max-h-[640px] overflow-auto p-5" hidden>
       {% if utility_values %}<p class="flex flex-wrap gap-x-4">Utility value: {% for n, x in utility_values %}<span {% if n == spec.chosen_variant %}class="font-semibold text-accent"{% endif %}>{{ n }} {{ x|floatformat }} %</span>{% endfor %}</p>{% endif %}
       {{ analysis }}</div>{% endif %}
-    {% if code %}<div id="code" class="max-h-[640px] overflow-auto p-5" hidden><pre class="code"><code>{{ code }}</code></pre></div>{% endif %}
+    {% if code %}<div id="code" class="max-h-[640px] overflow-auto p-5" hidden><pre class="code"><code>{{ code }}</code></pre>{% if tools %}<h3 class="mt-6 mb-1">Tools as of this version</h3><pre class="code"><code>{{ tools }}</code></pre>{% endif %}</div>{% endif %}
     <div id="log" class="max-h-[640px] overflow-auto p-5" hidden>
       <ol aria-live="polite">{% include "studio/_events.html" with onwards=v.running to=last_item_event %}</ol>
       {% if v.tokens_in and not v.running %}<p class="muted">{{ v.tokens_in }} tokens read, {{ v.tokens_out }} written</p>{% endif %}

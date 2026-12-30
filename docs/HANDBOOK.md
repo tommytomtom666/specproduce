@@ -93,6 +93,46 @@ takes several minutes depending on the machine.
 - **Short analysis:** Simple parts don't need three concepts. The agent decides for itself, or you set the scope with the design.
 - **Interruption:** The conversation with the agent is saved to disk after every step (`v<version>_conversations/`). Restarting continues at the same point.
 
+## Changing the specification
+
+A slider only moves what the design already knows. For everything else, such as a roof, an opening or cut-outs that make a part lighter, the configurator has the form
+*Add what the configurator cannot do yet*. It starts a change, following the idea of [OpenSpec](https://openspec.dev): first agree on the specification, then build.
+
+1. **Propose.** Say what is missing. An agent reads the specification in force, measures the model and writes `proposal.md` (why and what), `design.md` (how, with calculations),
+   `tasks.md` and `delta.yaml` (exactly what is added, modified and removed). It writes no code. Whatever you did not say becomes a question with an assumption.
+2. **Review.** The page shows the change row by row. Answer the questions, ask for a revision, or edit the documents yourself. The app checks the delta: numbers, formulas,
+   subassemblies, conflicts with other changes, and that every new option is tested.
+3. **Build.** Only after *Approve and build* does the code agent implement the tasks. Subassemblies the change does not touch are carried over without a language model.
+   Instead of the agent you can upload your own `model.py`.
+4. **Try and accept.** The new option is already in the configurator, marked as not accepted. *Accept* makes the change part of the specification in force, *Discard* leaves everything as it was.
+
+- **Options** are whole numbers from 0 to 1, shown as Yes and No, and are off by default, so the design without the option stays the same.
+- **Scenarios** are requirements of the kind "when weatherproof is on and the intake is on top, then the free opening is at least 0.2 m²". The app really builds every scenario and measures it.
+  FEM only runs for the values that are set, so build a version with the option switched on before you rely on its strength.
+- Without an API key you write the documents and the code yourself. All checks are the same.
+- Examples: the ventilation unit has the changes *Weatherproof with flat roof* and *Intake on top*, the snowboard binding has *Cut-outs in the foot holder*.
+
+### Specifications folder
+
+`openspec/` in the project folder holds everything needed to have code and 3D models written again. View it and download it as ZIP under *Specifications*.
+
+```
+openspec/
+  README.md
+  specs/<design>/            in force: spec.md to read, spec.json for machines, analysis.md, rules.json
+  changes/<change>/          under discussion: proposal.md, design.md, tasks.md, delta.yaml, questions.yaml, specs/
+  changes/archive/<date>-…/  accepted and discarded changes
+tools/                       functions this project uses again and again
+```
+
+The Markdown files follow the OpenSpec format and pass `openspec validate --all --strict`. *Write the code again* starts a new version from the specification alone, without the old code.
+
+### Tools of the project
+
+Agents save functions they would otherwise write again, such as a row of pockets or a rain hood, in `tools/<name>.py`. Later versions, changes and designs of the project import them with
+`from tools.<name> import …`. Every version keeps its own copy, so an old model still builds after a tool has changed. Tools of a change reach the project only when the change is accepted.
+Under *Tools* you can read, edit and add them. They run in the same locked process and under the same import list as `model.py`.
+
 ## Projects
 
 A project is a folder under `data/projects/<short name>/`. Nothing is lost between two runs:
@@ -101,6 +141,8 @@ A project is a folder under `data/projects/<short name>/`. Nothing is lost betwe
 knowledge/                 Guidelines, standards, notes (Markdown, text, CSV, YAML)
 parts/<article number>/    part.md and model.step
 rulebook.yaml              Design rules: if, then, reason
+tools/<name>.py            Functions used again and again
+openspec/                  Specifications in force and all changes
 designs/<number>/
   configurator.yaml        Groups, limits and presets of the configurator
   process_plan.yaml        Decisions of production planning
@@ -168,6 +210,7 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
   no files apart from Python and its job folder, no access to other processes. Windows and macOS do not offer this lock, use Docker there.
 - The code supplies both the model and most of its measured values. The lock keeps it away from your data, but not from measuring wrongly. The formulas and load cases in `model.py`
   are also written by the agent, so read them before you build something that has to carry a load.
+- The answers of the agents in the example *Snowboard strap binding* were written by Claude in advance. It is a demo of the change workflow, not a tested sports device.
 - The server has no login and is only reachable on your own machine. Do not expose it to a network.
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 
@@ -176,5 +219,5 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
 `studio/parts.py` parts library, `studio/configurator.py`, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
-`studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+`studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

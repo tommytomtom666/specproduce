@@ -10,7 +10,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from . import execution, extract, production, specification
+from . import changes, execution, extract, production, specification, toolbox
 from .cad import image
 from .cad.code_check import check
 
@@ -182,12 +182,6 @@ def code_tools(version):
         m = execution.build_version(version.folder)
         return execution.report(m) + ("\n" + production.notes(version) if m["ok"] else "")
 
-    @tool
-    def look_up(names: list[str]) -> str:
-        """Shows the source of functions and constants from /model.py and entries from /spec.json by name, such as
-        ["b3_culture", "A-12", "K07", "B2", "tank_l"]. Use this instead of reading the files in full."""
-        return extract.look_up(version, names)
-
     def write_spec(spec) -> str:
         """Saves if the specification stays valid. Otherwise returns the errors."""
         text = json.dumps(spec, ensure_ascii=False, indent=2)
@@ -277,8 +271,35 @@ def code_tools(version):
         (version.folder / "zu_large.txt").write_text(cause[:600], encoding="utf-8")
         return "Noted. Finish your work now with one sentence and change nothing more."
 
-    return [blocks_replace, change(version, "model.py"), look_up, quick_build, verification_calculating, model_build, component_add_missing, inspect(version), trial(version),
+    @tool
+    def tasks_done(numbers: list[str]) -> str:
+        """Ticks off finished tasks of the change, such as ["1.1", "1.2"]."""
+        unknown = changes.tick(version, numbers)
+        return f"ERROR: {', '.join(unknown)} does not exist in tasks.md" if unknown else "Ticked off."
+
+    return [blocks_replace, change(version, "model.py"), look_up(version), quick_build, verification_calculating, model_build, component_add_missing, inspect(version), trial(version),
+            toolbox.agent_tool(version), *([tasks_done] if version.change else []),
             *([parameter_set_value, main_dimension_set, adapt_limit, component_remove, needs_new_analysis] if version.targeted else [])]
+
+
+def look_up(version):
+    @tool
+    def look_up(names: list[str]) -> str:
+        """Shows the source of functions and constants from /model.py, entries from /spec.json and tools by name, such as
+        ["b3_culture", "A-12", "K07", "B2", "tank_l", "tools.flat_roof"]. Use this instead of reading the files in full."""
+        return extract.look_up(version, names)
+    return look_up
+
+
+def change_tools(version):
+    """For the agent that specifies a change: check its documents, and look at and measure the model that exists."""
+    @tool
+    def change_checking() -> str:
+        """Checks /change/delta.yaml against the specification in force and the rulebook, and whether the other documents are there. Call without arguments."""
+        error, notes, _ = changes.check(version, version.folder / "change")
+        return "\n".join([*(f"ERROR: {x}" for x in error), *(f"Note: {x}" for x in notes)] + ([] if error else ["The change is valid."]))
+    base = version.predecessor
+    return [change_checking, change(version, *(f"change/{n}" for n in changes.DOCUMENTS)), look_up(base), inspect(base), trial(base)]
 
 
 def inspect(version):

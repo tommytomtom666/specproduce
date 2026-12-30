@@ -10,6 +10,11 @@ NAMES = {"open", "exec", "eval", "compile", "__import__", "globals", "locals", "
 ATTRIBUTE = {"os", "sys", "subprocess", "importlib", "shutil", "pathlib", "socket", "builtins", "ctypes", "pickle"}
 
 
+def _allowed(name, allowed):
+    """tools is the tool folder of the project. Its files go through this check as well."""
+    return name in allowed or (name or "").split(".")[0] == "tools" and (name or "").count(".") <= 1
+
+
 def check(code: str, probe: bool = False) -> list[str]:
     """probe: small test script, may import from model and needs neither build nor metrics."""
     allowed = IMPORTS | ({"model"} if probe else set())
@@ -22,9 +27,9 @@ def check(code: str, probe: bool = False) -> list[str]:
     for n in ast.walk(tree):
         item_row = getattr(n, "lineno", "?")
         if isinstance(n, ast.Import):
-            f += [f"Line {item_row}: import of {a.name} is not allowed" for a in n.names if a.name not in allowed]
+            f += [f"Line {item_row}: import of {a.name} is not allowed" for a in n.names if not _allowed(a.name, allowed)]
         elif isinstance(n, ast.ImportFrom):
-            if n.level or n.module not in allowed:
+            if n.level or not _allowed(n.module, allowed):
                 f.append(f"Line {item_row}: import from {n.module} is not allowed")
             f += [f"Line {item_row}: import of {a.name} is not allowed" for a in n.names
                   if a.name in ATTRIBUTE | NAMES or a.name.startswith(("export", "import", "Export", "Import"))]

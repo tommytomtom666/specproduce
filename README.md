@@ -57,7 +57,7 @@ cp .env.example .env        # add your API key now or later
 docker compose up --build
 ```
 
-Then open **http://127.0.0.1:8000**. On first start SpecProduce builds seven examples, which takes several minutes
+Then open **http://127.0.0.1:8000**. On first start SpecProduce builds eight examples, which takes several minutes
 and needs about 11 GB of memory for the largest one.
 The page does not respond until that is done, `docker compose logs -f` shows the progress.
 
@@ -111,13 +111,19 @@ Review agents look at the result with an empty memory and are not allowed to cha
 </tr>
 </table>
 
+**Grows after it is finished.** When a slider is not enough, describe what is missing: "a flat roof if the unit is weatherproof". An agent writes the change as a specification
+you review first, following [OpenSpec](https://openspec.dev). Then it is built, tested and becomes an option in the configurator. All specifications end up in one folder from which
+code and parts can be written again, and functions that keep coming back collect in the project's tool folder.
+
+<img src="docs/images/change.png" alt="Review of a change: proposal, questions and assumptions" width="100%">
+
 Also: click change requests onto the 3D model as notes, build new projects on old ones, place holes by hand, edit parts in Inventor via STEP,
 machine park and process plan, an interface for production planning. It is all in the [handbook](docs/HANDBOOK.md).
 
 ## Sample projects
 
-Seven projects come with SpecProduce, from a single part to a complete unit: a mounting bracket, the linear axis from the picture at the top,
-three tables, a spirulina unit and a ventilation unit.
+Eight projects come with SpecProduce, from a single part to a complete unit: a mounting bracket, the linear axis from the picture at the top,
+three tables, a spirulina unit, a snowboard binding and a ventilation unit. The binding and the ventilation unit also show how options such as cut-outs, a flat roof or an intake on top were added later.
 
 <p align="center">
   <img src="docs/site/hero.jpg" alt="Rendering of the ventilation unit sample project with open doors" width="760"><br>

@@ -1,0 +1,96 @@
+added:
+  parameter:
+  - name: cutouts
+    value: 0
+    min: 0
+    max: 1
+    unit: ''
+    description: Cut-outs in the foot holder
+    integer: true
+  - name: cutout_count
+    value: 4
+    min: 2
+    max: 5
+    unit: ''
+    description: Cut-outs per side wall
+    integer: true
+  - name: cutout_web
+    value: 9
+    min: 8
+    max: 14
+    unit: mm
+    description: Width of the webs between the cut-outs
+    integer: false
+  requirements:
+  - id: A-13
+    text: With cut-outs the foot holder is clearly lighter and keeps webs that can be moulded
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B2
+    test:
+      method: scenario
+      description: Webs from pocket to pocket and the distance to the edge are measured on the outer face of the wall, the saving against the
+        same part without cut-outs.
+    scenarios:
+    - name: With cut-outs
+      when:
+        cutouts: 1
+      then:
+      - metric: cutout_count_side
+        op: ==
+        limit: 4
+      - metric: cutout_web_mm
+        op: '>='
+        limit: 8
+      - metric: cutout_margin_mm
+        op: '>='
+        limit: 8
+      - metric: cutout_saving_percent
+        op: '>='
+        limit: 25
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+    - name: Cut-outs in the smallest foot holder
+      when:
+        cutouts: 1
+        base_length: 215
+        wall_height: 76
+        inner_width: 104
+      then:
+      - metric: cutout_web_mm
+        op: '>='
+        limit: 8
+      - metric: cutout_margin_mm
+        op: '>='
+        limit: 8
+      - metric: cutout_saving_percent
+        op: '>='
+        limit: 25
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+    - name: Many cut-outs with wide webs
+      when:
+        cutouts: 1
+        cutout_count: 5
+        cutout_web: 14
+        wall_height: 105
+      then:
+      - metric: cutout_count_side
+        op: ==
+        limit: 5
+      - metric: cutout_web_mm
+        op: '>='
+        limit: 13.9
+      - metric: cutout_margin_mm
+        op: '>='
+        limit: 6
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+assumptions:
+- 'Cut-outs: webs of 9 mm. Snow may get in from the side, the footbed lies above the windows.'
+notes:
+- Strength with cut-outs is only proven once a version with cut-outs is built, because FEM runs with the chosen dimensions.

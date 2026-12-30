@@ -8,7 +8,7 @@ import sys
 import threading
 import time
 
-from . import execution, postprocessing, rulebook, parts
+from . import execution, postprocessing, rulebook, parts, toolbox
 
 KEEP = 12
 _active_run: dict[int, tuple[str, subprocess.Popen]] = {}   # design -> (key, process)
@@ -25,7 +25,7 @@ def launch(version, spec, hand=None, rules=None) -> str:
     text = json.dumps(spec, ensure_ascii=False, sort_keys=True)
     hand = postprocessing.listing(version) if hand is None else hand
     rules = rulebook.state(version)["rules"] if rules is None else rules
-    s = hashlib.sha256(code + text.encode() + json.dumps([hand, rules], sort_keys=True).encode()).hexdigest()[:16]
+    s = hashlib.sha256(code + toolbox.source(version.folder).encode() + text.encode() + json.dumps([hand, rules], sort_keys=True).encode()).hexdigest()[:16]
     dest = folder(version, s)
     with _lock:
         old = _active_run.get(version.design_id)
@@ -48,9 +48,9 @@ def launch(version, spec, hand=None, rules=None) -> str:
         if version.has("parts"):
             shutil.copytree(version.folder / "parts", dest / "parts")
         parts.supplement(version.design.project, spec, dest)
-        violations = execution.check(code.decode("utf-8"))
-        if violations:
-            (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": "Code rejected:\n" + "\n".join(violations)}), encoding="utf-8")
+        toolbox.adopt(version.folder, dest)
+        if error := execution.code_errors(dest):
+            (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": error}), encoding="utf-8")
             return s
         tmp = dest / "tmp"   # goes away together with the preview
         tmp.mkdir()

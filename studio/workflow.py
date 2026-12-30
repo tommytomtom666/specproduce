@@ -13,7 +13,7 @@ from django.conf import settings
 from django.db import close_old_connections, transaction
 from django.db.models import F, Max
 
-from . import agents, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, parts, tools, knowledge
+from . import agents, changes, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, specification, specs, parts, toolbox, tools, knowledge
 from .models import Design, Version
 
 log = logging.getLogger(__name__)
@@ -25,10 +25,14 @@ TOOLS = {"write_file": "writes", "edit_file": "revises", "read_file": "reads", "
              "spots_change": "revises", "blocks_replace": "revises model.py:", "quick_build": "does a quick build and looks at the pictures", "verification_calculating": "calculates",
              "model_inspect": "looks at the model", "trial": "tries something out", "component_add_missing": "adds a component",
              "look_up": "looks something up", "parameter_set_value": "sets the parameter", "main_dimension_set": "sets the main dimension", "component_remove": "removes a component", "adapt_limit": "adjusts a requirement",
+             "tool_save": "saves the tool", "tasks_done": "ticks off", "change_checking": "checks the change",
              "needs_new_analysis": "considers a new analysis necessary", "review_report_submit": "submits the review report", "write_todos": "plans the steps", "glob": "searches for files", "ls": "looks at the folder", "grep": "searches files"}
 REVIEWER = {"concept-reviewer": "Concept reviewer", "general-purpose": "Helper agent"}
 AGENTS = {1: "Analysis agent", 2: "Code agent"}
 CREDIT_MIN = 2.5   # Dollars, below this no new step starts. For each request OpenRouter requires cover for the longest possible answer
+
+
+FIRST = {"analysis", "change"}   # conversations of stage 1
 
 
 class Stopped(Exception):
@@ -63,9 +67,11 @@ def create_version(design: Design, instruction: str, predecessor=None, **fields)
         knowledge.pass_along(v)
         parts.pass_along(v)
         tools.presets_pass_along(v)
+        toolbox.pass_along(v, v.base_design, predecessor)
         if v.targeted:   # without a new analysis the rules of the previous version still apply
             rulebook.write(v.folder, rulebook.state(predecessor)["rules"])
-    else:   # only new dimensions: same parts and rules as before
+    else:   # only new dimensions: same parts, tools and rules as before
+        toolbox.adopt(predecessor.folder, v.folder)
         if predecessor.has("parts"):
             shutil.copytree(predecessor.folder / "parts", v.folder / "parts", dirs_exist_ok=True)
         if predecessor.has("rules.json"):
@@ -93,7 +99,7 @@ def _prepare(v, ab):
     """Clears away what is left of an earlier attempt and provides the version the work builds on.
     An interrupted conversation stays in place with its files and continues at the same point."""
     pending = conversation.open_items(v)
-    if ab == 3 or (ab == 1 and "analysis" in pending) or (ab == 2 and pending - {"analysis"}):
+    if ab == 3 or (ab == 1 and pending & FIRST) or (ab == 2 and pending - FIRST):
         return
     if ab == 1:
         for name in (*TAKEOVER, "progress.json", "acceptance.json"):
@@ -118,9 +124,9 @@ def run_pass(v: Version, ab: int = 1, llm=None):
     try:
         if ab == 1:
             _status(v, S.ANALYSIS)
-            stage_analysis(v, llm)
+            (stage_change if v.change else stage_analysis)(v, llm)
             if v.release_needed:
-                v.log(1, "Analysis finished. Work continues as soon as you approve it.")
+                v.log(1, ("Change specified." if v.change else "Analysis finished.") + " Work continues as soon as you approve it.")
                 return _status(v, S.RELEASE)
         if ab <= 2:
             stage = 2
@@ -186,6 +192,24 @@ def stage_analysis(v, llm=None):
     v.log(1, ("Short analysis. " if spec.scope == "short" else "") + spec.v_model()[1][0])
     if not v.predecessor_id:
         Design.objects.filter(pk=v.design_id).update(title=spec.designation)
+
+
+def stage_change(v, llm=None):
+    """Specifies a change to a finished design. Afterwards the user reviews it, only then is anything built."""
+    v.log(1, "Stage 1: specifying the change")
+    _rules_pass_along(v)
+
+    def check():
+        error, notes, _ = changes.check(v, v.folder / "change")
+        return "The app has checked the change and cannot build it like this. Please correct:\n\n" + "\n".join(error) if error else ""
+
+    error, _ = _work(v, lambda s: agents.change_agent(v, llm, s), "change", 1, lambda: changes.order(v), check, before=lambda: _check_credit(v))
+    conversation.forget(v, "change")
+    changes.fetch(v)   # also an unfinished change stays visible and can be corrected by hand
+    if error:
+        raise StageError(error)
+    pending = len(changes.questions(v))
+    v.log(1, f"{len(changes.rows(v))} changes to the specification, {pending} question{'s' * (pending != 1)} for you")
 
 
 def _analysis_error(v) -> str:
@@ -274,9 +298,19 @@ def _process(v, llm, name, title, order, group, full):
         if not v.has("model.py"):
             raise StageError("The agent did not write any code.")
 
-    _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: rebuild.with_note(v, order()), check, before=lambda: _check_credit(v), to=to)
+    _, reply = _work(v, lambda s: agents.code_agent(v, llm["code"], s), name, 2, lambda: _with_context(v, order()), check, before=lambda: _check_credit(v), to=to)
     conversation.forget(v, name)
     return _measure(v, full), reply
+
+
+def _with_context(v, order):
+    """What every step has to know: is it a rebuild, which tools exist, which change is being implemented? order is text or a list with pictures."""
+    order = rebuild.with_note(v, order)
+    known = toolbox.overview(v.folder)
+    addition = (f"\n\n# Tools of the project in /tools/, use them instead of writing the same again\n{known}" if known else "") + changes.for_code(v)
+    if not addition:
+        return order
+    return order + addition if isinstance(order, str) else [*order, {"type": "text", "text": addition}]
 
 
 def _steps(v, state) -> list[Step]:
@@ -366,7 +400,7 @@ def _check(v, llm, roles, prior, reply, nr):
 
 def _measure(v, full):
     """Measures the model if it has changed since the last measurement."""
-    dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json"]
+    dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json", *(t.path for t in toolbox.listing(v.folder))]
     if dest.exists() and all(dest.stat().st_mtime > e.stat().st_mtime for e in entry):
         return json.loads(dest.read_text(encoding="utf-8"))
     return execution.build_version(v.folder) if full else execution.quick_build(v.folder)
@@ -410,6 +444,13 @@ def stage_model(v):
     rebuild.supplement_preset(v)
     if v.targeted:
         memos.evaluate(v)
+    if v.change:
+        changes.after_build(v)
+    if m["valid"]:
+        specs.after_build(v)
+        if not v.change and not v.only_parameter:   # tools of a change wait until the change is accepted
+            for x in toolbox.promote(v):
+                v.log(3, x)
     conversation.forget(v)
     shutil.rmtree(v.folder / "fem_cache", ignore_errors=True)
     (v.folder / "check_cache.json").unlink(missing_ok=True)

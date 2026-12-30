@@ -24,14 +24,21 @@ class CheckSpec(Strict):
     tolerance: float = Field(default=0.01, ge=0, description="only for ==")
 
 
-METHODS = {"measurement": "Measurement on the model", "calculation": "Calculation", "fem": "FEM", "mbs": "MuJoCo", "image": "Visual check", "trial": "Physical test"}
-VIRTUAL = ("measurement", "calculation", "fem", "mbs", "image")
+METHODS = {"measurement": "Measurement on the model", "calculation": "Calculation", "fem": "FEM", "mbs": "MuJoCo", "image": "Visual check", "scenario": "Configuration", "trial": "Physical test"}
+VIRTUAL = ("measurement", "calculation", "fem", "mbs", "image", "scenario")
 
 
 class Test(Strict):
     method: Literal[tuple(METHODS)]
     description: str = Field(description="What exactly is checked and when the test has passed, one or two sentences")
     why_not_virtual: str | None = Field(default=None, description="only for trial: why no virtual test is possible")
+
+
+class Scenario(Strict):
+    """One configuration that the app really builds: with these parameters, everything else as set, these checks have to pass."""
+    name: str = Field(min_length=3, max_length=90, description="What is configured, such as: Weatherproof with intake on top")
+    when: dict[str, float] = Field(min_length=1, description="parameter -> value")
+    then: list[CheckSpec] = Field(min_length=1, description="Metrics measured on the model of this configuration, no fem_ or mbs_")
 
 
 class Requirement(Strict):
@@ -43,6 +50,7 @@ class Requirement(Strict):
     reference: str | None = Field(default=None, description="B1 for level Subassembly, K03 for level Part, otherwise null")
     test: Test | None = Field(default=None, description="Mandatory")
     check_spec: CheckSpec | None = Field(default=None, description="Mandatory for measurement, calculation, fem and mbs, otherwise null")
+    scenarios: list[Scenario] = Field(default=[], description="Only for the method scenario, there mandatory: for what is optional or only exists at certain dimensions")
 
 
 class SubFunction(Strict):
@@ -236,6 +244,11 @@ class Specification(Strict):
                 f.append(f"{a.id}: test missing")
                 continue
             m, k = a.test.method, a.check_spec.metric if a.check_spec else ""
+            if m == "scenario":
+                f += self._scenarios(a)
+                continue
+            if a.scenarios:
+                f.append(f"{a.id}: scenarios belong to the method scenario, but {m} is given")
             if m in ("image", "trial"):
                 if a.check_spec:
                     f.append(f"{a.id}: with {m} there is no metric, so check_spec must be null or the method is wrong")
@@ -258,6 +271,20 @@ class Specification(Strict):
         h.append(f"{len(with_) - len(real)} of {len(self.requirements)} requirements are tested virtually" + (f", remaining as physical tests {', '.join(real)}" if real else ""))
         return f, h
 
+    def _scenarios(self, a) -> list[str]:
+        f, param = [], {p.name: p for p in self.parameter}
+        if not a.scenarios or a.check_spec:
+            f.append(f"{a.id}: the method scenario needs scenarios, and check_spec must be null")
+        for s in a.scenarios:
+            for n, w in s.when.items():
+                if n not in param:
+                    f.append(f"{a.id}, {s.name}: {n} is not a parameter")
+                elif not param[n].min <= w <= param[n].max or param[n].integer and w != int(w):
+                    f.append(f"{a.id}, {s.name}: {n} = {w:g} is outside {param[n].min:g} to {param[n].max:g} or not an integer")
+            if bad := [t.metric for t in s.then if t.metric.startswith(AUTO_PREFIXES)]:
+                f.append(f"{a.id}, {s.name}: {', '.join(bad)} is not calculated for configurations. Use a calc_ metric")
+        return f
+
     def own_metrics(self) -> set[str]:
         return {a.check_spec.metric for a in self.requirements if a.check_spec and not a.check_spec.metric.startswith(AUTO_PREFIXES)} - AUTO_METRICS
 
@@ -265,6 +292,14 @@ class Specification(Strict):
 def _tab(head, item_rows):
     cell = lambda x: str(x).replace("|", "\\|").replace("\n", " ")  # noqa: E731
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(cell, z)) + " |" for z in item_rows])
+
+
+def check_text(c: dict) -> str:
+    return f"{c['metric']} {c['op']} {c['limit']:g}"
+
+
+def scenario_text(s: dict) -> str:
+    return f"{s['name']} ({', '.join(f'{n} = {w:g}' for n, w in s['when'].items())}): {' and '.join(map(check_text, s['then']))}"
 
 
 def dimension_rows(s: Specification) -> list[list]:
@@ -282,7 +317,7 @@ def tables(s: Specification) -> dict[str, str]:
     return {
         "requirements": _tab(["No.", "Requirement", "Type", "Level", "Test", "Passed if", "Source"], [
             [a.id, a.text, a.kind, " ".join(filter(None, (a.level, a.reference))), METHODS[a.test.method] if a.test else "–",
-             f"{a.check_spec.metric} {a.check_spec.op} {num(a.check_spec.limit)}" if a.check_spec else a.test.description if a.test else "–", a.source] for a in s.requirements]),
+             f"{a.check_spec.metric} {a.check_spec.op} {num(a.check_spec.limit)}" if a.check_spec else "; ".join(scenario_text(x.model_dump()) for x in a.scenarios) if a.scenarios else a.test.description if a.test else "–", a.source] for a in s.requirements]),
         "evaluation": _tab(["Criterion", "Weight", *[v.name for v in s.variants]], [
             [k.name, num(k.weight), *[num(v.points[i]) for v in s.variants]] for i, k in enumerate(s.criteria)]
             + [["Utility value in %", "", *[num(nw[v.name]) for v in s.variants]]]) if s.variants else "Short analysis without comparison of variants.",

@@ -9,6 +9,8 @@ from django.db.models import Max
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import toolbox
+
 
 def short_name(text, length=50):
     """File-safe name with umlauts written out."""
@@ -71,9 +73,12 @@ class Design(models.Model):
         return self.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION]).last()
 
     def discard(self):
-        folder = self.folder
-        self.delete()
-        shutil.rmtree(folder, ignore_errors=True)
+        from . import changes, specs
+        folder, gone = self.folder, [changes.folder(v) for v in self.versions.exclude(change="")]
+        self.delete()   # fails with ProtectedError as long as production orders depend on it
+        specs.forget(self.project, folder.name)
+        for d in (folder, *gone):
+            shutil.rmtree(d, ignore_errors=True)
 
 
 class Version(models.Model):
@@ -85,6 +90,7 @@ class Version(models.Model):
         MODEL = "model", "Building model"
         DONE = "done", "Finished"
         DEVIATION = "deviation", "Finished, requirement violated"
+        REJECTED = "rejected", "Change discarded"
         ERROR = "error", "Aborted with error"
         STOPPED = "stopped", "Stopped"
 
@@ -100,6 +106,7 @@ class Version(models.Model):
     predecessor = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL)
     base_design = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="derived", help_text="Finished version of another design on which the analysis builds")
     targeted = models.BooleanField(default=False, help_text="Notes on the model: change only the affected parts without a new analysis")
+    change = models.SlugField(max_length=70, blank=True, help_text="Folder of the change under openspec/changes/ that this version implements, see changes.py")
     scope = models.CharField(max_length=12, choices=Scope.choices, default=Scope.AUTO)
     instruction = models.TextField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.WAITING)
@@ -139,8 +146,8 @@ class Version(models.Model):
         return (self.folder / name).exists()
 
     def fingerprint(self):
-        """Code and specification. An acceptance only counts for exactly this model."""
-        return hashlib.sha256((self.text("model.py") + self.text("spec.json")).encode()).hexdigest()
+        """Code with its tools and specification. An acceptance only counts for exactly this model."""
+        return hashlib.sha256((self.text("model.py") + self.text("spec.json") + toolbox.source(self.folder)).encode()).hexdigest()
 
     def log(self, stage, text, kind="info"):
         return Event.objects.create(version=self, stage=stage, kind=kind, text=text[:4000])

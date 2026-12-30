@@ -1,0 +1,1 @@
+{% if v.status == 'release' %}Waiting for your review{% elif v.status == 'done' or v.status == 'deviation' %}Built, waiting to be accepted{% else %}{{ v.get_status_display }}{% endif %}

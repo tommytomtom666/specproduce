@@ -57,6 +57,14 @@ def isolation() -> dict:
     return sandbox.report()
 
 
+def code_errors(folder: Path) -> str:
+    """model.py and every tool it may import go through the same check. Empty if everything is allowed."""
+    f = check((folder / "model.py").read_text(encoding="utf-8")) if (folder / "model.py").exists() else []
+    for d in sorted((folder / "tools").glob("*.py")):
+        f += [f"tools/{d.name}: {x}" for x in check(d.read_text(encoding="utf-8"), probe=True)]
+    return "Code rejected:\n" + "\n".join(f) if f else ""
+
+
 def build_version(folder: Path, export: bool = False) -> dict:
     """Full run: geometry, FEM, MuJoCo and parameter test. The result is in measurement.json."""
     return _job(folder, ["--export"] if export else [], folder / "measurement.json")
@@ -71,8 +79,8 @@ def attempt(folder: Path, code: str) -> dict:
     """Runs a small script by the agent, same rules as for model.py."""
     if violations := check(code, probe=True):
         return {"ok": False, "error": "Script rejected:\n" + "\n".join(violations)}
-    if (folder / "model.py").exists() and (violations := check((folder / "model.py").read_text(encoding="utf-8"))):
-        return {"ok": False, "error": "model.py rejected:\n" + "\n".join(violations)}
+    if error := code_errors(folder):
+        return {"ok": False, "error": error}
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "probe.py").write_text(code, encoding="utf-8")
         return _launch(folder, [f"--probe={Path(d) / 'probe.py'}"], Path(d) / "result.json", 180, d)
@@ -82,9 +90,8 @@ def _job(folder, option_list, dest):
     for f in ("spec.json", "model.py"):
         if not (folder / f).exists():
             return {"ok": False, "error": f"{f} missing"}
-    violations = check((folder / "model.py").read_text(encoding="utf-8"))
-    if violations:
-        return {"ok": False, "error": "Code rejected:\n" + "\n".join(violations)}
+    if error := code_errors(folder):
+        return {"ok": False, "error": error}
     return _launch(folder, option_list, dest, TIME_LIMIT)
 
 
@@ -166,15 +173,15 @@ def report(m: dict, group: dict | None = None) -> str:
         return "ERROR\n" + m["error"]
     st, butt_joints = m.get("stress_test"), collisions(m, group)
     item_rows = [p for p in m["checks"] if belongs_to(p, group)]
-    value = lambda p: f"{p['metric']} = {p['actual']} (target {p['op']} {p['target']})" if "metric" in p else p["text"]  # noqa: E731
-    z = [f"Geometry valid: {'ja' if m['valid'] else 'NO, affected ' + ', '.join(m.get('invalid_parts') or ['?'])}", "Metrics: " + json.dumps(m["metrics"], ensure_ascii=False)]
+    value = lambda p: f"{p['metric']} = {p['actual']} (target {p['op']} {p['target']})" if "metric" in p else f"{p['text']} {p.get('verdict', '')}".strip()  # noqa: E731
+    z = [f"Geometry valid: {'yes' if m['valid'] else 'NO, affected ' + ', '.join(m.get('invalid_parts') or ['?'])}", "Metrics: " + json.dumps(m["metrics"], ensure_ascii=False)]
     if st:
         z += [f"Parameter test: {st['passed']}/{st['cases']} passed"] + [f"  - {x}" for x in st["error"]]
     z += [f"Collision {x}" for x in butt_joints[:20]]
     z += [f"{p['id']} [{p['kind']}] {p['status']}: {value(p)}" for p in item_rows if p["status"] in ("violated", "missing")]
     if met := [f"{p['id']} {p['metric']} = {p['actual']}" if "metric" in p else p["id"] for p in item_rows if p["status"] == "met"]:
         z.append("Met: " + "; ".join(met))
-    for status, text in (("pending", "Not calculated yet (FEM, MuJoCo, sheet metal)"), ("visual check", "To be judged later by the visual reviewer"), ("trial", "Can only be verified by a physical test")):
+    for status, text in (("pending", "Not calculated yet (FEM, MuJoCo, sheet metal, configurations)"), ("visual check", "To be judged later by the visual reviewer"), ("trial", "Can only be verified by a physical test")):
         if pending := [p["id"] for p in item_rows if p["status"] == status]:
             z.append(f"{text}: {', '.join(pending)}")
     return "\n".join(z + ["RESULT: " + ("passed" if passed(m, group) else "not passed yet") + ("" if st else ", without parameter test")])

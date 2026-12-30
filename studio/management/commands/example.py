@@ -2,10 +2,11 @@ import json
 import shutil
 from pathlib import Path
 
+import yaml
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from studio import workflow, configurator, rebuild, rulebook
+from studio import changes, configurator, rebuild, rulebook, toolbox, workflow
 from studio.models import Design, Project
 
 SOURCE = Path(__file__).resolve().parents[2] / "example"
@@ -60,3 +61,31 @@ class Command(BaseCommand):
         else:
             v.log(1, "Bundled example: Claude wrote the analysis and code in advance, not the agent of this app. Stage 3 runs for real.")
         workflow.run_pass(v, ab=3)
+        for d in sorted((folder / "changes").glob("*")):
+            if not self.change(b, d):   # the next change builds on this one
+                break
+
+    def change(self, design, folder):
+        """A change that was specified and built in advance goes through the same way as a new one: apply, build, accept."""
+        head = yaml.safe_load((folder / "change.yaml").read_text(encoding="utf-8"))
+        self.stdout.write(f"  with the change: {head['title']}")
+        self.stdout.flush()
+        try:
+            v = changes.create(design, head["wish"], head["title"])
+        except ValueError as e:   # the first version could not be built, its page says why
+            self.stdout.write(f"  skipped: {e}")
+            return False
+        for name in changes.DOCUMENTS:
+            if (folder / name).exists():
+                changes.store(v, name, (folder / name).read_text(encoding="utf-8"))
+        changes.apply(v)
+        toolbox.adopt(folder, v.folder)
+        shutil.copy2(folder / "model.py", v.folder / "model.py")
+        v.log(1, "Bundled example: Claude wrote the change and its code in advance, not the agent of this app. The checks run for real.")
+        workflow.run_pass(v, ab=3)
+        v.refresh_from_db()
+        if changes.is_open(v) and v.status in ("done", "deviation"):
+            changes.accept(v)
+            return True
+        self.stdout.write(f"  The change could not be accepted, status {v.status}")
+        return False

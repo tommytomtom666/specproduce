@@ -1,0 +1,661 @@
+{
+  "designation": "Snowboard strap binding",
+  "dest": "Holds the boot on the board, transfers steering forces at once and opens quickly with two ratchets",
+  "material": "see bill of materials",
+  "density_kg_m3": 1360,
+  "production": "Injection moulding, bending, assembly",
+  "stock": "PA6 GF30, aluminium flat bar",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "Fits boards with the 4 x 4 screw pattern",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "pattern_mm is the distance between two neighbouring disc screws."
+      },
+      "check_spec": {
+        "metric": "pattern_mm",
+        "op": "==",
+        "limit": 40,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "A-02",
+      "text": "Stance angle can be set on the disc",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "stance_deg is the angle between screw pattern and foot axis, at the default setting 15 degrees."
+      },
+      "check_spec": {
+        "metric": "stance_deg",
+        "op": "==",
+        "limit": 15,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "Two straps hold instep and toes, a highback supports the lower leg",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "image",
+        "description": "The pictures show an ankle strap over the instep, a toe strap over the toes and a highback behind the heel, all fastened to the foot holder."
+      },
+      "check_spec": null
+    },
+    {
+      "id": "A-04",
+      "text": "No interference between the parts",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "collision_mm3 over all pairs of parts."
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "The whole binding is light",
+      "kind": "W",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "mass_kg of one binding with screws."
+      },
+      "check_spec": {
+        "metric": "mass_kg",
+        "op": "<=",
+        "limit": 1.2
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "The disc clamps the foot holder and does not rest on the board",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "measurement",
+        "description": "disc_gap_mm is the distance from the board to the underside of the disc."
+      },
+      "check_spec": {
+        "metric": "disc_gap_mm",
+        "op": ">=",
+        "limit": 0.3
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "Boots up to 108 mm wide fit between the side walls",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "measurement",
+        "description": "clear_width between the inner faces of the walls above the footbed."
+      },
+      "check_spec": {
+        "metric": "clear_width",
+        "op": ">=",
+        "limit": 108
+      }
+    },
+    {
+      "id": "A-08",
+      "text": "Foot holder withstands the pull of the ankle strap",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K03",
+      "test": {
+        "method": "fem",
+        "description": "Case holder: 500 N on each side upwards, 500 N backwards at the hoop, safety against yielding."
+      },
+      "check_spec": {
+        "metric": "fem_holder_safety",
+        "op": ">=",
+        "limit": 2.5
+      }
+    },
+    {
+      "id": "A-09",
+      "text": "Foot holder stays stiff so that steering is direct",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K03",
+      "test": {
+        "method": "fem",
+        "description": "Case holder: largest deformation."
+      },
+      "check_spec": {
+        "metric": "fem_holder_deformation_mm",
+        "op": "<=",
+        "limit": 1.5
+      }
+    },
+    {
+      "id": "A-10",
+      "text": "Highback reaches the calf",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B3",
+      "test": {
+        "method": "measurement",
+        "description": "highback_top_mm is its upper edge above the board."
+      },
+      "check_spec": {
+        "metric": "highback_top_mm",
+        "op": ">=",
+        "limit": 240
+      }
+    },
+    {
+      "id": "A-11",
+      "text": "The boot fits under the open ankle strap",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "measurement",
+        "description": "instep_room_mm from the footbed to the inside of the ankle strap at its highest point."
+      },
+      "check_spec": {
+        "metric": "instep_room_mm",
+        "op": ">=",
+        "limit": 110
+      }
+    },
+    {
+      "id": "A-12",
+      "text": "Ratchets hold and open at -20 °C with gloves",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B4",
+      "test": {
+        "method": "trial",
+        "description": "Load test in the cold chamber with 500 N, then open with gloves.",
+        "why_not_virtual": "Ratchet teeth, friction and ice are not part of the model."
+      },
+      "check_spec": null
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF1",
+      "name": "Connect to the board",
+      "solution": "Disc with 4 x 4 pattern, stepped seat, foot holder turns under it"
+    },
+    {
+      "id": "TF2",
+      "name": "Hold the heel",
+      "solution": "Side walls and heel hoop"
+    },
+    {
+      "id": "TF3",
+      "name": "Support the lower leg",
+      "solution": "Highback on the heel hoop with forward lean"
+    },
+    {
+      "id": "TF4",
+      "name": "Hold instep and toes",
+      "solution": "Two straps with ratchets"
+    },
+    {
+      "id": "TF5",
+      "name": "Dampen",
+      "solution": "EVA footbed"
+    }
+  ],
+  "scope": "full",
+  "criteria": [
+    {
+      "name": "Mass",
+      "weight": 30
+    },
+    {
+      "name": "Stiffness",
+      "weight": 25
+    },
+    {
+      "name": "Adjustability",
+      "weight": 25
+    },
+    {
+      "name": "Production cost",
+      "weight": 20
+    }
+  ],
+  "variants": [
+    {
+      "name": "Moulded foot holder with separate hoop",
+      "description": "Sole plate and side walls in one piece from PA6 GF30, aluminium hoop screwed on",
+      "points": [
+        3,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "name": "One-piece moulded chassis with hoop",
+      "description": "Hoop moulded on, no screws at the heel",
+      "points": [
+        4,
+        2,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Foot holder of bent aluminium sheet",
+      "description": "U-shaped sheet 3 mm with hoop",
+      "points": [
+        2,
+        4,
+        3,
+        2
+      ]
+    }
+  ],
+  "chosen_variant": "Moulded foot holder with separate hoop",
+  "reason": "Highest utility value: the hoop can be moved to centre the heel, and the moulded part needs one tool only.",
+  "parameter": [
+    {
+      "name": "base_length",
+      "value": 230,
+      "min": 215,
+      "max": 270,
+      "unit": "mm",
+      "description": "Length of the foot holder",
+      "integer": false
+    },
+    {
+      "name": "inner_width",
+      "value": 112,
+      "min": 104,
+      "max": 130,
+      "unit": "mm",
+      "description": "Clear width for the boot",
+      "integer": false
+    },
+    {
+      "name": "wall_height",
+      "value": 88,
+      "min": 76,
+      "max": 105,
+      "unit": "mm",
+      "description": "Height of the side walls at the heel",
+      "integer": false
+    },
+    {
+      "name": "wall_t",
+      "value": 6,
+      "min": 5,
+      "max": 8,
+      "unit": "mm",
+      "description": "Thickness of the side walls",
+      "integer": false
+    },
+    {
+      "name": "highback_height",
+      "value": 190,
+      "min": 150,
+      "max": 230,
+      "unit": "mm",
+      "description": "Height of the highback above the walls",
+      "integer": false
+    },
+    {
+      "name": "forward_lean",
+      "value": 12,
+      "min": 0,
+      "max": 25,
+      "unit": "°",
+      "description": "Forward lean of the highback",
+      "integer": false
+    },
+    {
+      "name": "stance_angle",
+      "value": 15,
+      "min": -30,
+      "max": 30,
+      "unit": "°",
+      "description": "Stance angle on the board",
+      "integer": false
+    },
+    {
+      "name": "strap_force",
+      "value": 500,
+      "min": 300,
+      "max": 800,
+      "unit": "N",
+      "description": "Design force of the ankle strap per side",
+      "integer": false
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Disc",
+      "material": "PA6 GF30",
+      "density_kg_m3": 1360,
+      "kind": "Made part",
+      "colour": "#d9a441",
+      "qty": 1,
+      "envelope_mm": [
+        90,
+        90,
+        7.5
+      ],
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "Disc screw M6 x 12",
+      "material": "A2-70",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#5b6770",
+      "qty": 4,
+      "envelope_mm": [
+        12,
+        12,
+        15
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Foot holder",
+      "material": "PA6 GF30",
+      "density_kg_m3": 1360,
+      "kind": "Made part",
+      "colour": "#33434b",
+      "qty": 1,
+      "envelope_mm": [
+        "base_length",
+        "inner_width + 2 * wall_t",
+        "wall_height"
+      ],
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Heel hoop",
+      "material": "EN AW-6061 T6",
+      "density_kg_m3": 2700,
+      "kind": "Made part",
+      "colour": "#9aa7ad",
+      "qty": 1,
+      "envelope_mm": [
+        "inner_width / 2 + wall_t + 60",
+        "inner_width + 2 * wall_t + 10",
+        22
+      ],
+      "process": [
+        "sawing",
+        "drilling",
+        "bending"
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Hoop screw M6",
+      "material": "A2-70",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#5b6770",
+      "qty": 4,
+      "envelope_mm": [
+        12,
+        "wall_t + 8",
+        12
+      ]
+    },
+    {
+      "id": "K06",
+      "name": "Footbed",
+      "material": "EVA",
+      "density_kg_m3": 120,
+      "kind": "Made part",
+      "colour": "#e0703a",
+      "qty": 1,
+      "envelope_mm": [
+        "base_length - 6",
+        "inner_width - 2",
+        6
+      ],
+      "process": [
+        "stamping_bending"
+      ]
+    },
+    {
+      "id": "K07",
+      "name": "Highback",
+      "material": "PA12",
+      "density_kg_m3": 1010,
+      "kind": "Made part",
+      "colour": "#1f6f78",
+      "qty": 1,
+      "envelope_mm": [
+        "(inner_width / 2 + wall_t) * 0.426 + 2 + (highback_height - 33) * forward_lean * 0.0177",
+        "(inner_width + 2 * wall_t - 1) * 0.966",
+        "highback_height + 32"
+      ],
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K08",
+      "name": "Highback screw M6",
+      "material": "A2-70",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#5b6770",
+      "qty": 2,
+      "envelope_mm": [
+        13.9,
+        15.4,
+        12
+      ]
+    },
+    {
+      "id": "K09",
+      "name": "Ankle strap",
+      "material": "TPU",
+      "density_kg_m3": 1200,
+      "kind": "Made part",
+      "colour": "#e0703a",
+      "qty": 1,
+      "envelope_mm": [
+        84.7,
+        "inner_width + 2 * wall_t + 8",
+        114.7
+      ],
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K10",
+      "name": "Toe strap",
+      "material": "TPU",
+      "density_kg_m3": 1200,
+      "kind": "Made part",
+      "colour": "#e0703a",
+      "qty": 1,
+      "envelope_mm": [
+        34,
+        "inner_width + 2 * wall_t + 8",
+        72
+      ],
+      "process": [
+        "injection_moulding"
+      ]
+    },
+    {
+      "id": "K11",
+      "name": "Strap screw M6",
+      "material": "A2-70",
+      "density_kg_m3": 7900,
+      "kind": "Purchased part",
+      "colour": "#5b6770",
+      "qty": 4,
+      "envelope_mm": [
+        12,
+        "wall_t + 7",
+        12
+      ]
+    },
+    {
+      "id": "K12",
+      "name": "Ratchet",
+      "material": "EN AW-6061 T6",
+      "density_kg_m3": 2700,
+      "kind": "Purchased part",
+      "colour": "#c9d2d6",
+      "qty": 2,
+      "envelope_mm": [
+        42.6,
+        9,
+        39.7
+      ]
+    }
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Mounting",
+      "task": "Clamps the binding on the board at any stance angle",
+      "interfaces": "Stepped seat in the sole plate of B2, 4 x 4 pattern on the board",
+      "components": [
+        "K01",
+        "K02"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Foot holder",
+      "task": "Carries heel and sole, passes on steering forces",
+      "interfaces": "Seat for the disc, inner faces of the walls for the boot, screw holes for hoop and straps",
+      "components": [
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "Highback",
+      "task": "Supports the lower leg on the heel side",
+      "interfaces": "Two radial screws in the heel hoop",
+      "components": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "B4",
+      "name": "Straps",
+      "task": "Hold instep and toes, open quickly",
+      "interfaces": "Lie outside on the walls, one screw per side and strap",
+      "components": [
+        "K09",
+        "K10",
+        "K11",
+        "K12"
+      ]
+    }
+  ],
+  "main_dimensions": [
+    {
+      "name": "seat_diameter",
+      "value": 92,
+      "unit": "mm",
+      "description": "Diameter of the recess for the disc in the sole plate",
+      "used_by": [
+        "B1",
+        "B2"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "clear_width",
+      "value": "inner_width",
+      "unit": "mm",
+      "description": "Between the inner faces of the side walls",
+      "used_by": [
+        "B2",
+        "B4"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "holder_width",
+      "value": "inner_width + 2 * wall_t",
+      "unit": "mm",
+      "description": "Between the outer faces of the side walls",
+      "used_by": [
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "wall_top",
+      "value": "wall_height",
+      "unit": "mm",
+      "description": "From the board to the upper edge of the side walls at the heel",
+      "used_by": [
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "tolerance": 0.1
+    }
+  ],
+  "assumptions": [
+    "Boot width 108 mm, that is about EU 42 to 44.",
+    "Design force of the ankle strap 500 N per side, highback 500 N in total. No values for falls and jumps.",
+    "PA6 GF30 conditioned: E = 6000 N/mm², strength 90 N/mm².",
+    "The mounting disc fits the 4 x 4 pattern only. Channel and 3D pattern need another disc."
+  ],
+  "notes": [
+    "This is a demonstration of the app, not a tested sports device. A binding needs load tests, also in the cold.",
+    "Teeth between disc and foot holder, ratchet mechanism and padding of the straps are not modelled."
+  ]
+}

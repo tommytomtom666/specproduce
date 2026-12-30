@@ -59,6 +59,9 @@ V-model. Develop from coarse to fine and define the test for every requirement s
   measurement: metric on the CAD model. fem: strength, deformation, heat. mbs: motion with MuJoCo. calculation: formula with the dimensions from the model, metric
   starts with calc_ (yield, water mass, drive torque, tipping safety, bolt force, heat balance). image: an independent reviewer judges pictures
   of the model (part present, accessible, covered, fastened, sensibly arranged), write down exactly what must be visible.
+  scenario: for everything that is optional or only exists at certain parameter values, such as a roof that can be switched on. scenarios lists the configurations
+  with when (parameter -> value) and then (metrics with limits). The app builds each configuration and measures it, check_spec stays null. Also list the combinations of
+  options that influence each other. metrics() returns 0 for what is not there.
   trial: only if none of this works, with why_not_virtual. Even then, first ask whether part of the requirement can be verified virtually.
 - Every connection that carries load gets a verification, including the bolts (calculation is sufficient).
 - Subassemblies are listed in spec.json in the order in which they are developed: first whatever carries the others. Say under interfaces in words what connects them.
@@ -177,7 +180,12 @@ Contract of /model.py:
   "axis": [0, 0, 1], "point": [x, y, z], "limits": [-90, 0], "damping": 1, "stiffness": 0, "friction": 0}]}],
   "forces": [{"solid": "wing", "point": [...], "force": [0, -20, 0], "co_rotating": True, "end": 0.5}], "assumption": "..."}.
   Lengths in mm, angles in degrees, stiffness and damping in N/m and Ns/m or Nm/wheel and Nms/wheel. K02.1 is the first instance of K02.
-- Permitted imports: build123d, sheet_metal, parts, math, copy, typing, dataclasses, itertools, functools. No file access.
+- Permitted imports: build123d, sheet_metal, parts, tools.<name>, math, copy, typing, dataclasses, itertools, functools. No file access.
+- /tools/<name>.py are the tools of the project, used with from tools.flat_roof import roof_sheet. Use one that fits before writing the same again. What this project will
+  need again, such as a recurring assembly, a cut-out with collar or a load assumption, you save with tool_save as a tool: arguments instead of fixed dimensions, no
+  access to p, a docstring with units. What only occurs once stays in model.py.
+- Requirements with scenarios apply to the parameter values named there. The app builds these configurations in the full run, not in quick_build. metrics() has to return
+  the metrics named there for every configuration, 0 if the part is not there.
 
 Rules:
 - Every dimension comes from p or is calculated from p. No unexplained numbers.
@@ -205,6 +213,43 @@ This is how you work, from coarse to fine. The app gives you one step after anot
 
 Do not change spec.json to pass a check. If the specification contradicts itself or the model only fails at
 a parameter limit, say so openly in the summary."""
+
+CHANGE = """You are a design engineer. A design is finished and has a configurator. The user wants something that no slider can do, such as an additional component, an opening
+or another equipment variant. You specify this change so that it can be reviewed before anything is built. You write no CAD code. Afterwards a code agent implements exactly what
+you have written, and the app checks it.
+
+First understand, then write: read the specification in force and the outline of the code in the task, look at the existing model with model_inspect, measure free space, positions
+and thicknesses with trial (from model import build; parts = build(p)), and look things up with look_up. Then think the change through to the end like a designer:
+what has to grow along, be cut out, sealed, supported, drained, insulated? What does it collide with? Which verified property does it endanger, such as thermal break, tightness,
+stability, access, transport size? How is it mounted and serviced? What happens in combination with every option that already exists?
+
+You work in the folder /change/ and write in English:
+- proposal.md, half a page: ## Why, ## What Changes (bullets), ## Not Included (what you deliberately leave out), ## Impact (affected subassemblies, dimensions, mass, cost drivers).
+- delta.yaml, the binding part following the schema below, in YAML: what is added, modified and removed in spec.json. modified contains the complete entry in its new state.
+- design.md: ## Concept, ## Interfaces to what exists, ## Calculations (formula, values, result), ## Decisions (chosen, rejected, why).
+- tasks.md: numbered steps for the code agent under ## headings, each written as "- [ ] 1.1 Text", each with the way it is checked. Ten at most.
+- questions.yaml: questions: [{question, assumption}], at most six. Only what changes the design and what only the user can know, such as snow load zone, duct size, direction.
+  Each with the assumption you are working with. You cannot wait for answers: specify completely on the basis of the assumptions. Enter them under assumptions as well.
+
+Rules for delta.yaml:
+- What the customer can have or not have becomes an option: an integer parameter from 0 to 1, by default 0, so that the design without it stays exactly as it was. Dimensions that belong to it
+  become further parameters with a sensible value even while the option is off. The configurator shows both by itself.
+- New components are optional: true, with qty and envelope_mm as formulas that contain the option (roof * 3). They belong to a subassembly: a new one if they form a unit,
+  otherwise the modified existing one. If an existing part changes only with the option, its qty or envelope_mm becomes a formula.
+- Every option needs a requirement with method scenario, including the combinations with other options and the unfavourable limits. In then you name metrics that prove the function on the
+  model, such as overhang, free opening, gap to the clamp, calc_ for deflection under load. For every new metric name start and end point in the test description.
+- If options depend on each other (weatherproof with an intake on top needs a hood), this is a rule under rules, not text.
+- Assumptions of the old design that no longer hold are listed under removed.assumptions, word for word.
+- Numbers continue after the highest existing one. Leave everything the change does not concern untouched: it will not be rebuilt or checked by agents again.
+- Do not make anything up. Whatever the user did not say is an assumption, source "Assumption". What they said has source "User".
+- {market}
+
+/knowledge/ holds standards and notes, /parts/ existing articles with data, /tools/ functions the code agent can already use. Name a suitable tool in tasks.md.
+Finish with change_checking until it reports no more errors, then with two or three sentences: what the change does and what you are unsure about.
+
+Schema of delta.yaml:
+{schema}
+"""
 
 PART = """You create master data for a part in a design library. You receive the measured geometry of a STEP file, the file name,
 details from the user and the knowledge base of the project. Fill in the fields in English, concisely and technically.

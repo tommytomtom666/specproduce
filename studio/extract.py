@@ -3,7 +3,7 @@ import ast
 import json
 import re
 
-from . import execution
+from . import execution, toolbox
 from .cad import rules
 
 CODE_MAX = 26_000   # Characters of code per extract, the rest is in the outline and can be looked up
@@ -66,6 +66,7 @@ def look_up(version, names) -> str:
     for n in names:
         hits = [code[n]] if n in code else []
         hits += [json.dumps(records[n], **COMPACT)] if n in records else []
+        hits += [t.code for t in toolbox.listing(version.folder) if n == f"tools.{t.name}"]
         out.append(f"### {n}\n" + ("\n".join(hits) or "does not exist"))
     text = "\n\n".join(out)
     return text if len(text) <= 40_000 else text[:40_000] + "\n… truncated, please request less at once"

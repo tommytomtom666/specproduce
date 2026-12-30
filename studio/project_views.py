@@ -12,7 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
+from . import changes, workflow, agents, execution, production, configurator, postprocessing, rulebook, parts, preview, knowledge
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .views import _html, three_d
@@ -74,15 +74,24 @@ def project(request, pk):
     return _configurator(request, v, {"project": p, "tab": "configurator", "done": done})
 
 
+def configurator_page(request, b, **extra):
+    """The configurator of a design again, with what could not be saved."""
+    if not (v := b.built):
+        raise Http404
+    return _configurator(request, v, {"project": b.project, "tab": "configurator", "done": [(x, x.built) for x in b.project.designs.all() if x.built]} | extra, 400)
+
+
 @require_GET
 def customer_view(request, pk):
     b = get_object_or_404(Design, pk=pk)
-    if not (v := b.built):
+    # Customers only get what has been accepted
+    v = next((x for x in b.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION]).order_by("-number") if not changes.open_origin(x)), None)
+    if not v:
         raise Http404
     return _configurator(request, v, {"customer": True, "project": b.project, "adopted": nr if (nr := request.GET.get("version", "")).isdecimal() else None})
 
 
-def _configurator(request, v, context):
+def _configurator(request, v, context, status=200):
     spec, m = rulebook.with_wish(v), v.data("measurement.json")
     error = res = rule_error = None
     try:
@@ -97,13 +106,17 @@ def _configurator(request, v, context):
     notes = {h["name"]: h["text"] for h in rulebook.field_notes(res, [f for g in groups for f in g["fields"]], "customer" in context)}
     for f in (f for g in groups for f in g["fields"]):
         f["rule"] = notes[f["name"]]
-    return render(request, "studio/configurator.html", context | {
+    if "customer" not in context:
+        origin = changes.open_origin(v)
+        context |= {"origin": origin, "origin_title": changes.head(origin).get("title", "") if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
+                    "key_present": agents.key_present(), "accepted": "accepted" in request.GET}
+    return render(request, "studio/configurator.html", {
         "b": v.design, "v": v, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
         "in_force": res.in_force if res else [], "rule_error": rule_error, "new_ruled": bool(res and res.new_ruled),
         "inventor": [a["part"] or "the design" for a in postprocessing.listing(v) if a["kind"] == "file"],
         "standard": {p["name"]: p["value"] for p in spec["parameter"]}, "colours3d": three_d(v, listing), "listing": listing, "yaml_error": error,
         "swappable": [] if "customer" in context else parts.swappable(spec, parts.all_items(v.design.project)),
-        "state": {"done": True, "measurement": m}, "basis": m["metrics"], "deviations": _deviations(m)})
+        "state": {"done": True, "measurement": m}, "basis": m["metrics"], "deviations": _deviations(m)} | context, status=status)
 
 
 def _deviations(m):

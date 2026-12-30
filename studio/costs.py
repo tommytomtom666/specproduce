@@ -14,7 +14,7 @@ from .models import Usage
 # Dollars per million tokens: (new input, written to the cache for 5 minutes, read from the cache, output). As of December 2026
 PRICES = {"opus-5-6": (4, 5, 0.20, 20), "opus-5-5": (4, 5, 0.20, 20), "sonnet-5-6": (2, 2.5, 0.10, 10), "sonnet-5-5": (2, 2.5, 0.10, 10),
           "fable-5-2": (8, 10, 0.20, 40)}
-STEPS = {"analysis": "Analysis", "coarse": "Coarse model", "part": "Design", "memos": "Notes on the model", "rebuild": "Rebuild", "overall": "Final assembly"}
+STEPS = {"analysis": "Analysis", "change": "Specifying the change", "coarse": "Coarse model", "part": "Design", "memos": "Notes on the model", "rebuild": "Rebuild", "overall": "Final assembly"}
 
 
 def price() -> tuple | None:

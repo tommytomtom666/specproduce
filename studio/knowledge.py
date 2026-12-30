@@ -49,8 +49,8 @@ def pass_along(version):
 
 
 def copy_in_project(source, dest):
-    """Knowledge base, parts library and rulebook for a project that builds on another one."""
-    for name in ("knowledge", "parts"):
+    """Knowledge base, parts library, tools and rulebook for a project that builds on another one."""
+    for name in ("knowledge", "parts", "tools"):
         if (source.folder / name).exists():
             shutil.copytree(source.folder / name, dest.folder / name, dirs_exist_ok=True)
     if (source.folder / "rulebook.yaml").exists():

@@ -65,6 +65,14 @@ def file(design):
     return design.folder / "configurator.yaml"
 
 
+NEW = "Newly added"
+
+
+def is_option(p) -> bool:
+    """Something that is either there or not, such as a roof. The configurator shows it as yes or no."""
+    return bool(p.get("integer")) and p["min"] == 0 and p["max"] == 1
+
+
 def step_size(p):
     """Round step size with about 50 steps: 1, 2 or 5 times a power of ten."""
     if p.get("integer"):
@@ -109,7 +117,7 @@ def load(design, spec) -> Configurator:
     known = {f.parameter for g in k.groups for f in g.fields}
     missing = [f for n, f in all_items.items() if n not in known]
     if missing:
-        k.groups.append(Group(name="Newly added", fields=missing))
+        k.groups.append(Group(name=NEW, fields=missing))
     k.groups = [g for g in k.groups if g.fields]
     return k
 
@@ -137,7 +145,7 @@ def view(k: Configurator, spec, values=None, only_visible=False):
                 continue
             u, o = limits(f, p)
             fields.append({"name": f.parameter, "label": f.label, "min": u, "max": o, "step": f.step or step_size(p), "unit": p.get("unit", "mm"),
-                           "integer": bool(p.get("integer")), "selection": f.selection, "visible": f.visible, "value": (values or {}).get(f.parameter, p["value"])})
+                           "integer": bool(p.get("integer")), "selection": f.selection, "option": is_option(p), "visible": f.visible, "value": (values or {}).get(f.parameter, p["value"])})
         if fields:
             groups.append({"name": g.name, "fields": fields})
     return groups

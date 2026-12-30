@@ -15,7 +15,7 @@ from django.conf import settings
 from django.db import transaction
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from . import execution, postprocessing
+from . import changes, execution, postprocessing
 from . import parts as library
 from .models import WorkStep, Order, Version
 from .specification import PROCESS, error_text
@@ -391,6 +391,8 @@ def obstacles(v: Version) -> dict:
     for p in execution.violated(m):
         value = f" (actual {_z(p['actual'])}, target {p['op']} {_z(p['target'])})" if isinstance(p.get("actual"), (int, float)) else " (no measured value)" if p["status"] == "missing" else ""
         blocked.append({"id": p["id"], "text": p["text"] + value})
+    if changes.open_origin(v):
+        blocked.append({"id": "", "text": "The change behind this version has not been accepted yet"})
     a = v.data("acceptance.json")
     if a and a.get("rounds") and a.get("model") == v.fingerprint():
         blocked += [{"id": b["site"], "text": f"Critical defect from the acceptance: {b['findings']}"} for b in a["rounds"][-1]["defects"] if b["severity"] == "critical"]
