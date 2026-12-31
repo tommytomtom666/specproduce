@@ -32,6 +32,14 @@ class Chat(ChatAnthropic):
             params.pop("api_key", None)
         return params
 
+    def _get_request_payload(self, *a, **kw):
+        """Models other than Claude do not sign their thinking. OpenRouter still insists on the field when the thinking is sent back."""
+        payload = super()._get_request_payload(*a, **kw)
+        for m in payload["messages"]:
+            if isinstance(m["content"], list):
+                m["content"] = [{"signature": "", **x} if isinstance(x, dict) and x.get("type") == "thinking" else x for x in m["content"]]
+        return payload
+
     def _make_message_chunk_from_anthropic_event(self, event, **kw):
         chunk, block = super()._make_message_chunk_from_anthropic_event(event, **kw)
         if chunk is not None and event.type == "message_delta" and (cost := getattr(event.usage, "cost", None)) is not None:

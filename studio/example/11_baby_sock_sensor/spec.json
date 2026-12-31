@@ -1,0 +1,1788 @@
+{
+ "designation": "Baby sock comfort temperature pod",
+ "dest": "Removable sock-pocket sensor that reports persistent foot-temperature trends to an iPhone through a room station; adult-supervised comfort indicator, not a medical device",
+ "material": "PA12 enclosure, electronic modules, silicone seal and cotton/elastane pocket",
+ "density_kg_m3": 1130,
+ "production": "External PA12 additive manufacture, purchased electronic modules, screw assembly and textile sewing",
+ "stock": "PA12 powder, anodised aluminium windows, protected power module, controller and flex sensors, silicone seal and thermal pads, M1.4 screws, knit fabric",
+ "general_tolerance": "ISO 2768-mK except printed mating features and textile, which use the stated fit allowances",
+ "requirements": [
+  {
+   "id": "A-01",
+   "text": "Measure foot temperature through one sock-fabric layer and transmit a timestamped reading by Bluetooth Low Energy advertising",
+   "kind": "F",
+   "source": "User; guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Simulate valid inner and outer TMP117 samples on the pod. A BLE advertisement must contain both raw values, the compensated 31.2 °C foot estimate, sample/advertisement sequences and timestamps, valid-sensor status and the current contact state."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-02",
+   "text": "Show the reading and a persistent-cool-foot notice on an iPhone without relying on Web Bluetooth in Safari",
+   "kind": "F",
+   "source": "User; guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Feed simulated BLE advertisements to the room station and open its page as an iPhone Safari client. The current value, trend and applicable notice must appear without a direct browser-to-pod Bluetooth connection."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-03",
+   "text": "Retain the pod in a sewn pocket on the outside of the ankle with an overlapping flap and one fabric layer at the temperature window",
+   "kind": "F",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "image",
+    "description": "Front, rear and section views must show the pod fully inside the outside-ankle pocket, the 8 mm flap tucked into its integral sewn retaining channel, the closed pocket end over USB, and only one fabric layer between window and skin side."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-04",
+   "text": "Closed pod length is 42 mm",
+   "kind": "W",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the closed pod, excluding textile, from its minimum to maximum x face."
+   },
+   "check_spec": {
+    "metric": "pod_length_mm",
+    "op": "==",
+    "limit": 42,
+    "tolerance": 0.1
+   }
+  },
+  {
+   "id": "A-05",
+   "text": "Closed pod width is 36 mm",
+   "kind": "W",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the closed pod, excluding textile, from its minimum to maximum y face."
+   },
+   "check_spec": {
+    "metric": "pod_width_mm",
+    "op": "==",
+    "limit": 36,
+    "tolerance": 0.1
+   }
+  },
+  {
+   "id": "A-06",
+   "text": "Closed pod height is 12 mm",
+   "kind": "W",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure from the skin-side window face to the highest point of the closed lid, excluding textile."
+   },
+   "check_spec": {
+    "metric": "pod_height_mm",
+    "op": "==",
+    "limit": 12,
+    "tolerance": 0.1
+   }
+  },
+  {
+   "id": "A-07",
+   "text": "Modelled wearable mass including the simplified pocket is at most 15 g",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; pocket inclusion is an assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Sum all modelled solids using component densities; purchased-module masses must later be replaced by measured values."
+   },
+   "check_spec": {
+    "metric": "mass_kg",
+    "op": "<=",
+    "limit": 0.015
+   }
+  },
+  {
+   "id": "A-08",
+   "text": "Use no more than ten different component types",
+   "kind": "M",
+   "source": "User",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Count distinct K component types, not quantities."
+   },
+   "check_spec": {
+    "metric": "part_type_count",
+    "op": "<=",
+    "limit": 10
+   }
+  },
+  {
+   "id": "A-09",
+   "text": "Use no more than three subassemblies",
+   "kind": "M",
+   "source": "User",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Count the top-level B subassemblies in the product structure."
+   },
+   "check_spec": {
+    "metric": "subassembly_count",
+    "op": "<=",
+    "limit": 3
+   }
+  },
+  {
+   "id": "A-10",
+   "text": "No unintended solid interference in the seated assembly",
+   "kind": "M",
+   "source": "Methodology",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Evaluate all part pairs in the closed, seated configuration; compliant seal compression is represented by its installed free-space geometry rather than an overlap."
+   },
+   "check_spec": {
+    "metric": "collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A-11",
+   "text": "The closed pod must not fit into the 31.7 mm diameter small-parts cylinder",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; cylinder value unverified there",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Test the closed pod without textile in all orientations against a 31.7 mm diameter cylinder. Return 0 if no orientation is fully contained; also require at least two outer dimensions above 32 mm."
+   },
+   "check_spec": {
+    "metric": "small_parts_cylinder_fit",
+    "op": "==",
+    "limit": 0
+   }
+  },
+  {
+   "id": "A-12",
+   "text": "Battery, screws, lid and sensor window are not accessible or detachable without a tool; the USB seal is captive",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "trial",
+    "description": "First inspect closed/exploded CAD views for four tool-driven screws, captured power module and windows, trapped gasket and tethered USB plug. Then verify tool torque, screw/boss pull-out, drop/impact and tether tear; afterwards no released component may remain on the wearable or pass the applicable small-parts gauge.",
+    "why_not_virtual": "Images can show intended captivity but cannot prove screw pull-out, impact retention, tether strength or post-impact small-parts accessibility."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-13",
+   "text": "Lid screws carry an assumed 20 N handling separation load with stress below 80 MPa",
+   "kind": "M",
+   "source": "Assumption",
+   "level": "Part",
+   "reference": "K09",
+   "test": {
+    "method": "calculation",
+    "description": "Use 20 N shared by four M1.4 screws with assumed tensile stress area 1.15 mm² each. PA12 thread pull-out and retention still require the physical test."
+   },
+   "check_spec": {
+    "metric": "calc_lid_screw_stress_mpa",
+    "op": "<=",
+    "limit": 80
+   }
+  },
+  {
+   "id": "A-14",
+   "text": "Printed housing walls are at least 1.2 mm thick; the separate sealed metal thermal windows are dimensioned independently",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the minimum printed base, lid and side-wall thickness around, but not through, the metal-window seats; local screw bosses may be thicker."
+   },
+   "check_spec": {
+    "metric": "minimum_housing_wall_mm",
+    "op": ">=",
+    "limit": 1.2
+   }
+  },
+  {
+   "id": "A-15",
+   "text": "Printed lid-to-base locating clearance is at least 0.2 mm per side",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the radial difference between the lid locating lip and base recess at the tightest section."
+   },
+   "check_spec": {
+    "metric": "lid_locating_clearance_mm",
+    "op": ">=",
+    "limit": 0.2
+   }
+  },
+  {
+   "id": "A-16",
+   "text": "Accessible outside edges have a radius of at least 2 mm",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the smallest external pod edge radius, excluding the recessed USB opening and screw drive recesses."
+   },
+   "check_spec": {
+    "metric": "minimum_outer_radius_mm",
+    "op": ">=",
+    "limit": 2
+   }
+  },
+  {
+   "id": "A-17",
+   "text": "In normal operation the hottest skin-side surface remains at or below 38 °C with 36 °C skin and 25 °C room",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "fem",
+    "description": "Run steady thermal FEM case skin at both 0.5 and 1.2 mm cotton: 2.2 mW controller, 0.2 mW per sensor and 0.4 mW pack; 36 °C skin boundary, 25 °C ambient and 5 W/(m² K) outside. Include anodised windows, 0.3 mm thermal pads and stated contact conductances; double the mesh until the result changes by less than 0.05 °C. Report the worse hottest skin-side result. This is not a fault analysis."
+   },
+   "check_spec": {
+    "metric": "fem_skin_t_inner_max_c",
+    "op": "<=",
+    "limit": 38
+   }
+  },
+  {
+   "id": "A-18",
+   "text": "The 100 mAh protected pack provides at least 48 h calculated runtime in normal operation",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; 48 h target and duty-cycle currents are assumptions",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "circuit",
+    "description": "Calculate runtime from pack capacity, regulator efficiency and the stated CircuitPython/BLE/TMP117 duty-cycle loads; do not use the maker's Arduino standby figure as the CircuitPython average."
+   },
+   "check_spec": {
+    "metric": "elc_runtime_h",
+    "op": ">=",
+    "limit": 48
+   }
+  },
+  {
+   "id": "A-19",
+   "text": "The 3.3 V rail retains at least 20 % current reserve at simultaneous peak load",
+   "kind": "M",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "circuit",
+    "description": "Compare the 50 mA rail budget with the sum of controller radio and TMP117 peak currents."
+   },
+   "check_spec": {
+    "metric": "elc_rail_sys_3v3_reserve_pct",
+    "op": ">=",
+    "limit": 20
+   }
+  },
+  {
+   "id": "A-20",
+   "text": "Current reaches the electronics through both independent battery-line protections; USB reaches the battery only in charge state and through the charger",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "circuit",
+    "description": "Trace the specified operate and charge paths, including open-state exclusions."
+   },
+   "check_spec": null,
+   "paths": [
+    {
+     "state": "operate",
+     "source": "E03",
+     "dest": "E01",
+     "connected": true,
+     "through": [
+      "E04",
+      "E05"
+     ]
+    },
+    {
+     "state": "operate",
+     "source": "E01",
+     "dest": "E06",
+     "connected": true,
+     "through": []
+    },
+    {
+     "state": "operate",
+     "source": "E02",
+     "dest": "E03",
+     "connected": false,
+     "through": []
+    },
+    {
+     "state": "charge",
+     "source": "E02",
+     "dest": "E03",
+     "connected": true,
+     "through": [
+      "E01",
+      "E04",
+      "E05"
+     ]
+    },
+    {
+     "state": "charge",
+     "source": "E02",
+     "dest": "E06",
+     "connected": true,
+     "through": [
+      "E01"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-21",
+   "text": "A USB cable cannot be inserted while the pod is seated in the pocket; charging requires removal from the sock",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Measure available connector insertion travel along the USB axis with pod and flap fully seated. A value at or below zero means the closed pocket end blocks the plug."
+   },
+   "check_spec": {
+    "metric": "usb_connector_insertion_travel_worn_mm",
+    "op": "<=",
+    "limit": 0
+   }
+  },
+  {
+   "id": "A-22",
+   "text": "In charge state the pod does not measure or issue comfort readings and explicitly reports charging/not measuring",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Apply simulated USB power. The acquisition function must not request TMP117 samples, normal comfort advertisements must stop, and the available status must read charging/not measuring."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-23",
+   "text": "Default 50 mA charging does not exceed 0.5 C for the 100 mAh pack",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "calculation",
+    "description": "Divide 50 mA by 100 mAh and verify the default charger configuration; the optional 100 mA board setting is forbidden for this pack."
+   },
+   "check_spec": {
+    "metric": "calc_charge_c_rate",
+    "op": "<=",
+    "limit": 0.5
+   }
+  },
+  {
+   "id": "A-24",
+   "text": "In powered fault trials the independent pack/PPTC/thermal protection interrupts current within 10 s, the accessible surface stays at or below 48 °C, and no smoke or fire occurs",
+   "kind": "M",
+   "source": "Hardware architecture from guidelines-baby-sock-sensor.md; 48 °C/10 s prototype screening target is an unverified assumption",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "trial",
+    "description": "Off the child and behind appropriate laboratory protection, apply powered output short, stalled-charger and local-heating faults with software disabled. Record current, accessible surface temperature and interruption time; all three limits must pass and the pack must not swell, smoke or ignite.",
+    "why_not_virtual": "PPTC time/current curves, pack fault behaviour, cut-off tolerances and local thermal contact are not yet available. A device count or normal-operation FEM cannot establish fault safety."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-25",
+   "text": "After a valid on-foot reading below 28 °C for 15 min, ask the adult to feel the chest or back of the neck; never state as fact that the baby is too cold",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; threshold and delay are adjustable assumptions",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "After adult-confirmed fitting and warm-up, simulate 27.5 °C and a settled 18 °C cold-on-foot case for 14 min and then 15 min. No notice may fire early or classify low temperature alone as off-foot; at 15 min the cool-foot notice, trend and neck/chest instruction must appear without a diagnostic claim. Repeat at the cool-threshold setting corners."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-26",
+   "text": "After a valid on-foot reading above 36.5 °C for 15 min, issue an overheating-check note",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; threshold and delay are adjustable assumptions",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "After warm-up, simulate 36.7 °C on-foot readings for 15 min. The warm-foot note must appear only after the delay and must advise an adult check rather than diagnose."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-27",
+   "text": "Warm-up, off-foot and lost/invalid contact states have their own messages and never produce a cold-baby or all-clear message",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Simulate low readings during warm-up, an adult-ended fitting session, an abrupt removal step and unstable contact. Each state must be labelled and timers inhibited; separately verify that a stable, adult-confirmed cold foot remains eligible for A-25 rather than becoming off-foot merely because its absolute temperature is low."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-28",
+   "text": "No reading for 3 min produces no connection, never all fine",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Stop simulated advertisements at a normal reading. At 179 s retain the last-reading age warning; at 181 s show no connection and suppress normal, cool-foot and all-clear claims."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-29",
+   "text": "Sensor communication or plausibility failure produces sensor fault and inhibits comfort decisions",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Simulate I2C timeout, invalid data and out-of-range samples. The pod must advertise sensor fault and the station must suppress cool, warm and all-clear decisions while showing the fault."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-30",
+   "text": "Phone page shows trend and the comfort-only limitations: adult nearby, not a medical device or baby monitor, no SIDS prevention, check chest or neck",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Render the phone page from simulated normal, cool and stale data. Every state must retain the limitation text and age of data; normal and cool states must show the temperature trend."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-31",
+   "text": "Optional ntfy push is off by default, uses only the entered topic without a child's name, and network loss cannot create a false all-clear",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "software",
+    "description": "Verify no push with the default empty external NTFY_TOPIC, inspect a configured message for absence of personal names, and reject an identifying topic. Simulate network/push loss while the station runs and then station loss in an already loaded page; the browser watchdog must show no connection and never all fine."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-32",
+   "text": "Closed pod resists saliva, sweat and wipe cleaning without moisture reaching the battery or electronics",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "trial",
+    "description": "With USB plug and lid installed, apply simulated sweat/saliva splashes and a damp-cloth wipe, dry the exterior and inspect inside for moisture. Perform only off the child; reject any ingress, swelling or corrosion.",
+    "why_not_virtual": "Capillary leakage, gasket defects, print porosity and textile contamination cannot be established reliably from CAD or the normal thermal FEM."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-33",
+   "text": "The perimeter gasket and captive USB plug have 0.15 to 0.25 mm designed compression at their sealing faces",
+   "kind": "M",
+   "source": "Assumption implementing the seal requirement in guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Compare free silicone geometry with the closed groove and USB seat over tolerance corners. The minimum compression at either seal must be at least 0.15 mm and the parametric maximum 0.25 mm; physical ingress remains A-32."
+   },
+   "check_spec": {
+    "metric": "minimum_seal_compression_mm",
+    "op": ">=",
+    "limit": 0.15
+   }
+  },
+  {
+   "id": "A-34",
+   "text": "The sock is washable only after the complete pod has been removed",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "image",
+    "description": "An exploded use view must show the empty pocket/flap as the only textile-attached structure, with every electronic and enclosure component removed together as one pod."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-35",
+   "text": "No cord, cable loop, magnet or skin adhesive is present on the baby",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "image",
+    "description": "All-around views of the worn configuration must show only the smooth pod inside its textile pocket, with no external wire, loop, magnet or adhesive interface."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-36",
+   "text": "The pocket provides at least 2 mm total geometric ease in length and width around the pod",
+   "kind": "M",
+   "source": "Assumption based on guidelines-baby-sock-sensor.md non-constriction rule",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "measurement",
+    "description": "Measure the flat, unstretched pocket clear envelope minus the corresponding pod envelope; both length and width ease must be at least 2 mm."
+   },
+   "check_spec": {
+    "metric": "pocket_minimum_ease_mm",
+    "op": ">=",
+    "limit": 2
+   }
+  },
+  {
+   "id": "A-37",
+   "text": "Pocket, seams and rigid pod do not constrict the ankle or create a pressure point",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "trial",
+    "description": "On an instrumented infant-ankle form spanning the intended sock sizes, perform 100 donning/movement/snag cycles. Reject constriction, focal pressure, flap release or pod migration above 3 mm; also attempt USB insertion at worst fit. No child trial is implied.",
+    "why_not_virtual": "No sourced ankle geometry, textile constitutive data or safe pressure threshold is available; real textile fit and seam behaviour require a physical form test."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-38",
+   "text": "After inner/outer ambient compensation, assembled foot-temperature indication is within ±0.3 °C of a reference between 25 and 37 °C over the intended room, fabric and contact range",
+   "kind": "M",
+   "source": "Assumption; TMP117 typical device accuracy is from guidelines-baby-sock-sensor.md",
+   "level": "Part",
+   "reference": "K05",
+   "test": {
+    "method": "trial",
+    "description": "Compare the complete pod against a traceable surface reference at 25, 32 and 37 °C after settling, at room temperatures 16, 20 and 25 °C, with 0.5 and 1.2 mm fabric and the minimum/maximum accepted pocket contact. Validate the compensation at every combination; maximum absolute error must be 0.3 °C, otherwise the absolute thresholds remain disabled.",
+    "why_not_virtual": "Sensor offsets, window/pad contact, ambient leakage, fabric gradients and board self-heating require an assembled calibration matrix. FEM covers normal skin-side temperature, not instrument accuracy."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-39",
+   "text": "Each printed housing part fits within the assumed 220 x 220 x 250 mm printer envelope",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md; printer unverified",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Check each printable component in a valid build orientation against all three printer limits; return 1 only if both housing parts fit."
+   },
+   "check_spec": {
+    "metric": "printed_parts_within_printer",
+    "op": "==",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A-40",
+   "text": "No accessible product rail exceeds 5 V DC",
+   "kind": "M",
+   "source": "Methodology; USB and battery architecture from guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "circuit",
+    "description": "Check the maximum nominal rail voltage in all circuit states."
+   },
+   "check_spec": {
+    "metric": "elc_voltage_max_v",
+    "op": "<=",
+    "limit": 5
+   }
+  },
+  {
+   "id": "A-41",
+   "text": "Bounding parameter configurations remain within mass and interference limits",
+   "kind": "M",
+   "source": "Methodology",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "scenario",
+    "description": "Build the compact/light and worst-fit/heavy bounding configurations; each must satisfy mass and interference. The pod envelope parameters are frozen so A-04 to A-06 hold at every configuration."
+   },
+   "check_spec": null,
+   "scenarios": [
+    {
+     "name": "Compact modules and minimum housing stock",
+     "when": {
+      "wall": 1.2,
+      "fit_clearance": 0.2,
+      "lid_thickness": 1.5,
+      "seal_thickness": 1.0,
+      "seal_compression": 0.15,
+      "battery_length": 20,
+      "sensor_board_size": 8,
+      "fabric_thickness": 0.5,
+      "window_thickness": 0.5,
+      "edge_radius": 2
+     },
+     "then": [
+      {
+       "metric": "mass_kg",
+       "op": "<=",
+       "limit": 0.015
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      }
+     ]
+    },
+    {
+     "name": "Largest modules and maximum housing stock",
+     "when": {
+      "wall": 1.4,
+      "fit_clearance": 0.3,
+      "lid_thickness": 2.0,
+      "seal_thickness": 1.2,
+      "seal_compression": 0.25,
+      "battery_length": 25,
+      "sensor_board_size": 10,
+      "fabric_thickness": 1.2,
+      "window_thickness": 0.8,
+      "edge_radius": 4
+     },
+     "then": [
+      {
+       "metric": "mass_kg",
+       "op": "<=",
+       "limit": 0.015
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-42",
+   "text": "Worn USB charging exclusion survives textile fit, tolerance and manipulation",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "trial",
+    "description": "Using the actual USB plug and pocket at worst dimensional and stretch corners, attempt connector insertion through the closed end, flap and pod migration positions. No cable connection may be possible until the complete pod is removed.",
+    "why_not_virtual": "Textile deformation, real plug tolerances and foreseeable manipulation cannot be represented by the nominal insertion-travel metric alone."
+   },
+   "check_spec": null
+  },
+  {
+   "id": "A-43",
+   "text": "At least two closed-pod outer dimensions exceed 32 mm",
+   "kind": "M",
+   "source": "guidelines-baby-sock-sensor.md",
+   "level": "Subassembly",
+   "reference": "B1",
+   "test": {
+    "method": "measurement",
+    "description": "Count length, width and height dimensions strictly greater than 32 mm; this complements the all-orientation cylinder test A-11."
+   },
+   "check_spec": {
+    "metric": "pod_dims_above_32_count",
+    "op": ">=",
+    "limit": 2
+   }
+  },
+  {
+   "id": "BB-heart_mark",
+   "text": "Motif on the lid can be switched on and off and fits at all its dimensions",
+   "kind": "F",
+   "source": "Building block heart_mark",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "scenario",
+    "description": "The app builds the design with the building block at its smallest and largest dimensions and measures collisions",
+    "why_not_virtual": null
+   },
+   "check_spec": null,
+   "scenarios": [
+    {
+     "name": "Motif on the lid: as set",
+     "when": {
+      "heart_mark": 1
+     },
+     "then": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1.0
+      }
+     ]
+    },
+    {
+     "name": "Motif on the lid: smallest dimensions",
+     "when": {
+      "heart_mark": 1,
+      "heart_mark_width": 5.0,
+      "heart_mark_depth": 0.2,
+      "heart_mark_motif": 1.0
+     },
+     "then": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1.0
+      }
+     ]
+    },
+    {
+     "name": "Motif on the lid: largest dimensions",
+     "when": {
+      "heart_mark": 1,
+      "heart_mark_width": 8.0,
+      "heart_mark_depth": 0.3,
+      "heart_mark_motif": 3.0
+     },
+     "then": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sub_functions": [
+  {
+   "id": "SF1",
+   "name": "Enclose and protect",
+   "solution": "Rounded screwed PA12 shell, captive compressed silicone perimeter/USB seal and sealed anodised aluminium thermal windows"
+  },
+  {
+   "id": "SF2",
+   "name": "Sense and compensate foot temperature",
+   "solution": "Inner TMP117 on a high-conductivity skin-side window and matching outer sensor/window for calibrated ambient compensation"
+  },
+  {
+   "id": "SF3",
+   "name": "Supply and disconnect energy",
+   "solution": "Protected 100 mAh LiPo, onboard 50 mA charger, series PPTC and series thermal cut-off"
+  },
+  {
+   "id": "SF4",
+   "name": "Process and advertise",
+   "solution": "XIAO nRF52840 running CircuitPython, validating samples and sending BLE advertisements"
+  },
+  {
+   "id": "SF5",
+   "name": "Decide and notify",
+   "solution": "Separate Raspberry Pi room station evaluates freshness/contact/trends and serves an iPhone page plus optional ntfy push"
+  },
+  {
+   "id": "SF6",
+   "name": "Retain without constriction",
+   "solution": "Sewn, unstretched outside-ankle pocket with integral tuck-channel flap and closed USB-side end"
+  },
+  {
+   "id": "SF7",
+   "name": "Enable cleaning and charging",
+   "solution": "One-piece pod removal empties the washable pocket and exposes USB only off the sock"
+  }
+ ],
+ "scope": "full",
+ "criteria": [
+  {
+   "name": "Child safety and containment",
+   "weight": 35
+  },
+  {
+   "name": "Measurement quality and low skin temperature",
+   "weight": 20
+  },
+  {
+   "name": "Buildability and part count",
+   "weight": 20
+  },
+  {
+   "name": "Daily use, cleaning and maintenance",
+   "weight": 15
+  },
+  {
+   "name": "Comfort and textile compatibility",
+   "weight": 10
+  }
+ ],
+ "variants": [
+  {
+   "name": "V1 — Removable sealed pod in a sewn outside-ankle pocket",
+   "description": "Screwed and gasketed rounded pod with protected battery and sealed metal sensing windows; tuck-pocket covers USB and is washed after pod removal.",
+   "points": [
+    3,
+    3,
+    3,
+    3,
+    2
+   ]
+  },
+  {
+   "name": "V2 — Permanently encapsulated sensor pod in a removable sensor liner",
+   "description": "Electronics permanently sealed in a non-machine-washable liner beneath a washable outer sock, with the whole liner removed for charging.",
+   "points": [
+    2,
+    2,
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "name": "V3 — Reusable pod clamped over the sock with a tool-released textile dock",
+   "description": "Transferable clamp/dock holds the sensing window over one fabric layer and covers USB, with tool-required release.",
+   "points": [
+    1,
+    2,
+    2,
+    2,
+    1
+   ]
+  }
+ ],
+ "chosen_variant": "V1 — Removable sealed pod in a sewn outside-ankle pocket",
+ "reason": "V1 scores 72.5/100 versus 41.25 and 38.75. It best combines containment, washable textiles, a defined thermal path, geometric charging exclusion and prototype buildability. The choice is conditional on physical fit, retention and sealing tests; normal-operation virtual checks do not qualify it for unsupervised or medical use.",
+ "parameter": [
+  {
+   "name": "pod_length",
+   "value": 42,
+   "min": 42,
+   "max": 42,
+   "unit": "mm",
+   "description": "Frozen closed pod x envelope, excluding textile"
+  },
+  {
+   "name": "pod_width",
+   "value": 36,
+   "min": 36,
+   "max": 36,
+   "unit": "mm",
+   "description": "Frozen closed pod y envelope, excluding textile"
+  },
+  {
+   "name": "pod_height",
+   "value": 12,
+   "min": 12,
+   "max": 12,
+   "unit": "mm",
+   "description": "Frozen skin-side window face to outer lid face"
+  },
+  {
+   "name": "wall",
+   "value": 1.2,
+   "min": 1.2,
+   "max": 1.4,
+   "unit": "mm",
+   "description": "Minimum printed base and side thickness around the separate window seats"
+  },
+  {
+   "name": "fit_clearance",
+   "value": 0.2,
+   "min": 0.2,
+   "max": 0.3,
+   "unit": "mm",
+   "description": "Clearance per side at printed locating and module-seat features"
+  },
+  {
+   "name": "lid_thickness",
+   "value": 1.5,
+   "min": 1.5,
+   "max": 2,
+   "unit": "mm",
+   "description": "Outer lid thickness"
+  },
+  {
+   "name": "seal_thickness",
+   "value": 1.0,
+   "min": 1.0,
+   "max": 1.2,
+   "unit": "mm",
+   "description": "Free moulded silicone gasket thickness before compression"
+  },
+  {
+   "name": "seal_compression",
+   "value": 0.2,
+   "min": 0.15,
+   "max": 0.25,
+   "unit": "mm",
+   "description": "Designed closed-state compression of gasket and USB plug"
+  },
+  {
+   "name": "battery_length",
+   "value": 25,
+   "min": 20,
+   "max": 25,
+   "unit": "mm",
+   "description": "Protected power-module long dimension, capped to preserve sensor clearance"
+  },
+  {
+   "name": "sensor_board_size",
+   "value": 10,
+   "min": 8,
+   "max": 10,
+   "unit": "mm",
+   "description": "Square TMP117 flex-module plan size, unverified"
+  },
+  {
+   "name": "fabric_thickness",
+   "value": 0.8,
+   "min": 0.5,
+   "max": 1.2,
+   "unit": "mm",
+   "description": "Single sock-fabric layer used at the sensing window and thermal model"
+  },
+  {
+   "name": "window_thickness",
+   "value": 0.6,
+   "min": 0.5,
+   "max": 0.8,
+   "unit": "mm",
+   "description": "Anodised aluminium thermal-window thickness"
+  },
+  {
+   "name": "edge_radius",
+   "value": 2,
+   "min": 2,
+   "max": 4,
+   "unit": "mm",
+   "description": "Minimum accessible exterior edge radius"
+  },
+  {
+   "name": "heart_mark",
+   "value": 0.0,
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "description": "Motif on the lid",
+   "integer": true
+  },
+  {
+   "name": "heart_mark_width",
+   "value": 7.0,
+   "min": 5.0,
+   "max": 8.0,
+   "unit": "mm",
+   "description": "Width",
+   "integer": false
+  },
+  {
+   "name": "heart_mark_depth",
+   "value": 0.3,
+   "min": 0.2,
+   "max": 0.3,
+   "unit": "mm",
+   "description": "Depth",
+   "integer": false
+  },
+  {
+   "name": "heart_mark_motif",
+   "value": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "unit": "",
+   "description": "Motif (1 heart, 2 star, 3 moon)",
+   "integer": true
+  }
+ ],
+ "components": [
+  {
+   "id": "K01",
+   "name": "Housing base with window seat",
+   "material": "PA12",
+   "density_kg_m3": 1130,
+   "kind": "Made part",
+   "colour": "#e7e2d8",
+   "qty": 1,
+   "envelope_mm": [
+    "pod_length",
+    "pod_width",
+    "pod_height - lid_thickness - seal_thickness + seal_compression"
+   ],
+   "process": [
+    "printing_3d",
+    "checking"
+   ]
+  },
+  {
+   "id": "K02",
+   "name": "Screwed housing lid",
+   "material": "PA12",
+   "density_kg_m3": 1130,
+   "kind": "Made part",
+   "colour": "#e7e2d8",
+   "qty": 1,
+   "envelope_mm": [
+    "pod_length",
+    "pod_width",
+    "lid_thickness"
+   ],
+   "process": [
+    "printing_3d",
+    "checking"
+   ]
+  },
+  {
+   "id": "K03",
+   "name": "Captive gasket and USB plug",
+   "material": "Silicone",
+   "density_kg_m3": 1200,
+   "kind": "Made part",
+   "colour": "#59666b",
+   "qty": 1,
+   "envelope_mm": [
+    "pod_length - 2 * wall",
+    "pod_width - 2 * wall",
+    "seal_thickness + 1"
+   ],
+   "process": [
+    "injection_moulding",
+    "checking"
+   ]
+  },
+  {
+   "id": "K04",
+   "name": "BLE controller with 50 mA charger",
+   "material": "FR4 electronic assembly",
+   "density_kg_m3": 1800,
+   "kind": "Purchased part",
+   "colour": "#315b50",
+   "qty": 1,
+   "envelope_mm": [
+    21,
+    17.8,
+    5
+   ]
+  },
+  {
+   "id": "K05",
+   "name": "TMP117 flex sensor module",
+   "material": "Flex electronic assembly with integral tail",
+   "density_kg_m3": 1800,
+   "kind": "Purchased part",
+   "colour": "#356d75",
+   "qty": 2,
+   "envelope_mm": [
+    "sensor_board_size",
+    "sensor_board_size",
+    1.6
+   ]
+  },
+  {
+   "id": "K06",
+   "name": "Protected 100 mAh power module",
+   "material": "LiPo pack, PCM, PPTC, thermal cut-off and leads",
+   "density_kg_m3": 1600,
+   "kind": "Purchased part",
+   "colour": "#b5b7b9",
+   "qty": 1,
+   "envelope_mm": [
+    "battery_length",
+    12,
+    4
+   ]
+  },
+  {
+   "id": "K07",
+   "name": "Anodised aluminium thermal window",
+   "material": "EN AW-6061, anodised",
+   "density_kg_m3": 2700,
+   "kind": "Made part",
+   "colour": "#b9c4c9",
+   "qty": 2,
+   "envelope_mm": [
+    8,
+    8,
+    "window_thickness"
+   ],
+   "process": [
+    "laser_cutting",
+    "coating",
+    "checking"
+   ]
+  },
+  {
+   "id": "K08",
+   "name": "Electrically insulating thermal pad",
+   "material": "Silicone thermal interface sheet",
+   "density_kg_m3": 1500,
+   "kind": "Purchased part",
+   "colour": "#d4b44a",
+   "qty": 2,
+   "envelope_mm": [
+    6,
+    6,
+    0.3
+   ]
+  },
+  {
+   "id": "K09",
+   "name": "M1.4 x 6 lid screw",
+   "material": "Stainless steel 1.4301",
+   "density_kg_m3": 7900,
+   "kind": "Purchased part",
+   "colour": "#7c8589",
+   "qty": 4,
+   "envelope_mm": [
+    1.4,
+    1.4,
+    6
+   ]
+  },
+  {
+   "id": "K10",
+   "name": "Sewn sock pocket and flap",
+   "material": "Cotton/elastane knit",
+   "density_kg_m3": 300,
+   "kind": "Purchased part",
+   "colour": "#b8cbd3",
+   "transparent": true,
+   "qty": 1,
+   "envelope_mm": [
+    "pod_length + 12",
+    "pod_width + 10",
+    "fabric_thickness + 3"
+   ]
+  }
+ ],
+ "subassemblies": [
+  {
+   "id": "B1",
+   "name": "Sealed pod enclosure",
+   "task": "Carry and protect all electronics, present a smooth skin-side sensing window, and prevent tool-free access.",
+   "interfaces": "B2 presses its sensor pads against B1's sealed metal windows and sits in the base cradle at the USB end face; B3 surrounds the closed 42 x 36 x 12 mm envelope and covers USB. Shared pod, wall, clearance, window, seat, bay and port dimensions govern the fits.",
+   "components": [
+    "K01",
+    "K02",
+    "K03",
+    "K07",
+    "K09"
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Sensing and protected power module",
+   "task": "Measure temperature, validate and advertise data, and provide protected battery operation and off-body USB charging.",
+   "interfaces": "Controller, two flex sensors, pads and the finished protected power module mount in B1 on the controller-seat, battery-bay, window-centre and USB-axis dimensions. Each TMP117 package is pressure-held through K08 to a K07 window; integral flex tails avoid separate wire BOM items and no conductor crosses into B3.",
+   "components": [
+    "K04",
+    "K05",
+    "K06",
+    "K08"
+   ]
+  },
+  {
+   "id": "B3",
+   "name": "Textile pocket interface",
+   "task": "Retain the pod on the outside ankle without a cord or clamp, maintain one fabric layer at the window and block USB while worn.",
+   "interfaces": "The unstretched pocket follows B1's pod length, width and port location with the specified ease. Its integral 8 mm tuck flap locks into a sewn channel without loose closures. The closed +x end covers USB; the opposite flap opens only for complete pod removal before washing or charging.",
+   "components": [
+    "K10"
+   ]
+  }
+ ],
+ "main_dimensions": [
+  {
+   "name": "pod_length_mm",
+   "value": "pod_length",
+   "description": "Minimum to maximum exterior x face of the closed pod, excluding textile",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "pod_width_mm",
+   "value": "pod_width",
+   "description": "Minimum to maximum exterior y face of the closed pod, excluding textile",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "pod_height_mm",
+   "value": "pod_height",
+   "description": "Skin-side window face at z=0 to the highest exterior lid face",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "housing_wall_mm",
+   "value": "wall",
+   "description": "Thickness of the base side wall from exterior face to internal cavity face",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "lid_fit_clearance_mm",
+   "value": "fit_clearance",
+   "description": "Radial clearance per side between lid locating lip and base recess",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.02
+  },
+  {
+   "name": "skin_window_thickness_mm",
+   "value": "window_thickness",
+   "description": "Skin-side exterior metal-window face to its interior thermal-pad contact face",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "skin_window_center_x_mm",
+   "value": "-pod_length / 2 + 8",
+   "description": "Pod x mid-plane to the centre of the flat sensor window",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "controller_seat_x_mm",
+   "value": "21 + 2 * fit_clearance",
+   "description": "Clear x length of the controller cradle between its end stops",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "controller_seat_y_mm",
+   "value": "17.8 + 2 * fit_clearance",
+   "description": "Clear y width of the controller cradle between its side stops",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "battery_bay_length_mm",
+   "value": "battery_length + 2 * fit_clearance",
+   "description": "Clear long dimension of the protected-pack bay between end stops",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "battery_bay_width_mm",
+   "value": "12 + 2 * fit_clearance",
+   "description": "Clear short dimension of the protected-pack bay between side stops",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.05
+  },
+  {
+   "name": "usb_port_center_z_mm",
+   "value": "wall + 2.5",
+   "description": "Skin-side window face to the USB-C receptacle centreline on the +x end",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "pocket_clear_length_mm",
+   "value": "pod_length + 2",
+   "description": "Unstretched internal pocket length from closed +x seam to flap-end retention line",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "tolerance": 0.5
+  },
+  {
+   "name": "pocket_clear_width_mm",
+   "value": "pod_width + 2",
+   "description": "Unstretched internal pocket width between its two sewn side seams",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "tolerance": 0.5
+  },
+  {
+   "name": "pocket_flap_overlap_mm",
+   "value": 8,
+   "description": "Length of flap tucked into the integral sewn retaining channel along x when closed",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "tolerance": 0.5
+  },
+  {
+   "name": "outer_window_center_x_mm",
+   "value": 0,
+   "description": "Pod x mid-plane to the centre of the outer ambient-compensation window",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "seal_compression_mm",
+   "value": "seal_compression",
+   "description": "Free silicone sealing face to its closed groove/plug seat along the local compression direction",
+   "used_by": [
+    "B1"
+   ],
+   "tolerance": 0.02
+  }
+ ],
+ "electronics": {
+  "controller": "E01",
+  "states": [
+   "operate",
+   "charge"
+  ],
+  "battery": {
+   "device": "E03",
+   "capacity_ah": 0.1,
+   "voltage_v": 3.7,
+   "efficiency": 1.0
+  },
+  "rails": [
+   {
+    "name": "usb_5v",
+    "voltage_v": 5,
+    "max_a": 0.5,
+    "source": "E02",
+    "fed_from": null
+   },
+   {
+    "name": "bat_3v7",
+    "voltage_v": 3.7,
+    "max_a": 0.1,
+    "source": "E03",
+    "fed_from": null
+   },
+   {
+    "name": "sys_3v3",
+    "voltage_v": 3.3,
+    "max_a": 0.05,
+    "source": "E01",
+    "fed_from": "bat_3v7",
+    "efficiency": 0.85
+   }
+  ],
+  "devices": [
+   {
+    "id": "E01",
+    "name": "XIAO nRF52840 controller and charger",
+    "kind": "controller",
+    "component": "K04",
+    "rail": "sys_3v3",
+    "typical_ma": 0.55,
+    "peak_ma": 20,
+    "states": [],
+    "note": "Board dimensions and 50 mA default charger from guidelines-baby-sock-sensor.md [X]. CircuitPython/BLE average and peak are conservative unverified design assumptions; 100 mA charger selection is forbidden."
+   },
+   {
+    "id": "E02",
+    "name": "USB-C off-body charging inlet",
+    "kind": "interface",
+    "component": "K04",
+    "rail": null,
+    "typical_ma": 0,
+    "peak_ma": 0,
+    "states": [
+     "charge"
+    ],
+    "note": "Receptacle integral to the controller board; use only a finished certified USB supply with the pod removed from the sock."
+   },
+   {
+    "id": "E03",
+    "name": "100 mAh protected power module",
+    "kind": "supply",
+    "component": "K06",
+    "rail": null,
+    "typical_ma": 0,
+    "peak_ma": 0,
+    "states": [],
+    "note": "One finished purchased module containing protected pack, PPTC, thermal cut-off, leads and connector; 20 x 12 x 4 to 25 x 12 x 4 mm and nominal 3.7 V are unverified procurement parameters. No loose cell."
+   },
+   {
+    "id": "E04",
+    "name": "100 mA hold series PPTC inside power module",
+    "kind": "protection",
+    "component": "K06",
+    "rail": "bat_3v7",
+    "typical_ma": 0,
+    "peak_ma": 0,
+    "states": [],
+    "note": "Series battery-line current protection independent of firmware; hold/trip rating is an unverified assumption requiring the powered fault trial."
+   },
+   {
+    "id": "E05",
+    "name": "50 °C series thermal cut-off inside power module",
+    "kind": "protection",
+    "component": "K06",
+    "rail": "bat_3v7",
+    "typical_ma": 0,
+    "peak_ma": 0,
+    "states": [],
+    "note": "One-shot software-independent cut-off thermally coupled to the pack; rating is an unverified assumption. Device presence alone does not prove fault surface temperature."
+   },
+   {
+    "id": "E06",
+    "name": "Inner TMP117 foot-window sensor",
+    "kind": "sensor",
+    "component": "K05",
+    "rail": "sys_3v3",
+    "typical_ma": 0.05,
+    "peak_ma": 2,
+    "states": [],
+    "note": "I2C address 0x48 and typical bare-device accuracy from guidelines-baby-sock-sensor.md [T]. Duty-cycle average, peak and flex-module dimensions are unverified assumptions."
+   },
+   {
+    "id": "E07",
+    "name": "Outer TMP117 ambient-compensation sensor",
+    "kind": "sensor",
+    "component": "K05",
+    "rail": "sys_3v3",
+    "typical_ma": 0.05,
+    "peak_ma": 2,
+    "states": [],
+    "note": "Second identical module on the same I2C bus at address 0x49; address configurability, duty-cycle currents and compensation coefficients are unverified until procurement and A-38 calibration."
+   },
+   {
+    "id": "E08",
+    "name": "125 mA electronic overcurrent cut-off",
+    "kind": "protection",
+    "component": "K06",
+    "rail": "bat_3v7",
+    "typical_ma": 0.0,
+    "peak_ma": 0.0,
+    "states": [],
+    "note": "Two-terminal series electronic cut-off integral to finished K06; nominal 125 mA threshold, procured trip threshold 100 to 150 mA and interruption within 1 s for a 100 to 200 mA fault, independent of firmware. Normal controller/sensor peak is about 25 mA and charge current is 50 mA. Threshold, trip time, quiescent current, voltage drop, reset behaviour and fault coordination are unverified until supplier data-sheet review and powered trials."
+   },
+   {
+    "id": "E09",
+    "name": "45 °C pack/controller thermal cut-off",
+    "kind": "protection",
+    "component": "K06",
+    "rail": "bat_3v7",
+    "typical_ma": 0.0,
+    "peak_ma": 0.0,
+    "states": [],
+    "note": "One-shot series thermal cut-off integral to finished K06, opening at no more than 45 °C and thermally coupled to both pack and controller by an electrically insulated thermal link. The existing pack-coupled 50 °C cut-off remains a backup. Rating, tolerance, coupling and opening time are unverified until supplier data-sheet review and powered thermal-fault trials."
+   }
+  ],
+  "signals": [
+   {
+    "name": "temp_sda",
+    "kind": "i2c",
+    "pin": "D4",
+    "device": "E06",
+    "active_low": false,
+    "description": "Shared I2C data to inner TMP117 at 0x48; D4/SDA assignment from guidelines-baby-sock-sensor.md [X]."
+   },
+   {
+    "name": "temp_scl",
+    "kind": "i2c",
+    "pin": "D5",
+    "device": "E06",
+    "active_low": false,
+    "description": "Shared I2C clock to inner TMP117; D5/SCL assignment from guidelines-baby-sock-sensor.md [X]."
+   },
+   {
+    "name": "ambient_sda",
+    "kind": "i2c",
+    "pin": "D4",
+    "device": "E07",
+    "active_low": false,
+    "description": "Same I2C data bus, outer TMP117 at 0x49; shared bus pins are intentional."
+   },
+   {
+    "name": "ambient_scl",
+    "kind": "i2c",
+    "pin": "D5",
+    "device": "E07",
+    "active_low": false,
+    "description": "Same I2C clock bus for the outer compensation sensor."
+   }
+  ]
+ },
+ "software": {
+  "platform": "Pod: XIAO nRF52840 with CircuitPython. Room station: existing Raspberry Pi in its purchased case with certified supply, standard Python BLE receiver, local web page with timestamped browser watchdog, and ntfy client. Phone: iPhone Safari. NTFY_TOPIC is an external station-service string setting with empty default because the numeric settings schema does not store secrets/topic strings. Station hardware is outside this BOM and circuit, but its program is included.",
+  "functions": [
+   {
+    "id": "S01",
+    "name": "Acquire, compensate and validate temperature",
+    "behaviour": "Every sample_interval_s, read inner and outer TMP117 over the shared I2C bus, reject either communication/range failure, and apply only the compensation coefficients validated in A-38. Retain both raw values and the compensated foot estimate with its uncertainty. If compensation is unvalidated or a sensor fails, advertise sensor_fault and disable absolute cool/warm decisions. USB presence invokes S04 instead of sampling.",
+    "signals": [
+     "temp_sda",
+     "temp_scl",
+     "ambient_sda",
+     "ambient_scl"
+    ]
+   },
+   {
+    "id": "S02",
+    "name": "Confirm fitting and classify contact",
+    "behaviour": "The adult visually fits the pod and explicitly starts a fitting session on the phone. After power-on or renewed confirmation remain warming_up for warmup_min. An abrupt temperature step above contact_step_c within 60 s, unstable contact or an adult-ended session selects off_foot/contact_uncertain. Absolute low temperature alone never selects off_foot: a stable confirmed cold foot remains eligible for A-25. Any uncertainty inhibits cool/warm timers.",
+    "signals": []
+   },
+   {
+    "id": "S03",
+    "name": "Advertise pod state and heartbeat",
+    "behaviour": "Every ble_advertising_interval_s send advertisements containing raw/compounded values when valid, sample sequence, advertisement sequence, timestamps, contact state, sensor health and charge status. Charge and fault advertisements are explicit heartbeats, not valid temperature samples. No child's name is stored or transmitted. Radio interval and nominal ble_tx_power_dbm are unverified until current measurement.",
+    "signals": []
+   },
+   {
+    "id": "S04",
+    "name": "Inhibit measurement while charging",
+    "behaviour": "When CircuitPython reports USB power, stop acquisition and normal comfort advertisements and report charging/not measuring. Charging is permitted only off the sock because B3 physically blocks the connector; firmware is not the charging-safety barrier.",
+    "signals": []
+   },
+   {
+    "id": "S05",
+    "name": "Track freshness with explicit precedence",
+    "behaviour": "Deduplicate radio copies by pod/advertisement sequence without treating repetition as a fault. Fresh charge/fault heartbeats update liveness but never temperature validity. After stale_after_s without a fresh heartbeat show no connection. Precedence is stale/no_connection first, then charge, sensor_fault, off_foot/contact_uncertain, warming_up and valid on_foot. Malformed packets are unavailable, never reassurance.",
+    "signals": []
+   },
+   {
+    "id": "S06",
+    "name": "Evaluate persistent cool and warm foot",
+    "behaviour": "Only in valid on_foot state after warm-up, start the cool timer below cool_threshold_c and warm timer above warm_threshold_c. After message_delay_min continuously in a band, issue the corresponding comfort-check message; reset/inhibit on off-foot, warm-up, charge, fault or stale data. Wording asks the adult to feel chest/back of neck and never asserts that the baby is too cold.",
+    "signals": []
+   },
+   {
+    "id": "S07",
+    "name": "Serve phone trend, watchdog and limitations",
+    "behaviour": "The local iPhone page shows current/last value, age, trend and state. A timestamped browser watchdog changes an already loaded page to no connection if station updates stop, even when the station process/host has failed. Every state retains the adult-supervised comfort-only, non-medical, non-baby-monitor and no-SIDS-prevention limitations.",
+    "signals": []
+   },
+   {
+    "id": "S08",
+    "name": "Optional private push and outage handling",
+    "behaviour": "Push is disabled unless push_enabled=1 and the external NTFY_TOPIC is non-empty and passes the no-personal-name validation. Send only state/temperature text. Retry network/push failures without extending freshness; while the station runs show push unavailable as applicable. A dead station cannot send push, so the loaded browser watchdog is the independent no-connection indicator.",
+    "signals": []
+   },
+   {
+    "id": "S09",
+    "name": "Validate settings",
+    "behaviour": "Clamp/reject out-of-range settings, retain safe defaults after invalid stored data, and apply changed thresholds only after resetting active decision timers. A settings or storage failure leaves push off and decisions inhibited until valid defaults load.",
+    "signals": []
+   }
+  ],
+  "settings": [
+   {
+    "name": "sample_interval_s",
+    "value": 10,
+    "min": 5,
+    "max": 60,
+    "unit": "s",
+    "description": "Pod temperature sampling period; changing it requires runtime recalculation"
+   },
+   {
+    "name": "warmup_min",
+    "value": 15,
+    "min": 5,
+    "max": 30,
+    "unit": "min",
+    "description": "Contact settling period before comfort decisions"
+   },
+   {
+    "name": "contact_step_c",
+    "value": 3,
+    "min": 1,
+    "max": 6,
+    "unit": "°C",
+    "description": "Abrupt change within 60 s that marks contact uncertain; absolute low temperature is not an off-foot cutoff"
+   },
+   {
+    "name": "ble_advertising_interval_s",
+    "value": 2,
+    "min": 1,
+    "max": 10,
+    "unit": "s",
+    "description": "Pod advertisement/heartbeat period used in the runtime budget; changing it requires current re-measurement"
+   },
+   {
+    "name": "ble_tx_power_dbm",
+    "value": 0,
+    "min": -20,
+    "max": 4,
+    "unit": "dBm",
+    "description": "Nominal BLE transmit power, unverified for runtime until measured"
+   },
+   {
+    "name": "cool_threshold_c",
+    "value": 28,
+    "min": 24,
+    "max": 32,
+    "unit": "°C",
+    "description": "Persistent cool-foot notice threshold; assumed, not clinically established"
+   },
+   {
+    "name": "warm_threshold_c",
+    "value": 36.5,
+    "min": 35,
+    "max": 38,
+    "unit": "°C",
+    "description": "Persistent warm-foot check threshold; assumed, not clinically established"
+   },
+   {
+    "name": "message_delay_min",
+    "value": 15,
+    "min": 5,
+    "max": 60,
+    "unit": "min",
+    "description": "Continuous in-band time before a comfort-check notice"
+   },
+   {
+    "name": "stale_after_s",
+    "value": 180,
+    "min": 60,
+    "max": 600,
+    "unit": "s",
+    "description": "Maximum valid-reading age before no connection; default follows the knowledge base"
+   },
+   {
+    "name": "push_enabled",
+    "value": 0,
+    "min": 0,
+    "max": 1,
+    "unit": "",
+    "description": "0 disables ntfy push; 1 enables it only with a user-entered topic and no personal name"
+   }
+  ]
+ },
+ "assumptions": [
+  "The 42 x 36 x 12 mm envelope, 15 g limit and pocket arrangement come from the knowledge-base framework, not direct user dimensions.",
+  "Each of the two TMP117 flex modules is assumed square and 1.6 mm high with an integral tail; sensor_board_size covers 8 to 10 mm. The second address 0x49 and both flex tails are unverified until procurement.",
+  "K06 must be procured as one finished power module containing the nominal 3.7 V/100 mAh protected pack, series PPTC, thermal cut-off, leads and connector. It is 25 x 12 x 4 mm by default and 20 to 25 mm long; its protections, mass and dimensions require supplier evidence and measurement.",
+  "Controller average 0.55 mA and peak 20 mA, plus 0.05 mA average and 2 mA peak for each of two sensors, are unverified design values at 10 s sampling, 2 s advertising and nominal 0 dBm. The virtual energy budget must be followed by finished-device current/runtime measurement.",
+  "The 100 mA PPTC hold rating, 50 °C one-shot thermal cut-off, M1.4 screw stress area 1.15 mm², 20 N lid handling load and purchased-part densities/masses are unverified design assumptions.",
+  "Anodised EN AW-6061 conductivity 167 W/(m K), thermal-pad conductivity 3 W/(m K), contact conductance 1000 W/(m² K), cotton 0.05 W/(m K), outside film coefficient 5 W/(m² K), total normal heat 3 mW and the FEM contacts/boundaries are unverified modelling assumptions. The outer sensor/window provides compensation only after the A-38 calibration matrix passes.",
+  "The 31.7 mm small-parts cylinder diameter is explicitly unverified in the knowledge base. The virtual screen does not replace the correct physical gauge and accessible-component retention tests.",
+  "The sock body and infant ankle are not dimensioned because no sourced size range is available. K10 is a simplified pocket/flap only; non-constriction and pressure require an instrumented physical-form trial before any child evaluation.",
+  "The room station already exists in its own purchased case with a certified supply and is placed at least 1 m from the cot. It is excluded from the product BOM/circuit but included in software.",
+  "The additive machine is assumed to offer PA12 SLS/MJF within 220 x 220 x 250 mm as stated in the knowledge base. Printing is external because the listed machine park has no internal 3D printer.",
+  "All entries in machine_park.yaml are sample values (example: true); no real production workstation has been qualified.",
+  "Default 28 °C and 36.5 °C thresholds, 15 min delays and contact heuristics are adjustable comfort assumptions, not sourced clinical limits. Absolute thresholds remain disabled unless ambient/fabric/contact calibration passes.",
+  "The 48 °C/10 s fault-trial screening target and 100-cycle/3 mm textile-retention targets are engineering assumptions, not claims of compliance with a child-product standard.",
+  "No manufacturer, price or newly researched standard designation is asserted; source identifiers [X], [T], [L], [N] and [F] refer to the links recorded in guidelines-baby-sock-sensor.md."
+ ],
+ "notes": [
+  "The knowledge base narrows the user's notification goal for safety: the product reports a persistently cool foot and asks for a chest/neck check; it must not diagnose that the baby is too cold.",
+  "FDA warning [F] in guidelines-baby-sock-sensor.md is carried into the product definition: false alarms, missed events, burns, skin reactions and false reassurance remain possible; this device does not prevent sudden infant death.",
+  "Normal-operation thermal FEM is not a charger, short-circuit or battery-fault qualification. Independent pack/PPTC/thermal protection and separate physical fault testing remain necessary.",
+  "Virtual small-parts, mass, clearance and interference checks do not prove screw pull-out, seam retention, print porosity, sweat/saliva ingress, textile comfort, skin reaction or real radio range.",
+  "The 100 mA charger option on the controller is forbidden; only the default 50 mA configuration is compatible with the 0.5 C requirement for a 100 mAh pack.",
+  "No conflict with an applicable project rule was found because rules.json contains no design rules; no parts library was available at /parts.",
+  "E08 125 mA electronic overcurrent cut-off added while designing the circuit: Independent review found that the 100 mA-hold PPTC and pack-only 50 °C cut-off do not interrupt a 100–200 mA fault within 10 s; K06 needs an additional fast hardware overcurrent cut-off.",
+  "E09 45 °C pack/controller thermal cut-off added while designing the circuit: Independent review found the existing pack-only 50 °C cut-off too high and not thermally coupled to the controller; K06 needs an additional 45 °C hardware cut-off coupled to both heat sources."
+ ]
+}

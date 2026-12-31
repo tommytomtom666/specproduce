@@ -1,0 +1,77 @@
+# Configurator for this design.
+title: Temperature sensor for baby socks
+groups:
+- name: Marking on the lid
+  fields:
+  - parameter: heart_mark
+    label: Motif on the lid
+    step: 1
+  - parameter: heart_mark_motif
+    label: 1 heart, 2 star, 3 moon
+    step: 1
+  - parameter: heart_mark_width
+    label: Width of the motif
+    step: 0.5
+  - parameter: heart_mark_depth
+    label: Depth of the motif
+    step: 0.05
+- name: Sock and battery
+  fields:
+  - parameter: fabric_thickness
+    label: Thickness of the sock fabric
+    step: 0.1
+  - parameter: battery_length
+    label: Length of the battery
+    step: 1
+- name: Housing
+  fields:
+  - parameter: lid_thickness
+    label: Thickness of the lid
+    step: 0.1
+  - parameter: wall
+    label: Thickness of the walls
+    step: 0.05
+  - parameter: edge_radius
+    label: Radius of the edges
+    step: 0.5
+- name: Fits, for experts
+  fields:
+  - parameter: fit_clearance
+    label: Clearance of the printed fits
+    step: 0.05
+    visible: false
+  - parameter: seal_thickness
+    label: Thickness of the gasket
+    step: 0.05
+    visible: false
+  - parameter: seal_compression
+    label: Compression of the gasket
+    step: 0.01
+    visible: false
+  - parameter: sensor_board_size
+    label: Size of the sensor board
+    step: 0.5
+    visible: false
+  - parameter: window_thickness
+    label: Thickness of the window
+    step: 0.05
+    visible: false
+presets:
+- name: Heart
+  values:
+    heart_mark: 1
+    heart_mark_motif: 1
+    heart_mark_width: 8
+    heart_mark_depth: 0.3
+- name: Star
+  values:
+    heart_mark: 1
+    heart_mark_motif: 2
+    heart_mark_width: 8
+    heart_mark_depth: 0.3
+- name: Moon
+  values:
+    heart_mark: 1
+    heart_mark_motif: 3
+    heart_mark_width: 8
+    heart_mark_depth: 0.3

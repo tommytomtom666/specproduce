@@ -11,6 +11,7 @@ from .cad import rules
 
 AUTO_METRICS = {"mass_kg", "volume_mm3", "collision_mm3", "length_x_mm", "width_y_mm", "height_z_mm", "solid_count", "sheet_metal_rule_violations"}
 CIRCUIT_PREFIX = "elc_"   # calculated by circuit.py from the netlist
+FEM_VALUES = ("stress_mpa", "stress_tip_mpa", "deformation_mm", "safety", "heat_flow_w", "kb", "t_inner_min_c", "t_inner_max_c", "t_outer_max_c")
 AUTO_PREFIXES = ("fem_", "mbs_")   # the app calculates these from fem(p, part) and motion(p, part)
 
 
@@ -436,6 +437,8 @@ class Specification(Strict):
             actual = k[:3] if k.startswith(AUTO_PREFIXES) else "calculation" if k.startswith("calc_") else "circuit" if k.startswith("elc_") else "measurement"
             if actual != m:
                 f.append(f"{a.id}: metric {k} belongs to the method {actual}, but {m} is given")
+            elif m == "fem" and not k.endswith(tuple(f"_{v}" for v in FEM_VALUES)):
+                f.append(f"{a.id}: FEM does not output {k}. Possible endings: {', '.join(FEM_VALUES)}")
         without = [b.id for b in self.subassemblies if not any(a.reference == b.id or a.reference in b.components for a in self.requirements)]
         if without:
             f.append(f"Subassemblies without a requirement of their own: {', '.join(without)}")

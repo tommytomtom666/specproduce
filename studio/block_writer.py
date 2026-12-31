@@ -23,7 +23,7 @@ from django.db.models import F
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from . import agents, building, costs, execution, extract, postprocessing, preview, prompts, rulebook, tools, workflow
+from . import agents, building, controls, costs, execution, extract, postprocessing, preview, prompts, rulebook, tools, workflow
 from .building import BASE, BlockError
 from .cad import blocks, image
 from .language_models import Task
@@ -291,7 +291,8 @@ class Bench:
             text = (f"NOT FINISHED\n{problem}\n\n" if problem else "RESULT: passed\n") + report
             if not folder or not (folder / "scene.json").exists():
                 return text
-            shutil.copyfile(folder / "scene.json", self.place.folder / "scene.json")   # model_inspect shows this one
+            for name in ("scene.bin", "scene.json"):   # model_inspect shows this one
+                shutil.copyfile(folder / name, self.place.folder / name)
             try:
                 return tools.image_content(image.overview(folder, self.place.data("spec.json")), text)
             except ValueError:
@@ -342,7 +343,8 @@ class Bench:
                 problems.append(f"{title}: invalid geometry at {', '.join(m.get('invalid_parts') or ['?'])}")
             if m["metrics"].get("collision_mm3", 0) > limit:
                 problems.append(f"{title}: parts penetrate each other, " + "; ".join(m["collisions"][:8]))
-            new = [p for p in execution.violated(m) if p["id"] not in before and not p["id"].startswith("BB-")]
+            # Circuit and software are not in this folder. A block changes the shape only, the complete build checks them again
+            new = [p for p in execution.violated(m) if p["id"] not in before and not p["id"].startswith("BB-") and p.get("method") not in controls.METHODS]
             lines = [f"{p['id']} {p['text']}" + (f" ({p['actual']} instead of {p['op']} {p['target']})" if "metric" in p else "") for p in new]
             if title == "Base model":
                 problems += [f"{title}: requirement now violated: {x}" for x in lines]

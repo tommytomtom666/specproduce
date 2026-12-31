@@ -328,6 +328,9 @@ msgstr "Wärmestrom durch den Schnitt in W"
 msgid "Warmest point outside in °C"
 msgstr "Wärmste Stelle außen in °C"
 
+msgid "Warmest point inside in °C"
+msgstr "Wärmste Stelle innen in °C"
+
 msgid "Coldest point inside in °C"
 msgstr "Kälteste Stelle innen in °C"
 

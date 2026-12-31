@@ -269,7 +269,7 @@ def heat(case, folder):
     outer = node_set[np.unique(mesh.facets[:, sides[cold][1]])]
     inner = node_set[np.unique(mesh.facets[:, sides[warm][1]])]
     values = {"heat_flow_w": round(current[warm], 3), "t_outer_max_c": round(float(outer.max()), 2),
-             "t_inner_min_c": round(float(inner.min()), 2),
+             "t_inner_min_c": round(float(inner.min()), 2), "t_inner_max_c": round(float(inner.max()), 2),
              "kb": round(float((tw - outer.max()) / (tw - tk)), 3)}
     info = {"node_set": int(mesh.p.shape[1]), "elements": int(mesh.t.shape[1]), "degrees_of_freedom": int(basis.N), "mesh_mm": round(span, 1)}
     _image(folder, case, mesh, solid, np.tile(node_set, (len(ks), 1)), None, "°C", values | info)
@@ -293,8 +293,9 @@ def calculate(cases, folder, cache=None, cleaning=True):
         case = {"title": case["name"], "kind": "strength"} | case
         image = folder / f"fem_{case['name']}.json"
         bay = cache and cache / fingerprint(case)
-        if bay and (bay / "values.json").exists():
-            values, info = json.loads((bay / "values.json").read_text(encoding="utf-8"))
+        known = json.loads((bay / "values.json").read_text(encoding="utf-8")) if bay and (bay / "values.json").exists() else None
+        if known and (case["kind"] != "heat" or "t_inner_max_c" in known[0]):   # results of older versions lack this value
+            values, info = known
             shutil.copy2(bay / "image.json", image)
         else:
             values, info = (heat if case["kind"] == "heat" else strength)(case, folder)

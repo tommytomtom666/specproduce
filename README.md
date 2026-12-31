@@ -190,7 +190,7 @@ Click a face first if the place matters. The AI writes the Python code, builds t
 - The result is a draft with a short explanation of what the AI assumed. **Undo** brings back what was there before. It counts once you have built and accepted it.
 - It can use everything build123d offers, reshape existing parts and adapt `model.py` when a part of the base model is to become optional. The code runs only in the locked CAD process, like all generated code.
 
-This needs an API key and costs tokens, the page shows how much. So far it has only been tested with scripted answers, not with a paid model run.
+This needs an API key and costs tokens, the page shows how much. The marking on the lid of the [baby sock sensor](studio/example/11_baby_sock_sensor/README.md) was written and changed this way in a real run.
 
 **Not possible yet:** stretching an uploaded STEP part by a field. Uploaded parts can be used as they are in the parts library.
 The [handbook](docs/HANDBOOK.md#projects) lists all functions of a building block.
@@ -271,7 +271,7 @@ The [handbook](docs/HANDBOOK.md) describes every function in detail.
 
 ## Sample projects
 
-Nine projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
+Ten projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
 The [examples folder](studio/example) has a page for each with specification, drawings, bill of materials and check results. On the [website](https://tommytomtom666.github.io/specproduce/#samples) you can turn the models in 3D.
 
 <table>
@@ -313,11 +313,21 @@ Nobody has built the device yet. It is not a certified baby monitor and does not
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top"><a href="studio/example/11_baby_sock_sensor/README.md"><img src="docs/images/samples/baby_sock_sensor.jpg" alt="Flat sensor pod next to its fabric pocket, beside it taken apart with battery, circuit board and temperature sensors"></a><br>
+<b>Temperature sensor for baby socks: a complete agent run.</b> Specification, circuit, program for sensor and phone page, and the 3D model come from one real run with Kimi K3.1 Pro and Claude Opus 5.6.
+Nobody has built it yet. It is not a medical device and not a baby monitor. <a href="studio/example/11_baby_sock_sensor/README.md">All results</a></td>
+<td width="50%" valign="top"><a href="https://tommytomtom666.github.io/specproduce/examples/baby-sock-sensor/"><img src="docs/images/baby_sock/configurator.gif" alt="Configurator of the sensor: a marking on the lid is switched on and changed"></a><br>
+<b>Written by AI, changed in the configurator.</b> The marking on the lid is a building block that the AI wrote and then changed on request. <a href="https://tommytomtom666.github.io/specproduce/examples/baby-sock-sensor/">Film and steps of the run</a></td>
+</tr>
+</table>
+
 ### An example from a real agent run
 
 From "a spirulina factory for the home, for the garden" and a few expert values, the agents developed a unit with tank, paddle wheel, hood and
-harvest station, **in 59 minutes for 11.21 dollars**. It is included as an example together with its log (translated from German). Claude wrote the
-analysis and code of the other examples in advance.
+harvest station, **in 59 minutes for 11.21 dollars**. It is included as an example together with its log (translated from German). The baby sock
+sensor also comes from a real run. Claude wrote the analysis and code of the other examples in advance.
 
 ## Tech stack
 

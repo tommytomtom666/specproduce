@@ -1,6 +1,6 @@
 # Examples
 
-Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Only the octopus night light is left out there because it takes much longer. Build it with `python manage.py example 10_octopus_night_light`.
+Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Two are left out there because they take longer: the octopus night light and the temperature sensor for baby socks. Build them with `python manage.py example 10_octopus_night_light` and `python manage.py example 11_baby_sock_sensor`.
 
 The same examples can be turned in 3D on the [website](https://tommytomtom666.github.io/specproduce/#samples).
 
@@ -68,6 +68,12 @@ The same examples can be turned in 3D on the [website](https://tommytomtom666.gi
 **[Octopus night light](10_octopus_night_light/README.md)**<br>Mechanics, circuit and software in one design<br>0.847 kg, 106 pieces
 
 </td>
+<td width="50%" valign="top">
+<a href="11_baby_sock_sensor/README.md"><img src="../../docs/images/samples/baby_sock_sensor.jpg" alt="Flat sensor pod next to its fabric pocket on the left, taken apart with battery, circuit board and temperature sensors on the right"></a>
+
+**[Temperature sensor for baby socks](11_baby_sock_sensor/README.md)**<br>From one sentence to housing, circuit and phone page, by a real agent run<br>0.013 kg, 15 pieces
+
+</td>
 </tr>
 </table>
 
@@ -83,9 +89,11 @@ The same examples can be turned in 3D on the [website](https://tommytomtom666.gi
 | `output/` | Selected results: drawings, bill of materials, measurement, STEP file |
 | `changes/` | Changes that were specified and accepted later |
 | `rulebook.yaml` | Design rules |
+| `circuit.json`, `software/` | Circuit and program, if the device has electronics |
+| `blocks/` | Building blocks on top of the model |
 | `parts/` | Purchased parts with data |
 | `knowledge/` | Expert knowledge for the agents |
 
-The analysis and the code of the spirulina unit come from a real agent run. The octopus night light began with a real run and was finished by Claude. For the other examples Claude wrote analysis and code in advance. Building, measuring and simulation ran for real in all of them.
+The spirulina unit and the temperature sensor for baby socks come from real agent runs. The octopus night light began with a real run and was finished by Claude. For the other examples Claude wrote analysis and code in advance. Building, measuring and simulation ran for real in all of them.
 
 The README files and `output/` are generated, see [docs/examples](../../docs/examples).

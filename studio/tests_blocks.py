@@ -4,7 +4,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import agents, block_writer, building, configurator, costs, specification, tests, tests_changes, workflow
+from . import agents, block_writer, building, configurator, costs, execution, specification, tests, tests_changes, workflow
 from .cad import blocks
 from .cad.blocks import BlockError
 
@@ -191,6 +191,19 @@ class Writer(tests.Basis):
         with mock.patch.object(agents, "language_model", return_value=llm), mock.patch.object(block_writer, "_launch", block_writer._in_thread), mock.patch.object(block_writer, "close_old_connections"):
             a = self.act(b, "ai", **more)
         return a, llm, block_writer.state(b)
+
+    def test_circuit_and_software_are_not_reported(self):
+        """The folder of the trial builds holds neither of them, so their rows say nothing about the block."""
+        b, real = self.finished().design, execution.quick_build
+
+        def built(folder):
+            m = real(folder)
+            m["checks"] += [{"id": i, "text": i, "kind": "F", "method": x, "status": "missing"} for i, x in (("SW", "software"), ("ERC", "circuit"), ("A-99", "measurement"))]
+            return m
+        with mock.patch.object(execution, "quick_build", built):
+            _, llm, s = self.run_ai(b, [tests.write("/blocks/side_plate.py", PLATE), ("block_build", {}), ("model_inspect", {}), "A plate."], wish="A plate at the front")
+        self.assertIn("image", str(llm.seen[2][-1].content))   # the trial build can be looked at
+        self.assertEqual([x for x in s["hints"] if x[:2] in ("SW", "ER", "A-")], ["A-99 A-99"])
 
     def test_writes_builds_corrects_and_undoes(self):
         v = self.finished()

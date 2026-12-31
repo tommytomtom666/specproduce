@@ -1,0 +1,26 @@
+[Unit]
+Description=Room station of the sock pod
+Wants=network-online.target bluetooth.service
+After=network-online.target bluetooth.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=sockpod
+SupplementaryGroups=bluetooth
+EnvironmentFile=/etc/sock-station/station.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=sock-station
+StateDirectoryMode=0700
+WorkingDirectory=/opt/sock-station
+ExecStart=/opt/sock-station/venv/bin/python /opt/sock-station/main.py
+Restart=always
+RestartSec=5
+WatchdogSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

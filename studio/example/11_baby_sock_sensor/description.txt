@@ -1,0 +1,3 @@
+A sensor to be worn on a child's foot. It measures the temperature and tells a phone whether the baby is too cold. It could be integrated into socks.
+
+Framework, values with sources and safety are in the knowledge base (guidelines-baby-sock-sensor.md). Keep the design small and easy to build: at most three subassemblies and about ten different parts. Check virtually what can be checked virtually: size and mass, small parts test, skin temperature in normal operation with FEM, battery runtime, current paths and the messages of the software on a simulated device.

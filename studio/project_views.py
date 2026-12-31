@@ -12,7 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, publishing, rulebook, parts, preview, knowledge
+from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, publishing, rulebook, parts, preview, knowledge, specification
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .wording import say
@@ -179,7 +179,9 @@ def preview_state(request, pk, key):
 def _preview(request, v, key, image_shown, customer):
     s = preview.state(v, key)
     old = v.data("measurement.json")["metrics"]
-    r = render(request, "studio/_preview.html", {"v": v, "key": key, "state": s, "basis": old, "deviations": _deviations(s["measurement"]), "customer": customer})
+    # The preview builds the shape only. Circuit and software are checked again by the complete build, here they would only look missing
+    deviations = [p for p in _deviations(s["measurement"]) if p.get("method") not in specification.CONTROL_METHODS]
+    r = render(request, "studio/_preview.html", {"v": v, "key": key, "state": s, "basis": old, "deviations": deviations, "customer": customer})
     if s["image"] and not image_shown:
         r["HX-Trigger"] = json.dumps({"model": {"basis": f"/version/{v.pk}/preview/{key}/"}})
     return r

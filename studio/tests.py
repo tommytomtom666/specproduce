@@ -273,7 +273,7 @@ class AgentRun(Basis):
     def test_kimi_over_openrouter(self):
         """The real request goes to a local stand-in for OpenRouter: web search, tool calls and billed amount of a model that is not Claude."""
         receive, turns = [], [
-            [{"type": "thinking", "thinking": "Search first", "signature": ""},
+            [{"type": "thinking", "thinking": "Search first"},   # Kimi does not sign its thinking
              {"type": "server_tool_use", "id": "srv1", "name": "web_search", "input": {"query": "DIN 912"}},
              {"type": "web_search_tool_result", "tool_use_id": "srv1", "content": [{"type": "web_search_result", "url": "https://x.y", "title": "t", "encrypted_content": "e", "page_age": None}]},
              {"type": "tool_use", "id": "t1", "name": "write_file", "input": {"file_path": "/analysis.md", "content": ANALYSIS}},
@@ -318,6 +318,8 @@ class AgentRun(Basis):
         self.assertIn({"type": "openrouter:web_search", "parameters": {"max_uses": 8}}, a["tools"])
         self.assertEqual(headers["x-session-id"], receive[1][1]["x-session-id"])
         self.assertIn("web_search_tool_result", str(receive[1][2]["messages"]))
+        thinking = [x for m in receive[1][2]["messages"] if isinstance(m["content"], list) for x in m["content"] if x["type"] == "thinking"]
+        self.assertEqual([(x["thinking"], x["signature"]) for x in thinking], [("Search first", "")])   # OpenRouter rejects thinking without the field
         r = v.usage.get()
         self.assertEqual((r.model, r.calls, r.unpriced, r.output), ("moonshotai/kimi-k3.1-pro", 2, 0, 1000))
         self.assertAlmostEqual(r.dollars, 0.0246)
@@ -469,6 +471,7 @@ def metrics(p, parts):
         self.assertIn("why_not_virtual", error(lambda s: s["requirements"][3]["test"].update(method="trial")))
         self.assertIn("belongs to the method measurement", error(lambda s: s["requirements"][0]["test"].update(method="fem")))
         self.assertIn("needs a check_spec", error(lambda s: s["requirements"][1].update(check_spec=None)))
+        self.assertIn("FEM does not output fem_x_t_max_c", error(lambda s: (s["requirements"][0]["test"].update(method="fem"), s["requirements"][0]["check_spec"].update(metric="fem_x_t_max_c"))))
         for n in sorted(p.name for p in EX.parent.iterdir() if p.name in tools.PRESETS):
             self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).v_model()[0], [], n)
             self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).interfaces(), [], n)
@@ -858,6 +861,13 @@ class Configuration(Basis):
         self.assertIn(key, r["HX-Trigger"])
         self.assertEqual(self.client.get(f"/version/{v.pk}/preview/{key}/scene.bin").status_code, 200)
         self.assertEqual(self.client.get(f"/version/{v.pk}/preview/{key}/spec.json").status_code, 404)
+        file = preview.folder(v, key) / "measurement.json"   # circuit and software are not part of the preview and must not look violated
+        m = json.loads(file.read_text())
+        m["checks"] += [{"id": "A-98", "text": "Runtime on paper", "kind": "F", "method": "circuit", "status": "missing", "actual": None}, {"id": "A-99", "text": "Shape as wished", "kind": "W", "method": "measurement", "status": "missing", "actual": None}]
+        file.write_text(json.dumps(m))
+        r = self.client.get(f"/version/{v.pk}/preview/{key}")
+        self.assertNotContains(r, "Runtime on paper")
+        self.assertContains(r, "Shape as wished</li>")
         self.assertContains(self.client.post(f"/version/{v.pk}/preview", {"width": "9999"}), "allowed is")
 
 
@@ -1035,6 +1045,12 @@ class Verifications(SimpleTestCase):
             for different in (case(11, 100), case(10, 120)):
                 self.assertRaises(AssertionError, fem.calculate, [different], self.folder, cache)
 
+    def test_title_block_text_stays_in_its_field(self):
+        import drawing
+        self.assertEqual(drawing.fitted("ISO 2768-mK", 2.5, 57), ("ISO 2768-mK", 2.5))
+        value, h = drawing.fitted("ISO 2768-mK except printed mating features and textile, which use the stated fit allowances", 2.5, 57)
+        self.assertTrue(value.endswith("…") and h == 1.6 and len(value) * .75 * h <= 57, value)
+
     def test_heat_two_layered(self):
         import fem
         from build123d import Align, Box, Pos
@@ -1042,7 +1058,10 @@ class Verifications(SimpleTestCase):
         c = Pos(50, 0, 0) * Box(2, 40, 40, align=(Align.MIN, Align.CENTER, Align.CENTER))
         w, _ = fem.calculate([{"name": "w", "kind": "heat", "solid": [{"form": a, "lambda": 0.04}, {"form": c, "lambda": 200}], "mesh": 8, "margin": [
             {"box": [0, -20, -20, 0, 20, 20], "t": 20, "alpha": 8}, {"box": [52, -20, -20, 52, 20, 20], "t": -10, "alpha": 25}]}], self.folder)
-        self.assertAlmostEqual(w["fem_w_heat_flow_w"], 30 / (1 / 8 + 1.25 + 1 / 25) * 0.0016, delta=0.001)
+        flow = 30 / (1 / 8 + 1.25 + 1 / 25)
+        self.assertAlmostEqual(w["fem_w_heat_flow_w"], flow * 0.0016, delta=0.001)
+        for value in ("t_inner_min_c", "t_inner_max_c"):   # one-dimensional, so both are the same
+            self.assertAlmostEqual(w[f"fem_w_{value}"], 20 - flow / 8, delta=0.05)
 
     def test_unbalance_and_door(self):
         import math

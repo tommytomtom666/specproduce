@@ -296,7 +296,7 @@ These dimensions can be changed in the configurator without a language model.
 | [analysis.md](analysis.md) | Analysis: functions, variants, calculations |
 | [output/wiring.csv](output/wiring.csv) | Wiring list with colours and cross-sections |
 | [circuit.json](circuit.json) | Circuit |
-| [software](software) | Program for the Raspberry Pi |
+| [software](software) | Program |
 | [knowledge](knowledge) | Expert knowledge for the agents |
 
 STL, part files and the other sheets are created by the app when it builds the example.

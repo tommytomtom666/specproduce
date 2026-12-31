@@ -335,6 +335,7 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
   are also written by the agent, so read them before you build something that has to carry a load.
 - The answers of the agents in the example *Snowboard strap binding* were written by Claude in advance. It is a demo of the change workflow, not a tested sports device.
 - The same goes for the electronics and software agents in the example *Octopus night light*. Its circuit and software were checked on paper and with a simulated device, nobody has built it. It is not a certified baby monitor.
+- The example *Baby sock comfort temperature pod* comes from a real agent run. Nobody has built or tried it. It is not a medical device and not a baby monitor. Its page lists what the reviewers still object to.
 - Apart from the admin the server has no login, and it is only reachable on your own machine. Do not expose it to a network.
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 

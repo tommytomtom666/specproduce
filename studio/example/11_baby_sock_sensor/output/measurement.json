@@ -1,0 +1,1270 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 0.01297,
+  "volume_mm3": 13430.31,
+  "length_x_mm": 54.0,
+  "width_y_mm": 46.0,
+  "height_z_mm": 15.35,
+  "solid_count": 15,
+  "collision_mm3": 0.0,
+  "part_type_count": 10,
+  "subassembly_count": 3,
+  "pod_length_mm": 42.0,
+  "pod_width_mm": 36.0,
+  "pod_height_mm": 12.0,
+  "housing_wall_mm": 1.2,
+  "lid_fit_clearance_mm": 0.2,
+  "skin_window_thickness_mm": 0.6,
+  "skin_window_center_x_mm": -13.0,
+  "outer_window_center_x_mm": 0.0,
+  "controller_seat_x_mm": 21.4,
+  "controller_seat_y_mm": 18.2,
+  "battery_bay_length_mm": 25.4,
+  "battery_bay_width_mm": 12.4,
+  "usb_port_center_z_mm": 3.7,
+  "pocket_clear_length_mm": 44.0,
+  "pocket_clear_width_mm": 38.0,
+  "pocket_minimum_ease_mm": 2.0,
+  "pocket_flap_overlap_mm": 8.0,
+  "seal_compression_mm": 0.2,
+  "usb_plug_insertion_depth_mm": 6.25,
+  "pod_orientation_fit_count": 1,
+  "wrong_orientation_min_standout_mm": 3.414,
+  "usb_connector_insertion_travel_worn_mm": -3.45,
+  "sensor_pad_compression_min_mm": 0.1,
+  "sensor_pad_compression_max_mm": 0.5,
+  "battery_swelling_clearance_mm": 1.0,
+  "calc_charge_c_rate": 0.5,
+  "small_parts_cylinder_fit": 0,
+  "pod_dims_above_32_count": 2,
+  "calc_lid_screw_stress_mpa": 4.3478,
+  "minimum_housing_wall_mm": 1.2,
+  "minimum_outer_radius_mm": 2.0,
+  "lid_locating_clearance_mm": 0.2,
+  "minimum_seal_compression_mm": 0.2,
+  "calc_thread_pullout_n": 107.7566,
+  "calc_thread_pullout_safety": 21.5513,
+  "printed_parts_within_printer": 1,
+  "fem_skin_heat_flow_w": 0.098,
+  "fem_skin_t_outer_max_c": 35.36,
+  "fem_skin_t_inner_min_c": 35.98,
+  "fem_skin_t_inner_max_c": 36.0,
+  "fem_skin_kb": 0.0,
+  "fem_skin_thick_heat_flow_w": 0.089,
+  "fem_skin_thick_t_outer_max_c": 34.71,
+  "fem_skin_thick_t_inner_min_c": 35.99,
+  "fem_skin_thick_t_inner_max_c": 36.0,
+  "fem_skin_thick_kb": 0.0,
+  "fem_skin_coarse_heat_flow_w": 0.098,
+  "fem_skin_coarse_t_outer_max_c": 35.35,
+  "fem_skin_coarse_t_inner_min_c": 35.98,
+  "fem_skin_coarse_t_inner_max_c": 36.0,
+  "fem_skin_coarse_kb": 0.0,
+  "fem_skin_thick_coarse_heat_flow_w": 0.089,
+  "fem_skin_thick_coarse_t_outer_max_c": 34.71,
+  "fem_skin_thick_coarse_t_inner_min_c": 35.99,
+  "fem_skin_thick_coarse_t_inner_max_c": 36.0,
+  "fem_skin_thick_coarse_kb": 0.0
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "fem": [
+  {
+   "name": "skin",
+   "title": "Skin-side temperature in normal operation, 0.5 mm sock layer, mesh 0.9 mm",
+   "kind": "heat",
+   "assumption": "3 mW in total, full contact over the whole pod floor, key corner, cover knit, posts, tails and gasket left out, normal operation only, no fault",
+   "values": {
+    "heat_flow_w": 0.098,
+    "t_outer_max_c": 35.36,
+    "t_inner_min_c": 35.98,
+    "t_inner_max_c": 36.0,
+    "kb": 0.0
+   },
+   "mesh": {
+    "node_set": 26594,
+    "elements": 138564,
+    "degrees_of_freedom": 199787,
+    "mesh_mm": 0.9
+   }
+  },
+  {
+   "name": "skin_thick",
+   "title": "Skin-side temperature in normal operation, 1.2 mm sock layer, mesh 0.9 mm",
+   "kind": "heat",
+   "assumption": "3 mW in total, full contact over the whole pod floor, key corner, cover knit, posts, tails and gasket left out, normal operation only, no fault",
+   "values": {
+    "heat_flow_w": 0.089,
+    "t_outer_max_c": 34.71,
+    "t_inner_min_c": 35.99,
+    "t_inner_max_c": 36.0,
+    "kb": 0.0
+   },
+   "mesh": {
+    "node_set": 26591,
+    "elements": 138667,
+    "degrees_of_freedom": 199885,
+    "mesh_mm": 0.9
+   }
+  },
+  {
+   "name": "skin_coarse",
+   "title": "Skin-side temperature in normal operation, 0.5 mm sock layer, mesh 1.8 mm",
+   "kind": "heat",
+   "assumption": "3 mW in total, full contact over the whole pod floor, key corner, cover knit, posts, tails and gasket left out, normal operation only, no fault",
+   "values": {
+    "heat_flow_w": 0.098,
+    "t_outer_max_c": 35.35,
+    "t_inner_min_c": 35.98,
+    "t_inner_max_c": 36.0,
+    "kb": 0.0
+   },
+   "mesh": {
+    "node_set": 6024,
+    "elements": 30247,
+    "degrees_of_freedom": 44415,
+    "mesh_mm": 1.8
+   }
+  },
+  {
+   "name": "skin_thick_coarse",
+   "title": "Skin-side temperature in normal operation, 1.2 mm sock layer, mesh 1.8 mm",
+   "kind": "heat",
+   "assumption": "3 mW in total, full contact over the whole pod floor, key corner, cover knit, posts, tails and gasket left out, normal operation only, no fault",
+   "values": {
+    "heat_flow_w": 0.089,
+    "t_outer_max_c": 34.71,
+    "t_inner_min_c": 35.99,
+    "t_inner_max_c": 36.0,
+    "kb": 0.0
+   },
+   "mesh": {
+    "node_set": 6120,
+    "elements": 30588,
+    "degrees_of_freedom": 45036,
+    "mesh_mm": 1.8
+   }
+  }
+ ],
+ "stress_test": {
+  "cases": 24,
+  "passed": 24,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "Measure foot temperature through one sock-fabric layer and transmit a timestamped reading by Bluetooth Low Energy advertising",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulate valid inner and outer TMP117 samples on the pod. A BLE advertisement must contain both raw values, the compensated 31.2 °C foot estimate, sample/advertisement sequences and timestamps, valid-sensor status and the current contact state.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a01_advertisement_contains_the_complete_reading; test_a01_contact_state_changes_with_time_and_jump"
+  },
+  {
+   "id": "A-02",
+   "text": "Show the reading and a persistent-cool-foot notice on an iPhone without relying on Web Bluetooth in Safari",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Feed simulated BLE advertisements to the room station and open its page as an iPhone Safari client. The current value, trend and applicable notice must appear without a direct browser-to-pod Bluetooth connection.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a02_reading_trend_and_notice_reach_the_phone_over_the_station"
+  },
+  {
+   "id": "A-03",
+   "text": "Retain the pod in a sewn pocket on the outside of the ankle with an overlapping flap and one fabric layer at the temperature window",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "image",
+   "test": "Front, rear and section views must show the pod fully inside the outside-ankle pocket, the 8 mm flap tucked into its integral sewn retaining channel, the closed pocket end over USB, and only one fabric layer between window and skin side.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-04",
+   "text": "Closed pod length is 42 mm",
+   "kind": "W",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure the closed pod, excluding textile, from its minimum to maximum x face.",
+   "metric": "pod_length_mm",
+   "op": "==",
+   "target": 42,
+   "actual": 42.0,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "Closed pod width is 36 mm",
+   "kind": "W",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure the closed pod, excluding textile, from its minimum to maximum y face.",
+   "metric": "pod_width_mm",
+   "op": "==",
+   "target": 36,
+   "actual": 36.0,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "Closed pod height is 12 mm",
+   "kind": "W",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure from the skin-side window face to the highest point of the closed lid, excluding textile.",
+   "metric": "pod_height_mm",
+   "op": "==",
+   "target": 12,
+   "actual": 12.0,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "Modelled wearable mass including the simplified pocket is at most 15 g",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Sum all modelled solids using component densities; purchased-module masses must later be replaced by measured values.",
+   "metric": "mass_kg",
+   "op": "<=",
+   "target": 0.015,
+   "actual": 0.01297,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Use no more than ten different component types",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Count distinct K component types, not quantities.",
+   "metric": "part_type_count",
+   "op": "<=",
+   "target": 10,
+   "actual": 10,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Use no more than three subassemblies",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Count the top-level B subassemblies in the product structure.",
+   "metric": "subassembly_count",
+   "op": "<=",
+   "target": 3,
+   "actual": 3,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "No unintended solid interference in the seated assembly",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Evaluate all part pairs in the closed, seated configuration; compliant seal compression is represented by its installed free-space geometry rather than an overlap.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "The closed pod must not fit into the 31.7 mm diameter small-parts cylinder",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Test the closed pod without textile in all orientations against a 31.7 mm diameter cylinder. Return 0 if no orientation is fully contained; also require at least two outer dimensions above 32 mm.",
+   "metric": "small_parts_cylinder_fit",
+   "op": "==",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-12",
+   "text": "Battery, screws, lid and sensor window are not accessible or detachable without a tool; the USB seal is captive",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "trial",
+   "test": "First inspect closed/exploded CAD views for four tool-driven screws, captured power module and windows, trapped gasket and tethered USB plug. Then verify tool torque, screw/boss pull-out, drop/impact and tether tear; afterwards no released component may remain on the wearable or pass the applicable small-parts gauge.",
+   "status": "trial"
+  },
+  {
+   "id": "A-13",
+   "text": "Lid screws carry an assumed 20 N handling separation load with stress below 80 MPa",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K09",
+   "method": "calculation",
+   "test": "Use 20 N shared by four M1.4 screws with assumed tensile stress area 1.15 mm² each. PA12 thread pull-out and retention still require the physical test.",
+   "metric": "calc_lid_screw_stress_mpa",
+   "op": "<=",
+   "target": 80,
+   "actual": 4.3478,
+   "status": "met"
+  },
+  {
+   "id": "A-14",
+   "text": "Printed housing walls are at least 1.2 mm thick; the separate sealed metal thermal windows are dimensioned independently",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure the minimum printed base, lid and side-wall thickness around, but not through, the metal-window seats; local screw bosses may be thicker.",
+   "metric": "minimum_housing_wall_mm",
+   "op": ">=",
+   "target": 1.2,
+   "actual": 1.2,
+   "status": "met"
+  },
+  {
+   "id": "A-15",
+   "text": "Printed lid-to-base locating clearance is at least 0.2 mm per side",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure the radial difference between the lid locating lip and base recess at the tightest section.",
+   "metric": "lid_locating_clearance_mm",
+   "op": ">=",
+   "target": 0.2,
+   "actual": 0.2,
+   "status": "met"
+  },
+  {
+   "id": "A-16",
+   "text": "Accessible outside edges have a radius of at least 2 mm",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Measure the smallest external pod edge radius, excluding the recessed USB opening and screw drive recesses.",
+   "metric": "minimum_outer_radius_mm",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.0,
+   "status": "met"
+  },
+  {
+   "id": "A-17",
+   "text": "In normal operation the hottest skin-side surface remains at or below 38 °C with 36 °C skin and 25 °C room",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "fem",
+   "test": "Run steady thermal FEM case skin at both 0.5 and 1.2 mm cotton: 2.2 mW controller, 0.2 mW per sensor and 0.4 mW pack; 36 °C skin boundary, 25 °C ambient and 5 W/(m² K) outside. Include anodised windows, 0.3 mm thermal pads and stated contact conductances; double the mesh until the result changes by less than 0.05 °C. Report the worse hottest skin-side result. This is not a fault analysis.",
+   "metric": "fem_skin_t_inner_max_c",
+   "op": "<=",
+   "target": 38,
+   "actual": 36.0,
+   "status": "met"
+  },
+  {
+   "id": "A-18",
+   "text": "The 100 mAh protected pack provides at least 48 h calculated runtime in normal operation",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Calculate runtime from pack capacity, regulator efficiency and the stated CircuitPython/BLE/TMP117 duty-cycle loads; do not use the maker's Arduino standby figure as the CircuitPython average.",
+   "metric": "elc_runtime_h",
+   "op": ">=",
+   "target": 48,
+   "actual": 146.62,
+   "status": "met"
+  },
+  {
+   "id": "A-19",
+   "text": "The 3.3 V rail retains at least 20 % current reserve at simultaneous peak load",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Compare the 50 mA rail budget with the sum of controller radio and TMP117 peak currents.",
+   "metric": "elc_rail_sys_3v3_reserve_pct",
+   "op": ">=",
+   "target": 20,
+   "actual": 52.0,
+   "status": "met"
+  },
+  {
+   "id": "A-20",
+   "text": "Current reaches the electronics through both independent battery-line protections; USB reaches the battery only in charge state and through the charger",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Trace the specified operate and charge paths, including open-state exclusions.",
+   "status": "met",
+   "verdict": "5 current paths followed in the netlist"
+  },
+  {
+   "id": "A-21",
+   "text": "A USB cable cannot be inserted while the pod is seated in the pocket; charging requires removal from the sock",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Measure available connector insertion travel along the USB axis with pod and flap fully seated. A value at or below zero means the closed pocket end blocks the plug.",
+   "metric": "usb_connector_insertion_travel_worn_mm",
+   "op": "<=",
+   "target": 0,
+   "actual": -3.45,
+   "status": "met"
+  },
+  {
+   "id": "A-22",
+   "text": "In charge state the pod does not measure or issue comfort readings and explicitly reports charging/not measuring",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Apply simulated USB power. The acquisition function must not request TMP117 samples, normal comfort advertisements must stop, and the available status must read charging/not measuring.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a22_battery_becoming_full_does_not_start_the_measurement; test_a22_each_sign_of_usb_alone_stops_the_measurement; test_a22_no_cable_measures; test_a22_unreadable_vbus_register_is_never_taken_as_unplugged; test_a22_no_measurement_and_no_reading_while_usb_is_present; test_a22_unknown_usb_state_does_not_measure"
+  },
+  {
+   "id": "A-23",
+   "text": "Default 50 mA charging does not exceed 0.5 C for the 100 mAh pack",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Divide 50 mA by 100 mAh and verify the default charger configuration; the optional 100 mA board setting is forbidden for this pack.",
+   "metric": "calc_charge_c_rate",
+   "op": "<=",
+   "target": 0.5,
+   "actual": 0.5,
+   "status": "met"
+  },
+  {
+   "id": "A-24",
+   "text": "In powered fault trials the independent pack/PPTC/thermal protection interrupts current within 10 s, the accessible surface stays at or below 48 °C, and no smoke or fire occurs",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "trial",
+   "test": "Off the child and behind appropriate laboratory protection, apply powered output short, stalled-charger and local-heating faults with software disabled. Record current, accessible surface temperature and interruption time; all three limits must pass and the pack must not swell, smoke or ignite.",
+   "status": "trial"
+  },
+  {
+   "id": "A-25",
+   "text": "After a valid on-foot reading below 28 °C for 15 min, ask the adult to feel the chest or back of the neck; never state as fact that the baby is too cold",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "After adult-confirmed fitting and warm-up, simulate 27.5 °C and a settled 18 °C cold-on-foot case for 14 min and then 15 min. No notice may fire early or classify low temperature alone as off-foot; at 15 min the cool-foot notice, trend and neck/chest instruction must appear without a diagnostic claim. Repeat at the cool-threshold setting corners.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a25_cool_notice_after_15_minutes_at_27_5; test_a25_delay_corners_and_interruption; test_a25_settled_cold_foot_at_18_is_not_off_foot; test_a25_threshold_corners"
+  },
+  {
+   "id": "A-26",
+   "text": "After a valid on-foot reading above 36.5 °C for 15 min, issue an overheating-check note",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "After warm-up, simulate 36.7 °C on-foot readings for 15 min. The warm-foot note must appear only after the delay and must advise an adult check rather than diagnose.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a26_threshold_corners; test_a26_warm_note_after_15_minutes"
+  },
+  {
+   "id": "A-27",
+   "text": "Warm-up, off-foot and lost/invalid contact states have their own messages and never produce a cold-baby or all-clear message",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulate low readings during warm-up, an adult-ended fitting session, an abrupt removal step and unstable contact. Each state must be labelled and timers inhibited; separately verify that a stable, adult-confirmed cold foot remains eligible for A-25 rather than becoming off-foot merely because its absolute temperature is low.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a27_pod_reports_a_slow_removal; test_a27_blanket_over_the_pod_is_no_removal; test_a27_heating_up_after_fitting_prolongs_the_warm_up; test_a27_low_reading_during_warm_up; test_a27_removal_during_a_radio_gap; test_a27_removal_step_stays_uncertain_until_confirmed; test_a27_session_ended_by_the_adult; test_a27_slow_removal_during_warm_up; test_a27_slow_removal_for_all_rooms_and_settings; Complete chain: every time constant from 100 to 700 s ends in contact uncertain, never in a notice.; test_a27_slowly_cooling_foot_still_gets_the_notice; test_a27_stable_cold_foot_remains_eligible; test_a27_step_limits; test_a27_uncertainty_reported_by_the_pod; test_a27_unconfirmed_pod_never_gives_a_notice; test_a27_unstable_contact"
+  },
+  {
+   "id": "A-28",
+   "text": "No reading for 3 min produces no connection, never all fine",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Stop simulated advertisements at a normal reading. At 179 s retain the last-reading age warning; at 181 s show no connection and suppress normal, cool-foot and all-clear claims.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a28_copies_and_broken_packets_do_not_count_as_life; test_a28_heartbeat_without_new_sample_does_not_refresh_the_reading; test_a28_no_connection_after_180_seconds; test_a28_setting_corners; test_a28_station_without_any_packet"
+  },
+  {
+   "id": "A-29",
+   "text": "Sensor communication or plausibility failure produces sensor fault and inhibits comfort decisions",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Simulate I2C timeout, invalid data and out-of-range samples. The pod must advertise sensor fault and the station must suppress cool, warm and all-clear decisions while showing the fault.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a29_invalid_data; test_a29_range_limits; test_a29_timeout_of_each_sensor; test_a29_every_fault_has_a_text; test_a29_fault_ends_notices_and_decisions"
+  },
+  {
+   "id": "A-30",
+   "text": "Phone page shows trend and the comfort-only limitations: adult nearby, not a medical device or baby monitor, no SIDS prevention, check chest or neck",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Render the phone page from simulated normal, cool and stale data. Every state must retain the limitation text and age of data; normal and cool states must show the temperature trend.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a30_limits_age_and_trend_in_every_state; test_a30_trend_direction"
+  },
+  {
+   "id": "A-31",
+   "text": "Optional ntfy push is off by default, uses only the entered topic without a child's name, and network loss cannot create a false all-clear",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Verify no push with the default empty external NTFY_TOPIC, inspect a configured message for absence of personal names, and reject an identifying topic. Simulate network/push loss while the station runs and then station loss in an already loaded page; the browser watchdog must show no connection and never all fine.",
+   "status": "met",
+   "verdict": "Tests with a simulated device: test_a31_loaded_page_notices_a_dead_station; test_a31_page_expires_with_the_reading_not_only_with_the_station; test_a31_phone_without_wifi_and_after_sleep; test_a31_repeated_old_answer_is_no_sign_of_life; test_a31_identifying_topics_are_rejected; test_a31_message_has_only_state_and_temperature; test_a31_network_loss_changes_no_state_and_message_follows; test_a31_off_by_default"
+  },
+  {
+   "id": "A-32",
+   "text": "Closed pod resists saliva, sweat and wipe cleaning without moisture reaching the battery or electronics",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "trial",
+   "test": "With USB plug and lid installed, apply simulated sweat/saliva splashes and a damp-cloth wipe, dry the exterior and inspect inside for moisture. Perform only off the child; reject any ingress, swelling or corrosion.",
+   "status": "trial"
+  },
+  {
+   "id": "A-33",
+   "text": "The perimeter gasket and captive USB plug have 0.15 to 0.25 mm designed compression at their sealing faces",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Compare free silicone geometry with the closed groove and USB seat over tolerance corners. The minimum compression at either seal must be at least 0.15 mm and the parametric maximum 0.25 mm; physical ingress remains A-32.",
+   "metric": "minimum_seal_compression_mm",
+   "op": ">=",
+   "target": 0.15,
+   "actual": 0.2,
+   "status": "met"
+  },
+  {
+   "id": "A-34",
+   "text": "The sock is washable only after the complete pod has been removed",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "image",
+   "test": "An exploded use view must show the empty pocket/flap as the only textile-attached structure, with every electronic and enclosure component removed together as one pod.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-35",
+   "text": "No cord, cable loop, magnet or skin adhesive is present on the baby",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "image",
+   "test": "All-around views of the worn configuration must show only the smooth pod inside its textile pocket, with no external wire, loop, magnet or adhesive interface.",
+   "status": "visual check"
+  },
+  {
+   "id": "A-36",
+   "text": "The pocket provides at least 2 mm total geometric ease in length and width around the pod",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "measurement",
+   "test": "Measure the flat, unstretched pocket clear envelope minus the corresponding pod envelope; both length and width ease must be at least 2 mm.",
+   "metric": "pocket_minimum_ease_mm",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.0,
+   "status": "met"
+  },
+  {
+   "id": "A-37",
+   "text": "Pocket, seams and rigid pod do not constrict the ankle or create a pressure point",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "trial",
+   "test": "On an instrumented infant-ankle form spanning the intended sock sizes, perform 100 donning/movement/snag cycles. Reject constriction, focal pressure, flap release or pod migration above 3 mm; also attempt USB insertion at worst fit. No child trial is implied.",
+   "status": "trial"
+  },
+  {
+   "id": "A-38",
+   "text": "After inner/outer ambient compensation, assembled foot-temperature indication is within ±0.3 °C of a reference between 25 and 37 °C over the intended room, fabric and contact range",
+   "kind": "M",
+   "level": "Part",
+   "reference": "K05",
+   "method": "trial",
+   "test": "Compare the complete pod against a traceable surface reference at 25, 32 and 37 °C after settling, at room temperatures 16, 20 and 25 °C, with 0.5 and 1.2 mm fabric and the minimum/maximum accepted pocket contact. Validate the compensation at every combination; maximum absolute error must be 0.3 °C, otherwise the absolute thresholds remain disabled.",
+   "status": "trial"
+  },
+  {
+   "id": "A-39",
+   "text": "Each printed housing part fits within the assumed 220 x 220 x 250 mm printer envelope",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Check each printable component in a valid build orientation against all three printer limits; return 1 only if both housing parts fit.",
+   "metric": "printed_parts_within_printer",
+   "op": "==",
+   "target": 1,
+   "actual": 1,
+   "status": "met"
+  },
+  {
+   "id": "A-40",
+   "text": "No accessible product rail exceeds 5 V DC",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "circuit",
+   "test": "Check the maximum nominal rail voltage in all circuit states.",
+   "metric": "elc_voltage_max_v",
+   "op": "<=",
+   "target": 5,
+   "actual": 5.0,
+   "status": "met"
+  },
+  {
+   "id": "A-41",
+   "text": "Bounding parameter configurations remain within mass and interference limits",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "scenario",
+   "test": "Build the compact/light and worst-fit/heavy bounding configurations; each must satisfy mass and interference. The pod envelope parameters are frozen so A-04 to A-06 hold at every configuration.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Compact modules and minimum housing stock",
+     "when": {
+      "wall": 1.2,
+      "fit_clearance": 0.2,
+      "lid_thickness": 1.5,
+      "seal_thickness": 1.0,
+      "seal_compression": 0.15,
+      "battery_length": 20,
+      "sensor_board_size": 8,
+      "fabric_thickness": 0.5,
+      "window_thickness": 0.5,
+      "edge_radius": 2
+     },
+     "checks": [
+      {
+       "metric": "mass_kg",
+       "op": "<=",
+       "target": 0.015,
+       "actual": 0.01224,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Largest modules and maximum housing stock",
+     "when": {
+      "wall": 1.4,
+      "fit_clearance": 0.3,
+      "lid_thickness": 2.0,
+      "seal_thickness": 1.2,
+      "seal_compression": 0.25,
+      "battery_length": 25,
+      "sensor_board_size": 10,
+      "fabric_thickness": 1.2,
+      "window_thickness": 0.8,
+      "edge_radius": 4
+     },
+     "checks": [
+      {
+       "metric": "mass_kg",
+       "op": "<=",
+       "target": 0.015,
+       "actual": 0.01411,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Compact modules and minimum housing stock, Largest modules and maximum housing stock"
+  },
+  {
+   "id": "A-42",
+   "text": "Worn USB charging exclusion survives textile fit, tolerance and manipulation",
+   "kind": "M",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Using the actual USB plug and pocket at worst dimensional and stretch corners, attempt connector insertion through the closed end, flap and pod migration positions. No cable connection may be possible until the complete pod is removed.",
+   "status": "trial"
+  },
+  {
+   "id": "A-43",
+   "text": "At least two closed-pod outer dimensions exceed 32 mm",
+   "kind": "M",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "measurement",
+   "test": "Count length, width and height dimensions strictly greater than 32 mm; this complements the all-orientation cylinder test A-11.",
+   "metric": "pod_dims_above_32_count",
+   "op": ">=",
+   "target": 2,
+   "actual": 2,
+   "status": "met"
+  },
+  {
+   "id": "BB-heart_mark",
+   "text": "Motif on the lid can be switched on and off and fits at all its dimensions",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "scenario",
+   "test": "The app builds the design with the building block at its smallest and largest dimensions and measures collisions",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Motif on the lid: as set",
+     "when": {
+      "heart_mark": 1
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Motif on the lid: smallest dimensions",
+     "when": {
+      "heart_mark": 1,
+      "heart_mark_width": 5.0,
+      "heart_mark_depth": 0.2,
+      "heart_mark_motif": 1.0
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Motif on the lid: largest dimensions",
+     "when": {
+      "heart_mark": 1,
+      "heart_mark_width": 8.0,
+      "heart_mark_depth": 0.3,
+      "heart_mark_motif": 3.0
+     },
+     "checks": [
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1.0,
+       "actual": 0.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "3 configurations built and measured: Motif on the lid: as set, Motif on the lid: smallest dimensions, Motif on the lid: largest dimensions"
+  },
+  {
+   "id": "D-pod_length_mm",
+   "text": "Minimum to maximum exterior x face of the closed pod, excluding textile",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pod_length_mm",
+   "op": "==",
+   "target": 42.0,
+   "actual": 42.0,
+   "status": "met"
+  },
+  {
+   "id": "D-pod_width_mm",
+   "text": "Minimum to maximum exterior y face of the closed pod, excluding textile",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pod_width_mm",
+   "op": "==",
+   "target": 36.0,
+   "actual": 36.0,
+   "status": "met"
+  },
+  {
+   "id": "D-pod_height_mm",
+   "text": "Skin-side window face at z=0 to the highest exterior lid face",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pod_height_mm",
+   "op": "==",
+   "target": 12.0,
+   "actual": 12.0,
+   "status": "met"
+  },
+  {
+   "id": "D-housing_wall_mm",
+   "text": "Thickness of the base side wall from exterior face to internal cavity face",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "housing_wall_mm",
+   "op": "==",
+   "target": 1.2,
+   "actual": 1.2,
+   "status": "met"
+  },
+  {
+   "id": "D-lid_fit_clearance_mm",
+   "text": "Radial clearance per side between lid locating lip and base recess",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "lid_fit_clearance_mm",
+   "op": "==",
+   "target": 0.2,
+   "actual": 0.2,
+   "status": "met"
+  },
+  {
+   "id": "D-skin_window_thickness_mm",
+   "text": "Skin-side exterior metal-window face to its interior thermal-pad contact face",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "skin_window_thickness_mm",
+   "op": "==",
+   "target": 0.6,
+   "actual": 0.6,
+   "status": "met"
+  },
+  {
+   "id": "D-skin_window_center_x_mm",
+   "text": "Pod x mid-plane to the centre of the flat sensor window",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "skin_window_center_x_mm",
+   "op": "==",
+   "target": -13.0,
+   "actual": -13.0,
+   "status": "met"
+  },
+  {
+   "id": "D-controller_seat_x_mm",
+   "text": "Clear x length of the controller cradle between its end stops",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "controller_seat_x_mm",
+   "op": "==",
+   "target": 21.4,
+   "actual": 21.4,
+   "status": "met"
+  },
+  {
+   "id": "D-controller_seat_y_mm",
+   "text": "Clear y width of the controller cradle between its side stops",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "controller_seat_y_mm",
+   "op": "==",
+   "target": 18.2,
+   "actual": 18.2,
+   "status": "met"
+  },
+  {
+   "id": "D-battery_bay_length_mm",
+   "text": "Clear long dimension of the protected-pack bay between end stops",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "battery_bay_length_mm",
+   "op": "==",
+   "target": 25.4,
+   "actual": 25.4,
+   "status": "met"
+  },
+  {
+   "id": "D-battery_bay_width_mm",
+   "text": "Clear short dimension of the protected-pack bay between side stops",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "battery_bay_width_mm",
+   "op": "==",
+   "target": 12.4,
+   "actual": 12.4,
+   "status": "met"
+  },
+  {
+   "id": "D-usb_port_center_z_mm",
+   "text": "Skin-side window face to the USB-C receptacle centreline on the +x end",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "usb_port_center_z_mm",
+   "op": "==",
+   "target": 3.7,
+   "actual": 3.7,
+   "status": "met"
+  },
+  {
+   "id": "D-pocket_clear_length_mm",
+   "text": "Unstretched internal pocket length from closed +x seam to flap-end retention line",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pocket_clear_length_mm",
+   "op": "==",
+   "target": 44.0,
+   "actual": 44.0,
+   "status": "met"
+  },
+  {
+   "id": "D-pocket_clear_width_mm",
+   "text": "Unstretched internal pocket width between its two sewn side seams",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pocket_clear_width_mm",
+   "op": "==",
+   "target": 38.0,
+   "actual": 38.0,
+   "status": "met"
+  },
+  {
+   "id": "D-pocket_flap_overlap_mm",
+   "text": "Length of flap tucked into the integral sewn retaining channel along x when closed",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "pocket_flap_overlap_mm",
+   "op": "==",
+   "target": 8.0,
+   "actual": 8.0,
+   "status": "met"
+  },
+  {
+   "id": "D-outer_window_center_x_mm",
+   "text": "Pod x mid-plane to the centre of the outer ambient-compensation window",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "outer_window_center_x_mm",
+   "op": "==",
+   "target": 0.0,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "D-seal_compression_mm",
+   "text": "Free silicone sealing face to its closed groove/plug seat along the local compression direction",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "used_by": [
+    "B1"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "seal_compression_mm",
+   "op": "==",
+   "target": 0.2,
+   "actual": 0.2,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "violated",
+   "text": "Parts as specified (quantity, bounding dimensions): K02 measures 9.1 × 36 × 42 instead of 1.5 × 36 × 42 mm; K03 measures 10.5 × 33.6 × 40.8 instead of 2 × 33.6 × 39.6 mm; K04 measures 4.4 × 17.8 × 22.2 instead of 5 × 17.8 × 21 mm; K05 1 pcs instead of 2; K05 measures 9.4 × 23.5 × 32.1 instead of 1.6 × 10 × 10 mm; K06 measures 5 × 16.9 × 31.1 instead of 4 × 12 × 25 mm; K09 measures 2.6 × 2.6 × 6 instead of 1.4 × 1.4 × 6 mm; K10 measures 15.3 × 46 × 54 instead of 3.8 × 46 × 54 mm"
+  },
+  {
+   "id": "ERC",
+   "text": "Circuit without defects: connections, voltages, currents, wires",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "circuit",
+   "test": "Checked by the app for every design with electronics",
+   "status": "met",
+   "verdict": "12 parts and 29 connections checked"
+  },
+  {
+   "id": "SW",
+   "text": "All software tests pass with the simulated device",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "software",
+   "test": "Checked by the app for every design with software",
+   "status": "met",
+   "verdict": "90 tests passed"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 1,
+   "name": "Housing base with window seat",
+   "material": "PA12",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0042
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 1,
+   "name": "Screwed housing lid",
+   "material": "PA12",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0031
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 1,
+   "name": "Captive gasket and USB plug",
+   "material": "Silicone",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0003
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 1,
+   "name": "BLE controller with 50 mA charger",
+   "material": "FR4 electronic assembly",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0011
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 1,
+   "name": "TMP117 flex sensor module",
+   "material": "Flex electronic assembly with integral tail",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0004
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 1,
+   "name": "Protected 100 mAh power module",
+   "material": "LiPo pack, PCM, PPTC, thermal cut-off and leads",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0019
+  },
+  {
+   "pos": 7,
+   "id": "K07",
+   "qty": 2,
+   "name": "Anodised aluminium thermal window",
+   "material": "EN AW-6061, anodised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.0002
+  },
+  {
+   "pos": 8,
+   "id": "K08",
+   "qty": 2,
+   "name": "Electrically insulating thermal pad",
+   "material": "Silicone thermal interface sheet",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0001
+  },
+  {
+   "pos": 9,
+   "id": "K09",
+   "qty": 4,
+   "name": "M1.4 x 6 lid screw",
+   "material": "Stainless steel 1.4301",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0003
+  },
+  {
+   "pos": 10,
+   "id": "K10",
+   "qty": 1,
+   "name": "Sewn sock pocket and flap",
+   "material": "Cotton/elastane knit",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.0013
+  }
+ ]
+}

@@ -259,6 +259,14 @@ def frame(msp, page):
         stroke(msp, (x, y), (x2, y2), "frame")   # Centring marks ISO 5457
 
 
+def fitted(value, h, width):
+    """(text, height) so that a long text stays inside its field: smaller letters first, then cut off."""
+    value, smallest = str(value), 1.6
+    h = min(h, max(smallest, width / (0.75 * max(len(value), 1))))
+    at_most = int(width / (0.75 * h))
+    return (value if len(value) <= at_most else value[:at_most - 1].rstrip() + "…"), h
+
+
 def title_block(msp, page, f):
     W, _ = page
     x0, y0 = W - MARGIN - SF_B, MARGIN
@@ -277,7 +285,8 @@ def title_block(msp, page, f):
             if a > 0:
                 stroke(msp, (x0 + a, y), (x0 + a, y + 10))
             text(msp, label, x0 + a + 1, y + 7.3, h=1.8)
-            text(msp, value, x0 + a + 1.5, y + 1.6, h=min(h, 4.2))
+            value, h = fitted(value, min(h, 4.2), b - a - 3)
+            text(msp, value, x0 + a + 1.5, y + 1.6, h=h)
 
 
 def dimensioning_overall(msp, s, xo, yo, umin, vmin, umax, vmax, top=True, left=True):
@@ -477,7 +486,8 @@ def sheet_page(part_shape, title, number, meta, out_base, dimensioning=None, occ
     notes = ["All dimensions in mm", f"General tolerances {meta['tolerance']}", "Edges ISO 13715: -0.3",
                 "GENERATED AUTOMATICALLY – check drawing before production"]
     for i, h in enumerate(notes):
-        text(msp, h, page[0] - MARGIN - SF_B, MARGIN + SF_H + 2 + i * 4.2, h=2.5)
+        h, height = fitted(h, 2.5, SF_B)
+        text(msp, h, page[0] - MARGIN - SF_B, MARGIN + SF_H + 2 + i * 4.2, h=height)
     if item_list:
         # Item numbers in the view with the largest area, row above the overall dimensions
         pv = max(("in_front", "left"), key=lambda v: sizes[v][0] * sizes[v][1])

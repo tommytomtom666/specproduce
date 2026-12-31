@@ -101,7 +101,8 @@ Rules:
 - If the app is to use FEM or MuJoCo in stage 3, you can require the results as metric. For each case choose a short
   name of lowercase letters, digits and _ and state it in the sizing with load, support and target:
   fem_<name>_stress_mpa, fem_<name>_deformation_mm, fem_<name>_safety (against yielding),
-  for thermal bridges fem_<name>_kb, fem_<name>_heat_flow_w, fem_<name>_t_inner_min_c,
+  for thermal bridges fem_<name>_kb, fem_<name>_heat_flow_w, fem_<name>_t_inner_min_c and
+  fem_<name>_t_inner_max_c (coldest and warmest point on the warm side), fem_<name>_t_outer_max_c (warmest point on the cold side),
   for motions mbs_<name>_<solid>_max_deg or _max_mm, mbs_<name>_<solid>_bearing_force_n and mbs_<name>_collision_mm3.
   Use FEM if a hand calculation does not suit the shape, and MuJoCo if something moves or vibrates. Otherwise not.
 - Stage 3 recognises bent parts, flat blanks, bar profiles and turned parts itself and derives the process sequence. For all other made parts

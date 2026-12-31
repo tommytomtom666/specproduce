@@ -59,10 +59,15 @@ thead th{border-top:0;color:var(--soft);font-weight:600;font-size:15px;backgroun
 .files b{display:block}.files span{color:var(--soft);font-size:15px}
 details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--teal)}
 ul.plain{margin-top:16px;padding-left:22px;max-width:80ch;color:var(--soft)}ul.plain li{margin-top:6px}
+.steps{margin:28px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:44px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px 40px;align-items:start}
+.steps h3::before{content:counter(s) ". "}.steps p{margin-top:10px;color:var(--soft);max-width:60ch}
+.steps img{width:100%;border:1px solid var(--line);border-radius:4px}
+video{display:block;width:100%;height:auto;margin-top:26px;border:1px solid var(--line);border-radius:4px;background:#14262b}
 .next{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
 footer{border-top:1px solid var(--line);padding:28px max(5vw,18px);font-size:16px}
 footer .in{display:flex;flex-wrap:wrap;gap:4px 28px}
-@media(max-width:860px){.head{grid-template-columns:minmax(0,1fr)}nav .wide{display:none}nav{gap:14px}nav a{white-space:nowrap}.lang button{min-width:40px;padding:0 8px}th,td{padding:9px 12px}}
+@media(max-width:860px){.steps li{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}nav .wide{display:none}nav{gap:14px}nav a{white-space:nowrap}.lang button{min-width:40px;padding:0 8px}th,td{padding:9px 12px}}
 @media(max-width:640px){table{font-size:15px}th,td{padding:8px 9px}thead th{white-space:normal}.bom :is(th,td):first-child{display:none}.req thead{display:none}.req tbody{display:block}.req table{display:block}
 .req tr{display:grid;grid-template-columns:1fr 1fr;padding:12px 14px;border-top:1px solid var(--line);gap:2px 12px}.req tr:first-child{border-top:0}.req td{border:0;padding:0}
 .req td:nth-child(2){grid-column:1/-1;grid-row:2}.req td:nth-child(1){grid-column:1;grid-row:1;color:var(--soft)}.req td:nth-child(7){grid-column:2;grid-row:1;text-align:right}

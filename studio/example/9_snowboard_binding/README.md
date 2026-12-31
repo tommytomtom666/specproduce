@@ -132,6 +132,7 @@ These dimensions can be changed in the configurator without a language model.
 | [model.py](model.py) | Parametric code of the model |
 | [spec.json](spec.json) | Specification |
 | [analysis.md](analysis.md) | Analysis: functions, variants, calculations |
+| [rulebook.yaml](rulebook.yaml) | Rulebook |
 | [changes](changes) | Accepted changes with proposal and tasks |
 
 STL, part files and the other sheets are created by the app when it builds the example.

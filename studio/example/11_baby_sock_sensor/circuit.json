@@ -1,0 +1,243 @@
+{
+  "parts": [
+    {
+      "ref": "U1",
+      "name": "XIAO nRF52840 controller, charger and 3.3 V regulator",
+      "value": "50 mA charge; 3.3 V 50 mA",
+      "device": "E01",
+      "rating_a": 0.5,
+      "pins": [
+        {"name": "VBUS", "kind": "power_in", "net": "usb_5v", "volt": 5, "min_v": 4.5, "max_v": 5.5, "ma": 55, "label": "USB 5 V input"},
+        {"name": "BAT", "kind": "power_in", "net": "bat_3v7", "volt": 3.7, "min_v": 3.0, "max_v": 4.2, "ma": 30, "label": "Battery pad"},
+        {"name": "3V3", "kind": "power_out", "net": "sys_3v3", "volt": 3.3, "max_ma": 50, "label": "3.3 V output"},
+        {"name": "GND", "kind": "ground", "net": "gnd", "label": "Ground pad"},
+        {"name": "USB_GND", "kind": "ground", "net": "gnd", "label": "Integral USB-C ground"},
+        {"name": "D4", "kind": "bidirectional", "net": "temp_sda", "max_v": 3.6, "label": "D4/SDA"},
+        {"name": "D5", "kind": "bidirectional", "net": "temp_scl", "max_v": 3.6, "label": "D5/SCL"}
+      ],
+      "links": [
+        {"a": "VBUS", "b": "BAT", "states": ["charge"], "converts": true, "one_way": true},
+        {"a": "BAT", "b": "3V3", "converts": true, "one_way": true}
+      ],
+      "source": "Board arrangement and default 50 mA charger from guidelines-baby-sock-sensor.md [X]; generic module pin assignment, regulator limits and USB/charge behaviour unverified until supplier data-sheet review. 100 mA charge option is not used."
+    },
+    {
+      "ref": "J2",
+      "name": "USB-C charging inlet integral to controller",
+      "value": "5 V 0.5 A input",
+      "device": "E02",
+      "pins": [
+        {"name": "VBUS", "kind": "power_out", "net": "usb_5v", "volt": 5, "max_ma": 500, "label": "USB-C VBUS"},
+        {"name": "GND", "kind": "ground", "net": "gnd", "label": "USB-C ground"}
+      ],
+      "source": "Receptacle integral to E01 per specification; use only a finished certified 5 V USB supply. Receptacle/controller pin assignment and CC termination are unverified."
+    },
+    {
+      "ref": "BT1",
+      "name": "Protected 100 mAh power-module pack and PCM",
+      "value": "3.7 V 100 mAh",
+      "device": "E03",
+      "pins": [
+        {"name": "P+", "kind": "power_out", "net": "cell_raw_3v7", "volt": 3.7, "max_ma": 100, "label": "Pack positive"},
+        {"name": "GND", "kind": "ground", "net": "module_return_raw", "label": "Pack negative"}
+      ],
+      "source": "Finished protected power module specified in guidelines-baby-sock-sensor.md; nominal voltage/capacity and internal PCM are procurement assumptions, pin assignment and limits unverified. No loose cell is permitted."
+    },
+    {
+      "ref": "F1",
+      "name": "Series resettable PPTC inside power module",
+      "value": "100 mA hold",
+      "device": "E04",
+      "rating_a": 0.1,
+      "pins": [
+        {"name": "IN", "kind": "passive", "net": "cell_raw_3v7"},
+        {"name": "OUT", "kind": "passive", "net": "pptc_out_3v7"},
+        {"name": "RET_IN", "kind": "passive", "net": "module_return_raw", "label": "Return pass-through in"},
+        {"name": "RET_OUT", "kind": "passive", "net": "pptc_return", "label": "Return pass-through out"}
+      ],
+      "links": [
+        {"a": "IN", "b": "OUT"},
+        {"a": "RET_IN", "b": "RET_OUT"}
+      ],
+      "source": "100 mA hold rating is an unverified design assumption from the specification; supplier trip curve, resistance and fault coordination require verification."
+    },
+    {
+      "ref": "F2",
+      "name": "Fast electronic overcurrent cut-off inside power module",
+      "value": "125 mA typ; trip under 1 s",
+      "device": "E08",
+      "rating_a": 0.1,
+      "pins": [
+        {"name": "IN", "kind": "passive", "net": "pptc_out_3v7"},
+        {"name": "OUT", "kind": "passive", "net": "oc_out_3v7"},
+        {"name": "RET_IN", "kind": "passive", "net": "pptc_return", "label": "Return pass-through in"},
+        {"name": "RET_OUT", "kind": "passive", "net": "oc_return", "label": "Return pass-through out"}
+      ],
+      "links": [
+        {"a": "IN", "b": "OUT"},
+        {"a": "RET_IN", "b": "RET_OUT"}
+      ],
+      "source": "Procurement requirement for finished K06: two-terminal hardware cut-off, nominal 125 mA, threshold 100 to 150 mA and interruption within 1 s at 100 to 200 mA, independent of firmware. Pin assignment, threshold, trip time, quiescent current, voltage drop and reset behaviour unverified until supplier data-sheet review and powered trials."
+    },
+    {
+      "ref": "TH1",
+      "name": "Backup one-shot pack thermal cut-off inside power module",
+      "value": "50 °C 0.1 A",
+      "device": "E05",
+      "rating_a": 0.1,
+      "pins": [
+        {"name": "IN", "kind": "passive", "net": "oc_out_3v7"},
+        {"name": "OUT", "kind": "passive", "net": "thermal50_out_3v7"},
+        {"name": "RET_IN", "kind": "passive", "net": "oc_return", "label": "Return pass-through in"},
+        {"name": "RET_OUT", "kind": "passive", "net": "thermal50_return", "label": "Return pass-through out"}
+      ],
+      "links": [
+        {"a": "IN", "b": "OUT"},
+        {"a": "RET_IN", "b": "RET_OUT"}
+      ],
+      "source": "Existing 50 °C pack-coupled cut-off retained as backup, not relied upon for the reviewed 100 to 200 mA fault or controller heating. Rating, thermal coupling and opening time are unverified."
+    },
+    {
+      "ref": "TH2",
+      "name": "One-shot 45 °C pack/controller thermal cut-off",
+      "value": "45 °C max 0.1 A",
+      "device": "E09",
+      "rating_a": 0.1,
+      "pins": [
+        {"name": "IN", "kind": "passive", "net": "thermal50_out_3v7"},
+        {"name": "OUT", "kind": "passive", "net": "bat_module_3v7"},
+        {"name": "RET_IN", "kind": "passive", "net": "thermal50_return", "label": "Return pass-through in"},
+        {"name": "RET_OUT", "kind": "passive", "net": "module_gnd", "label": "Return pass-through out"}
+      ],
+      "links": [
+        {"a": "IN", "b": "OUT"},
+        {"a": "RET_IN", "b": "RET_OUT"}
+      ],
+      "source": "Procurement requirement for finished K06: one-shot series cut-off opening at no more than 45 °C, with an electrically insulated thermal link coupled to both pack and controller. Pin assignment, opening tolerance, current rating, thermal coupling and opening time unverified until supplier data-sheet review and powered pack/controller heating trials."
+    },
+    {
+      "ref": "J1",
+      "name": "Controller-side mating power-module connector",
+      "value": "2-pin 0.2 A minimum",
+      "device": "E01",
+      "rating_a": 0.2,
+      "pins": [
+        {"name": "MOD+", "kind": "passive", "net": "bat_module_3v7", "label": "Module positive contact"},
+        {"name": "MOD-", "kind": "passive", "net": "module_gnd", "label": "Module negative contact"},
+        {"name": "BRD+", "kind": "passive", "net": "bat_3v7", "label": "Board positive contact"},
+        {"name": "BRD-", "kind": "passive", "net": "gnd", "label": "Board negative contact"}
+      ],
+      "links": [
+        {"a": "MOD+", "b": "BRD+"},
+        {"a": "MOD-", "b": "BRD-"}
+      ],
+      "source": "Connector is part of the finished power-module interconnection; contact order, keyed polarity, retention and current rating are unverified until procurement."
+    },
+    {
+      "ref": "U2",
+      "name": "Inner TMP117 foot-window flex sensor at 0x48",
+      "value": "I2C 0x48",
+      "device": "E06",
+      "pins": [
+        {"name": "VCC", "kind": "power_in", "net": "sys_3v3", "volt": 3.3, "min_v": 1.8, "max_v": 3.6, "ma": 2},
+        {"name": "GND", "kind": "ground", "net": "gnd"},
+        {"name": "SDA", "kind": "bidirectional", "net": "temp_sda", "max_v": 3.6, "label": "I2C data"},
+        {"name": "SCL", "kind": "bidirectional", "net": "temp_scl", "max_v": 3.6, "label": "I2C clock"},
+        {"name": "ADD0", "kind": "input", "net": "gnd", "max_v": 3.6, "ma": 0, "label": "Address low for 0x48"}
+      ],
+      "source": "TMP117 function and 0x48 address from guidelines-baby-sock-sensor.md [T]; generic flex-module pinout, ADD0 strapping, 2 mA peak and integral decoupling are unverified."
+    },
+    {
+      "ref": "U3",
+      "name": "Outer TMP117 ambient flex sensor at 0x49",
+      "value": "I2C 0x49",
+      "device": "E07",
+      "pins": [
+        {"name": "VCC", "kind": "power_in", "net": "sys_3v3", "volt": 3.3, "min_v": 1.8, "max_v": 3.6, "ma": 2},
+        {"name": "GND", "kind": "ground", "net": "gnd"},
+        {"name": "SDA", "kind": "bidirectional", "net": "temp_sda", "max_v": 3.6, "label": "I2C data"},
+        {"name": "SCL", "kind": "bidirectional", "net": "temp_scl", "max_v": 3.6, "label": "I2C clock"},
+        {"name": "ADD0", "kind": "input", "net": "sys_3v3", "max_v": 3.6, "ma": 0, "label": "Address high for 0x49"}
+      ],
+      "source": "Second TMP117 and 0x49 address are specified; generic flex-module pinout, ADD0 high strapping, address configurability, 2 mA peak and integral decoupling are unverified."
+    },
+    {
+      "ref": "R1",
+      "name": "I2C data pull-up on inner K05 sensor module",
+      "value": "4.7 kOhm 0.125 W",
+      "device": "E06",
+      "pins": [
+        {"name": "1", "kind": "passive", "net": "sys_3v3"},
+        {"name": "2", "kind": "passive", "net": "temp_sda"}
+      ],
+      "links": [
+        {"a": "1", "b": "2", "load": true}
+      ],
+      "source": "Integral to the purchased inner K05 module only, not to K04 or outer K05. Design calculation at a bus-low level: I=3.3/4700=0.70 mA and P=3.3^2/4700=2.32 mW; 0.125 W gives ample margin. Standard resistor value and module population are unverified until procurement."
+    },
+    {
+      "ref": "R2",
+      "name": "I2C clock pull-up on inner K05 sensor module",
+      "value": "4.7 kOhm 0.125 W",
+      "device": "E06",
+      "pins": [
+        {"name": "1", "kind": "passive", "net": "sys_3v3"},
+        {"name": "2", "kind": "passive", "net": "temp_scl"}
+      ],
+      "links": [
+        {"a": "1", "b": "2", "load": true}
+      ],
+      "source": "Integral to the purchased inner K05 module only, not to K04 or outer K05. Design calculation at a bus-low level: I=3.3/4700=0.70 mA and P=3.3^2/4700=2.32 mW; 0.125 W gives ample margin. Standard resistor value and module population are unverified until procurement."
+    }
+  ],
+  "wires": [
+    {"id": "W01", "start": "BT1.P+", "end": "F1.IN", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 10, "note": "Insulated module lead; solder joint and strain relief inside K06"},
+    {"id": "W02", "start": "F1.OUT", "end": "F2.IN", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 5, "note": "PPTC to fast electronic overcurrent cut-off inside K06"},
+    {"id": "W03", "start": "TH2.OUT", "end": "J1.MOD+", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 15, "note": "Protected positive module lead with keyed crimp and strain relief"},
+    {"id": "W04", "start": "BT1.GND", "end": "F1.RET_IN", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 10, "note": "Pack return into protection-module pass-through wiring"},
+    {"id": "W05", "start": "J1.BRD+", "end": "U1.BAT", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 12, "note": "Controller-side battery lead; solder to BAT pad and strain-relieve"},
+    {"id": "W06", "start": "J1.BRD-", "end": "U1.GND", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 12, "note": "Controller-side battery return; solder and strain-relieve"},
+    {"id": "W07", "start": "J2.VBUS", "end": "U1.VBUS", "kind": "board", "length_mm": 2, "note": "Controller-board USB power track"},
+    {"id": "W08", "start": "J2.GND", "end": "U1.USB_GND", "kind": "board", "length_mm": 2, "note": "Controller-board USB ground track"},
+    {"id": "W09", "start": "U1.3V3", "end": "U2.VCC", "kind": "ribbon", "colour": "red", "length_mm": 25, "note": "Conductor in inner sensor integral flex tail"},
+    {"id": "W10", "start": "U1.GND", "end": "U2.GND", "kind": "ribbon", "colour": "black", "length_mm": 25, "note": "Conductor in inner sensor integral flex tail"},
+    {"id": "W11", "start": "U1.D4", "end": "U2.SDA", "kind": "ribbon", "colour": "blue", "length_mm": 25, "note": "Conductor in inner sensor integral flex tail"},
+    {"id": "W12", "start": "U1.D5", "end": "U2.SCL", "kind": "ribbon", "colour": "yellow", "length_mm": 25, "note": "Conductor in inner sensor integral flex tail"},
+    {"id": "W13", "start": "U1.GND", "end": "U2.ADD0", "kind": "ribbon", "colour": "black", "length_mm": 25, "note": "Inner-module address strap; omit only if purchased module is permanently configured for 0x48"},
+    {"id": "W14", "start": "U1.3V3", "end": "U3.VCC", "kind": "ribbon", "colour": "red", "length_mm": 35, "note": "Conductor in outer sensor integral flex tail"},
+    {"id": "W15", "start": "U1.GND", "end": "U3.GND", "kind": "ribbon", "colour": "black", "length_mm": 35, "note": "Conductor in outer sensor integral flex tail"},
+    {"id": "W16", "start": "U1.D4", "end": "U3.SDA", "kind": "ribbon", "colour": "blue", "length_mm": 35, "note": "Conductor in outer sensor integral flex tail"},
+    {"id": "W17", "start": "U1.D5", "end": "U3.SCL", "kind": "ribbon", "colour": "yellow", "length_mm": 35, "note": "Conductor in outer sensor integral flex tail"},
+    {"id": "W18", "start": "U1.3V3", "end": "U3.ADD0", "kind": "ribbon", "colour": "red", "length_mm": 35, "note": "Outer-module address strap; omit only if purchased module is permanently configured for 0x49"},
+    {"id": "W19", "start": "U2.VCC", "end": "R1.1", "kind": "board", "length_mm": 3, "note": "Track on inner K05 sensor module; 3V3 to SDA pull-up"},
+    {"id": "W20", "start": "R1.2", "end": "U2.SDA", "kind": "board", "length_mm": 3, "note": "Track on inner K05 sensor module; no pull-up on K04 or outer K05"},
+    {"id": "W21", "start": "U2.VCC", "end": "R2.1", "kind": "board", "length_mm": 3, "note": "Track on inner K05 sensor module; 3V3 to SCL pull-up"},
+    {"id": "W22", "start": "R2.2", "end": "U2.SCL", "kind": "board", "length_mm": 3, "note": "Track on inner K05 sensor module; no pull-up on K04 or outer K05"},
+    {"id": "W23", "start": "F1.RET_OUT", "end": "F2.RET_IN", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 5, "note": "Return pass-through from PPTC to electronic cut-off"},
+    {"id": "W24", "start": "TH2.RET_OUT", "end": "J1.MOD-", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 15, "note": "Module negative lead with keyed crimp and strain relief"},
+    {"id": "W25", "start": "U1.USB_GND", "end": "U1.GND", "kind": "board", "length_mm": 2, "note": "Common controller and USB ground track"},
+    {"id": "W26", "start": "F2.OUT", "end": "TH1.IN", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 5, "note": "Electronic cut-off to backup pack thermal cut-off inside K06"},
+    {"id": "W27", "start": "TH1.OUT", "end": "TH2.IN", "kind": "wire", "mm2": 0.08, "colour": "red", "length_mm": 5, "note": "Backup pack cut-off to 45 °C pack/controller cut-off inside K06"},
+    {"id": "W28", "start": "F2.RET_OUT", "end": "TH1.RET_IN", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 5, "note": "Return pass-through from electronic cut-off to backup pack thermal cut-off"},
+    {"id": "W29", "start": "TH1.RET_OUT", "end": "TH2.RET_IN", "kind": "wire", "mm2": 0.08, "colour": "black", "length_mm": 5, "note": "Return pass-through to 45 °C pack/controller cut-off"}
+  ],
+  "commissioning": [
+    "With USB disconnected, J1 open and both sensor tails disconnected, inspect polarity and measure resistance from BAT to GND and from 3V3 to GND on the controller assembly; after capacitor charging expect at least 10 kOhm and no steady reading below 100 Ohm. On the unpowered inner K05 module measure 4.7 kOhm ±5 % from VCC to SDA and from VCC to SCL; on the assembled two-sensor bus each must still read 4.7 kOhm ±5 %, not about 2.35 kOhm, proving that only the inner module is populated. Investigate any other reading before connecting power.",
+    "With the power module isolated on the bench, verify its keyed connector polarity with a voltmeter: MOD+ must be positive relative to MOD- and the protected output must be 3.0 to 4.2 V DC. Do not proceed on reversed polarity or an out-of-range output.",
+    "Without the power module or sensors connected, apply the finished certified USB supply with the pod removed from the sock; measure VBUS to GND at 4.75 to 5.25 V DC, BAT to GND within the charger limits and never above 4.2 V into a battery simulator, and 3V3 to GND at 3.2 to 3.4 V. Disconnect USB before fitting the battery module.",
+    "Connect the sensors and battery with USB absent; confirm 3V3 remains 3.2 to 3.4 V, addresses 0x48 and 0x49 acknowledge, and battery average current is approximately 0.68 mA (accept 0.5 to 1.0 mA on first commissioning). Verify simultaneous peak 3V3 load stays below 24 mA plus brief I2C pull-up current and no rail exceeds 5 V DC.",
+    "With the pod off the sock, apply USB and verify charge current is at most 50 mA, USB-to-battery current flows only through the controller charger and all four series protections, acquisition/comfort advertisements stop, and charging/not-measuring heartbeat continues. Remove USB and verify normal acquisition resumes.",
+    "With software disabled on a current-limited bench setup, pod off the sock and behind laboratory protection, apply separate 100 mA and 200 mA output-fault loads after first confirming normal peaks of about 25 mA and charge current of 50 mA. F2 must interrupt each fault within 1 s; the complete independent pack/PPTC/electronic/thermal protection chain must interrupt within 10 s, accessible surfaces must stay at or below 48 °C, and no swelling, smoke or fire may occur. Record current, voltage drop and interruption time, then allow the PPTC to cool and verify F2 reset behaviour before a normal-function recheck.",
+    "Repeat the powered fault trial with a direct output short and a stalled charger; every trial must meet the same 10 s interruption, 48 °C surface and no-swelling/no-smoke/no-fire limits without firmware.",
+    "Verify TH2 independently with software disabled by controlled powered local heating first at the pack and then at the controller, using the actual electrically insulated thermal link. It must open at no more than 45 °C and interrupt within 10 s while accessible surfaces remain at or below 48 °C with no smoke or fire. Treat TH1 and TH2 as one-shot: replace the complete K06 power module after either operates and repeat output-polarity and protection checks."
+  ],
+  "notes": [
+    "Runtime uses the specified CircuitPython/BLE duty-cycle average, not an Arduino standby figure: 3.3 V average load is 0.55+0.05+0.05=0.65 mA; battery input is 0.65*3.3/(3.7*0.85)=0.682 mA; calculated runtime is 100/0.682=146.6 h, or 73.3 h with an additional factor-of-two ageing/cut-off margin, exceeding 48 h. Brief I2C pull-up currents are included in measured validation rather than inferred from a maker standby claim.",
+    "Simultaneous specified peak load is 20+2+2=24 mA on the 50 mA 3.3 V rail, leaving 26 mA or 52 % reserve. Each 4.7 kOhm pull-up adds only 0.70 mA while its line is held low; reserve remains above 20 % even with both low.",
+    "The battery discharge path is BT1 to F1 to F2 to TH1 to TH2 to J1 to U1. The USB charge path is J2 to the state-dependent one-way charger in U1, then J1, TH2, TH1, F2 and F1 to BT1; the charge link is open in operate, and the one-way BAT-to-3V3 converter cannot back-feed USB.",
+    "F1/F2/TH1/TH2 RET_IN and RET_OUT are explicit return-wiring pass-through nodes in the finished K06 protection module so both current-carrying paths are traceable. The protective elements themselves are only the IN-to-OUT positive-line links; RET pins do not claim additional protective poles or separately purchased components.",
+    "All four series battery-line protection elements are inside the single finished K06 module and operate without firmware. F2 is specified at 125 mA nominal, 100 to 150 mA trip and under 1 s so the former 100 to 200 mA gap is covered; TH2 opens at no more than 45 °C and is thermally coupled to both pack and controller, while F1 and the pack-only 50 °C TH1 remain backups. Ratings and coordination are assumptions until the physical powered fault trials pass.",
+    "All sensor interconnects are conductors in the specified integral flex tails, not separate wearable cables. R1 and R2 are procured only on inner K05 and connected by that module's own tracks; K04 and outer K05 have no pull-ups, so no extra part type or housing space is introduced.",
+    "Before manufacture verify against actual data sheets: U1 VBUS/BAT/3V3/D4/D5 pinout, 50 mA charger configuration, regulator efficiency and current capability; USB CC implementation; both flex-module pinouts, ADD0 straps, addresses, decoupling and inner-only 4.7 kOhm pull-up population; and K06 PCM/PPTC ratings, F2 threshold/trip time/voltage drop/reset behaviour, TH1/TH2 ratings, polarity and TH2 pack/controller thermal coupling."
+  ]
+}

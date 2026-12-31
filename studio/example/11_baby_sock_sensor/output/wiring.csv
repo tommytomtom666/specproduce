@@ -1,0 +1,30 @@
+﻿No.;From;To;Net;Kind;mm2;Colour;Length mm;Peak A;Voltage drop mV;Note
+W01;BT1.P+;F1.IN;cell_raw_3v7;wire;0.08;red;10;0.025;;"Insulated module lead; solder joint and strain relief inside K06"
+W02;F1.OUT;F2.IN;pptc_out_3v7;wire;0.08;red;5;0.025;;PPTC to fast electronic overcurrent cut-off inside K06
+W03;TH2.OUT;J1.MOD+;bat_module_3v7;wire;0.08;red;15;0.025;;Protected positive module lead with keyed crimp and strain relief
+W04;BT1.GND;F1.RET_IN;module_return_raw;wire;0.08;black;10;0.025;;Pack return into protection-module pass-through wiring
+W05;J1.BRD+;U1.BAT;bat_3v7;wire;0.08;red;12;0.02;;"Controller-side battery lead; solder to BAT pad and strain-relieve"
+W06;J1.BRD-;U1.GND;gnd;wire;0.08;black;12;0.029;;"Controller-side battery return; solder and strain-relieve"
+W08;J2.GND;U1.USB_GND;gnd;board;;;2;;;Controller-board USB ground track
+W10;U1.GND;U2.GND;gnd;ribbon;;black;25;0.002;;Conductor in inner sensor integral flex tail
+W13;U1.GND;U2.ADD0;gnd;ribbon;;black;25;0.002;;"Inner-module address strap; omit only if purchased module is permanently configured for 0x48"
+W15;U1.GND;U3.GND;gnd;ribbon;;black;35;0.002;;Conductor in outer sensor integral flex tail
+W25;U1.USB_GND;U1.GND;gnd;board;;;2;0.029;;Common controller and USB ground track
+W07;J2.VBUS;U1.VBUS;usb_5v;board;;;2;;;Controller-board USB power track
+W09;U1.3V3;U2.VCC;sys_3v3;ribbon;;red;25;0.002;;Conductor in inner sensor integral flex tail
+W14;U1.3V3;U3.VCC;sys_3v3;ribbon;;red;35;0.002;;Conductor in outer sensor integral flex tail
+W18;U1.3V3;U3.ADD0;sys_3v3;ribbon;;red;35;0.002;;"Outer-module address strap; omit only if purchased module is permanently configured for 0x49"
+W19;U2.VCC;R1.1;sys_3v3;board;;;3;0.002;;"Track on inner K05 sensor module; 3V3 to SDA pull-up"
+W21;U2.VCC;R2.1;sys_3v3;board;;;3;0.002;;"Track on inner K05 sensor module; 3V3 to SCL pull-up"
+W11;U1.D4;U2.SDA;temp_sda;ribbon;;blue;25;;;Conductor in inner sensor integral flex tail
+W16;U1.D4;U3.SDA;temp_sda;ribbon;;blue;35;;;Conductor in outer sensor integral flex tail
+W20;R1.2;U2.SDA;temp_sda;board;;;3;;;"Track on inner K05 sensor module; no pull-up on K04 or outer K05"
+W12;U1.D5;U2.SCL;temp_scl;ribbon;;yellow;25;;;Conductor in inner sensor integral flex tail
+W17;U1.D5;U3.SCL;temp_scl;ribbon;;yellow;35;;;Conductor in outer sensor integral flex tail
+W22;R2.2;U2.SCL;temp_scl;board;;;3;;;"Track on inner K05 sensor module; no pull-up on K04 or outer K05"
+W23;F1.RET_OUT;F2.RET_IN;pptc_return;wire;0.08;black;5;;;Return pass-through from PPTC to electronic cut-off
+W24;TH2.RET_OUT;J1.MOD-;module_gnd;wire;0.08;black;15;;;Module negative lead with keyed crimp and strain relief
+W26;F2.OUT;TH1.IN;oc_out_3v7;wire;0.08;red;5;0.025;;Electronic cut-off to backup pack thermal cut-off inside K06
+W27;TH1.OUT;TH2.IN;thermal50_out_3v7;wire;0.08;red;5;0.025;;Backup pack cut-off to 45 °C pack/controller cut-off inside K06
+W28;F2.RET_OUT;TH1.RET_IN;oc_return;wire;0.08;black;5;;;Return pass-through from electronic cut-off to backup pack thermal cut-off
+W29;TH1.RET_OUT;TH2.RET_IN;thermal50_return;wire;0.08;black;5;;;Return pass-through to 45 °C pack/controller cut-off

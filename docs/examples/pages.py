@@ -32,7 +32,7 @@ FEM = {"stress_mpa": ("Highest stress", "Höchste Spannung", "MPa"),
        "stress_tip_mpa": ("Numerical peak at support or load edge", "Rechnerische Spitze an Auflage oder Lastrand", "MPa"),
        "deformation_mm": ("Deformation", "Verformung", "mm"),
        "safety": ("Safety", "Sicherheit", ""), "elements": ("Elements", "Elemente", ""), "heat_flow_w": ("Heat flow", "Wärmestrom", "W"), "kb": ("Thermal bridging factor kb", "Wärmebrückenfaktor kb", ""),
-       "t_inner_min_c": ("Coldest spot inside", "Kälteste Stelle innen", "°C")}
+       "t_inner_min_c": ("Coldest spot inside", "Kälteste Stelle innen", "°C"), "t_inner_max_c": ("Warmest spot inside", "Wärmste Stelle innen", "°C")}
 
 
 def de(text):
@@ -139,6 +139,7 @@ class Example:
     def sheets(self):
         """Pictures of drawings: file, caption, further files."""
         names = {"drawing": ("Drawing sheet of the assembly", "Zeichnungsblatt der Baugruppe") if self.bom else ("Drawing sheet", "Zeichnungsblatt"),
+                 "drawing_inner": ("Opened assembly without the outer parts", "Geöffnete Baugruppe ohne die äußeren Teile"),
                  "drawing_section": ("Section with dimensions", "Schnitt mit Maßen"),
                  "cutting_plan": ("Cutting plan for the raw panel", "Zuschnittplan für die Rohplatte"),
                  "schematic": ("Circuit diagram", "Schaltplan")}
@@ -165,8 +166,8 @@ class Example:
                    ("spec.json", "JSON", "Specification", "Spezifikation"),
                    ("analysis.md", "Markdown", "Analysis: functions, variants, calculations", "Analyse: Funktionen, Varianten, Rechnungen"),
                    ("output/wiring.csv", "CSV", "Wiring list with colours and cross-sections", "Kabelliste mit Farben und Querschnitten"),
-                   ("circuit.json", "JSON", "Circuit", "Schaltung"), ("software", "", "Program for the Raspberry Pi", "Programm für den Raspberry Pi"),
-                   ("rulebook.yaml", "YAML", "Rulebook", "Regelbuch"), ("changes", "", "Accepted changes with proposal and tasks", "Angenommene Änderungen mit Vorschlag und Aufgaben"),
+                   ("circuit.json", "JSON", "Circuit", "Schaltung"), ("software", "", "Program", "Programm"),
+                   ("rulebook.yaml", "YAML", "Rulebook", "Regelbuch"), ("blocks", "", "Building blocks written by the AI", "Von der KI geschriebene Bausteine"), ("changes", "", "Accepted changes with proposal and tasks", "Angenommene Änderungen mit Vorschlag und Aufgaben"),
                    ("agent_run.json", "JSON", "Log of the agent run", "Protokoll des Agentenlaufs"), ("parts", "", "Purchased parts with data", "Kaufteile mit Daten"),
                    ("original", "", "The uploaded STEP and DXF files", "Die hochgeladenen STEP- und DXF-Dateien"),
                    ("knowledge", "", "Expert knowledge for the agents", "Fachwissen für die Agenten")]
@@ -196,6 +197,12 @@ def readme(e):
         w += [f"## {m['title']['en']}", ""] + sum(([p["en"], ""] for p in m.get("text", [])), [])
         if "rows" in m:
             w += table([c["en"] for c in m["head"]], [[c["en"] if isinstance(c, dict) else c for c in r] for r in m["rows"]])
+        for step in m.get("steps", []):
+            w += [f"**{step['title']['en']}**", "", step["en"], ""]
+            if "image" in step:
+                w += [f"![{step['alt']['en']}](../../../docs/{step['image']})", ""]
+        if "video" in m:
+            w += [f"[![{m['video']['alt']['en']}](../../../docs/{m['video']['poster']})]({SITE}examples/{e.slug}/#{m['id']})", "", m["video"]["en"], ""]
         for link in m.get("links", []):
             w += [f"[{link['en']}]({link['file']})", ""]
     w += ["## Requirements and results", "", "SpecProduce checks everything that can be measured or calculated, and does so again for each new version.", ""]
@@ -240,7 +247,7 @@ def fem_values(f, names):
 
 
 def overview(examples):
-    w = ["# Examples", "", "Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Only the octopus night light is left out there because it takes much longer. Build it with `python manage.py example 10_octopus_night_light`.", "",
+    w = ["# Examples", "", "Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Two are left out there because they take longer: the octopus night light and the temperature sensor for baby socks. Build them with `python manage.py example 10_octopus_night_light` and `python manage.py example 11_baby_sock_sensor`.", "",
          f"The same examples can be turned in 3D on the [website]({SITE}#samples).", "", "<table>"]
     for i in range(0, len(examples), 2):
         w.append("<tr>")
@@ -252,8 +259,8 @@ def overview(examples):
     w += ["</table>", "", "## What is in a folder", ""]
     w += table(["File", "Content"], [["`README.md`", "Everything about the example on one page"], ["`description.txt`", "The task in the user's words"], ["`spec.json`", "Specification: requirements, components, parameters"],
                                      ["`analysis.md`", "Functions, variants, calculations"], ["`model.py`", "Parametric model in build123d"], ["`output/`", "Selected results: drawings, bill of materials, measurement, STEP file"],
-                                     ["`changes/`", "Changes that were specified and accepted later"], ["`rulebook.yaml`", "Design rules"], ["`parts/`", "Purchased parts with data"], ["`knowledge/`", "Expert knowledge for the agents"]])
-    w += ["The analysis and the code of the spirulina unit come from a real agent run. The octopus night light began with a real run and was finished by Claude. For the other examples Claude wrote analysis and code in advance. Building, measuring and simulation ran for real in all of them.", "",
+                                     ["`changes/`", "Changes that were specified and accepted later"], ["`rulebook.yaml`", "Design rules"], ["`circuit.json`, `software/`", "Circuit and program, if the device has electronics"], ["`blocks/`", "Building blocks on top of the model"], ["`parts/`", "Purchased parts with data"], ["`knowledge/`", "Expert knowledge for the agents"]])
+    w += ["The spirulina unit and the temperature sensor for baby socks come from real agent runs. The octopus night light began with a real run and was finished by Claude. For the other examples Claude wrote analysis and code in advance. Building, measuring and simulation ran for real in all of them.", "",
           "The README files and `output/` are generated, see [docs/examples](../../docs/examples).", ""]
     (ROOT / "studio/example/README.md").write_text("\n".join(w), encoding="utf-8")
 
@@ -306,9 +313,16 @@ def page(e, before, after):
         body = "".join(f'<p class="lead">{both(p)}</p>' for p in m.get("text", []))
         if "rows" in m:
             body += rows([(c["en"], c["de"]) for c in m["head"]], [[both(c) if isinstance(c, dict) else esc(c) for c in r] for r in m["rows"]])
+        if "steps" in m:
+            body += '<ol class="steps">' + "".join(
+                f'<li><div><h3>{both(s["title"])}</h3><p>{both(s)}</p></div>' + (picture(f'../../docs/{s["image"]}', s["alt"]["en"], s["alt"]["de"]) if "image" in s else "") + "</li>" for s in m["steps"]) + "</ol>"
+        if "video" in m:
+            v = m["video"]
+            body += (f'<video controls playsinline preload="none" poster="../../docs/{v["poster"]}" aria-label="{esc(v["alt"]["en"])}"><source src="../../docs/{v["file"]}" type="video/mp4"></video>'
+                     f'<p class="hint">{both(v)}</p>')
         if "links" in m:
             body += '<p class="lead">' + "<br>".join(f'<a href="{CODE.replace("/tree/", "/blob/") if "." in l["file"].split("/")[-1] else CODE}{t["folder"]}/{l["file"]}">{both(l)}</a>' for l in m["links"]) + "</p>"
-        parts.append((m["title"]["en"], m["title"]["de"], body))
+        parts.append((m["title"]["en"], m["title"]["de"], body, m.get("id", "")))
 
     checks = f'<p class="lead">{bi("SpecProduce checks everything that can be measured or calculated, and does so again for each new version.", "SpecProduce prüft alles, was sich messen oder rechnen lässt, und das bei jeder neuen Version erneut.")}</p>'
     lines = []
@@ -349,7 +363,7 @@ def page(e, before, after):
         links += f'<li><a href="{href}"><b>{bi(en, german)}</b><span>{esc(f.removeprefix("output/"))}</span></a></li>'
     parts.append(("Files", "Dateien", f'<ul class="files">{links}</ul>'))
 
-    body = "".join(section((en, german), content, i % 2 == 1) for i, (en, german, content) in enumerate(parts))
+    body = "".join(section((en, german), content, i % 2 == 1, *anchor) for i, (en, german, content, *anchor) in enumerate(parts))
     facts = "".join(f"<div><dt>{bi(*k)}</dt><dd>{bi(*v)}</dd></div>" for k, v in e.facts())
     text = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

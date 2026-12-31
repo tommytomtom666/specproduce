@@ -226,3 +226,90 @@
     - [{en: Circuit, de: Schaltung}, {en: "Connections, voltages and currents by rules, on paper", de: "Verbindungen, Spannungen und Ströme nach Regeln, auf dem Papier"}, {en: "Data sheets of the chosen parts, measurements on the device", de: "Datenblätter der gekauften Teile, Messungen am Gerät"}]
     - [{en: Program, de: Programm}, {en: Automatic tests with a simulated device, de: Automatische Tests mit simuliertem Gerät}, {en: Run on a real Raspberry Pi, de: Lauf auf einem echten Raspberry Pi}]
     - [{en: Safety, de: Sicherheit}, {en: No test against standards, de: Keine Prüfung nach Normen}, {en: "Electrical safety, radio, battery and child safety", de: "Elektrische Sicherheit, Funk, Akku und Kindersicherheit"}]
+- folder: 11_baby_sock_sensor
+  slug: baby-sock-sensor
+  part: K01
+  title: {en: Temperature sensor for baby socks, de: Temperatursensor für Babysocken}
+  fn: {en: "From one sentence to housing, circuit and phone page, by a real agent run", de: "Von einem Satz zu Gehäuse, Schaltung und Handyseite, in einem echten KI-Lauf"}
+  picture: baby_sock_sensor
+  alt: {en: "Flat sensor pod next to its fabric pocket on the left, taken apart with battery, circuit board and temperature sensors on the right", de: "Links der flache Sensor neben seiner Stofftasche, rechts zerlegt mit Akku, Platine und Temperatursensoren"}
+  without: [drawing_section]   # shows only two walls
+  view: {heart_mark: 1}
+  fem:
+    heat_flow_w: null
+    kb: null
+    t_inner_min_c: null
+    t_inner_max_c: [Warmest spot on the skin side, Wärmste Stelle an der Hautseite, °C]
+  about:
+    en: A small pod in a sewn pocket on the ankle of a sock measures the temperature of the foot through the fabric. A Raspberry Pi in the room receives the readings and shows them on a phone. If the foot stays cool, the page asks you to feel the baby's chest or neck.
+    de: Ein kleiner Sensor in einer aufgenähten Tasche am Knöchel der Socke misst die Temperatur des Fußes durch den Stoff. Ein Raspberry Pi im Zimmer empfängt die Werte und zeigt sie auf dem Handy. Bleibt der Fuß kühl, bittet die Seite, Brust oder Nacken des Babys zu fühlen.
+  note:
+    en: This is a design that has not been built. It is not a medical device and not a baby monitor, and it does not replace supervision. Cool feet alone do not mean that a baby is too cold. Do not put a homemade device with a battery on a child before it has been tested by experts.
+    de: Das ist ein Entwurf, der noch nicht gebaut wurde. Er ist kein Medizinprodukt und kein Babyphone und ersetzt nicht die Aufsicht. Kühle Füße allein bedeuten nicht, dass einem Baby zu kalt ist. Ein selbst gebautes Gerät mit Akku gehört nicht an ein Kind, solange Fachleute es nicht geprüft haben.
+  more:
+  - title: {en: "The run, step by step", de: "Der Lauf, Schritt für Schritt"}
+    id: run
+    text:
+    - en: "This is the record of a paid run on 31 December 2026. Kimi K3.1 Pro wrote specification and circuit, Claude Opus 5.6 wrote program and 3D model. It took 2 hours 21 minutes and cost 23.08 dollars. Most pictures show the German interface."
+      de: "Das ist die Mitschrift eines bezahlten Laufs vom 31. Dezember 2026. Kimi K3.1 Pro schrieb Spezifikation und Schaltung, Claude Opus 5.6 Programm und 3D-Modell. Er dauerte 2 Stunden 21 Minuten und kostete 23,08 Dollar."
+    steps:
+    - title: {en: Describe the wish, de: Wunsch beschreiben}
+      en: "Two sentences and a file with expert values are enough: what foot temperature can say, which parts are suitable, and what matters for the safety of a baby."
+      de: "Zwei Sätze und eine Datei mit Fachwissen genügen: was die Fußtemperatur aussagt, welche Bauteile passen und was für die Sicherheit eines Babys zählt."
+      image: images/baby_sock/1_wish.jpg
+      alt: {en: Form with the wish and the uploaded knowledge file, de: Formular mit dem Wunsch und der hochgeladenen Wissensdatei}
+    - title: {en: Analysis and specification, de: Analyse und Spezifikation}
+      en: "The first agent compares three concepts and chooses a pod that is taken out of the sock. It writes 43 requirements, each with the way it is checked. Six of them can only be checked on the real part."
+      de: "Der erste Agent vergleicht drei Konzepte und wählt einen Sensor, den man aus der Socke nimmt. Er schreibt 43 Anforderungen und zu jeder die Prüfung. Sechs davon lassen sich nur am echten Teil prüfen."
+      image: images/baby_sock/2_analysis.jpg
+      alt: {en: Analysis with requirements in the app, de: Analyse mit Anforderungen in der App}
+    - title: {en: Circuit, de: Schaltung}
+      en: "The electronics agent connects battery, protection, controller and two temperature sensors. The app checks current paths, voltages and runtime."
+      de: "Der Elektronik-Agent verbindet Akku, Schutz, Controller und zwei Temperatursensoren. Die App prüft Strompfade, Spannungen und Laufzeit."
+      image: images/baby_sock/3_circuit.jpg
+      alt: {en: Circuit diagram of the sensor in the app, de: Schaltplan des Sensors in der App}
+    - title: {en: Program and phone page, de: Programm und Handyseite}
+      en: "The software agent writes the program for the sensor, the Raspberry Pi and the phone page. 90 tests run on a simulated device. In this picture the simulated foot has been cool for more than 15 minutes."
+      de: "Der Software-Agent schreibt das Programm für Sensor, Raspberry Pi und Handyseite. 90 Tests laufen an einem simulierten Gerät. Im Bild ist der simulierte Fuß seit mehr als 15 Minuten kühl. Die Seite selbst ist englisch."
+      image: images/baby_sock/4_phone.jpg
+      alt: {en: "Phone page with the temperature curve and the notice to check the foot", de: "Handyseite mit Temperaturverlauf und dem Hinweis, nach dem Fuß zu sehen"}
+    - title: {en: 3D model and reviewers, de: 3D-Modell und Prüfer}
+      en: "The code agent builds housing, sensors and pocket step by step and measures after every step. Then three reviewers without prior knowledge look for mistakes. After their first round the pod got a slanted corner, so that it only fits into the pocket the right way round."
+      de: "Der Code-Agent baut Gehäuse, Sensoren und Tasche Schritt für Schritt und misst nach jedem Schritt. Danach suchen drei Prüfer ohne Vorwissen nach Fehlern. Nach ihrer ersten Runde bekam der Sensor eine schräge Ecke, damit er nur richtig herum in die Tasche passt."
+      image: images/baby_sock/5_model.jpg
+      alt: {en: 3D model of the sensor beside the checked requirements, de: 3D-Modell des Sensors neben den geprüften Anforderungen}
+    - title: {en: Edited by AI, de: Mit der KI bearbeitet}
+      en: "In the tab for building blocks a sentence is enough: an engraved heart on the lid, so that two sensors can be told apart. A second sentence turned it into a choice of heart, star or moon. Both together cost 0.84 dollars, including one attempt that failed because of a mistake in the app."
+      de: "Im Reiter Bausteine genügt ein Satz: ein vertieftes Herz auf dem Deckel, damit man zwei Sensoren auseinanderhält. Ein zweiter Satz machte daraus eine Auswahl aus Herz, Stern und Mond. Beides zusammen kostete 0,84 Dollar, samt einem Versuch, der an einem Fehler der App scheiterte."
+      image: images/baby_sock/6_ai_edit.jpg
+      alt: {en: Building block written by the AI beside the 3D model, de: Von der KI geschriebener Baustein neben dem 3D-Modell}
+    - title: {en: Change it in the configurator, de: Im Konfigurator ändern}
+      en: "The new option is now a field in the configurator. From here on nobody needs a language model."
+      de: "Der neue Zusatz ist jetzt ein Feld im Konfigurator. Ab hier braucht niemand mehr ein Sprachmodell."
+      image: images/baby_sock/configurator.gif
+      alt: {en: The marking on the lid is switched on and changed in the configurator, de: Im Konfigurator wird die Markierung auf dem Deckel eingeschaltet und geändert}
+  - title: {en: Film of the run, de: Mitschnitt des Laufs}
+    id: film
+    video:
+      file: video/baby-sock-sensor.mp4
+      poster: images/baby_sock/poster.jpg
+      en: "Two and a half minutes, without sound, captions in German. The waiting times are shown as a time lapse of the real log."
+      de: "Zweieinhalb Minuten, ohne Ton. Die Wartezeiten sind als Zeitraffer des echten Protokolls gezeigt."
+      alt: {en: Film of the run in the app, de: Film des Laufs in der App}
+  - title: {en: What has been checked and what has not, de: Was geprüft ist und was nicht}
+    head: [{en: Area, de: Bereich}, {en: Checked, de: Geprüft}, {en: Still open, de: Noch offen}]
+    rows:
+    - [{en: Housing, de: Gehäuse}, {en: "Dimensions, collisions, mass, screws and skin temperature by calculation", de: "Maße, Kollisionen, Masse, Schrauben und Hauttemperatur gerechnet"}, {en: "Printing, sealing, pressure on the ankle, small parts on the real device", de: "Druck, Dichtheit, Druck auf den Knöchel, Kleinteile am echten Gerät"}]
+    - [{en: Circuit, de: Schaltung}, {en: "Connections, voltages, currents and runtime by rules, on paper", de: "Verbindungen, Spannungen, Ströme und Laufzeit nach Regeln, auf dem Papier"}, {en: "Data sheets of the purchased parts, battery faults, real runtime", de: "Datenblätter der gekauften Teile, Fehler am Akku, echte Laufzeit"}]
+    - [{en: Program, de: Programm}, {en: Automatic tests with a simulated device, de: Automatische Tests mit simuliertem Gerät}, {en: "Run on real hardware, radio range, calibration of the sensors", de: "Lauf auf echter Hardware, Funkreichweite, Abgleich der Sensoren"}]
+    - [{en: Safety, de: Sicherheit}, {en: No test against standards, de: Keine Prüfung nach Normen}, {en: "Child safety, battery, skin contact, false alarms and missed notices", de: "Kindersicherheit, Akku, Hautkontakt, Fehlalarme und verpasste Hinweise"}]
+  - title: {en: What the reviewers still object to, de: Was die Prüfer noch bemängeln}
+    text:
+    - en: "In the first round three reviewing agents found 17 important defects. The others corrected them, for example a USB port that no cable would have reached and screw holes without grip. After the second round nothing critical was left, but 13 important points, partly the same from several reviewers. They would have to be settled before anyone builds the sensor:"
+      de: "In der ersten Runde fanden drei prüfende Agenten 17 wichtige Mängel. Die anderen haben sie behoben, zum Beispiel eine USB-Buchse, die kein Kabel erreicht hätte, und Schraubenlöcher ohne Halt. Nach der zweiten Runde blieb nichts Kritisches, aber 13 wichtige Punkte, teils mehrfach genannt. Sie müssten geklärt sein, bevor jemand den Sensor baut:"
+    head: [{en: Place, de: Stelle}, {en: Open point, de: Offener Punkt}]
+    rows:
+    - [{en: Battery module, de: Akkumodul}, {en: "The circuit asks for an electronic current cut-off and a 45 °C cut-off with a thermal link to the controller. The model does not show them yet. The limit of the current cut-off is also set too loosely.", de: "Die Schaltung verlangt eine elektronische Stromabschaltung und eine Abschaltung bei 45 °C mit Wärmebrücke zum Controller. Im Modell fehlen sie noch. Der Grenzwert der Stromabschaltung ist außerdem zu locker."}]
+    - [{en: Sensors, de: Sensoren}, {en: "Parts list and circuit still name two purchased modules and pads of 0.3 mm. The model needs one custom flexible board and pads of 1.0 mm.", de: "Stückliste und Schaltung nennen noch zwei gekaufte Module und Pads mit 0,3 mm. Das Modell braucht eine eigene Folienplatine und Pads mit 1,0 mm."}]
+    - [{en: Windows and seal, de: Fenster und Dichtung}, {en: "The milled bevel of the windows is missing from the manufacturing plan, and the adhesive is not listed. Nothing locks the USB plug in place.", de: "Die gefräste Fase der Fenster fehlt im Arbeitsplan, der Kleber fehlt in der Stückliste. Der USB-Stopfen rastet nicht ein."}]
+    - [{en: Program, de: Programm}, {en: "With a delay below 9 minutes a removed sensor can cause a false notice. The web server can be overloaded from the home network.", de: "Bei einer Wartezeit unter 9 Minuten kann ein abgelegter Sensor einen falschen Hinweis auslösen. Der Webserver lässt sich aus dem Heimnetz überlasten."}]

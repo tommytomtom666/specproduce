@@ -52,7 +52,7 @@ def _category(name):
 S = Version.Status
 VALUE_NAMES = {"stress_mpa": "Highest equivalent stress in MPa", "stress_tip_mpa": "Numerical peak at support or load edge in MPa",
              "deformation_mm": "Largest deformation in mm", "safety": "Safety against yielding", "heat_flow_w": "Heat flow through the section in W",
-             "t_outer_max_c": "Warmest point outside in °C", "t_inner_min_c": "Coldest point inside in °C", "kb": "Thermal bridging factor kb", "collision_mm3": "Interference along the travel in mm³"}
+             "t_outer_max_c": "Warmest point outside in °C", "t_inner_min_c": "Coldest point inside in °C", "t_inner_max_c": "Warmest point inside in °C", "kb": "Thermal bridging factor kb", "collision_mm3": "Interference along the travel in mm³"}
 
 
 @require_POST

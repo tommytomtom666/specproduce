@@ -128,13 +128,13 @@ def collect(entry):
     out.mkdir(exist_ok=True)
     for old in out.iterdir():
         old.unlink()
-    names = ["measurement.json", "bom.csv", "specification.md", "drawing.png", "drawing.pdf", "drawing_section.png",
+    names = ["measurement.json", "bom.csv", "specification.md", "drawing.png", "drawing.pdf", "drawing_inner.png", "drawing_inner.pdf", "drawing_section.png",
              "drawing_section.pdf", "cutting_plan.png", "cutting_plan.pdf", "cutting_plan.dxf",
              "schematic.png", "schematic.pdf", "wiring.csv"]
     part = entry.get("part")
     names += [f"drawing_{part}.png", f"drawing_{part}.pdf", f"laser_{part}.dxf", f"flat_pattern_{part}.png", f"flat_pattern_{part}.pdf", f"flat_pattern_{part}_laser.dxf"] if part else []
     for name in names:
-        if (folder / name).exists():
+        if (folder / name).exists() and name.rsplit(".", 1)[0] not in entry.get("without", []):
             shutil.copy2(folder / name, out / name)
     for result in sorted(folder.glob("fem_*.json")):
         fem_picture(result, out / f"{result.stem}.png")

@@ -59,6 +59,8 @@ class Command(BaseCommand):
         for name in workflow.TAKEOVER:
             shutil.copy2(folder / name, v.folder / name)
         controls.adopt(folder, v.folder)
+        if (folder / "blocks").is_dir():
+            shutil.copytree(folder / "blocks", v.folder / "blocks", ignore=shutil.ignore_patterns("__pycache__"))
         if (folder / "original").is_dir():   # Rebuild: uploaded files and findings belong to it
             shutil.copytree(folder / "original", rebuild.folder(v))
             rebuild.survey(rebuild.folder(v))
