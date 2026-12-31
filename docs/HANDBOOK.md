@@ -257,6 +257,10 @@ The agent reads knowledge, parts, machine park and the specifications of the oth
   accordingly and takes the change back when the condition no longer applies. The app checks rules on metrics (mass, FEM) on the finished model. Values may be
   formulas. The agents get the rules as `rules.json` and cannot continue if the specification violates them. Parts that only appear above a certain
   dimension carry `optional: true` in `spec.json`. Example: *Rope cross table with rulebook*. All limits there are **assumptions**.
+  Rules also make the configurator more precise: *Do not offer this combination* (`forbid`) refuses entries that do not go together and tells the user why, *is not shown* (`hide`)
+  removes fields that have no effect at the moment. Below every field the configurator says what the rules leave of it with the other entries.
+  *Write a rule in one sentence* fills in the form with a language model (needs an API key). *Try out* compares 300 random settings and all presets with and without the rule, without building
+  or saving anything. Published configurators keep the rules they were published with.
 - **Parts:** upload a STEP file with article number, material, purpose, processing and assembly note, as a form, as a finished `part.md`
   or as a suggestion from the agent. The parts in the ventilation unit are **dummy values**.
   - *Technical data* (`hole_spacing_mm: 31`) controls the design. In code: `from parts import load, data; load("K08"); data("K08")["hole_spacing_mm"]`.

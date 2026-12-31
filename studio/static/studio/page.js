@@ -54,6 +54,15 @@ if (fields) {
     if ("go_back" in k.dataset) fields.querySelectorAll("[data-article] option").forEach(o => { o.selected = o.defaultSelected; });
     report();
   });
+  const rules = () => {   // what the rulebook leaves of the fields, delivered with every preview
+    fields.querySelectorAll("[id^=rule-]").forEach(x => {
+      const left = x.dataset.options ? JSON.parse(x.dataset.options) : null;
+      x.parentElement.querySelectorAll("select option").forEach(o => { o.disabled = !!left && !o.selected && !left.some(w => Math.abs(w - Number(o.value)) < 1e-6); });
+    });
+    fields.querySelectorAll("fieldset").forEach(g => { const own = [...g.querySelectorAll("[id^=rule-]")]; g.hidden = own.length > 0 && own.every(x => "hidden" in x.dataset); });
+  };
+  document.addEventListener("htmx:afterSettle", rules);
+  rules();
 }
 
 // ---------- Manual holes and cut-outs

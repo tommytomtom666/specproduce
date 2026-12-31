@@ -8,12 +8,13 @@ the centre support disappears again when the table gets shorter.
 from __future__ import annotations
 
 import json
+import random
 import re
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_serializer, model_validator
 
 from . import configurator
 from .cad import rules as core
@@ -24,6 +25,8 @@ HEAD = """# Rulebook of the project. Easier to maintain in the app under "Rulebo
 # when:   all conditions must apply, empty means always. op is >, >=, <, <= or ==
 # then:   >=, <= or ==. The configurator sets parameters, metrics are checked on the finished model.
 # value:   number or formula, such as round_up(length / 900)
+# forbid: true means the combination under when is not offered, text tells the user why
+# hide:   parameters the configurator does not show while the conditions apply
 # design: title of the design, if empty the rule applies to all designs of the project
 # assumption: true as long as the limit has not been confirmed
 """
@@ -82,15 +85,26 @@ class Rule(Strict):
     design: str = ""
     when: list[Condition] = []
     then: list[Sequence] = []
+    forbid: bool = Field(default=False, description="The combination under when is not offered at all. text tells the user why")
+    hide: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]] = Field(default=[], description="Parameters whose fields the configurator does not show while the conditions apply")
     reason: str = Field(default="", max_length=1000)
     assumption: bool = False
     active: bool = True
 
     @model_validator(mode="after")
     def content(self):
-        if not self.then and not self.text.strip():
+        if self.forbid and not self.when:
+            raise ValueError(f"{self.id}: which combination is not offered? A condition is missing")
+        if self.forbid and (self.then or self.hide):
+            raise ValueError(f"{self.id}: a combination that is not offered cannot set anything as well. Write two rules")
+        if not self.then and not self.forbid and not self.hide and not self.text.strip():
             raise ValueError(f"{self.id}: it does not say what should then apply. Either enter a consequence or describe the rule in words")
         return self
+
+    @model_serializer(mode="wrap")
+    def short(self, handler):
+        """Unused keys are left out, so that rules from before they existed stay the same."""
+        return {k: x for k, x in handler(self).items() if k not in ("forbid", "hide") or x}
 
 
 class Rulebook(Strict):
@@ -195,15 +209,47 @@ def new_dimensions(v, entries, only_visible=False, k=None, rules=None) -> Result
     for r in active:
         effect = [{"label": labels.get(n, n), "start": wish[n], "onto": values[n], "unit": param[n].get("unit", "mm")}
                    for n in dict.fromkeys(f["quantity"] for f in r["then"]) if n in values and values[n] != wish[n]]
-        if r["when"] or effect:
+        if effect or r["when"] and (r["then"] or r.get("text")) and not r.get("hide"):
             in_force.append(r | {"effect": effect})
     return Result(spec | {"parameter": [p | {"value": values[p["name"]]} for p in spec["parameter"]]},
                     [(n, so_far[n], w) for n, w in values.items() if w != so_far[n]], rules, {n: w for n, w in wish.items() if values[n] != w},
                     in_force, state(v)["rules"] != rules)
 
 
-def field_notes(res: Result | None, fields, customer=False) -> list[dict]:
-    """For each field of the configurator, what the rulebook makes of it. text is empty if the input applies."""
+def choices(v, entries, only_visible=False, k=None, rules=None) -> dict[str, dict]:
+    """What the rules leave of every field with these entries: {name: {"hidden": bool, "left": see core.possible}}. Fields without a limit are missing."""
+    k = k or configurator.load(v.design, v.data("spec.json"))
+    try:
+        rules = for_(v.design) if rules is None else rules
+        spec, _ = configurator.adopt(with_wish(v), entries, k, only_visible)
+    except ValueError:   # the page already says what is wrong with the entries
+        return {}
+    parameter, wish = spec["parameter"], {p["name"]: p["value"] for p in spec["parameter"]}
+    selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
+    try:
+        values = core.solve(rules, wish, parameter, selection)[0]
+    except core.Contradiction:
+        values = wish
+    hidden, out = {n for r in rules if r.get("hide") and core.applies(r, values) for n in r["hide"]}, {}
+    for f in (f for g in configurator.view(k, spec, only_visible=only_visible) for f in g["fields"]):
+        left = None if f["name"] in hidden else core.possible(rules, wish, parameter, f, selection)
+        if left or f["name"] in hidden:
+            out[f["name"]] = {"hidden": f["name"] in hidden, "left": left}
+    return out
+
+
+def _left(left, f):
+    if "min" in left:
+        return f"Now possible: {core.num(left['min'])} to {core.num(left['max'])} {f['unit']}".strip()
+    if not left["options"]:
+        return "With the other entries nothing is possible here"
+    if f["option"] and not f["selection"]:
+        return "Now only Yes is possible" if left["options"][0] else "Now only No is possible"
+    return f"Choices now: {', '.join(map(core.num, left['options']))} {f['unit']}".strip()
+
+
+def field_notes(res: Result | None, fields, customer=False, limits=None) -> list[dict]:
+    """For each field of the configurator, what the rulebook makes of it. text is empty if the input applies, left if everything can be entered."""
     values = {p["name"]: p["value"] for p in res.spec["parameter"]} if res else {}
     out = []
     for f in fields:
@@ -211,7 +257,9 @@ def field_notes(res: Result | None, fields, customer=False) -> list[dict]:
         if res and f["name"] in res.wish:
             culprit = ", ".join(r["id"] for r in res.in_force if any(x["quantity"] == f["name"] for x in r["then"]))
             text = f"Will be built as {core.num(values[f['name']])} {f['unit']}".strip() + ("" if customer else f", rulebook {culprit}")
-        out.append({"name": f["name"], "text": text})
+        limit = (limits or {}).get(f["name"], {})
+        left = limit.get("left")
+        out.append({"name": f["name"], "text": text, "hidden": limit.get("hidden", False), "left": _left(left, f) if left else "", "options": left.get("options") if left else None})
     return out
 
 
@@ -226,7 +274,7 @@ def check_specification(rules, spec) -> tuple[list[str], list[str]]:
         if foreign := sorted(n for n in _sizes(r) if not knows(n)):
             text = f"Rulebook {r['id']} {r['name']}: {', '.join(foreign)} exists neither as a parameter nor as a checked metric. If the rule concerns this design, use exactly these names"
             (error if r["design"] else notes).append(text)
-        elif not r["then"]:
+        elif not r["then"] and not r.get("forbid") and not r.get("hide"):
             notes.append(f"Rulebook {r['id']} applies in words: {r['text']}")
     parameter = [p for p in spec["parameter"]]
     try:
@@ -238,7 +286,7 @@ def check_specification(rules, spec) -> tuple[list[str], list[str]]:
 
 
 def _sizes(r):
-    return {n for v in r["when"] + r["then"] for n in {v["quantity"], *(core.names(v["value"]) if isinstance(v["value"], str) else ())}}
+    return set(r.get("hide", ())) | {n for v in r["when"] + r["then"] for n in {v["quantity"], *(core.names(v["value"]) if isinstance(v["value"], str) else ())}}
 
 
 # ---------------------------------------------------------------- Display
@@ -256,7 +304,14 @@ def sizes(project) -> dict[str, str]:
 
 
 FOLLOW_WORDS = {">=": "at least", "<=": "at most", "==": "exactly"}
+HIDDEN = "hidden"
 WORDS = {">": "above", ">=": "from", "<": "below", "<=": "up to", "==": "equal to"}
+
+
+def consequences(r: dict, meaning) -> list[str]:
+    """What follows from a rule, in words."""
+    shown = lambda n: re.split(r"[:(,]", meaning.get(n, "") or n.replace("_", " "))[0].strip()  # noqa: E731
+    return ([say("This combination is not offered")] if r.get("forbid") else []) + [readable(x, meaning, True) for x in r["then"]] + [f"{say(shown(n))} {say('is not shown')}" for n in r.get("hide", ())]
 
 
 def readable(v, meaning, sequence=False):
@@ -275,7 +330,8 @@ def raw(post, number) -> dict:
     def item_rows(kind):
         columns = [post.getlist(f"{kind}_{s}") for s in ("quantity", "op", "value")]
         return [dict(zip(("quantity", "op", "value"), (x.strip() for x in z))) for z in zip(*columns) if z[0].strip() or z[2].strip()]
-    return {"id": number, "when": item_rows("when"), "then": item_rows("then"), "design": post.get("design", ""), "assumption": "assumption" in post, "active": "active" in post,
+    then = item_rows("then")
+    return {"id": number, "when": item_rows("when"), "then": [x for x in then if x["op"] != HIDDEN], "hide": [x["quantity"] for x in then if x["op"] == HIDDEN], "forbid": "forbid" in post, "design": post.get("design", ""), "assumption": "assumption" in post, "active": "active" in post,
             **{k: post.get(k, "").strip() for k in ("name", "text", "reason")}}
 
 
@@ -284,3 +340,84 @@ def from_form(post, number) -> Rule:
         return Rule(**raw(post, number))
     except ValidationError as e:
         raise ValueError(error_text(e).replace("Value error, ", "")) from e
+
+
+# ---------------------------------------------------------------- Try a rule out before saving it
+SAMPLES = 300
+
+
+def trial(project, new: Rule) -> list[dict]:
+    """What the rule would do in the configurators of the project: with the current settings, with the presets and with random entries. Nothing is built or saved."""
+    out = []
+    for b in project.designs.all():
+        v = b.built
+        if not v or new.design not in ("", b.title):
+            continue
+        spec, before = with_wish(v), [r for r in for_(b) if r["id"] != new.id]
+        k, r = configurator.load(b, spec), new.model_dump()
+        parameter = spec["parameter"]
+        known = {p["name"] for p in parameter}
+        metrics = v.data("measurement.json")["metrics"]
+        unknown = sorted(n for n in _sizes(r) if n not in known and n not in metrics)
+        row = {"design": b, "unknown": unknown, "measured": sorted(n for n in _sizes(r) if n in metrics and n not in known), "not_parameter": sorted(set(r.get("hide", ())) - known)}
+        out.append(row)
+        if unknown or row["not_parameter"]:
+            continue
+        selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
+
+        def run(rules, wish, parameter=parameter, selection=selection):
+            try:
+                return *core.solve(rules, wish, parameter, selection), ""
+            except core.Contradiction as e:
+                return None, [], str(e)
+
+        def compare(wish, before=before, run=run, r=r):
+            """applies, changed parameters, message if it is no longer possible. None if it was not possible before either."""
+            old = run(before, wish)[0]
+            if old is None:
+                return None
+            values, active, message = run([*before, r], wish)
+            return any(x["id"] == r["id"] for x in active), {n: (old[n], values[n]) for n in old if old[n] != values[n]} if values else {}, message
+        start = {p["name"]: p["value"] for p in parameter}
+        labels = {f.parameter: f.label for g in k.groups for f in g.fields}
+        row["now"] = [{"name": name, "applies": x[0], "changes": [{"label": labels.get(n, n), "start": a, "onto": w} for n, (a, w) in x[1].items()], "message": x[2]}
+                      for name, wish in [("", start), *((p.name, start | {n: w for n, w in p.values.items() if n in start}) for p in k.presets)] if (x := compare(wish)) and (x[0] or x[2])]
+        rng, fields = random.Random(1), [f for g in configurator.view(k, spec) for f in g["fields"]]
+        results = []
+        for _ in range(SAMPLES):
+            wish = start | {f["name"]: rng.choice(f["selection"]) if f["selection"] else rng.randint(int(f["min"]), int(f["max"])) if f["integer"] else rng.uniform(f["min"], f["max"]) for f in fields}
+            if x := compare(wish):
+                results.append(x)
+        share = lambda test, results=results: round(100 * sum(map(test, results)) / len(results)) if results else 0  # noqa: E731
+        row |= {"applies": share(lambda x: bool(x[0] or x[2] and r.get("forbid"))), "changes": share(lambda x: bool(x[1])), "blocked": share(lambda x: bool(x[2])),
+                "conflict": "" if r.get("forbid") else next((x[2] for x in results if x[2]), "")}
+    return out
+
+
+# ---------------------------------------------------------------- A sentence becomes a rule
+class SuggestedRow(BaseModel):
+    quantity: str = Field(description="name of the parameter or metric, exactly as in the list")
+    op: Literal[">", ">=", "<", "<=", "=="] = Field(description="in consequences only >=, <= and ==")
+    value: str = Field(description="number, or a formula with quantities, + - * /, round_up, round_down, min, max, abs, sqrt")
+
+
+class RuleSuggestion(BaseModel):
+    """Form of the rulebook as the language model fills it in."""
+    possible: bool = Field(description="true if one rule with the listed quantities expresses the whole sentence")
+    understood: str = Field(description="one or two sentences to the user in their language: what you entered and what you assumed, or what is missing in the model")
+    name: str = Field(description="short name of the rule, at most 80 characters")
+    text: str = Field(description="the rule in one sentence that a customer understands, in the language of the user")
+    when: list[SuggestedRow] = Field(description="all must apply, empty means always")
+    then: list[SuggestedRow] = Field(description="limits for parameters or measured metrics")
+    forbid: bool = Field(description="true if the combination under when is not to be offered. Then `then` and `hide` stay empty")
+    hide: list[str] = Field(description="parameters whose fields make no sense while the conditions apply")
+    reason: str = Field(description="reason or source as far as the user gave one, otherwise empty")
+    limit_assumed: bool = Field(description="true if you chose a number yourself")
+
+    def entry(self, number, design="") -> dict:
+        r = {"id": number, "name": self.name[:80], "text": self.text[:1000], "design": design, "when": [x.model_dump() for x in self.when], "then": [x.model_dump() for x in self.then], "forbid": self.forbid,
+             "hide": self.hide, "reason": self.reason[:1000], "assumption": self.limit_assumed, "active": True}
+        try:
+            return Rule(**r).model_dump()
+        except ValidationError as e:
+            raise ValueError(error_text(e).replace("Value error, ", "")) from e

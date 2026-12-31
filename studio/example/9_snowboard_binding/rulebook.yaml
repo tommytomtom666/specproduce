@@ -1,0 +1,24 @@
+# Rulebook of the project. Easier to maintain in the app under "Rulebook", where your own comments in this file get lost.
+# when:   all conditions must apply, empty means always. op is >, >=, <, <= or ==
+# then:   >=, <= or ==. The configurator sets parameters, metrics are checked on the finished model.
+# value:   number or formula, such as round_up(length / 900)
+# forbid: true means the combination under when is not offered, text tells the user why
+# hide:   parameters the configurator does not show while the conditions apply
+# design: title of the design, if empty the rule applies to all designs of the project
+# assumption: true as long as the limit has not been confirmed
+rules:
+- id: RB-01
+  name: Details of the cut-outs only with cut-outs
+  text: Number and spacing only matter if the foot holder has cut-outs.
+  design: ''
+  when:
+  - quantity: cutouts
+    value: 0.0
+    op: ==
+  then: []
+  hide:
+  - cutout_count
+  - cutout_web
+  reason: Without cut-outs both fields change nothing on the model.
+  assumption: false
+  active: true

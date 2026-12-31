@@ -81,7 +81,8 @@ def _page(request, p, status=200, entries=None, **extra):
         res = publishing.wish(p, values or {})[0]
     except ValueError as e:
         rule_error = None if entries else str(e)
-    notes = {h["name"]: h["text"] for h in rulebook.field_notes(res, [f for g in groups for f in g["fields"]], True)}
+    limits = rulebook.choices(p.version, values or {}, True, k, p.rules)
+    notes = {h["name"]: h for h in rulebook.field_notes(res, [f for g in groups for f in g["fields"]], True, limits)}
     for f in (f for g in groups for f in g["fields"]):
         f["rule"] = notes[f["name"]]
     return render(request, "studio/published.html", {

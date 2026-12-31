@@ -2035,3 +2035,39 @@ msgstr "Ohne API-Schlüssel geht das Textfeld nicht. Bitte klicken Sie die Stell
 
 msgid "Please describe your wish in a few words."
 msgstr "Bitte beschreiben Sie Ihren Wunsch in ein paar Worten."
+
+msgid "is not shown"
+msgstr "wird nicht angezeigt"
+
+msgid "This combination is not offered"
+msgstr "Diese Kombination wird nicht angeboten"
+
+msgid "This combination is not offered: {}"
+msgstr "Diese Kombination wird nicht angeboten: {}"
+
+msgid "{}: which combination is not offered? A condition is missing"
+msgstr "{}: Welche Kombination wird nicht angeboten? Eine Bedingung fehlt"
+
+msgid "{}: a combination that is not offered cannot set anything as well. Write two rules"
+msgstr "{}: Eine nicht angebotene Kombination kann nicht zugleich etwas setzen. Schreiben Sie zwei Regeln"
+
+msgid "Now possible: {} to {}"
+msgstr "Jetzt möglich: {} bis {}"
+
+msgid "Choices now: {}"
+msgstr "Jetzt zur Wahl: {}"
+
+msgid "Now only Yes is possible"
+msgstr "Jetzt ist nur „Ja“ möglich"
+
+msgid "Now only No is possible"
+msgstr "Jetzt ist nur „Nein“ möglich"
+
+msgid "With the other entries nothing is possible here"
+msgstr "Mit den übrigen Eingaben ist hier nichts möglich"
+
+msgid "Without an API key only the form works."
+msgstr "Ohne API-Schlüssel geht nur das Formular."
+
+msgid "Please write the rule in one sentence."
+msgstr "Bitte schreiben Sie die Regel in einem Satz."

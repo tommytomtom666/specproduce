@@ -118,13 +118,13 @@ def _configurator(request, v, context, status=200):
     except ValueError as e:
         rule_error = str(e)
     listing, groups = m.get("bom") or [], configurator.view(k, spec, only_visible="customer" in context)
-    notes = {h["name"]: h["text"] for h in rulebook.field_notes(res, [f for g in groups for f in g["fields"]], "customer" in context)}
+    notes = {h["name"]: h for h in rulebook.field_notes(res, [f for g in groups for f in g["fields"]], "customer" in context, {} if error else rulebook.choices(v, {}, "customer" in context, k))}
     for f in (f for g in groups for f in g["fields"]):
         f["rule"] = notes[f["name"]]
     if "customer" not in context:
         origin = changes.open_origin(v)
         context |= {"origin": origin, "origin_title": changes.title(origin) if origin else "", "origin_url": changes.url(origin) if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
-                    "key_present": agents.key_present(), "accepted": "accepted" in request.GET, "published": (out := overview.published(v.design)), "news": publishing.news(out[0], v) if out else [], "next_publication": out[0].number + 1 if out else 1}
+                    "key_present": agents.key_present(), "rule_key": agents.key_present(language_models.Task.PARTS), "accepted": "accepted" in request.GET, "published": (out := overview.published(v.design)), "news": publishing.news(out[0], v) if out else [], "next_publication": out[0].number + 1 if out else 1}
     return render(request, "studio/configurator.html", {
         "b": v.design, "v": v, "row": overview.row(v), "next_number": v.design.versions.last().number + 1, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
         "in_force": res.in_force if res else [], "rule_error": rule_error, "new_ruled": bool(res and res.new_ruled),
@@ -152,22 +152,22 @@ def start_preview(request, v, customer, k=None, rules=None, hand=None):
         res = rulebook.new_dimensions(v, request.POST, customer, k, rules)
         new, swapped = (res.spec, []) if customer else parts.swap_article(res.spec, request.POST, parts.all_items(v.design.project))
     except ValueError as e:
-        return _with_rules(request, v, render(request, "studio/_preview.html", {"v": v, "entry_error": str(e)}), None, customer, k)
+        return _with_rules(request, v, render(request, "studio/_preview.html", {"v": v, "entry_error": str(e)}), None, customer, k, rules)
     if res.unchanged and not swapped and not hand:   # back to the initial state, whose model already exists
         m = v.data("measurement.json")
         r = render(request, "studio/_preview.html", {"v": v, "state": {"done": True, "measurement": m}, "basis": m["metrics"], "deviations": _deviations(m), "customer": customer})
         r["HX-Trigger"] = json.dumps({"model": {"basis": f"/version/{v.pk}/file/"}})
-        return _with_rules(request, v, r, res, customer, k)
-    return _with_rules(request, v, _preview(request, v, preview.launch(v, new, [*postprocessing.listing(v), *hand] if hand else None, rules=res.rules), False, customer), res, customer, k)
+        return _with_rules(request, v, r, res, customer, k, rules)
+    return _with_rules(request, v, _preview(request, v, preview.launch(v, new, [*postprocessing.listing(v), *hand] if hand else None, rules=res.rules), False, customer), res, customer, k, rules)
 
 
-def _with_rules(request, v, reply, res, customer, k):
+def _with_rules(request, v, reply, res, customer, k, rules=None):
     """Attaches to the preview what the rulebook changes in the fields. HTMX swaps these places along the way (hx-swap-oob)."""
     spec = v.data("spec.json")
     fields = [f for g in configurator.view(k or configurator.load(v.design, spec), spec, only_visible=customer) for f in g["fields"]] if request.headers.get("HX-Request") else []
     if fields:
         reply.write(render(request, "studio/_rules.html", {"in_force": res.in_force if res else [], "customer": customer, "project": v.design.project, "swap": True,
-                                                              "fields": rulebook.field_notes(res, fields, customer)}).content)
+                                                              "fields": rulebook.field_notes(res, fields, customer, rulebook.choices(v, request.POST, customer, k, rules))}).content)
     return reply
 
 
@@ -363,11 +363,13 @@ def _rulebook_page(request, p, pending=None, new=False, status=200, **extra):
     d = rulebook.file(p)
     empty = [{"quantity": "", "op": "", "value": ""}]
     item_rows = lambda kind: ((rule.model_dump()[kind] if hasattr(rule, "model_dump") else rule[kind]) if rule else []) + empty * 2  # noqa: E731
+    r = (rule.model_dump() if hasattr(rule, "model_dump") else rule) or {}
+    then = [*r.get("then", ()), *({"quantity": n, "op": rulebook.HIDDEN, "value": ""} for n in r.get("hide", ()))]
     return render(request, "studio/rulebook.html", {
         "project": p, "tab": "rulebook", "pending": pending, "new": new, "r": rule, "sizes": meaning, "book_error": error, "file": d,
-        "rules": [{"r": r, "when": [rulebook.readable(x.model_dump(), meaning) for x in r.when], "then": [rulebook.readable(x.model_dump(), meaning, True) for x in r.then]} for r in book.rules],
-        "assumptions": sum(r.assumption and r.active for r in book.rules), "designs": p.designs.all(), "when": item_rows("when"), "then": item_rows("then"), "when_op": rulebook.WORDS.items(),
-        "then_op": rulebook.FOLLOW_WORDS.items(), "text": d.read_text(encoding="utf-8") if d.exists() else rulebook.as_text(book)} | extra, status=status)
+        "rules": [{"r": r, "when": [rulebook.readable(x.model_dump(), meaning) for x in r.when], "then": rulebook.consequences(r.model_dump(), meaning)} for r in book.rules],
+        "assumptions": sum(r.assumption and r.active for r in book.rules), "designs": p.designs.all(), "when": item_rows("when"), "then": then + empty * 2, "key_present": agents.key_present(language_models.Task.PARTS), "when_op": rulebook.WORDS.items(),
+        "then_op": [*rulebook.FOLLOW_WORDS.items(), (rulebook.HIDDEN, "is not shown")], "text": d.read_text(encoding="utf-8") if d.exists() else rulebook.as_text(book)} | extra, status=status)
 
 
 @require_POST
@@ -386,6 +388,39 @@ def rule_store(request, pk):
     except ValueError as e:
         return _rulebook_page(request, p, status=400, error=str(e))
     return redirect("project_rulebook", pk)
+
+
+@require_POST
+def rule_try(request, pk):
+    """What the rule in the form would do. Saves nothing."""
+    p = get_object_or_404(Project, pk=pk)
+    try:
+        number = request.POST.get("id") or rulebook.load(p).following()
+        return render(request, "studio/_rule_trial.html", {"trial": rulebook.trial(p, rulebook.from_form(request.POST, number))})
+    except ValueError as e:
+        return render(request, "studio/_rule_trial.html", {"trial_error": str(e)})
+
+
+@require_POST
+def rule_suggest(request, pk):
+    """A sentence fills in the form. Only the user saves the rule."""
+    p, text = get_object_or_404(Project, pk=pk), request.POST.get("text", "").strip()[:1000]
+    try:
+        book = rulebook.load(p)
+        if not agents.key_present(language_models.Task.PARTS):
+            raise ValueError("Without an API key only the form works.")
+        if len(text) < 5:
+            raise ValueError("Please write the rule in one sentence.")
+        a = agents.rule_suggestion(p, text)
+        if not a.possible:
+            return _rulebook_page(request, p, sentence=text, understood=a.understood, impossible=True)
+        rule = a.entry(book.following())
+        trial = rulebook.trial(p, rulebook.Rule(**rule))
+    except ValueError as e:
+        return _rulebook_page(request, p, status=400, error=str(e), sentence=text)
+    except Exception as e:   # login, limit, network: show in words
+        return _rulebook_page(request, p, status=502, error=workflow._message(e), sentence=text)
+    return _rulebook_page(request, p, None, True, rule=rule, sentence=text, understood=a.understood, trial=trial)
 
 
 @require_POST

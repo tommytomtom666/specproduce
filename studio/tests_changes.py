@@ -236,7 +236,7 @@ class Change(VModel):
     def test_without_the_ai(self):
         base = self.finished()
         b = base.design
-        with mock.patch.object(agents, "key_present", lambda: False):
+        with mock.patch.object(agents, "key_present", lambda *_: False):
             self.assertContains(self.client.post(f"/design/{b.pk}/change/new", {"wish": "The block needs a lid."}), "You can write the change yourself", status_code=400)
             self.client.post(f"/design/{b.pk}/change/new", {"wish": "The block needs a lid.", "title": "Lid", "by_hand": "1"})
             v = b.versions.get(number=2)

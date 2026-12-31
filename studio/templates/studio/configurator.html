@@ -38,6 +38,9 @@
   </section>
 </form>
 {% if not customer %}
+<section id="precise" class="mt-10"><h2>{% translate "Make the configurator more precise" %}</h2>
+  <p class="muted mt-1 mb-3 max-w-[75ch]">{% translate "Rules say which entries go together: set limits, rule out combinations, hide fields that have no effect." %} <a class="textlink" href="{% url 'project_rulebook' project.pk %}">{% translate "To the rulebook" %}</a></p>
+  {% include "studio/_rule_sentence.html" with key_present=rule_key %}</section>
 <section id="add" class="mt-10 grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
   <div>
     <h2>{% translate "Add what the configurator cannot do yet" %}</h2>

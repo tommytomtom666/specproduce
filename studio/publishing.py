@@ -184,7 +184,8 @@ def view(x: Position, k=None) -> dict:
     built = {q["name"]: q["value"] for q in (v.data("spec.json") or {}).get("parameter", [])}
     fields = [f for g in configurator.view(k or config(p), p.version.data("spec.json"), x.values, only_visible=True) for f in g["fields"]]
     m = v.data("measurement.json") if v.status in FINISHED else None
-    return {"x": x, "v": v, "fields": [f | {"built": built.get(f["name"], f["value"])} for f in fields], "measurement": m, "bom": (m or {}).get("bom") or [],
+    hidden = {n for r in p.rules if r.get("hide") and rulebook.core.applies(r, built) for n in r["hide"]}
+    return {"x": x, "v": v, "fields": [f | {"built": built.get(f["name"], f["value"])} for f in fields if f["name"] not in hidden], "measurement": m, "bom": (m or {}).get("bom") or [],
             "obstacles": _obstacles(x) if m else {"blocked": [], "confirm": []}, "hand": [postprocessing.text(h) for h in x.hand], "drawing": v.has("drawing.pdf"), "step": v.has("model.step")}
 
 

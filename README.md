@@ -107,7 +107,7 @@ Review agents look at the result with an empty memory and are not allowed to cha
 Most product configurators are programmed for one product. In SpecProduce the design itself brings one along, and you only set it up:
 
 1. **Set it up.** Choose in a table which dimensions users see, what they are called, and how far each may go. Save presets such as "size 43".
-2. **Add rules.** "A table over 1500 mm gets a centre support." The [rulebook](docs/HANDBOOK.md#projects) adjusts the rest by itself and tells the user why.
+2. **Add rules.** "A table over 1500 mm gets a centre support." The [rulebook](docs/HANDBOOK.md#projects) adjusts the rest by itself and tells the user why. Rules can also rule out combinations and hide fields. Try each one out before you save it.
 3. **Publish.** The configurator gets a page of its own with a version number. It stays exactly as published, even while you go on developing the design.
 4. **Take orders.** Users put several positions into one order, such as 10 × size 43 and 5 × size 44. Each position is built and checked as an exact model and brings its own drawings and bill of materials.
 5. **Leave room for wishes.** "One more hole here, please." Users click the place or describe it, within the limits you set for each part. Bigger wishes reach you as text with the order.

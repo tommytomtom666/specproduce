@@ -4,10 +4,11 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import workflow, execution, extract, configurator, rulebook, specification, parts, preview, knowledge
+from . import agents, workflow, execution, extract, configurator, rulebook, specification, parts, preview, knowledge
 from .cad import rules as core
 from .models import Design, Project
 from .tests import ANALYSIS, SPEC, Basis, Playbook, write
@@ -56,6 +57,36 @@ class Core(SimpleTestCase):
              rule(3, [], [("exists_es_not", "<=", 1)])]
         self.assertEqual([z["status"] for z in core.check(r, self.W, {"mass_kg": 30}, True)], ["violated", "pending", "manual"])
         self.assertEqual([z["status"] for z in core.check(r, self.W, {"mass_kg": 20})], ["met", "missing", "manual"])
+
+
+    def test_forbidden_combination(self):
+        r = [rule(1, [("length", ">", 2000), ("thickness", "<", 19)], [], forbid=True, text="Too thin for this length")]
+        self.assertEqual(self.solve(r, length=2000, thickness=16)["thickness"], 16)
+        with self.assertRaisesMessage(core.Contradiction, "Too thin for this length"):
+            self.solve(r, length=2001, thickness=16)
+        heavy = [rule(1, [("mass_kg", ">", 25)], [], forbid=True)]
+        self.assertEqual([(z["status"], z["op"], z["target"]) for z in core.check(heavy, self.W, {"mass_kg": 30})], [("violated", "<=", 25)])
+        self.assertEqual(core.check(heavy, self.W, {"mass_kg": 20}), [])
+
+    def test_what_is_still_possible(self):
+        r = [rule(1, [("length", ">", 1500), ("thickness", "<", 19)], [], forbid=True), rule(2, [("length", ">", 1800)], [("props", ">=", 1)]), rule(3, [("length", ">", "1900.5")], [("thickness", "<=", 22)])]
+        length, props, thick = ({"name": p["name"], "min": p["min"], "max": p["max"], "integer": p.get("integer")} for p in self.P)
+        left = lambda f, **w: core.possible(r, self.W | w, self.P, f, {"thickness": [16, 19, 22, 25]})  # noqa: E731
+        thick["selection"] = [16, 19, 22, 25]
+        self.assertIsNone(left(length))
+        self.assertEqual(left(length, thickness=16), {"min": 800, "max": 1500})
+        self.assertEqual(left(thick, length=1600), {"options": [19, 22, 25]})
+        self.assertEqual(left(thick, length=2000), {"options": [19, 22]})
+        self.assertIsNone(left(props))
+        self.assertEqual(left(props, length=1900), {"options": [1, 2]})
+
+    def test_functions(self):
+        self.assertEqual(core.calculate("sqrt(abs(0 - 16)) + max(1, 2)", {}), 6)
+        with self.assertRaises(core.Contradiction):
+            core.calculate("sqrt(0 - 1)", {})
+        for bad in ("round_up(1, 2)", "sqrt(1, 2)", "max(1)"):
+            with self.assertRaises(ValueError):
+                core.names(bad)
 
 
 class Page(Basis):
@@ -120,6 +151,78 @@ class Configure(Basis):
         self.assertContains(self.client.post(f"/version/{v.pk}/preview", {}), "this model can")
         self.assertEqual(self.client.post(f"/version/{v.pk}/parameter", {}).status_code, 400)
         self.assertEqual(self.client.get(f"/project/{v.design.project_id}/").status_code, 200)
+
+
+class Precise(Basis):
+    """Combinations that are not offered, hidden fields, trying out a rule, a sentence becomes a rule."""
+    def built(self):
+        v = self.filled()
+        workflow.run_pass(v, ab=3)
+        v.refresh_from_db()
+        return v, {p["name"]: p for p in v.data("spec.json")["parameter"]}
+
+    def test_old_rules_stay_the_same(self):
+        self.assertEqual(set(rulebook.Rule(**rule(1, [], [("a", ">=", 1)])).model_dump()) & {"forbid", "hide"}, set())
+        for bad in ({"forbid": True}, {"when": [{"quantity": "a", "op": ">", "value": 1}], "forbid": True, "hide": ["b"]}):
+            with self.assertRaises(ValueError):
+                rulebook.Rule(**rule(1, [], []) | bad)
+
+    def test_forbid_and_hide_in_the_configurator(self):
+        v, p = self.built()
+        url, w = f"/project/{v.design.project_id}/rulebook", p["width"]
+        limit = (w["value"] + w["max"]) / 2
+        form = {"name": "Not that wide", "text": "Too wide for the drill", "when_quantity": ["width"], "when_op": [">"], "when_value": [str(limit)], "then_quantity": [""], "then_op": [">="], "then_value": [""], "active": "on"}
+        r = self.client.post(url + "/try", form | {"forbid": "on"})
+        self.assertContains(r, "random settings")
+        self.assertEqual(rulebook.load(v.design.project).rules, [])   # trying out saves nothing
+        self.client.post(url + "/store", form | {"forbid": "on"})
+        self.client.post(url + "/store", form | {"name": "Hide", "when_quantity": [], "when_op": [], "when_value": [], "then_quantity": ["depth"], "then_op": ["hidden"]})
+        a, b = rulebook.load(v.design.project).rules
+        self.assertEqual((a.forbid, b.hide, b.then), (True, ["depth"], []))
+        page = self.client.get(url)
+        self.assertContains(page, "This combination is not offered")
+        self.assertContains(page, "is not shown")
+        self.assertContains(self.client.get(url + "?rule=RB-02"), '<option value="hidden" selected>')
+        page = self.client.get(f"/project/{v.design.project_id}/")
+        self.assertContains(page, 'id="rule-depth"  data-hidden')
+        self.assertContains(page, f"Now possible: {w['min']:g} to {limit:g} mm")
+        r = self.client.post(f"/version/{v.pk}/preview", {"width": w["max"]}, headers={"HX-Request": "true"})
+        self.assertContains(r, "Too wide for the drill")
+        self.assertContains(r, f"Now possible: {w['min']:g} to {limit:g} mm")
+        self.assertEqual(self.client.post(f"/version/{v.pk}/parameter", {"width": w["max"]}).status_code, 400)
+
+    def test_trial_names_conflicts_and_unknown_quantities(self):
+        v, p = self.built()
+        w = p["width"]
+        project = v.design.project
+        rulebook.save(project, rulebook.Rulebook(rules=[rule(1, [], [("width", "<=", w["value"])])]))
+        x, = rulebook.trial(project, rulebook.Rule(**rule(2, [("depth", ">", p["depth"]["value"])], [("width", ">=", w["max"])])))
+        self.assertIn("contradict", x["conflict"])
+        self.assertTrue(0 < x["blocked"] < 100)
+        x, = rulebook.trial(project, rulebook.Rule(**rule(2, [("moon", ">", 1)], [("width", ">=", 1)])))
+        self.assertEqual(x["unknown"], ["moon"])
+        x, = rulebook.trial(project, rulebook.Rule(**rule(2, [], [], hide=["mass_kg"])))
+        self.assertEqual(x["not_parameter"], ["mass_kg"])
+
+    def test_a_sentence_fills_in_the_form(self):
+        v, p = self.built()
+        url = f"/project/{v.design.project_id}/rulebook"
+        row = rulebook.SuggestedRow(quantity="width", op=">", value="85,5")
+        a = rulebook.RuleSuggestion(possible=True, understood="I took 5 mm.", name="Wide needs thick", text="Wide ones are thicker.", when=[row], then=[rulebook.SuggestedRow(quantity="thickness", op=">=", value="5")],
+                                    forbid=False, hide=[], reason="", limit_assumed=True)
+
+        def ask(answer):
+            chain = mock.Mock(with_structured_output=lambda *a, **k: mock.Mock(invoke=lambda m: answer))
+            with mock.patch.object(agents, "key_present", return_value=True), mock.patch.object(agents, "language_model", return_value=chain):
+                return self.client.post(url + "/suggest", {"text": "wide brackets need 5 mm"})
+        r = ask(a)
+        for t in ("I took 5 mm.", 'value="85.5"', "Wide needs thick", "random settings"):
+            self.assertContains(r, t)
+        self.assertEqual(rulebook.load(v.design.project).rules, [])
+        self.assertContains(ask(a.model_copy(update={"then": [], "forbid": True, "when": []})), "condition is missing", status_code=400)
+        self.assertContains(ask(a.model_copy(update={"possible": False, "understood": "There is no colour."})), "There is no colour.")
+        with mock.patch.object(agents, "key_present", return_value=False):
+            self.assertContains(self.client.post(url + "/suggest", {"text": "wide brackets"}), "Without an API key", status_code=400)
 
 
 class Agents(Basis):

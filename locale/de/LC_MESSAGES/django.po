@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SpecProduce\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 19:46+0000\n"
+"POT-Creation-Date: 2026-12-31 11:41+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -699,6 +699,55 @@ msgstr "Wieder Aufträge annehmen"
 msgid "Take no new orders"
 msgstr "Keine neuen Aufträge"
 
+msgid "Write a rule in one sentence"
+msgstr "Schreiben Sie eine Regel in einem Satz"
+
+msgid "For example: without cut-outs, do not show how many there are. Tables below 500 mm in height may not be wider than 800 mm."
+msgstr "Zum Beispiel: Ohne Ausschnitte soll die Anzahl nicht erscheinen. Tische unter 500 mm Höhe dürfen höchstens 800 mm breit sein."
+
+msgid "Fill in the form"
+msgstr "Formular ausfüllen lassen"
+
+msgid "Fill it in myself"
+msgstr "Selbst ausfüllen"
+
+msgid "Nothing is saved yet. You check the rule and try it out first."
+msgstr "Noch wird nichts gespeichert. Sie prüfen die Regel und probieren sie zuerst aus."
+
+msgid "The sentence needs an API key, the form does not."
+msgstr "Der Satz braucht einen API-Schlüssel, das Formular nicht."
+
+msgid "The rule has no effect here. This design does not know:"
+msgstr "Hier wirkt die Regel nicht. Dieser Entwurf kennt nicht:"
+
+msgid "Only fields of the configurator can be hidden, not:"
+msgstr "Nur Felder des Konfigurators lassen sich ausblenden, nicht:"
+
+#, python-format
+msgid "In %(applies)s %% of 300 random settings the rule applies. It changes entries in %(changes)s %% and makes %(blocked)s %% impossible."
+msgstr "Bei %(applies)s %% von 300 zufälligen Einstellungen greift die Regel. Bei %(changes)s %% ändert sie Eingaben, %(blocked)s %% macht sie unmöglich."
+
+msgid "Only known on the finished model, so not included here:"
+msgstr "Erst am fertigen Modell bekannt, deshalb hier nicht berücksichtigt:"
+
+msgid "Some settings that worked before no longer have a solution:"
+msgstr "Für manche Einstellungen, die vorher gingen, gibt es keine Lösung mehr:"
+
+msgid "Preset"
+msgstr "Voreinstellung"
+
+msgid "Current settings"
+msgstr "Aktuelle Einstellung"
+
+msgid "applies, no entry changes"
+msgstr "greift, keine Eingabe ändert sich"
+
+msgid "The current settings and the presets stay as they are."
+msgstr "Die aktuelle Einstellung und die Voreinstellungen bleiben, wie sie sind."
+
+msgid "There is no built design yet on which the rule could be tried out."
+msgstr "Es gibt noch keinen gebauten Entwurf, an dem sich die Regel ausprobieren lässt."
+
 msgid "The rulebook applies"
 msgstr "Das Regelbuch greift"
 
@@ -992,6 +1041,15 @@ msgstr "Name der Voreinstellung"
 msgid "Save values"
 msgstr "Werte speichern"
 
+msgid "Make the configurator more precise"
+msgstr "Konfigurator genauer machen"
+
+msgid "Rules say which entries go together: set limits, rule out combinations, hide fields that have no effect."
+msgstr "Regeln legen fest, welche Eingaben zusammenpassen: Grenzen setzen, Kombinationen ausschließen, Felder ohne Wirkung ausblenden."
+
+msgid "To the rulebook"
+msgstr "Zum Regelbuch"
+
 msgid "Add what the configurator cannot do yet"
 msgstr "Ergänzen, was der Konfigurator noch nicht kann"
 
@@ -1082,9 +1140,6 @@ msgstr "Erlaubt, ich prüfe es bei der Freigabe"
 
 msgid "To the configurator"
 msgstr "Zum Konfigurator"
-
-msgid "To the rulebook"
-msgstr "Zum Regelbuch"
 
 msgid "Edit as text file (configurator.yaml)"
 msgstr "Als Textdatei bearbeiten (configurator.yaml)"
@@ -2138,14 +2193,20 @@ msgstr "Vergleich"
 msgid "Number or formula"
 msgstr "Zahl oder Formel"
 
+msgid "Do not offer this combination"
+msgstr "Diese Kombination nicht anbieten"
+
+msgid "The user cannot order it and reads the sentence below. Leave “Then” empty for this."
+msgstr "Der Nutzer kann sie nicht bestellen und liest den Satz weiter unten. Lassen Sie „Dann“ dafür leer."
+
 msgid "Then"
 msgstr "Dann"
 
-msgid "The configurator sets parameters. The app checks measured metrics such as mass or FEM results on the finished model."
-msgstr "Der Konfigurator setzt Parameter. Gemessene Kennwerte wie Masse oder FEM-Ergebnisse prüft die App am fertigen Modell."
+msgid "The configurator sets parameters. The app checks measured metrics such as mass or FEM results on the finished model. “Is not shown” hides a field that has no effect then."
+msgstr "Parameter setzt der Konfigurator. Gemessene Kennwerte wie Masse oder FEM-Ergebnisse prüft die App am fertigen Modell. „Wird nicht angezeigt“ blendet ein Feld aus, das dann keine Wirkung hat."
 
-msgid "Formulas may contain + - * / as well as round_up, round_down, min and max, e.g."
-msgstr "Formeln dürfen + - * / sowie round_up, round_down, min und max enthalten, z. B."
+msgid "Formulas may contain + - * / as well as round_up, round_down, min, max, abs and sqrt, e.g."
+msgstr "Formeln dürfen + - * / sowie round_up, round_down, min, max, abs und sqrt enthalten, z. B."
 
 msgid "In words, for customers and agents"
 msgstr "In Worten, für Kunden und Agenten"
@@ -2164,6 +2225,9 @@ msgstr "Regel ist eingeschaltet"
 
 msgid "The limit is only assumed"
 msgstr "Der Grenzwert ist nur angenommen"
+
+msgid "Try out"
+msgstr "Ausprobieren"
 
 #, python-format
 msgid "Delete %(pending)s permanently"

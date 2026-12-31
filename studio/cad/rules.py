@@ -3,9 +3,11 @@
 A rule is a dict {"id", "name", "when": [comparison, ...], "then": [comparison, ...], ...}, a comparison is
 {"quantity": "length", "op": ">", "value": 1400}. value may be a formula such as "round_up(length / 900)".
 All conditions under when must apply, without a condition the rule always applies. A consequence on a parameter is set before the
-build, a consequence on a metric is checked on the finished model.
+build, a consequence on a metric is checked on the finished model. "forbid": true means that this combination is not offered at all,
+"hide": [parameter, ...] that the configurator does not show these fields. Both keys are missing where they are not used.
 """
 import ast
+import functools
 import json
 import math
 import operator
@@ -13,8 +15,10 @@ import operator
 COMPARISON = {"<": lambda a, b: a < b - 1e-9, "<=": lambda a, b: a <= b + 1e-9, ">": lambda a, b: a > b + 1e-9, ">=": lambda a, b: a >= b - 1e-9,
              "==": lambda a, b: abs(a - b) <= 1e-9}
 CALCULATING = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
-FUNCTION_LIST = {"round_up": lambda x: math.ceil(x - 1e-9), "round_down": lambda x: math.floor(x + 1e-9), "min": min, "max": max}
+FUNCTION_LIST = {"round_up": lambda x: math.ceil(x - 1e-9), "round_down": lambda x: math.floor(x + 1e-9), "min": min, "max": max, "abs": abs, "sqrt": math.sqrt}
+SINGLE = {"round_up", "round_down", "abs", "sqrt"}
 ROUNDS = 40
+INVERSE = {"<": ">=", "<=": ">=", ">": "<=", ">=": "<="}   # for display: what would have been allowed
 
 
 class Contradiction(ValueError):
@@ -25,6 +29,7 @@ class Unknown(LookupError):
     """A quantity has no value because it does not exist here or is only known after the build."""
 
 
+@functools.lru_cache(4096)
 def tree(formula):
     try:
         return ast.parse(str(formula), mode="eval").body
@@ -32,23 +37,24 @@ def tree(formula):
         raise ValueError(f"The formula {formula!r} is not readable") from e
 
 
+@functools.lru_cache(4096)
 def names(formula):
     """Quantities that occur in a formula. Raises ValueError if it contains anything other than basic arithmetic."""
     def go(n):
         if isinstance(n, ast.Constant) and type(n.value) in (int, float):
-            return set()
+            return frozenset()
         if isinstance(n, ast.Name):
-            return {n.id}
+            return frozenset({n.id})
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
             return go(n.operand)
         if isinstance(n, ast.BinOp) and type(n.op) in CALCULATING:
             return go(n.left) | go(n.right)
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in FUNCTION_LIST and n.args and not n.keywords:
-            if len(n.args) != 1 and n.func.id.endswith("rounds"):
+            if len(n.args) != 1 and n.func.id in SINGLE:
                 raise ValueError(f"{n.func.id} needs exactly one value")
             if len(n.args) == 1 and n.func.id in ("min", "max"):
                 raise ValueError(f"{n.func.id} needs at least two values")
-            return set().union(*map(go, n.args))
+            return frozenset().union(*map(go, n.args))
         raise ValueError(f"The formula {formula!r} may contain only numbers, quantities, + - * / and {', '.join(FUNCTION_LIST)}")
     return go(tree(formula))
 
@@ -70,7 +76,7 @@ def calculate(formula, values):
     names(formula)
     try:
         return go(tree(formula))
-    except (ZeroDivisionError, OverflowError) as e:
+    except (ArithmeticError, ValueError) as e:
         raise Contradiction(f"The formula {formula!r} cannot be calculated with these dimensions") from e
 
 
@@ -104,6 +110,8 @@ def solve(rules, wish, parameter, selection=None):
         active = [r for r in rules if applies(r, values)]
         new = _adjust(active, wish, values, {p["name"]: p for p in parameter}, selection or {})
         if new == values:
+            if off := next((r for r in active if r.get("forbid")), None):
+                raise Contradiction(f"This combination is not offered: {off.get('text') or off['name']}")
             return values, active
         if new in seen:
             break
@@ -159,6 +167,50 @@ def _next_one(w, u, o, p, selection):
     return round(w, 6)
 
 
+def possible(rules, wish, parameter, field, selection=None):
+    """What can still be entered in a field while everything else stays as it is, without a rule changing or refusing the entry.
+
+    field: {"name", "min", "max", "integer", "selection"}. None if the rules leave the whole range free, otherwise
+    {"options": [...]} for a list of values or {"min", "max"} for the part of the range around the current value. An empty list if nothing fits.
+    """
+    name = field["name"]
+    if not any(name == v["quantity"] or isinstance(v["value"], str) and name in names(v["value"]) for r in rules for v in r["when"] + r["then"]):
+        return None
+
+    @functools.lru_cache(None)
+    def ok(x):
+        try:
+            return abs(solve(rules, wish | {name: x}, parameter, selection)[0][name] - x) < 1e-6
+        except Contradiction:
+            return False
+    low, high = field["min"], field["max"]
+    options = field.get("selection") or (list(range(math.ceil(low), math.floor(high) + 1)) if field.get("integer") and high - low <= 40 else None)
+    if options:
+        good = [x for x in options if ok(x)]
+        return None if len(good) == len(options) else {"options": good}
+    now = min(max(wish[name], low), high)
+    grid = sorted({now, *(low + (high - low) * i / 32 for i in range(33))})
+    if all(map(ok, grid)):
+        return None
+    start = min((x for x in grid if ok(x)), key=lambda x: abs(x - now), default=None)
+    if start is None:
+        return {"options": []}
+
+    def edge(points, away):
+        inside = start
+        for x in points:
+            if ok(x):
+                inside = x
+                continue
+            for _ in range(24):
+                m = (inside + x) / 2
+                inside, x = (m, x) if ok(m) else (inside, m)
+            tidy = round(inside, 1)
+            return tidy if ok(tidy) else round(tidy - away * 0.1, 1) if ok(round(tidy - away * 0.1, 1)) else round(inside, 6)
+        return inside
+    return {"min": edge([x for x in reversed(grid) if x < start], -1), "max": edge([x for x in grid if x > start], 1)}
+
+
 # ---------------------------------------------------------------- After the build: check on the model
 def check(rules, p, metrics, preview=False):
     """One check row per consequence of every applicable rule, in the format of the requirements."""
@@ -175,6 +227,10 @@ def check(rules, p, metrics, preview=False):
                 # If the rule applies to all designs of the project, not every design has to know the quantity
                 z["status"] = "pending" if preview and str(e).startswith(("fem_", "mbs_", "sheet_metal_")) else "missing" if r.get("design") else "manual"
             item_rows.append(z)
+        if r.get("forbid"):   # only reached with a condition on a metric, everything else was refused before the build
+            b = next((b for b in r["when"] if b["quantity"] in metrics), r["when"][0])
+            item_rows.append({"id": r["id"], "kind": "F", "text": f"Rulebook: {r['name']}", "rule": True, "metric": b["quantity"] if b["op"] in INVERSE else "", "op": INVERSE.get(b["op"], "=="), "target": round(calculate(b["value"], values), 4),
+                              "actual": values.get(b["quantity"]), "status": "violated"})
     return item_rows
 
 

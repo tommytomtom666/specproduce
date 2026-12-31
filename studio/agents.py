@@ -219,6 +219,19 @@ def wish(publication, text, llm=None):
     return chain.invoke([{"role": "system", "content": prompts.WISH}, {"role": "user", "content": order}])
 
 
+def rule_suggestion(project, text, llm=None) -> rulebook.RuleSuggestion:
+    """Turns a sentence into the form of the rulebook. The user checks, tries out and saves it."""
+    designs = [{"design": b.title, "parameters": [{"name": p["name"], "meaning": p["description"], "unit": p.get("unit", "mm"), "min": p["min"], "max": p["max"], "now": p["value"]} | ({"whole_number": True} if p.get("integer") else {}) for p in v.data("spec.json")["parameter"]]}
+               for b in project.designs.all() if (v := b.built)]
+    known = {p["name"] for d in designs for p in d["parameters"]}
+    metrics = {n: m for n, m in rulebook.sizes(project).items() if n not in known}
+    rules = [r.model_dump(exclude={"assumption", "active"}) for r in rulebook.load(project).rules]
+    order = (f"Project: {project.name}\n\nDesigns and their parameters:\n{json.dumps(designs, ensure_ascii=False, indent=1)}\n\nMetrics measured on the finished model:\n{json.dumps(metrics, ensure_ascii=False, indent=1)}\n\n"
+             f"Rules so far:\n{json.dumps(rules, ensure_ascii=False)}\n\nSentence of the user:\n<rule>\n{text}\n</rule>")
+    chain = (llm or language_model(Task.PARTS)).with_structured_output(rulebook.RuleSuggestion, method="json_schema")
+    return chain.invoke([{"role": "system", "content": prompts.RULE}, {"role": "user", "content": order}])
+
+
 def part_suggestion(project, file_name, geometry, keywords, llm=None) -> parts.Suggestion:
     """Pre-fills the details of an uploaded part. The user checks and saves them."""
     memos = "\n\n".join(f"## {d['name']}\n{(project.folder / 'knowledge' / d['name']).read_text(encoding='utf-8', errors='replace')[:6000]}" for d in knowledge.listing(project)[:10])
