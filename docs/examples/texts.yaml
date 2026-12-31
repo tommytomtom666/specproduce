@@ -247,6 +247,14 @@
     en: This is a design that has not been built. It is not a medical device and not a baby monitor, and it does not replace supervision. Cool feet alone do not mean that a baby is too cold. Do not put a homemade device with a battery on a child before it has been tested by experts.
     de: Das ist ein Entwurf, der noch nicht gebaut wurde. Er ist kein Medizinprodukt und kein Babyphone und ersetzt nicht die Aufsicht. Kühle Füße allein bedeuten nicht, dass einem Baby zu kalt ist. Ein selbst gebautes Gerät mit Akku gehört nicht an ein Kind, solange Fachleute es nicht geprüft haben.
   more:
+  - title: {en: Assembly manual, de: Montageanleitung}
+    id: assembly
+    text:
+    - en: "Twelve steps with pictures, from the single parts to the closed pod in its pocket, with the values to measure on the way. It also names the parts that have to be made first. Nobody has tried the steps on real parts yet."
+      de: "Zwölf Schritte mit Bildern, von den Einzelteilen bis zum geschlossenen Sensor in seiner Tasche, mit den Messwerten unterwegs. Sie nennt auch die Teile, die erst noch entstehen müssen. Noch niemand hat die Schritte an echten Teilen ausprobiert."
+    links:
+    - {file: assembly/assembly_manual.pdf, en: "Assembly manual in English (PDF, 8 pages)", de: "Montageanleitung auf Englisch (PDF, 8 Seiten)"}
+    - {file: assembly/montageanleitung.pdf, en: "Assembly manual in German (PDF, 8 pages)", de: "Montageanleitung auf Deutsch (PDF, 8 Seiten)"}
   - title: {en: "The run, step by step", de: "Der Lauf, Schritt für Schritt"}
     id: run
     text:

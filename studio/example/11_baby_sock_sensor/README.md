@@ -20,6 +20,14 @@ A small pod in a sewn pocket on the ankle of a sock measures the temperature of 
 |---|---|---|---|
 | 54 × 46 × 15 mm | 0.013 kg | 15 | 37 of 46 |
 
+## Assembly manual
+
+Twelve steps with pictures, from the single parts to the closed pod in its pocket, with the values to measure on the way. It also names the parts that have to be made first. Nobody has tried the steps on real parts yet.
+
+[Assembly manual in English (PDF, 8 pages)](assembly/assembly_manual.pdf)
+
+[Assembly manual in German (PDF, 8 pages)](assembly/montageanleitung.pdf)
+
 ## The run, step by step
 
 This is the record of a paid run on 31 December 2026. Kimi K3.1 Pro wrote specification and circuit, Claude Opus 5.6 wrote program and 3D model. It took 2 hours 21 minutes and cost 23.08 dollars. Most pictures show the German interface.
@@ -269,6 +277,7 @@ These dimensions can be changed in the configurator without a language model.
 | [spec.json](spec.json) | Specification |
 | [analysis.md](analysis.md) | Analysis: functions, variants, calculations |
 | [output/wiring.csv](output/wiring.csv) | Wiring list with colours and cross-sections |
+| [assembly](assembly) | Assembly manual |
 | [circuit.json](circuit.json) | Circuit |
 | [software](software) | Program |
 | [blocks](blocks) | Building blocks written by the AI |

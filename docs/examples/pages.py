@@ -166,6 +166,7 @@ class Example:
                    ("spec.json", "JSON", "Specification", "Spezifikation"),
                    ("analysis.md", "Markdown", "Analysis: functions, variants, calculations", "Analyse: Funktionen, Varianten, Rechnungen"),
                    ("output/wiring.csv", "CSV", "Wiring list with colours and cross-sections", "Kabelliste mit Farben und Querschnitten"),
+                   ("assembly", "PDF", "Assembly manual", "Montageanleitung"),
                    ("circuit.json", "JSON", "Circuit", "Schaltung"), ("software", "", "Program", "Programm"),
                    ("rulebook.yaml", "YAML", "Rulebook", "Regelbuch"), ("blocks", "", "Building blocks written by the AI", "Von der KI geschriebene Bausteine"), ("changes", "", "Accepted changes with proposal and tasks", "Angenommene Änderungen mit Vorschlag und Aufgaben"),
                    ("agent_run.json", "JSON", "Log of the agent run", "Protokoll des Agentenlaufs"), ("parts", "", "Purchased parts with data", "Kaufteile mit Daten"),
