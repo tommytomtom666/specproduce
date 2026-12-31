@@ -2,18 +2,27 @@
 {% block title %}{% blocktranslate with name=project.name|say %}Building blocks · {{ name }}{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="mb-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-3"><div><h1>{% translate "Building blocks" %}</h1>
-  <p class="mt-1 max-w-[80ch]">{% translate "Parts, holes and options on top of the base model. Click a face or write a function, both lead to the same code. Every building block becomes a switch in the configurator." %}</p>
+  <p class="mt-1 max-w-[80ch]">{% translate "Parts, holes and options on top of the base model. Click a face, write a function or describe it to the AI: it always becomes code that you can read and change. Every building block becomes a switch in the configurator." %}</p>
   {% if designs|length > 1 %}<p class="muted mt-1">{% for x in designs %}{% if x.pk == b.pk %}<strong>{{ x.title|say }}</strong>{% else %}<a class="textlink" href="{% url 'blocks' x.pk %}">{{ x.title|say }}</a>{% endif %} {% endfor %}</p>{% endif %}</div>
   {% if b %}<div class="flex flex-wrap items-center gap-2"><a class="btn" href="{% url 'project_rulebook' project.pk %}?new">{% translate "Rule for the fields" %}</a><button type="button" id="blockbuild" class="btn main">{% translate "Build and check" %}</button></div>{% endif %}</div>
 {% if not b %}<p class="note">{% translate "Building blocks need a finished model that has been accepted." %}</p>{% else %}
 {% if waiting %}<div class="note mb-4 flex flex-wrap items-center justify-between gap-3"><p>{% blocktranslate with number=waiting.number %}Version {{ number }} with building blocks is waiting to be accepted.{% endblocktranslate %}</p><a class="btn small" href="{% url 'design' b.pk %}?v={{ waiting.number }}">{% translate "Look at it" %}</a></div>{% endif %}
 <div id="blockform" class="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)]" data-act="{% url 'blocks_act' b.pk %}" data-build="{% url 'blocks_build' b.pk %}" data-preview="/version/{{ v.pk }}/preview/" data-block="{{ open }}">
   <nav aria-label="{% translate "Files" %}"><div id="blocklist">{% include "studio/_block_list.html" %}</div></nav>
-  <div class="flex min-w-0 flex-col gap-5 max-lg:order-3"><section class="card min-w-0">
+  <div class="flex min-w-0 flex-col gap-5 max-lg:order-3"><section class="card p-4" id="aipanel" aria-labelledby="aititle">
+    <h2 id="aititle" class="text-base!">{% translate "Have it written by AI" %}</h2>
+    <textarea id="aiwish" class="entry mt-2 w-full" rows="3" maxlength="4000" aria-label="{% translate "What should the building block do?" %}" placeholder="{% translate "For example: a holder for an action camera at the rear of the highback, screwed on with two M5 screws, width adjustable from 30 to 50 mm." %}" {% if not ai.key %}disabled{% endif %}></textarea>
+    <p id="aispot" class="mt-1.5 flex flex-wrap items-center gap-2 text-sm" hidden><span>{% translate "Refers to:" %} <strong></strong></span><button type="button" class="textlink" data-forget>{% translate "Forget the place" %}</button></p>
+    <div class="mt-2 flex flex-wrap items-center gap-2"><button type="button" class="btn small main" data-write="" {% if not ai.key %}disabled{% endif %}>{% translate "Write new building block" %}</button><button type="button" id="aichange" class="btn small" data-write="open" {% if not ai.key %}disabled{% endif %}>{% translate "Change the open file" %}</button></div>
+    <p class="muted mt-2 text-sm">{% if ai.key %}{% translate "The AI writes the code, builds it at its set, smallest and largest dimensions and corrects it. The result is a draft that you can undo. Every request costs tokens." %}{% else %}{% translate "This needs an API key. Clicking and writing code yourself work without one." %}{% endif %}</p>
+    <div id="blockai">{% include "studio/_block_ai.html" %}</div>
+  </section>
+  <section class="card min-w-0">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stroke px-4 py-2.5"><h2 id="blockfile" class="font-mono text-base!">{% if open == base %}model.py{% elif open %}blocks/{{ open }}.py{% endif %}</h2>
       <div class="flex flex-wrap items-center gap-2"><label class="flex items-center gap-1.5 text-sm">{% translate "Dimensions" %}<select id="blocksize" class="entry w-auto! py-1!"><option value="">{% translate "as set" %}</option><option value="min">{% translate "smallest" %}</option><option value="max">{% translate "largest" %}</option></select></label><button type="button" id="blocktry" class="btn small main">{% translate "Try out" %}</button></div></div>
     <div id="editor" class="codefield" aria-label="{% translate "Code" %}"></div><textarea id="blockcode" hidden>{{ code }}</textarea>
     <p id="blockerror" class="note error m-3 whitespace-pre-line" role="alert" hidden></p>
+    {% if ai.key %}<p id="blockrepair" class="m-3" hidden><button type="button" class="btn small" data-repair>{% translate "Have the AI repair it" %}</button></p>{% endif %}
     <div class="flex flex-wrap gap-4 border-t border-stroke px-4 py-2 text-sm"><button type="button" class="textlink" data-what="reset">{% translate "Back to the state in force" %}</button><button type="button" class="textlink" data-what="delete" id="blockdelete">{% translate "Delete building block" %}</button></div>
   </section>
   <section id="blockcard" class="card p-5" aria-live="polite"><p class="muted">{% translate "Click in the model: a face to add a hole, a cut-out or a plate, a part or hole of a building block to change its dimensions." %}</p></section></div>
@@ -24,6 +33,7 @@
 </div>
 <details class="mt-8 max-w-[90ch]"><summary class="textlink">{% translate "What can stand in a building block" %}</summary>
 <pre class="card mt-3 overflow-x-auto p-4 text-sm"><code>from blocks import block, count, mm
+from build123d import Cylinder
 
 @block("Leash plate")                               # {% translate "name of the switch" %}
 def leash_plate(a, width=mm("Width", 40, 30, 60)):  # {% translate "a field: name, value, smallest, largest" %}

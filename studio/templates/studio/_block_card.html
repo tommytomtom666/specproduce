@@ -1,9 +1,9 @@
 {% load studio_extras %}{% if c.option %}
 <h2>{% translate "One step is still missing" %}</h2>
 <p class="mt-1 max-w-[70ch]">{% blocktranslate with part=c.part name=c.option %}The switch exists. Now model.py has to leave out {{ part }} with its holes if <code>p["{{ name }}"]</code> is 0. The app refuses to build as long as the part is still there.{% endblocktranslate %}</p>
-<div class="mt-3 flex flex-wrap gap-2"><button type="button" class="btn small" data-open="{{ base }}">{% translate "Open model.py" %}</button></div>
+<div class="mt-3 flex flex-wrap gap-2"><button type="button" class="btn small" data-open="{{ base }}">{% translate "Open model.py" %}</button>{% if ai.key %}<button type="button" class="btn small main" data-write="{{ c.option }}" data-wish="{% blocktranslate with part=c.part name=c.option %}Adapt model.py so that it leaves out {{ part }} with its holes and everything that only belongs to it if p["{{ name }}"] is 0.{% endblocktranslate %}">{% translate "Have the AI do it" %}</button>{% endif %}</div>
 {% elif c.hint %}
-{% for name, label, parts in c.to_do %}<p class="mb-2">{% blocktranslate with part=parts %}{{ label }}: leave out {{ part }} with its holes if <code>p["{{ name }}"]</code> is 0.{% endblocktranslate %}</p>{% endfor %}
+{% for name, label, parts in c.to_do %}<p class="mb-2">{% blocktranslate with part=parts %}{{ label }}: leave out {{ part }} with its holes if <code>p["{{ name }}"]</code> is 0.{% endblocktranslate %} {% if ai.key %}<button type="button" class="btn small main" data-write="{{ name }}" data-wish="{% blocktranslate with part=parts name=name %}Adapt model.py so that it leaves out {{ part }} with its holes and everything that only belongs to it if p["{{ name }}"] is 0.{% endblocktranslate %}">{% translate "Have the AI do it" %}</button>{% endif %}</p>{% endfor %}
 <p class="muted">{% translate "Click in the model: a face to add a hole, a cut-out or a plate, a part or hole of a building block to change its dimensions." %}</p>
 {% else %}
 {% if c.part %}<p class="muted">{{ c.part }} {{ c.part_name|say }}{% if c.side %}, {{ c.side|say }}{% endif %}{% if c.rows %} · {% if c.hole %}{% translate "Hole from this building block" %}{% else %}{% translate "Part from this building block" %}{% endif %}{% elif c.base %} · {% translate "from the base model" %}{% endif %}</p>{% endif %}

@@ -127,8 +127,8 @@ Most product configurators are programmed for one product. In SpecProduce the de
 
 ## Step by step: extend your configurator
 
-A new plate, one more hole, a part that can be switched off: that is a **building block**, a small Python function on top of the finished model. You click it together or write it yourself, and it becomes a switch in the configurator.
-No language model and no API key are needed for that.
+A new plate, one more hole, a part that can be switched off: that is a **building block**, a small Python function on top of the finished model. You click it together, write it yourself or have the AI write it, and it becomes a switch in the configurator.
+Clicking and writing yourself need no language model and no API key.
 
 <p align="center">
   <a href="https://github.com/tommytomtom666/specproduce/raw/main/docs/video/building-blocks.mp4"><img src="docs/images/building_blocks.gif" alt="A click on the side wall of a snowboard binding adds a plate, its width becomes a field, and the code follows" width="860"></a><br>
@@ -180,7 +180,19 @@ Until then nothing changes in the configurator.
 | Names, groups and limits of the fields users see | Configurator setup |
 | One hole for one customer | Special wish in the order, no code |
 
-**Not possible yet:** stretching an uploaded STEP part by a field, and having the AI write a building block. Uploaded parts can be used as they are in the parts library.
+### Have it written by AI
+
+Describe the building block in the field **Have it written by AI**: "a holder for an action camera on the side of the foot holder, two M5 screws, width adjustable from 30 to 50 mm".
+Click a face first if the place matters. The AI writes the Python code, builds the model at the set, smallest and largest dimensions, reads errors and collisions, looks at the picture and corrects its code.
+
+- **Write new building block** or **Change** the open file. After a change you see the changed lines.
+- **Have the AI repair it** appears when your own code does not build.
+- The result is a draft with a short explanation of what the AI assumed. **Undo** brings back what was there before. It counts once you have built and accepted it.
+- It can use everything build123d offers, reshape existing parts and adapt `model.py` when a part of the base model is to become optional. The code runs only in the locked CAD process, like all generated code.
+
+This needs an API key and costs tokens, the page shows how much. So far it has only been tested with scripted answers, not with a paid model run.
+
+**Not possible yet:** stretching an uploaded STEP part by a field. Uploaded parts can be used as they are in the parts library.
 The [handbook](docs/HANDBOOK.md#projects) lists all functions of a building block.
 
 ## The platform

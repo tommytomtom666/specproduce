@@ -37,7 +37,7 @@
 
 @layer components {
   .btn { @apply inline-block rounded-md border border-margin bg-white px-4 py-2 font-medium text-ink no-underline hover:border-accent disabled:border-[#dbe2e1] disabled:bg-[#dbe2e1] disabled:text-[#5d6d6f]; }
-  .main { @apply border-accent bg-accent text-white hover:bg-accent-dark; }
+  .main { @apply border-accent bg-accent text-white hover:bg-accent-dark disabled:border-[#dbe2e1] disabled:bg-[#dbe2e1] disabled:text-[#5d6d6f]; }
   .danger { @apply border-danger bg-danger text-white; }
   .small { @apply px-2.5 py-1 text-sm; }
   .textlink { @apply text-accent underline underline-offset-2; }

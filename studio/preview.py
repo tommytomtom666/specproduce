@@ -22,6 +22,21 @@ def folder(version, key):
     return version.design.folder / "preview" / key
 
 
+def fill(version, dest, text, hand, rules, code, codes=None):
+    """Everything the CAD process needs to build a draft in the folder dest. text is spec.json."""
+    (dest / "spec.json").write_text(text, encoding="utf-8")
+    (dest / "model.py").write_bytes(code)
+    postprocessing.adopt(version.folder, dest)
+    postprocessing.write(dest, hand)
+    rulebook.write(dest, rules)
+    if version.has("parts"):
+        shutil.copytree(version.folder / "parts", dest / "parts")
+    parts.supplement(version.design.project, json.loads(text), dest)
+    toolbox.adopt(version.folder, dest)
+    if codes is not None:
+        building.write(dest, codes)
+
+
 def launch(version, spec, hand=None, rules=None, code=None, codes=None) -> str:
     """Calculates the preview in the background and aborts an older one of the same design. Returns the key. code and codes are drafts of model.py and the building blocks."""
     code = (version.folder / "model.py").read_bytes() if code is None else code.encode()
@@ -43,17 +58,7 @@ def launch(version, spec, hand=None, rules=None, code=None, codes=None) -> str:
         shutil.rmtree(dest, ignore_errors=True)
         _clear_up(dest.parent)
         dest.mkdir(parents=True)
-        (dest / "spec.json").write_text(text, encoding="utf-8")
-        (dest / "model.py").write_bytes(code)
-        postprocessing.adopt(version.folder, dest)
-        postprocessing.write(dest, hand)
-        rulebook.write(dest, rules)
-        if version.has("parts"):
-            shutil.copytree(version.folder / "parts", dest / "parts")
-        parts.supplement(version.design.project, spec, dest)
-        toolbox.adopt(version.folder, dest)
-        if codes is not None:
-            building.write(dest, codes)
+        fill(version, dest, text, hand, rules, code, codes)
         if error := execution.code_errors(dest):
             (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": error}), encoding="utf-8")
             return s

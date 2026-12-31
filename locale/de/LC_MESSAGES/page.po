@@ -103,3 +103,6 @@ msgstr "Code"
 
 msgid "That did not work. Please try again."
 msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."
+
+msgid "Change {0}"
+msgstr "{0} ändern"

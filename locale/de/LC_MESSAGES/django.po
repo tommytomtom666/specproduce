@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SpecProduce\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:23+0000\n"
+"POT-Creation-Date: 2026-12-31 14:21+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,59 @@ msgstr "Liste von OpenRouter"
 msgid ". The keys themselves stay in the .env file."
 msgstr ". Die Schlüssel selbst bleiben in der Datei .env."
 
+msgid "Stop"
+msgstr "Anhalten"
+
+#, python-format
+msgid "%(n)s step"
+msgid_plural "%(n)s steps"
+msgstr[0] "%(n)s Schritt"
+msgstr[1] "%(n)s Schritte"
+
+msgid "You can go on working here in the meantime."
+msgstr "Sie können hier inzwischen weiterarbeiten."
+
+msgid "Finished. The code is being taken over."
+msgstr "Fertig. Der Code wird übernommen."
+
+msgid "Built and checked by the AI, now a draft"
+msgstr "Von der KI gebaut und geprüft, jetzt als Entwurf"
+
+msgid "Taken over although it does not work yet"
+msgstr "Übernommen, obwohl es noch nicht funktioniert"
+
+msgid "Nothing was written"
+msgstr "Es wurde nichts geschrieben"
+
+msgid "Stopped. Nothing was changed."
+msgstr "Angehalten. Es wurde nichts geändert."
+
+msgid "That did not work"
+msgstr "Das hat nicht geklappt"
+
+msgid "With the building block switched on, these requirements are violated:"
+msgstr "Mit eingeschaltetem Baustein sind diese Anforderungen verletzt:"
+
+#, python-format
+msgid "Changed lines in %(file)s"
+msgstr "Geänderte Zeilen in %(file)s"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Take the code over anyway"
+msgstr "Code trotzdem übernehmen"
+
+msgid "Close"
+msgstr "Schließen"
+
+#, python-format
+msgid "Cost: %(dollars)s $"
+msgstr "Kosten: %(dollars)s $"
+
+msgid "incomplete"
+msgstr "unvollständig"
+
 msgid "One step is still missing"
 msgstr "Ein Schritt fehlt noch"
 
@@ -31,6 +84,13 @@ msgstr "Der Schalter ist angelegt. Jetzt muss model.py %(part)s samt Bohrungen w
 
 msgid "Open model.py"
 msgstr "model.py öffnen"
+
+#, python-format
+msgid "Adapt model.py so that it leaves out %(part)s with its holes and everything that only belongs to it if p[\"%(name)s\"] is 0."
+msgstr "Passe model.py so an, dass %(part)s mit seinen Löchern und allem, was nur dazu gehört, wegfällt, wenn p[\"%(name)s\"] 0 ist."
+
+msgid "Have the AI do it"
+msgstr "Von der KI erledigen lassen"
 
 #, python-format
 msgid "%(label)s: leave out %(part)s with its holes if <code>p[\"%(name)s\"]</code> is 0."
@@ -976,8 +1036,8 @@ msgstr "Werkzeuge"
 msgid "Building blocks · %(name)s"
 msgstr "Bausteine · %(name)s"
 
-msgid "Parts, holes and options on top of the base model. Click a face or write a function, both lead to the same code. Every building block becomes a switch in the configurator."
-msgstr "Teile, Löcher und Optionen über dem Grundmodell. Fläche anklicken oder Funktion schreiben, beides ergibt denselben Code. Jeder Baustein wird ein Schalter im Konfigurator."
+msgid "Parts, holes and options on top of the base model. Click a face, write a function or describe it to the AI: it always becomes code that you can read and change. Every building block becomes a switch in the configurator."
+msgstr "Teile, Löcher und Optionen über dem Grundmodell. Fläche anklicken, Funktion schreiben oder der KI beschreiben: Es wird immer Code daraus, den Sie lesen und ändern können. Jeder Baustein wird ein Schalter im Konfigurator."
 
 msgid "Rule for the fields"
 msgstr "Regel für die Felder"
@@ -995,6 +1055,33 @@ msgstr "Version %(number)s mit Bausteinen wartet auf Übernahme."
 msgid "Look at it"
 msgstr "Ansehen"
 
+msgid "Have it written by AI"
+msgstr "Von der KI schreiben lassen"
+
+msgid "What should the building block do?"
+msgstr "Was soll der Baustein tun?"
+
+msgid "For example: a holder for an action camera at the rear of the highback, screwed on with two M5 screws, width adjustable from 30 to 50 mm."
+msgstr "Zum Beispiel: ein Halter für eine Actionkamera hinten am Highback, mit zwei M5-Schrauben befestigt, Breite einstellbar von 30 bis 50 mm."
+
+msgid "Refers to:"
+msgstr "Bezieht sich auf:"
+
+msgid "Forget the place"
+msgstr "Stelle vergessen"
+
+msgid "Write new building block"
+msgstr "Neuen Baustein schreiben"
+
+msgid "Change the open file"
+msgstr "Offene Datei ändern"
+
+msgid "The AI writes the code, builds it at its set, smallest and largest dimensions and corrects it. The result is a draft that you can undo. Every request costs tokens."
+msgstr "Die KI schreibt den Code, baut ihn mit den eingestellten, kleinsten und größten Maßen und bessert nach. Das Ergebnis ist ein Entwurf, den Sie rückgängig machen können. Jede Anfrage kostet Tokens."
+
+msgid "This needs an API key. Clicking and writing code yourself work without one."
+msgstr "Dafür ist ein API-Schlüssel nötig. Klicken und selbst Code schreiben geht ohne."
+
 msgid "as set"
 msgstr "wie eingestellt"
 
@@ -1009,6 +1096,9 @@ msgstr "Ausprobieren"
 
 msgid "Code"
 msgstr "Code"
+
+msgid "Have the AI repair it"
+msgstr "Von der KI reparieren lassen"
 
 msgid "Back to the state in force"
 msgstr "Zurück zum gültigen Stand"
@@ -1057,9 +1147,6 @@ msgstr "Die KI schreibt die Spezifikation"
 
 msgid "The change is being built"
 msgstr "Die Änderung wird gebaut"
-
-msgid "Stop"
-msgstr "Anhalten"
 
 msgid "Tasks"
 msgstr "Aufgaben"

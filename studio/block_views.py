@@ -4,12 +4,14 @@ import json
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.utils.translation import get_language
 from django.views.decorators.http import require_GET, require_POST
 
-from . import building, postprocessing, preview, rulebook, specs, workflow
+from . import agents, block_writer, building, postprocessing, preview, rulebook, specs, workflow
 from .building import BASE, BlockError
 from .cad import blocks
 from .cad.code_check import check
+from .language_models import Task
 from .models import Design, Project
 from .views import three_d
 from .wording import say
@@ -43,7 +45,7 @@ def page(request, pk, status=200, **extra):
     return render(request, "studio/blocks.html", {
         "project": b.project, "tab": "blocks", "b": b, "v": v, "designs": [x for x in b.project.designs.all() if specs.ensure(x)], "listing": listing, "open": name, "on": {name}, "base": BASE,
         "code": building.base_code(b, v) if name == BASE else codes.get(name, ""), "colours3d": colours, "basis": m["metrics"], "state": {"done": True, "measurement": m}, "changed": building.changed(b, v),
-        "base_changed": building.tidy(building.base_code(b, v)) != building.tidy(v.text(BASE)), "waiting": b.versions.filter(to_accept=True, number__gt=v.number, instruction__startswith="Building blocks: ").last()} | extra, status=status)
+        "base_changed": building.tidy(building.base_code(b, v)) != building.tidy(v.text(BASE)), "ai": _ai(b), "waiting": b.versions.filter(to_accept=True, number__gt=v.number, instruction__startswith="Building blocks: ").last()} | extra, status=status)
 
 
 def _trial(b, v, post, name, on):
@@ -79,12 +81,39 @@ def _clicked(b, v, post, data):
     return None, None, c | {"base": True}
 
 
+def _ai(b):
+    """What the panel "Have it written by AI" shows."""
+    s = block_writer.state(b)
+    return {"key": agents.key_present(Task.CODE), "s": s, "difference": block_writer.difference(s) if s and s["status"] == "adopted" else []}
+
+
+def _place_text(b, v, data) -> str:
+    """The clicked point in words for the language model."""
+    try:
+        names, _, _ = _part_names(b, v)
+    except BlockError:   # the open block may be the one to be repaired
+        names = {k["id"]: k["name"] for k in v.data("spec.json").get("components") or []}
+    spot = building.spot(data)
+    text = f"part {data['part']} {names.get(data['part'], '')}, piece {int(data['instance'])}, point ({', '.join(f'{float(x):.1f}' for x in data['p'])})"
+    if not spot:
+        return text + f", on an inclined or curved face with the normal ({', '.join(f'{float(x):.2f}' for x in data['n'])})"
+    return text + f", side {spot['side']}, " + ", ".join(f"{n}={w:g}" for n, w in spot["distances"].items()) + (f", depth_from={spot['depth_from']:g}" if spot["depth_from"] else "")
+
+
+@require_GET
+def ai(request, pk):
+    """The panel alone, asked for again and again while the AI is working."""
+    b, _ = _design(pk)
+    return render(request, "studio/_block_ai.html", {"b": b, "ai": _ai(b)})
+
+
 @require_POST
 def act(request, pk):
     """One step on the page. The answer brings everything that may have changed: code, card, list, and the key of the preview."""
     b, v = _design(pk)
     post, what, name = request.POST, request.POST.get("what", ""), request.POST.get("block", "")
     out, line, card, run, on = {}, None, {}, False, set(post.getlist("on"))
+    ai_error = ""
     try:
         if name and post.get("text") is not None:   # whatever is in the editor is kept first
             building.save(b, v, name, post["text"])
@@ -93,6 +122,7 @@ def act(request, pk):
             data = json.loads(post.get("spot", "{}"))
             into, line, card = _clicked(b, v, post, data)
             name = into or name
+            out["place"] = ", ".join(say(x) for x in (f"{data['part']} {say(card['part_name'])}".strip(), card["side"]) if x)
         elif what == "add":
             data = json.loads(post.get("spot", "{}"))
             if not (spot := building.spot(data)):
@@ -124,6 +154,18 @@ def act(request, pk):
             building.reset(b, name)
             if name != BASE and name not in building.working(b, v):
                 name = next(iter(building.working(b, v)), BASE)
+        elif what == "ai":
+            target = post.get("target", "")
+            block_writer.start(b, v, post.get("wish", ""), target, _place_text(b, v, json.loads(post["spot"])) if post.get("spot") else None, post.get("error", ""), (get_language() or "en")[:2])
+        elif what == "ai_stop":
+            block_writer.stop(b)
+        elif what == "ai_close":
+            block_writer.close(b)
+        elif what in ("adopt", "undo"):
+            into = (block_writer.adopt if what == "adopt" else block_writer.undo)(b, v)
+            if into or name not in {BASE, *building.working(b, v)}:
+                name = into or next(iter(building.working(b, v)), BASE)
+            run = True
         elif what == "try":
             if name == BASE:
                 if f := check(code):
@@ -140,7 +182,7 @@ def act(request, pk):
             on.add(name)
         if name == BASE and not card:
             card = {"to_do": [(x["name"], x["b"].label, ", ".join(x["b"].controls)) for x in building.listing(b, v) if x["b"] and x["b"].controls and x["state"]], "hint": True}
-        elif name and not card:
+        elif name and not card and not what.startswith("ai"):
             x = blocks.read(name, out["code"])
             if what in ("set", "field"):   # the head may have grown by a line
                 line = line + out["code"].count("\n") - post.get("text", "").replace("\r\n", "\n").rstrip().count("\n") - 1
@@ -148,12 +190,17 @@ def act(request, pk):
         if run:
             out["key"] = _trial(b, v, post, name, on)
     except ValueError as e:
-        out |= {"error": say(str(e)), "line": getattr(e, "line", None)}
+        if what == "ai":   # belongs next to the text field, not to the code
+            ai_error = str(e)
+        else:
+            out |= {"error": say(str(e)), "line": getattr(e, "line", None)}
         if getattr(e, "file", name) != name:
             out["line"] = None
+    if what in ("ai", "ai_stop", "ai_close", "adopt", "undo"):
+        out["ai"] = render_to_string("studio/_block_ai.html", {"b": b, "ai": _ai(b), "error": ai_error}, request)
     out |= {"block": name, "mark": line}
     listing = building.listing(b, v)
-    context = {"b": b, "v": v, "listing": listing, "open": name, "base": BASE, "changed": building.changed(b, v), "on": on, "base_changed": building.tidy(building.base_code(b, v)) != building.tidy(v.text(BASE))}
+    context = {"b": b, "v": v, "listing": listing, "open": name, "base": BASE, "changed": building.changed(b, v), "on": on, "base_changed": building.tidy(building.base_code(b, v)) != building.tidy(v.text(BASE)), "ai": {"key": agents.key_present(Task.CODE)}}
     out["listing"] = render_to_string("studio/_block_list.html", context, request)
     if card:
         now = next((x for x in listing if x["name"] == name), None)

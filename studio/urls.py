@@ -46,6 +46,7 @@ urlpatterns = [
     path("project/<int:pk>/blocks", b.project_blocks, name="project_blocks"),
     path("design/<int:pk>/blocks", b.page, name="blocks"),
     path("design/<int:pk>/blocks/act", b.act, name="blocks_act"),
+    path("design/<int:pk>/blocks/ai", b.ai, name="blocks_ai"),
     path("design/<int:pk>/blocks/build", b.build, name="blocks_build"),
     path("project/<int:pk>/tools", c.tools_page, name="project_tools"),
     path("project/<int:pk>/tools/store", c.tool_store, name="tool_store"),

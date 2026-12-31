@@ -16,7 +16,8 @@ function jump(line) {
   const l = editor.state.doc.line(line);
   editor.dispatch({ selection: { anchor: l.from, head: l.to }, effects: EditorView.scrollIntoView(l.from, { y: "center" }) });
 }
-function fault(message, line, below = true) {   // the preview shows its own message, then the mark in the code is enough
+function fault(message, line, below = true) {
+  repairable();   // the preview shows its own message, then the mark in the code is enough
   $("blockerror").hidden = !message || !below;
   $("blockerror").textContent = message ?? "";
   const l = message && line && line <= editor.state.doc.lines ? editor.state.doc.line(line) : null;
@@ -44,17 +45,52 @@ async function step(what, more) {
     if (a.listing) $("blocklist").innerHTML = a.listing;
     if (a.card) { $("blockcard").innerHTML = a.card; only(); }
     fault(a.error, a.line);
+    if (a.error && (what === "try" || what === "open")) repairable(a.error, block);
+    if (a.ai !== undefined) panel(a.ai);
+    if (a.place) { place = more.spot; $("aispot").hidden = false; $("aispot").querySelector("strong").textContent = a.place; }
+    if (what === "ai" && $("blockai").querySelector("[data-running]") && more.typed) $("aiwish").value = "";
+    if (what === "adopt" && a.block) document.querySelector("#aipanel").scrollIntoView({ block: "nearest" });
+    named();
     if (a.mark) jump(a.mark);
     if (a.key) { key = a.key; watch(); }
     else if (other) $("blocksize").value = "";
   } catch (e) { console.warn(e); fault(say("That did not work. Please try again.")); }
 }
+// ---- Written by AI
+let place = "", broken = null;
+function repairable(message, target) {
+  broken = message ? { message, target } : null;
+  if ($("blockrepair")) $("blockrepair").hidden = !broken;
+}
+function named() {   // the second button names what it changes
+  $("aichange").hidden = !block;
+  $("aichange").textContent = say("Change {0}").replace("{0}", block === "model.py" ? block : `blocks/${block}.py`);
+}
+function panel(html) {
+  if (html !== undefined) { $("blockai").innerHTML = html; htmx.process($("blockai")); }
+  const running = !!$("blockai").querySelector("[data-running]");
+  document.querySelectorAll("[data-write], [data-repair]").forEach(b => { b.disabled = running || $("aiwish").disabled; });
+  const ready = $("blockai").querySelector("[data-ready]");
+  if (ready) { ready.removeAttribute("data-ready"); act("adopt"); }   // the code in the editor is kept for the way back, then the new one takes its place
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"), d = b?.dataset;
+  if (!b) return;
+  if (d.ai) act(d.ai);
+  else if ("forget" in d) { place = ""; $("aispot").hidden = true; }
+  else if ("repair" in d) act("ai", { target: broken.target, error: broken.message });
+  else if ("write" in d) act("ai", { target: d.write === "open" ? block : d.write, wish: d.wish ?? $("aiwish").value, ...(!d.wish && { typed: 1, ...(place && { spot: place }) }) });
+});
+
 const watch = () => htmx.ajax("GET", `${form.dataset.preview}${key}`, { target: "#preview", swap: "innerHTML" });
 
 // A failed build names file and line, the editor marks it
-document.body.addEventListener("htmx:afterSettle", () => {
+document.body.addEventListener("htmx:afterSettle", event => {
+  if (event.target.closest("#blockai")) return panel();
+  if (!event.target.closest("#preview")) return;
   const e = $("preview").querySelector("[role=alert]")?.textContent, hit = e?.match(/blocks\/(\w+)\.py, \D+(\d+)/);
   if (hit && hit[1] === block) fault(e.trim().split("\n").slice(-1)[0], Number(hit[2]), false);
+  if (e) repairable(e.trim(), hit?.[1] ?? block);
 });
 
 // ---- Card
@@ -95,4 +131,6 @@ $("blockbuild").addEventListener("click", async () => {
   const reply = await fetch(form.dataset.build, { method: "POST", body: body("build") }), t = await reply.text();
   if (reply.ok) location.href = t; else { fault(t, Number(t.match(/\.py, \D+(\d+)/)?.[1])); $("blockbuild").disabled = false; }
 });
+named();
+panel();
 if (block) act("open");

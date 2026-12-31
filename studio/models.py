@@ -218,7 +218,7 @@ class AIModel(models.Model):
     USED_FOR = {"specification": "Stage 1: requirements, concepts, calculations, changes by specification, web search",
                 "concept_review": "Stage 1: independent rating of the concepts",
                 "parts": "Suggestion for an uploaded part, from STEP file and data sheet",
-                "code": "Stage 2: build123d code, rework, notes on the model",
+                "code": "Stage 2: build123d code, rework, notes on the model, building blocks",
                 "model_review": "Stage 2: visual and technical reviewer",
                 "electronics": "Stage 2: circuit, wiring list and electrical parts, only for products with electronics",
                 "software": "Stage 2: program for the controller of the product with its tests, only if it has one",

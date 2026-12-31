@@ -2389,3 +2389,45 @@ msgstr "geht so nicht, im Blech ist ein Ausschnitt nur im Boden möglich, nicht 
 
 msgid "base model changed"
 msgstr "Grundmodell geändert"
+
+msgid "Reads the base model"
+msgstr "Liest das Grundmodell"
+
+msgid "Writes the file {}"
+msgstr "Schreibt die Datei {0}"
+
+msgid "Edits the file {}"
+msgstr "Ändert die Datei {0}"
+
+msgid "Builds the model and checks it"
+msgstr "Baut das Modell und prüft es"
+
+msgid "Looks at the model"
+msgstr "Schaut sich das Modell an"
+
+msgid "Measures the model"
+msgstr "Misst am Modell nach"
+
+msgid "Plans the next steps"
+msgstr "Plant die nächsten Schritte"
+
+msgid "The server was stopped during the run. Please start again."
+msgstr "Der Server wurde während des Laufs beendet. Bitte noch einmal starten."
+
+msgid "Please describe in a sentence what the building block should do."
+msgstr "Bitte beschreiben Sie in einem Satz, was der Baustein tun soll."
+
+msgid "Writing with AI needs an API key. Everything else on this page works without one."
+msgstr "Zum Schreiben mit KI ist ein API-Schlüssel nötig. Alles andere auf dieser Seite funktioniert ohne."
+
+msgid "This building block no longer exists."
+msgstr "Diesen Baustein gibt es nicht mehr."
+
+msgid "The AI is still working on this design."
+msgstr "Die KI arbeitet noch an diesem Entwurf."
+
+msgid "The AI did not find a result after {n} steps. Please describe the wish in smaller steps."
+msgstr "Die KI hat nach {0} Schritten kein Ergebnis gefunden. Bitte beschreiben Sie den Wunsch in kleineren Schritten."
+
+msgid "The AI did not get the building block to work. Last error:"
+msgstr "Die KI hat den Baustein nicht zum Laufen gebracht. Letzter Fehler:"

@@ -4,7 +4,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import building, configurator, specification, tests, tests_changes, workflow
+from . import agents, block_writer, building, configurator, costs, specification, tests, tests_changes, workflow
 from .cad import blocks
 from .cad.blocks import BlockError
 
@@ -178,3 +178,98 @@ class Way(tests.Basis):
         (n.folder / "spec.json").write_text(json.dumps(clash), encoding="utf-8")
         self.assertIn("already is a part called Side plate", building.renew(n, v))
         self.assertFalse((n.folder / "blocks").exists())
+
+
+class Writer(tests.Basis):
+    """The language model writes blocks, with scripted answers. Every model is really built."""
+    spec, finished = tests.VModel.spec, tests_changes.Change.finished
+    ready, act = tests.VModel.ready, Way.act
+
+    def run_ai(self, b, steps, **more):
+        """One run through the page, with the thread awaited."""
+        llm = tests.Playbook(steps=steps)
+        with mock.patch.object(agents, "language_model", return_value=llm), mock.patch.object(block_writer, "_launch", block_writer._in_thread), mock.patch.object(block_writer, "close_old_connections"):
+            a = self.act(b, "ai", **more)
+        return a, llm, block_writer.state(b)
+
+    def test_writes_builds_corrects_and_undoes(self):
+        v = self.finished()
+        b = v.design
+        low = PLATE.replace("a.plate(", "a.add(").replace("at, width=width, height=8, thickness=3,", "Box(width, 6, 8), at,").replace("import block", "import block").replace("\n\n\n@", "\nfrom build123d import Box\n\n\n@", 1)   # half of it inside the wall
+        a, llm, s = self.run_ai(b, [tests.write("/blocks/side_plate.py", low), ("block_build", {}), tests.write("/model.txt", "x"),
+                                    ("edit_file", {"file_path": "/blocks/side_plate.py", "old_string": low, "new_string": PLATE}), ("block_build", {}), "A plate at the front, 3 mm thick."],
+                                wish="A plate at the front, width adjustable", spot=json.dumps(FACE))
+        said = [str(m[-1].content) for m in llm.seen]
+        self.assertIn("side -y", said[0])
+        self.assertIn("NOT FINISHED", said[2])
+        self.assertIn("penetrate", said[2])
+        self.assertIn("denied", said[3])
+        self.assertIn("RESULT: passed", said[5])
+        self.assertIn("largest dimensions: built", said[5])
+        self.assertIn("image", said[5])
+        self.assertEqual((s["status"], list(s["files"]), s["text"]), ("ready", ["side_plate"], "A plate at the front, 3 mm thick."), s)
+        self.assertIn("data-ready", a["ai"])
+        self.assertEqual(building.working(b, v), {})   # the page takes it over
+        self.assertFalse((b.folder / "block_ai").exists())
+        self.assertEqual([(r.title, r.agent, r.calls) for r in costs.overview(v)["rows"]], [("Building blocks", "Building blocks", 5)])
+        with mock.patch("studio.preview.launch", return_value="abc"):
+            a = self.act(b, "adopt", block="model.py", text=v.text("model.py"))
+            self.assertEqual((a["block"], a["key"], a["code"]), ("side_plate", "abc", PLATE))
+            self.assertIn("A plate at the front", a["ai"])
+            # Changing it: only this file, and the changed lines are shown
+            thick = PLATE.replace("thickness=3", "thickness=4")
+            _, llm, s = self.run_ai(b, [tests.write("/blocks/other.py", PLATE), ("edit_file", {"file_path": "/blocks/side_plate.py", "old_string": "thickness=3", "new_string": "thickness=4"}), "Thicker."],
+                                    wish="1 mm thicker", target="side_plate")
+            self.assertIn("denied", str(llm.seen[1][-1].content))
+            self.assertEqual(s["files"], {"side_plate": thick}, s)
+            a = self.act(b, "adopt", block="side_plate", text=PLATE + "# mine\n")
+            self.assertIn("Changed lines in blocks/side_plate.py", a["ai"])
+            self.assertEqual(self.act(b, "undo", block="side_plate", text=a["code"])["code"], PLATE + "# mine\n")
+
+    def test_repairs_or_says_that_it_failed(self):
+        v = self.finished()
+        b = v.design
+        broken = PLATE.replace("a.drill(", "a.drll(")
+        building.save(b, v, "side_plate", broken)
+        _, llm, s = self.run_ai(b, ["Done.", ("edit_file", {"file_path": "/blocks/side_plate.py", "old_string": "a.drll(", "new_string": "a.drill("}), "Repaired."],
+                                target="side_plate", error="blocks/side_plate.py, line 9: no attribute drll")
+        self.assertIn("line 9", str(llm.seen[0][-1].content))
+        self.assertEqual((s["status"], s["text"]), ("answer", "Done."))
+        _, _, s = self.run_ai(b, [("edit_file", {"file_path": "/blocks/side_plate.py", "old_string": "a.drll(", "new_string": "a.dril("}), *["Done."] * 4], target="side_plate", error="line 9")
+        self.assertEqual(s["status"], "failed", s)
+        self.assertIn("dril", s["text"])
+        self.assertIn("did not get", self.client.get(f"/design/{b.pk}/blocks/ai").content.decode())
+        self.assertEqual(building.working(b, v)["side_plate"], broken)
+        _, _, s = self.run_ai(b, [RuntimeError("connection lost")], wish="something else")
+        self.assertEqual((s["status"], s["text"]), ("failed", "RuntimeError: connection lost"))
+
+    def test_an_option_changes_the_base_model_too(self):
+        v = self.finished()
+        b = v.design
+        with mock.patch("studio.preview.launch", return_value="abc"):
+            self.act(b, "option", part="K02", label="Block")
+            old, new = "return b1(p) | b2(p)", 'return b1(p) | (b2(p) if p.get("block", 1) else {"K02": []})'
+            edit = lambda a, c: ("edit_file", {"file_path": "/model.py", "old_string": a, "new_string": c})  # noqa: E731
+            _, _, s = self.run_ai(b, [edit("k = [", "k = [0.0] + ["), edit('parts["K02"][0].edges()', '(parts["K02"][0].edges() if "K02" in parts else [])'), ("block_build", {}), edit(old, new), "The block can be left out."],
+                                  target="block", wish="Leave out K02 if the switch is off")
+            self.assertEqual((s["status"], list(s["files"]), s["block"]), ("ready", ["model.py"], "block"), s)
+            a = self.act(b, "adopt", block="block", text=building.working(b, v)["block"])
+        self.assertIn("Changed lines in model.py", a["ai"])
+        self.assertIn(new, building.base_code(b, v))
+
+    def test_stop_missing_key_and_a_restart(self):
+        v = self.finished()
+        b = v.design
+        a, _, s = self.run_ai(b, [("grep", {"pattern": "x"}), "never"], wish="no")
+        self.assertIn("describe in a sentence", a["ai"])
+        self.assertNotIn("error", a)
+        with mock.patch.object(block_writer.workflow, "_check_credit", side_effect=lambda *t: block_writer.stop(b)):
+            _, _, s = self.run_ai(b, [("grep", {"pattern": "x"}), "never"], wish="a plate please")
+        self.assertEqual((s["status"], s["files"]), ("stopped", {}))
+        block_writer._store(b, s | {"status": "running"})
+        self.assertIn("server was stopped", block_writer.state(b)["text"])
+        with mock.patch.object(agents, "key_present", return_value=False):
+            self.assertIn("needs an API key", self.act(b, "ai", wish="a plate please")["ai"])
+            self.assertContains(self.client.get(f"/design/{b.pk}/blocks"), "needs an API key")
+        self.act(b, "ai_close")
+        self.assertIsNone(block_writer.state(b))
