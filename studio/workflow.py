@@ -13,7 +13,7 @@ from django.conf import settings
 from django.db import close_old_connections, transaction
 from django.db.models import F, Max
 
-from . import agents, changes, controls, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, software, specification, specs, parts, toolbox, tools, knowledge
+from . import agents, building, changes, controls, costs, execution, extract, conversation, configurator, rebuild, postprocessing, memos, prompts, rulebook, software, specification, specs, parts, toolbox, tools, knowledge
 from .language_models import NoKey, Task
 from .models import Design, Version
 
@@ -259,6 +259,8 @@ def stage_code(v, llm=None):
     """llm may be a dictionary: {"code": ..., "visibility": ..., "technical": ...}."""
     llm = llm if isinstance(llm, dict) else {"code": llm}
     v.log(2, "Stage 2: implementing the notes on the model" if v.targeted else "Stage 2: build123d code from coarse to fine")
+    if problem := building.renew(v, v.predecessor):
+        v.log(2, problem, "error")
     state = {"done": [], "memos": {}} | (v.data("progress.json") or {})
     rebuild.remember_values(v)
     _controls(v, llm, state)
@@ -365,6 +367,8 @@ def _with_context(v, order):
     order = rebuild.with_note(v, order)
     known = toolbox.overview(v.folder)
     addition = (f"\n\n# Tools of the project in /tools/, use them instead of writing the same again\n{known}" if known else "") + changes.for_code(v)
+    if own := building.stored(v):
+        addition += f"\n\n# Building blocks\nThe app builds {', '.join(own)} on top of your model from blocks/. Do not build their components, parameters and requirements in model.py: " + ", ".join(k for g in (v.data("spec.json") or {}).get("subassemblies") or [] if g["interfaces"].startswith(building.OWN) for k in g["components"])
     if not addition:
         return order
     return order + addition if isinstance(order, str) else [*order, {"type": "text", "text": addition}]
@@ -471,7 +475,7 @@ def _check(v, llm, roles, prior, reply, nr):
 
 def _measure(v, full):
     """Measures the model if it has changed since the last measurement."""
-    dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json", *(t.path for t in toolbox.listing(v.folder))]
+    dest, entry = v.folder / ("measurement.json" if full else "quick.json"), [v.folder / "model.py", v.folder / "spec.json", *(t.path for t in toolbox.listing(v.folder)), *(v.folder / "blocks").glob("*.py")]
     if dest.exists() and all(dest.stat().st_mtime > e.stat().st_mtime for e in entry):
         return controls.complete(v.folder, json.loads(dest.read_text(encoding="utf-8")), dest)
     return execution.build_version(v.folder) if full else execution.quick_build(v.folder)

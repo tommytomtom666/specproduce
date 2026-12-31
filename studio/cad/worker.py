@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 if __name__ == "__main__":   # child processes inherit the lock
     import sandbox
     sandbox.lock_script(sys.argv[1])
+import blocks  # noqa: E402
 import manual_work  # noqa: E402
 import memento  # noqa: E402
 import rules  # noqa: E402
@@ -47,8 +48,11 @@ def as_parts(x):
 
 
 def build_version(model, p, spec):
-    """Run build(p). Components with optional may be dropped at these dimensions, they then disappear from parts and spec."""
-    parts = as_parts(model.build(dict(p)))
+    """Run build(p) and the building blocks that are switched on. Components with optional may be dropped at these dimensions, they then disappear from parts and spec."""
+    parts, model.block_sheets, model.block_marks = as_parts(model.build(dict(p))), None, None
+    if blocks.names(spec):   # they drill sheet metal in the flat pattern as well, so it has to exist by now
+        model.block_sheets = metal_sheets_start(model, p, {k: v for k, v in parts.items() if v})
+        model.block_marks = blocks.run(Path(model.__file__).parent, parts, p, spec, model.block_sheets)
     empty = {k for k, v in parts.items() if not v}
     if wrong := empty - {k["id"] for k in spec.get("components") or [] if k.get("optional")}:
         raise ValueError(f"build(p) returns no bodies for {', '.join(sorted(wrong))}. Only components with optional: true may be dropped")
@@ -58,6 +62,8 @@ def build_version(model, p, spec):
 
 
 def metal_sheets_start(model, p, parts):
+    if getattr(model, "block_sheets", None) is not None:
+        return {k: kt for k, kt in model.block_sheets.items() if k in parts}
     return {k: kt for k, kt in model.sheet_parts(dict(p)).items() if k in parts} if hasattr(model, "sheet_parts") else {}
 
 
@@ -207,7 +213,7 @@ def load_model(folder: Path):
 
 
 def _is_tool(path) -> bool:
-    return Path(path).parent.name == "tools"
+    return Path(path).parent.name in ("tools", "blocks")
 
 
 def error_spot(e) -> str:
@@ -291,8 +297,9 @@ def _tidy(calculate, *args):
 
 
 def launch_stress_test(pool, folder, spec, single):
-    """Runs alongside everything else, hence start and evaluation are separate."""
-    return [(n, pool.submit(_tidy, one_case, folder, q, single)) for n, q in parameter_cases(spec["parameter"])]
+    """Runs alongside everything else, hence start and evaluation are separate. What the rulebook does not offer nobody can order, so it is not built either."""
+    ruled_out = [r for r in rules.lies(folder) if r.get("forbid")]
+    return [(n, pool.submit(_tidy, one_case, folder, q, single)) for n, q in parameter_cases(spec["parameter"]) if not any(all(x["quantity"] in q for x in r["when"]) and rules.applies(r, q) for r in ruled_out)]
 
 
 def verdict(b, values, names) -> str:
@@ -357,7 +364,7 @@ def _main_run(folder, export, preview, only, cache, pending):
     parts = build_version(model, p, spec)
     single = "" in parts
     if not preview:   # as soon as the model builds once, the cases run alongside everything else
-        code = "".join(d.read_text(encoding="utf-8") for d in (folder / "model.py", *sorted((folder / "tools").glob("*.py"))))
+        code = "".join(d.read_text(encoding="utf-8") for d in (folder / "model.py", *sorted((folder / "tools").glob("*.py")), *sorted((folder / "blocks").glob("*.py"))))
         pool = pending.enter_context(processes(cache, code))
         pending.callback(pool.shutdown, wait=False, cancel_futures=True)
         jobs = launch_stress_test(pool, folder, spec, single)
@@ -369,6 +376,8 @@ def _main_run(folder, export, preview, only, cache, pending):
             (images / "index.json").write_text(json.dumps([{"when": w, "folder": str(i)} for i, w in enumerate(wanted.values())]), encoding="utf-8")
         configurations = {k: pool.submit(_tidy, one_configuration, folder, w, None if export else images / str(i)) for i, (k, w) in enumerate(wanted.items())}
     metal_sheets = metal_sheets_start(model, p, parts)
+    if model.block_marks:
+        (folder / "blocks.json").write_text(json.dumps(model.block_marks), encoding="utf-8")
     hand, replaced = manual_work.apply_an(folder, parts, metal_sheets)
     blanks = {k: metal_sheets.pop(k) for k in replaced if k in metal_sheets}   # their flat pattern no longer applies to the replaced part
     masses_from_library(spec, parts)
@@ -668,8 +677,9 @@ def main():
             only = frozenset(filter(None, values.get("only", "").split(",")))
             res = main_run(folder, "--export" in sys.argv, "--preview" in sys.argv or bool(only), only)
     except Exception as e:
+        spot = next((f for f in reversed(traceback.extract_tb(e.__traceback__)) if Path(f.filename).parent == folder / "blocks"), None)
         trace = [z for z in traceback.format_exception(e) if "model.py" in z or "/tools/" in z or z.startswith(type(e).__name__)]
-        res = {"ok": False, "error": ("".join(trace) or repr(e))[-3000:]}
+        res = {"ok": False, "error": f"blocks/{Path(spot.filename).name}, line {spot.lineno}: {e}"[:3000] if spot else str(e) if isinstance(e, blocks.BlockError) else ("".join(trace) or repr(e))[-3000:]}
     dest = Path(values["dest"]) if "dest" in values else folder / "measurement.json"
     text = json.dumps(res, ensure_ascii=False, indent=None if "--stretch" in sys.argv else 1)
     if "--stretch" in sys.argv:   # is read while other pages are open, so in one go

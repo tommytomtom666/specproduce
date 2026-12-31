@@ -11,6 +11,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from .cad import blocks
 from .specification import error_text, is_option
 
 HEAD = """# Configurator for this design, generated automatically from the parameters.
@@ -125,8 +126,13 @@ def load(design, spec) -> Configurator:
         g.fields = [f for f in g.fields if f.parameter in all_items]
     known = {f.parameter for g in k.groups for f in g.fields}
     missing = [f for n, f in all_items.items() if n not in known]
-    if missing:
-        k.groups.append(Group(name=NEW, fields=missing))
+    for f in missing:   # a building block is a group of its own
+        own = blocks.owner(spec, f.parameter)
+        name = next(p["description"] for p in spec["parameter"] if p["name"] == own) if own else NEW
+        group = next((g for g in k.groups if g.name == name), None)
+        if not group:
+            k.groups.append(group := Group(name=name, fields=[]))
+        group.fields.append(f)
     k.groups = [g for g in k.groups if g.fields]
     return k
 

@@ -97,3 +97,9 @@ msgstr "Einen Moment, der Wunsch wird eingetragen."
 
 msgid "That did not work. Please click the place in the model."
 msgstr "Das hat nicht geklappt. Bitte klicken Sie die Stelle im Modell an."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "That did not work. Please try again."
+msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."

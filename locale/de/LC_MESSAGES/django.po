@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SpecProduce\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:41+0000\n"
+"POT-Creation-Date: 2026-12-31 12:23+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,161 @@ msgstr "Liste von OpenRouter"
 msgid ". The keys themselves stay in the .env file."
 msgstr ". Die Schlüssel selbst bleiben in der Datei .env."
 
+msgid "One step is still missing"
+msgstr "Ein Schritt fehlt noch"
+
+#, python-format
+msgid "The switch exists. Now model.py has to leave out %(part)s with its holes if <code>p[\"%(name)s\"]</code> is 0. The app refuses to build as long as the part is still there."
+msgstr "Der Schalter ist angelegt. Jetzt muss model.py %(part)s samt Bohrungen weglassen, wenn <code>p[\"%(name)s\"]</code> 0 ist. Solange das Teil noch da ist, baut die App nicht."
+
+msgid "Open model.py"
+msgstr "model.py öffnen"
+
+#, python-format
+msgid "%(label)s: leave out %(part)s with its holes if <code>p[\"%(name)s\"]</code> is 0."
+msgstr "%(label)s: %(part)s samt Bohrungen weglassen, wenn <code>p[\"%(name)s\"]</code> 0 ist."
+
+msgid "Click in the model: a face to add a hole, a cut-out or a plate, a part or hole of a building block to change its dimensions."
+msgstr "Ins Modell klicken: auf eine Fläche für Loch, Ausschnitt oder Platte, auf ein Teil oder Loch eines Bausteins, um seine Maße zu ändern."
+
+msgid "Hole from this building block"
+msgstr "Loch aus diesem Baustein"
+
+msgid "Part from this building block"
+msgstr "Teil aus diesem Baustein"
+
+msgid "from the base model"
+msgstr "aus dem Grundmodell"
+
+#, python-format
+msgid "line %(line)s"
+msgstr "Zeile %(line)s"
+
+msgid "Calculated in the code"
+msgstr "Im Code berechnet"
+
+msgid "Make it a field of the configurator"
+msgstr "Zum Feld im Konfigurator machen"
+
+msgid "Name in the configurator"
+msgstr "Name im Konfigurator"
+
+msgid "from"
+msgstr "von"
+
+msgid "to"
+msgstr "bis"
+
+msgid "Make adjustable"
+msgstr "Verstellbar machen"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "This building block only has a switch."
+msgstr "Dieser Baustein hat nur einen Schalter."
+
+msgid "Add something here"
+msgstr "Hier etwas hinzufügen"
+
+msgid "What"
+msgstr "Was"
+
+msgid "Where to"
+msgstr "Wohin"
+
+msgid "New building block"
+msgstr "Neuer Baustein"
+
+msgid "Name of the switch"
+msgstr "Name des Schalters"
+
+msgid "Leash plate"
+msgstr "Leash-Platte"
+
+msgid "Diameter in mm"
+msgstr "Durchmesser in mm"
+
+msgid "Width × height in mm"
+msgstr "Breite × Höhe in mm"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Thickness in mm"
+msgstr "Dicke in mm"
+
+msgid "Screw holes: number, Ø, spacing"
+msgstr "Schraublöcher: Anzahl, Ø, Abstand"
+
+msgid "Number"
+msgstr "Anzahl"
+
+msgid "Diameter"
+msgstr "Durchmesser"
+
+msgid "Spacing"
+msgstr "Abstand"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Stainless steel 1.4301"
+msgstr "Edelstahl 1.4301"
+
+msgid "Steel S235"
+msgstr "Stahl S235"
+
+msgid "Add"
+msgstr "Hinzufügen"
+
+msgid "This face is inclined or curved. Click a flat face to add something."
+msgstr "Diese Fläche ist schräg oder gebogen. Klicken Sie zum Hinzufügen auf eine ebene Fläche."
+
+msgid "Change this part itself"
+msgstr "Dieses Teil selbst ändern"
+
+msgid "Its shape and its own holes stand in model.py."
+msgstr "Seine Form und seine eigenen Bohrungen stehen in model.py."
+
+#, python-format
+msgid "Change %(part)s %(name)s: "
+msgstr "%(part)s %(name)s ändern: "
+
+msgid "Describe it to the AI"
+msgstr "Der KI beschreiben"
+
+msgid "Offer it as an option, name of the switch"
+msgstr "Als Option anbieten, Name des Schalters"
+
+msgid "Create switch"
+msgstr "Schalter anlegen"
+
+msgid "Base model"
+msgstr "Grundmodell"
+
+msgid "changed"
+msgstr "geändert"
+
+msgid "new"
+msgstr "neu"
+
+msgid "Show in the model"
+msgstr "Im Modell zeigen"
+
+#, python-format
+msgid "Show %(label)s in the model"
+msgstr "%(label)s im Modell zeigen"
+
+msgid "No building block yet. Click a flat face in the model."
+msgstr "Noch kein Baustein. Klicken Sie im Modell auf eine ebene Fläche."
+
+msgid "Drafts. The configurator only changes once they are built and accepted."
+msgstr "Arbeitsstand. Der Konfigurator ändert sich erst nach Bauen und Übernehmen."
+
 msgid "Configuration"
 msgstr "Konfiguration"
 
@@ -39,9 +194,6 @@ msgstr "erfüllt"
 
 msgid "violated"
 msgstr "verletzt"
-
-msgid "What"
-msgstr "Was"
 
 msgid "Content"
 msgstr "Inhalt"
@@ -182,9 +334,6 @@ msgstr "Sprache"
 msgid "These are sample machines. Enter your own machines below and set"
 msgstr "Das sind Beispielmaschinen. Tragen Sie unten Ihre eigenen Maschinen ein und setzen Sie"
 
-msgid "to"
-msgstr "bis"
-
 msgid "Workstation"
 msgstr "Arbeitsplatz"
 
@@ -242,18 +391,6 @@ msgstr "rundes Loch"
 
 msgid "rectangular cut-out"
 msgstr "rechteckiger Ausschnitt"
-
-msgid "Diameter in mm"
-msgstr "Durchmesser in mm"
-
-msgid "Width × height in mm"
-msgstr "Breite × Höhe in mm"
-
-msgid "Width"
-msgstr "Breite"
-
-msgid "Height"
-msgstr "Höhe"
 
 msgid "Centre in"
 msgstr "Mitte in"
@@ -395,9 +532,6 @@ msgstr "Kaufteil"
 msgid "Made part"
 msgstr "Fertigungsteil"
 
-msgid "Material"
-msgstr "Material"
-
 msgid "Mass per piece in kg"
 msgstr "Masse je Stück in kg"
 
@@ -455,9 +589,6 @@ msgstr "Speichern"
 
 msgid "Use as template"
 msgstr "Als Vorlage"
-
-msgid "Remove"
-msgstr "Entfernen"
 
 msgid "pcs"
 msgstr "Stück"
@@ -832,11 +963,76 @@ msgstr "Spezifikationen"
 msgid "Rulebook"
 msgstr "Regelbuch"
 
+msgid "Building blocks"
+msgstr "Bausteine"
+
 msgid "Knowledge"
 msgstr "Wissen"
 
 msgid "Tools"
 msgstr "Werkzeuge"
+
+#, python-format
+msgid "Building blocks · %(name)s"
+msgstr "Bausteine · %(name)s"
+
+msgid "Parts, holes and options on top of the base model. Click a face or write a function, both lead to the same code. Every building block becomes a switch in the configurator."
+msgstr "Teile, Löcher und Optionen über dem Grundmodell. Fläche anklicken oder Funktion schreiben, beides ergibt denselben Code. Jeder Baustein wird ein Schalter im Konfigurator."
+
+msgid "Rule for the fields"
+msgstr "Regel für die Felder"
+
+msgid "Build and check"
+msgstr "Bauen und prüfen"
+
+msgid "Building blocks need a finished model that has been accepted."
+msgstr "Bausteine brauchen ein fertiges, übernommenes Modell."
+
+#, python-format
+msgid "Version %(number)s with building blocks is waiting to be accepted."
+msgstr "Version %(number)s mit Bausteinen wartet auf Übernahme."
+
+msgid "Look at it"
+msgstr "Ansehen"
+
+msgid "as set"
+msgstr "wie eingestellt"
+
+msgid "smallest"
+msgstr "kleinste"
+
+msgid "largest"
+msgstr "größte"
+
+msgid "Try out"
+msgstr "Ausprobieren"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Back to the state in force"
+msgstr "Zurück zum gültigen Stand"
+
+msgid "Delete building block"
+msgstr "Baustein löschen"
+
+msgid "What can stand in a building block"
+msgstr "Was in einem Baustein stehen kann"
+
+msgid "name of the switch"
+msgstr "Name des Schalters"
+
+msgid "a field: name, value, smallest, largest"
+msgstr "ein Feld: Name, Wert, kleinster, größter"
+
+msgid "through the wall and the plate"
+msgstr "durch Wand und Platte"
+
+msgid "any shape from build123d"
+msgstr "jede Form aus build123d"
+
+msgid "a.p contains the dimensions of the base model. The functions of the tool folder can be imported as well."
+msgstr "a.p enthält die Maße des Grundmodells. Die Funktionen aus dem Werkzeugordner lassen sich ebenfalls importieren."
 
 #, python-format
 msgid "%(title)s · Change"
@@ -1101,9 +1297,6 @@ msgstr "Name des Feldes"
 
 msgid "Group"
 msgstr "Gruppe"
-
-msgid "from"
-msgstr "von"
 
 msgid "Step size"
 msgstr "Schrittweite"
@@ -1425,9 +1618,6 @@ msgstr "Analyse"
 
 msgid "Specification"
 msgstr "Spezifikation"
-
-msgid "Code"
-msgstr "Code"
 
 msgid "Log"
 msgstr "Protokoll"
@@ -1913,9 +2103,6 @@ msgstr "Zeichnung und Modell passen nicht zusammen. Am Modell nicht gefunden:"
 msgid ". The rebuild follows the model."
 msgstr ". Der Nachbau folgt dem Modell."
 
-msgid "Make adjustable"
-msgstr "Verstellbar machen"
-
 msgid "First show which dimensions drive and which follow"
 msgstr "Erst zeigen, welche Maße führen und welche folgen"
 
@@ -2225,9 +2412,6 @@ msgstr "Regel ist eingeschaltet"
 
 msgid "The limit is only assumed"
 msgstr "Der Grenzwert ist nur angenommen"
-
-msgid "Try out"
-msgstr "Ausprobieren"
 
 #, python-format
 msgid "Delete %(pending)s permanently"

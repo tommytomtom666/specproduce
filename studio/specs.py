@@ -203,7 +203,7 @@ def as_zip(project) -> bytes:
 def rebuild(design):
     """New version whose code is written from the specification in force alone. The old model.py is not shown to the agent. ValueError if the rulebook has
     changed so much that the specification does not comply any more: the code agent could not repair that."""
-    from . import changes, workflow
+    from . import building, changes, workflow
     base, d, rules = ensure(design), folder(design), rulebook.for_(design)
     if f := rulebook.check_specification(rules, json.loads((d / "spec.json").read_text(encoding="utf-8")))[0]:
         raise ValueError("The specification in force does not comply with the rulebook of today. Start a change that brings it in line, or adjust the rulebook:\n" + "\n".join(f))
@@ -215,4 +215,5 @@ def rebuild(design):
             shutil.copy2(d / name, v.folder / name)
     rulebook.write(v.folder, rules)
     changes.manual_work(v)
+    building.write(v.folder, building.stored(base))   # they are not part of the base model that is written again
     return v

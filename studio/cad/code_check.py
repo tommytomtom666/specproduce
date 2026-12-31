@@ -4,7 +4,7 @@ This is a layer of protection against mistakes and simple attacks, not a full sa
 """
 import ast
 
-IMPORTS = {"build123d", "math", "copy", "typing", "dataclasses", "itertools", "functools", "__future__", "sheet_metal", "parts"}
+IMPORTS = {"build123d", "math", "copy", "typing", "dataclasses", "itertools", "functools", "__future__", "sheet_metal", "parts", "blocks"}
 NAMES = {"open", "exec", "eval", "compile", "__import__", "globals", "locals", "vars", "getattr", "setattr", "delattr",
          "input", "breakpoint", "exit", "quit", "__builtins__", "__loader__", "__spec__"}
 ATTRIBUTE = {"os", "sys", "subprocess", "importlib", "shutil", "pathlib", "socket", "builtins", "ctypes", "pickle"}

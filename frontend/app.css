@@ -2,6 +2,7 @@
 @import "tailwindcss" source(none);
 @source "../studio/templates";
 @source "../studio/static/studio/page.js";
+@source "../studio/static/studio/blocks.js";
 
 @theme {
   --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -54,6 +55,12 @@
   .choice button { @apply border-b-[3px] border-transparent px-4 py-2.5 whitespace-nowrap text-muted; }
   .choice button[aria-selected="true"] { @apply border-accent text-ink; }
   .choice button:focus-visible { outline-offset: -3px; }
+
+  /* Code of a building block, CodeMirror brings the rest of its look along */
+  .codefield .cm-editor { @apply max-h-[30rem] text-[.84rem]; }
+  .codefield .cm-scroller { @apply min-h-40 font-mono; }
+  .codefield .cm-focused { outline: none; }
+  .codefield:focus-within { outline: 2px solid #e08a1e; outline-offset: -2px; }
 
   .datatable { @apply overflow-x-auto; }
   .datatable table { @apply w-full border-collapse text-[.93rem]; }

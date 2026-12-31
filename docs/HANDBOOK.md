@@ -200,7 +200,7 @@ Under *Tools* you can read, edit and add them. They run in the same locked proce
 ## Finding your way
 
 - **Project:** a folder for one product, with its designs, parts, rules and knowledge. Its tabs *Overview*, *Configurator*, *Versions* and *Production* hold the work,
-  *Specifications*, *Rulebook*, *Parts*, *Knowledge* and *Tools* hold what it rests on.
+  *Specifications*, *Rulebook*, *Building blocks*, *Parts*, *Knowledge* and *Tools* hold what it rests on.
 - **Configurator:** the sliders of a finished design. Every design brings one along. *Configurators* in the navigation lists all of them with their project, their published versions and their orders.
 - **Published configurator version:** a fixed state of the configurator with a page of its own, see [Configurators and orders](#configurators-and-orders).
 - **Order:** what users put together there. *Orders* in the navigation lists all of them, open requests first. Once released, every position is a *production order* under *Production*.
@@ -247,7 +247,7 @@ openspec/                  Specifications in force and all changes
 designs/<number>/
   configurator.yaml        Groups, limits and presets of the configurator
   process_plan.yaml        Decisions of production planning
-  v<version>/              analysis.md, spec.json, model.py, specification.md, STEP, DXF, PDF, results
+  v<version>/              analysis.md, spec.json, model.py, blocks/, specification.md, STEP, DXF, PDF, results
 ```
 
 The agent reads knowledge, parts, machine park and the specifications of the other designs. What it knew at the time is stored with the version.
@@ -261,6 +261,23 @@ The agent reads knowledge, parts, machine park and the specifications of the oth
   removes fields that have no effect at the moment. Below every field the configurator says what the rules leave of it with the other entries.
   *Write a rule in one sentence* fills in the form with a language model (needs an API key). *Try out* compares 300 random settings and all presets with and without the rule, without building
   or saving anything. Published configurators keep the rules they were published with.
+- **Building blocks:** parts, holes and options on top of `model.py`, one Python file each. The name of the function is the switch, its arguments are the fields of the configurator.
+
+      from blocks import block, mm
+
+      @block("Leash plate")
+      def leash_plate(a, width=mm("Width of the plate", 40, 30, 60)):
+          at = a.place("K03", side="-y", from_right=95, from_bottom=16)
+          a.plate("Leash plate", at, width=width, height=20, thickness=4, material="Aluminium", density=2700)
+          a.drill(at, d=6.5, count=2, spacing=width - 16)
+
+  - `a.place` names a part, a side and the distance to its edges, so the place follows when the part grows. `a.drill`, `a.cutout`, `a.plate` and `a.add` (any build123d shape) work on it. Calculations, loops and conditions are
+    normal Python, only a new part has to stand outside of loops so that it gets its own line in the bill of materials. `a.p` holds the dimensions of the base model.
+  - A click in the model writes these lines or opens the line a hole comes from. The card changes plain numbers, everything else is changed in the editor. Drafts lie in `designs/<number>/blocks_draft/` and change nothing.
+  - *Build and check* makes a version. The specification of the block (switch, fields, components, a requirement) follows from the code. The app builds the block at its smallest and largest dimensions, together with the other
+    blocks and at the limits of all parameters, and measures collisions. Combinations that a rule forbids are left out. The version counts once you accept it.
+  - *An existing part as an option:* the block declares `controls=["K10"]`, and `model.py` leaves the part and its holes out if `p["toe_strap"]` is 0. The app refuses to build as long as the part is still there.
+  - The code runs in the same locked CAD process as `model.py`, with the same import list. When agents write the base model anew, the blocks go on top again, or the log says why they do not fit.
 - **Parts:** upload a STEP file with article number, material, purpose, processing and assembly note, as a form, as a finished `part.md`
   or as a suggestion from the agent. The parts in the ventilation unit are **dummy values**.
   - *Technical data* (`hole_spacing_mm: 31`) controls the design. In code: `from parts import load, data; load("K08"); data("K08")["hole_spacing_mm"]`.
@@ -324,5 +341,5 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 `studio/prompts.py` method, `studio/agents.py` deep agents, `studio/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/workflow.py` the three stages, `studio/extract.py` what a step gets to read,
 `studio/conversation.py` saved conversations, `studio/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/specification.py` schema,
 `studio/parts.py` parts library, `studio/configurator.py`, `studio/publishing.py` with `studio/order_views.py` published configurators and orders, `studio/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/production.py` machine park, process plan and release, `studio/costs.py` tokens and dollars per step, `studio/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/postprocessing.py` manual work,
-`studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+`studio/circuit.py` circuit and its checks, `studio/schematic.py` draws it, `studio/software.py` software folder with `studio/cad/software_test.py`, `studio/controls.py` joins both with workflow and pages, `studio/changes.py` changes to a specification, `studio/specs.py` specifications folder, `studio/building.py` with `studio/block_views.py` and `studio/cad/blocks.py` building blocks, `studio/toolbox.py` tools of a project, `studio/rebuild.py` importing finished models, `studio/api.py` interface, `studio/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

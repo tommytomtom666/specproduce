@@ -17,6 +17,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_serializer, model_validator
 
 from . import configurator
+from .cad import blocks
 from .cad import rules as core
 from .specification import AUTO_METRICS, AUTO_PREFIXES, error_text
 from .wording import say
@@ -224,6 +225,7 @@ def choices(v, entries, only_visible=False, k=None, rules=None) -> dict[str, dic
         spec, _ = configurator.adopt(with_wish(v), entries, k, only_visible)
     except ValueError:   # the page already says what is wrong with the entries
         return {}
+    rules = [*rules, *blocks.hiding(spec)]
     parameter, wish = spec["parameter"], {p["name"]: p["value"] for p in spec["parameter"]}
     selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
     try:

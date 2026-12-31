@@ -257,7 +257,7 @@ async function load3d(el) {
     envelope.getCenter(m); envelope.getSize(quantity); radius = quantity.length() / 2;
     model.position.copy(m).negate();
     for (const s of pieces) {
-      substances[s.k] ??= new THREE.MeshStandardMaterial({ color: colours[s.k]?.colour || "#9fb3b8", metalness: .1, roughness: .6, side: THREE.DoubleSide, flatShading: true, clippingPlanes: [level],
+      substances[s.k] ??= new THREE.MeshStandardMaterial({ color: colours[s.k]?.colour || ($("blockform") ? "#d2541b" : "#9fb3b8"), metalness: .1, roughness: .6, side: THREE.DoubleSide, flatShading: true, clippingPlanes: [level],
         ...(colours[s.k]?.clear && { transparent: true, opacity: .28, depthWrite: false }) });
       s.gr = new THREE.Group();
       s.gr.add(new THREE.Mesh(s.g, substances[s.k]), new THREE.LineSegments(new THREE.EdgesGeometry(s.g, 25), edge));
@@ -377,7 +377,7 @@ async function load3d(el) {
   }
 
   // ---- Click on a face: place for a manual hole or a note
-  if ($("manualform") || noteform) {
+  if ($("manualform") || $("blockform") || noteform) {
     const ray = new THREE.Raycaster(), marker = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe0561e, depthTest: false }));
     marker.visible = false; marker.renderOrder = 9; scene.add(marker);
     let ab = null;

@@ -8,7 +8,7 @@ import sys
 import threading
 import time
 
-from . import execution, postprocessing, rulebook, parts, toolbox
+from . import building, execution, postprocessing, rulebook, parts, toolbox
 
 KEEP = 12
 STRETCH = "stretch.json"
@@ -22,13 +22,13 @@ def folder(version, key):
     return version.design.folder / "preview" / key
 
 
-def launch(version, spec, hand=None, rules=None) -> str:
-    """Calculates the preview in the background and aborts an older one of the same design. Returns the key."""
-    code = (version.folder / "model.py").read_bytes()
+def launch(version, spec, hand=None, rules=None, code=None, codes=None) -> str:
+    """Calculates the preview in the background and aborts an older one of the same design. Returns the key. code and codes are drafts of model.py and the building blocks."""
+    code = (version.folder / "model.py").read_bytes() if code is None else code.encode()
     text = json.dumps(spec, ensure_ascii=False, sort_keys=True)
     hand = postprocessing.listing(version) if hand is None else hand
     rules = rulebook.state(version)["rules"] if rules is None else rules
-    s = hashlib.sha256(code + toolbox.source(version.folder).encode() + text.encode() + json.dumps([hand, rules], sort_keys=True).encode()).hexdigest()[:16]
+    s = hashlib.sha256(code + toolbox.source(version.folder).encode() + text.encode() + json.dumps([hand, rules, codes], sort_keys=True).encode()).hexdigest()[:16]
     dest = folder(version, s)
     with _lock:
         old = _active_run.get(version.design_id)
@@ -52,6 +52,8 @@ def launch(version, spec, hand=None, rules=None) -> str:
             shutil.copytree(version.folder / "parts", dest / "parts")
         parts.supplement(version.design.project, spec, dest)
         toolbox.adopt(version.folder, dest)
+        if codes is not None:
+            building.write(dest, codes)
         if error := execution.code_errors(dest):
             (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": error}), encoding="utf-8")
             return s

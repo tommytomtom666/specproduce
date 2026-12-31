@@ -11,7 +11,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
 from . import changes, controls, execution, extract, production, software, specification, toolbox
-from .cad import image
+from .cad import blocks, image
 from .cad.code_check import check
 
 
@@ -58,7 +58,8 @@ CONFIGURATION_IMAGES = 4   # Pictures cost tokens in every review round, further
 
 
 def groups(version) -> list[dict]:
-    return (version.data("spec.json") or {}).get("subassemblies") or []
+    """Those of the base model. What a building block adds is not built by the agents."""
+    return [g for g in (version.data("spec.json") or {}).get("subassemblies") or [] if not g["interfaces"].startswith(blocks.OWN)]
 
 
 def _components(version, names):

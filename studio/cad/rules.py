@@ -284,12 +284,14 @@ def check_dimensions(spec, p, values):
 def check_components(spec, p, sizes):
     """One row for all parts: quantity and bounding dimensions as specified? A wish, because details may still grow. sizes is {component: [[x, y, z], ...]}."""
     known, bad, any_ = p | main_dimensions(spec, p), [], False
+    # a part of the base model switched off by a building block takes its screws along, so fewer pieces are right then
+    fewer = any(str(a.get("source", "")).startswith("Building block ") and s["when"] == {n: 0} and p.get(n) == 0 for a in spec.get("requirements") or [] for s in a.get("scenarios") or [] for n in s["when"])
     for k in spec.get("components") or []:
         actual = sizes.get(k["id"], [])
         if k.get("qty") is not None:
             any_ = True
-            if len(actual) != round(calculate(k["qty"], known)):
-                bad.append(f"{k['id']} {len(actual)} pcs instead of {round(calculate(k['qty'], known))}")
+            if len(actual) != (n := round(calculate(k["qty"], known))) and not (fewer and len(actual) < n):
+                bad.append(f"{k['id']} {len(actual)} pcs instead of {n}")
         if k.get("envelope_mm") and actual:
             any_ = True
             target = sorted(calculate(x, known) for x in k["envelope_mm"])

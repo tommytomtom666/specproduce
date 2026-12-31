@@ -1,0 +1,8 @@
+<ul class="flex flex-col gap-1">
+  <li><button type="button" data-open="{{ base }}" class="block w-full rounded px-2.5 py-1.5 text-left hover:bg-white {% if open == base %}bg-white font-semibold{% endif %}">{% translate "Base model" %}{% if base_changed %} <span class="badge warn ml-1">{% translate "changed" %}</span>{% endif %}<span class="muted block font-normal">model.py</span></button></li>
+  {% for x in listing %}<li class="flex items-start gap-1 rounded {% if open == x.name %}bg-white{% endif %}">
+    <button type="button" data-open="{{ x.name }}" class="min-w-0 grow px-2.5 py-1.5 text-left {% if open == x.name %}font-semibold{% endif %}">{{ x.label }}{% if x.state %} <span class="badge warn ml-1">{% if x.state == "new" %}{% translate "new" %}{% else %}{% translate "changed" %}{% endif %}</span>{% endif %}<span class="muted block font-normal wrap-anywhere">blocks/{{ x.name }}.py</span></button>
+    <input type="checkbox" class="mt-2.5 mr-2.5 size-4 flex-none accent-accent" data-on="{{ x.name }}" {% if x.name in on %}checked{% endif %} title="{% translate "Show in the model" %}" aria-label="{% blocktranslate with label=x.label %}Show {{ label }} in the model{% endblocktranslate %}"></li>
+  {% empty %}<li class="muted px-2.5 py-1.5">{% translate "No building block yet. Click a flat face in the model." %}</li>{% endfor %}
+</ul>
+{% if changed %}<p class="note mt-3 text-sm">{% translate "Drafts. The configurator only changes once they are built and accepted." %}</p>{% endif %}

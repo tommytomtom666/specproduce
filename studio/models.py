@@ -151,6 +151,8 @@ class Version(models.Model):
             return "Notes on the model"
         if not self.predecessor_id:
             return "Import" if self.has("original") else "First version"
+        if self.instruction.startswith("Building blocks: "):
+            return "Building blocks"
         if self.only_parameter:
             if self.instruction.startswith("Manual: "):
                 return "Manual edit"

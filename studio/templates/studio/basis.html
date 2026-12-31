@@ -35,6 +35,7 @@
       <span class="mx-3 mb-2 h-5 w-px flex-none bg-stroke" aria-hidden="true"></span>
       {% url 'project_specifications' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"specifications" name=_("Specifications") %}
       {% url 'project_rulebook' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"rulebook" name=_("Rulebook") %}
+      {% url 'project_blocks' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"blocks" name=_("Building blocks") %}
       {% url 'project_parts' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"parts" name=_("Parts") %}
       {% url 'project_knowledge' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"knowledge" name=_("Knowledge") %}
       {% url 'project_tools' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"tools" name=_("Tools") %}

@@ -2071,3 +2071,321 @@ msgstr "Ohne API-Schlüssel geht nur das Formular."
 
 msgid "Please write the rule in one sentence."
 msgstr "Bitte schreiben Sie die Regel in einem Satz."
+
+msgid "Hole"
+msgstr "Loch"
+
+msgid "Cut-out"
+msgstr "Ausschnitt"
+
+msgid "Plate with screws"
+msgstr "Platte mit Schrauben"
+
+msgid "On part"
+msgstr "An Teil"
+
+msgid "Side"
+msgstr "Seite"
+
+msgid "Distance to the left"
+msgstr "Abstand links"
+
+msgid "Distance to the right"
+msgstr "Abstand rechts"
+
+msgid "Distance to the front"
+msgstr "Abstand vorne"
+
+msgid "Distance to the rear"
+msgstr "Abstand hinten"
+
+msgid "Distance to the bottom"
+msgstr "Abstand unten"
+
+msgid "Distance to the top"
+msgstr "Abstand oben"
+
+msgid "Offset from the centre"
+msgstr "Versatz zur Mitte"
+
+msgid "Instance"
+msgstr "Exemplar"
+
+msgid "Thickness"
+msgstr "Dicke"
+
+msgid "Corner radius"
+msgstr "Eckenradius"
+
+msgid "Density"
+msgstr "Dichte"
+
+msgid "Number"
+msgstr "Anzahl"
+
+msgid "Spacing"
+msgstr "Abstand"
+
+msgid "Direction"
+msgstr "Richtung"
+
+msgid "Depth"
+msgstr "Tiefe"
+
+msgid "Place"
+msgstr "Stelle"
+
+msgid "Shape"
+msgstr "Form"
+
+msgid "Plate"
+msgstr "Platte"
+
+msgid "Holes"
+msgstr "Löcher"
+
+msgid "Cut-outs"
+msgstr "Ausschnitte"
+
+msgid "right"
+msgstr "rechts"
+
+msgid "left"
+msgstr "links"
+
+msgid "rear"
+msgstr "hinten"
+
+msgid "front"
+msgstr "vorne"
+
+msgid "top"
+msgstr "oben"
+
+msgid "bottom"
+msgstr "unten"
+
+msgid "Building blocks"
+msgstr "Bausteine"
+
+msgid "Building blocks: {}"
+msgstr "Bausteine: {}"
+
+msgid "{} added"
+msgstr "{} hinzugefügt"
+
+msgid "{} changed"
+msgstr "{} geändert"
+
+msgid "{} removed"
+msgstr "{} entfernt"
+
+msgid "{} can be switched on and off and fits at all its dimensions"
+msgstr "{} lässt sich ein- und ausschalten und passt bei allen Maßen"
+
+msgid "The app builds the design with the building block at its smallest and largest dimensions and measures collisions"
+msgstr "Die App baut den Entwurf mit dem Baustein bei kleinsten und größten Maßen und misst Kollisionen"
+
+msgid "{}: as set"
+msgstr "{}: wie eingestellt"
+
+msgid "{}: smallest dimensions"
+msgstr "{}: kleinste Maße"
+
+msgid "{}: largest dimensions"
+msgstr "{}: größte Maße"
+
+msgid "{}: with all other building blocks"
+msgstr "{}: mit allen anderen Bausteinen"
+
+msgid "{}: switched off"
+msgstr "{}: ausgeschaltet"
+
+msgid "Building block {}"
+msgstr "Baustein {}"
+
+msgid "blocks/{}.py, line {n}: {}"
+msgstr "blocks/{0}.py, Zeile {1}: {2}"
+
+msgid "blocks/{}.py: {}"
+msgstr "blocks/{0}.py: {1}"
+
+msgid "Building blocks built on top of model.py, without agent"
+msgstr "Bausteine über model.py gebaut, ohne Agent"
+
+msgid "This line can only be changed in the editor"
+msgstr "Diese Zeile lässt sich nur im Editor ändern"
+
+msgid "The name may only contain lowercase letters, digits and _ and must start with a letter"
+msgstr "Der Name darf nur Kleinbuchstaben, Ziffern und _ enthalten und muss mit einem Buchstaben beginnen"
+
+msgid "Nothing has been changed yet."
+msgstr "Es wurde noch nichts geändert."
+
+msgid "The code is rejected:"
+msgstr "Der Code wird abgelehnt:"
+
+msgid "{} is not a number"
+msgstr "{} ist keine Zahl"
+
+msgid "Only a number that is written out can become a field"
+msgstr "Nur eine ausgeschriebene Zahl kann ein Feld werden"
+
+msgid "This is the last line. Please delete the whole building block"
+msgstr "Das ist die letzte Zeile. Bitte den ganzen Baustein löschen"
+
+msgid "There already is a building block {}"
+msgstr "Es gibt schon einen Baustein {}"
+
+msgid "The place is still used in line {}. Please remove that one first"
+msgstr "Die Stelle wird in Zeile {} noch verwendet. Bitte zuerst diese entfernen"
+
+msgid "The building block needs a name"
+msgstr "Der Baustein braucht einen Namen"
+
+msgid "The names {} and {} are too similar, the fields would be mixed up. Please choose another name"
+msgstr "Die Namen {0} und {1} sind zu ähnlich, die Felder würden verwechselt. Bitte einen anderen Namen wählen"
+
+msgid "{} already exists in the base model. Please choose another name"
+msgstr "{} gibt es im Grundmodell schon. Bitte einen anderen Namen wählen"
+
+msgid "This design is a single part. A building block can drill it, but not add parts to it"
+msgstr "Dieser Entwurf ist ein Einzelteil. Ein Baustein kann es bohren, aber keine Teile ergänzen"
+
+msgid "There already is a part called {}"
+msgstr "Es gibt schon ein Teil namens {}"
+
+msgid "There is no part {} in the base model"
+msgstr "Im Grundmodell gibt es kein Teil {}"
+
+msgid "This value is calculated. It can only be changed in the editor"
+msgstr "Dieser Wert wird berechnet. Er lässt sich nur im Editor ändern"
+
+msgid "Please choose what is to be added"
+msgstr "Bitte wählen, was hinzukommen soll"
+
+msgid "This face is inclined or curved. Please choose a flat face."
+msgstr "Diese Fläche ist schräg oder gebogen. Bitte eine ebene Fläche wählen."
+
+msgid "{} has to be written out here, a calculation is not possible"
+msgstr "{} muss hier ausgeschrieben sein, eine Rechnung ist nicht möglich"
+
+msgid "The argument {} needs a field such as mm(\"Width\", 40, 20, 60) or count(\"Number of holes\", 2, 1, 6)"
+msgstr "Das Argument {} braucht ein Feld wie mm(\"Breite\", 40, 20, 60) oder count(\"Anzahl Löcher\", 2, 1, 6)"
+
+msgid "{}() needs a label, the value, the smallest and the largest value"
+msgstr "{}() braucht Name, Wert, kleinsten und größten Wert"
+
+msgid "{}: a label is needed, and the value has to lie between the smallest and the largest value"
+msgstr "{}: Es braucht einen Namen, und der Wert muss zwischen kleinstem und größtem liegen"
+
+msgid "{}: count() only takes whole numbers"
+msgstr "{}: count() nimmt nur ganze Zahlen"
+
+msgid "The file needs exactly one function with @block(\"Name\") above it"
+msgstr "Die Datei braucht genau eine Funktion mit @block(\"Name\") darüber"
+
+msgid "The function has to be called {}, like the file"
+msgstr "Die Funktion muss wie die Datei {} heißen"
+
+msgid "@block needs a name for the switch in the configurator"
+msgstr "@block braucht einen Namen für den Schalter im Konfigurator"
+
+msgid "The name of a building block has 2 to 40 characters"
+msgstr "Der Name eines Bausteins hat 2 bis 40 Zeichen"
+
+msgid "controls lists parts of the base model such as [\"K10\"]"
+msgstr "controls nennt Teile des Grundmodells, zum Beispiel [\"K10\"]"
+
+msgid "The function takes the assembly first, then only fields such as width=mm(\"Width\", 40, 20, 60)"
+msgstr "Die Funktion nimmt zuerst die Baugruppe, danach nur Felder wie width=mm(\"Breite\", 40, 20, 60)"
+
+msgid "Syntax error in line {}: {}"
+msgstr "Syntaxfehler in Zeile {0}: {1}"
+
+msgid "There is no part {} at these dimensions"
+msgstr "Bei diesen Maßen gibt es kein Teil {}"
+
+msgid "side has to be one of {}"
+msgstr "side muss eines von {} sein"
+
+msgid "{} exists only {} times"
+msgstr "{0} gibt es nur {1}-mal"
+
+msgid "{} does not lie in the side {}"
+msgstr "{0} liegt nicht in der Seite {1}"
+
+msgid "{} is not a solid body"
+msgstr "{} ist kein Volumenkörper"
+
+msgid "{}: width, height and thickness have to be greater than zero"
+msgstr "{}: Breite, Höhe und Dicke müssen größer als null sein"
+
+msgid "Holes need a size greater than zero"
+msgstr "Löcher brauchen eine Größe über null"
+
+msgid "along has to be {} or {} on this side"
+msgstr "along muss auf dieser Seite {0} oder {1} sein"
+
+msgid "A part has to be created outside of loops and conditions, so that it has its own line in the bill of materials"
+msgstr "Ein Teil muss außerhalb von Schleifen und Bedingungen entstehen, damit es eine eigene Zeile in der Stückliste hat"
+
+msgid "a.{} needs {}"
+msgstr "a.{0} braucht {1}"
+
+msgid "A part needs its own name of 2 to 40 characters, a material and its density in kg/m³"
+msgstr "Ein Teil braucht einen eigenen Namen mit 2 bis 40 Zeichen, einen Werkstoff und dessen Dichte in kg/m³"
+
+msgid "Only one distance along {} is possible"
+msgstr "Entlang {} ist nur ein Abstand möglich"
+
+msgid "{} already exists in model.py"
+msgstr "{} gibt es schon in model.py"
+
+msgid "model.py still builds {} although {} is switched off. It has to leave the part out if p[\"{}\"] is 0"
+msgstr "model.py baut {0} noch, obwohl {1} ausgeschaltet ist. Es muss das Teil weglassen, wenn p[\"{2}\"] 0 ist"
+
+msgid "The hole in {} {}"
+msgstr "Das Loch in {0} {1}"
+
+msgid "The cut-out in {} {}"
+msgstr "Der Ausschnitt in {0} {1}"
+
+msgid "The hole does not lie entirely within {}"
+msgstr "Das Loch liegt nicht vollständig in {}"
+
+msgid "The building blocks do not fit the new specification and were left out. {}"
+msgstr "Die Bausteine passen nicht zur neuen Spezifikation und wurden weggelassen. {}"
+
+msgid "{} added, {}"
+msgstr "{} hinzugefügt, {}"
+
+msgid "{} changed, {}"
+msgstr "{} geändert, {}"
+
+msgid "Depth of the wall"
+msgstr "Tiefe der Wand"
+
+msgid "hits no material at this point"
+msgstr "trifft an dieser Stelle kein Material"
+
+msgid "is closer than {} mm to an edge, a bend or another opening"
+msgstr "liegt näher als {} mm an einer Kante, einer Biegung oder einer anderen Öffnung"
+
+msgid "is not entirely within the material, it cuts an edge, an existing hole or a bend"
+msgstr "liegt nicht vollständig im Material, es schneidet eine Kante, ein vorhandenes Loch oder eine Biegung"
+
+msgid "would split the part"
+msgstr "würde das Teil zerteilen"
+
+msgid "the instances of this part are not identical or are not parallel to the axes"
+msgstr "geht nicht, weil die Exemplare dieses Teils nicht gleich sind oder nicht parallel zu den Achsen liegen"
+
+msgid "sheet metal only allows through cuts, no depth"
+msgstr "geht so nicht, Blech lässt nur durchgehende Schnitte zu, keine Tiefe"
+
+msgid "in sheet metal a cut-out is only possible in the base, not in a flange"
+msgstr "geht so nicht, im Blech ist ein Ausschnitt nur im Boden möglich, nicht im Schenkel"
+
+msgid "base model changed"
+msgstr "Grundmodell geändert"

@@ -354,5 +354,7 @@ def package(request, pk):
             z.write(path, path.relative_to(v.folder).as_posix())
         for t in toolbox.listing(v.folder):   # model.py imports them
             z.write(t.path, f"tools/{t.path.name}")
+        for d in sorted((v.folder / "blocks").glob("*.py")):
+            z.write(d, f"blocks/{d.name}")
     buffer.seek(0)
     return FileResponse(buffer, as_attachment=True, filename=_file_name(v, "package.zip"))

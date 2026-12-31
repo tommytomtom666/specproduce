@@ -68,8 +68,8 @@ def fingerprint(basis: Path) -> dict[str, str]:
 
 
 def source(basis: Path) -> str:
-    """All tools as one text, for everything that depends on the code of a version."""
-    return "".join(f"\n# tools/{t.name}.py\n{t.code}" for t in listing(basis))
+    """All tools and building blocks as one text, for everything that depends on the code of a version."""
+    return "".join(f"\n# tools/{t.name}.py\n{t.code}" for t in listing(basis)) + "".join(f"\n# blocks/{d.name}\n{d.read_text(encoding='utf-8')}" for d in sorted((basis / "blocks").glob("*.py")))
 
 
 def imported(code: str) -> set[str]:
@@ -130,7 +130,9 @@ def overview(basis: Path) -> str:
 
 # ---------------------------------------------------------------- Way into a version and back
 def adopt(start: Path, to: Path):
-    """Takes over the tools of another version unchanged."""
+    """Takes over the tools and building blocks of another version unchanged."""
+    if (start / "blocks").is_dir():
+        shutil.copytree(start / "blocks", to / "blocks", dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
     if (start / "tools").is_dir():
         shutil.copytree(start / "tools", to / "tools", dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
     if (start / STATE).exists():

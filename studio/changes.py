@@ -434,7 +434,7 @@ def supplement(v, component: dict, subassembly: str, remark: str):
 
 # ---------------------------------------------------------------- Approve, accept, discard
 BEFORE = "built_before.py"
-KEEP = {"previous", "change", "knowledge", "parts", "presets", "tools", toolbox.STATE, "original", "machine_park.yaml", "hand", "hand.json", BEFORE, circuit.FILE, software.FOLDER}
+KEEP = {"previous", "change", "knowledge", "parts", "presets", "tools", "blocks", toolbox.STATE, "original", "machine_park.yaml", "hand", "hand.json", BEFORE, circuit.FILE, software.FOLDER}
 
 
 def rebase(v) -> str:

@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>You describe a part or a machine. AI agents engineer it. You get STEP, DXF, drawings and a bill of materials, for devices with electronics also schematic, wiring list and software.</b><br>
-  And every design becomes a configurator that you set up, publish and take orders with, without writing a line of code.<br>
+  And every design becomes a configurator that you set up, publish and take orders with, without writing a line of code. If you want to, you add your own.<br>
   For brackets, furniture, machine axes or whole units: SpecProduce is not tied to one product.
 </p>
 
@@ -28,6 +28,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#a-configurator-for-configurators">Configurators</a> ·
+  <a href="#step-by-step-extend-your-configurator">Step by step</a> ·
   <a href="#the-platform">The platform</a> ·
   <a href="#sample-projects">Sample projects</a> ·
   <a href="#security">Security</a> ·
@@ -124,6 +125,64 @@ Most product configurators are programmed for one product. In SpecProduce the de
 
 "Publish" means a page inside the app, which runs on your machine. There is no login for outside users yet, so do not put it on the internet.
 
+## Step by step: extend your configurator
+
+A new plate, one more hole, a part that can be switched off: that is a **building block**, a small Python function on top of the finished model. You click it together or write it yourself, and it becomes a switch in the configurator.
+No language model and no API key are needed for that.
+
+<p align="center">
+  <a href="https://github.com/tommytomtom666/specproduce/raw/main/docs/video/building-blocks.mp4"><img src="docs/images/building_blocks.gif" alt="A click on the side wall of a snowboard binding adds a plate, its width becomes a field, and the code follows" width="860"></a><br>
+  <a href="https://github.com/tommytomtom666/specproduce/raw/main/docs/video/building-blocks.mp4"><b>▶ Download the how-to video</b></a> (1:35 min, 13 MB, with sound and subtitles)
+</p>
+
+To follow along, open the sample project *Snowboard strap binding* and the tab **Building blocks**.
+
+**1. Click the place.** Click the side wall, choose *Plate with screws*, call it "Leash plate" and press *Add*. The app writes the function, and the preview shows the plate:
+
+```python
+from blocks import block, count, mm
+
+
+@block("Leash plate")
+def leash_plate(a):
+    at = a.place("K03", side="-y", from_right=95, from_bottom=16)
+    a.plate("Leash plate", at, width=40, height=20, thickness=4, material="Aluminium EN AW-6061", density=2700)
+    a.drill(at, d=6.5, count=2, spacing=24)
+```
+
+The place is measured from the edges of the part, so it stays right when the binding gets longer.
+
+**2. Turn a number into a field.** The button ↔ beside *Width* asks for a name and limits. In the code the number becomes an argument of the function. You can also type it yourself:
+
+```python
+def leash_plate(a, width=mm("Width of the plate", 40, 30, 60)):
+```
+
+**3. Calculate.** The holes should move along with the width, so write a formula instead of the 24: `spacing=width - 16`. Everything you know from Python works here, including loops and conditions.
+
+**4. Try it out.** Choose *smallest* or *largest* and press *Try out*. If something does not fit, the app marks the line and says why. With a smallest width of 20 mm the two holes would run into each other, with 30 mm they fit.
+
+**5. Make an existing part optional.** Click the toe strap, open *Change this part itself* and create a switch. The strap comes from the base model, so `model.py` has to leave it out when the switch is off:
+`"K10": [t] if p.get("toe_strap", 1) else []`, the same for its screws and its buckle. As long as the part is still there, the app refuses to build and tells you which one it is.
+
+**6. Build and check.** The app makes a new version from your drafts. It builds every block at its smallest and largest dimensions and together with the others, and tests the design at the limits of all parameters. Look at the list of what is new and press *Accept*.
+Until then nothing changes in the configurator.
+
+**7. Say what goes together.** Dependencies belong in the rulebook. The plate needs a solid wall, so: if `cutouts` = 1 and `leash_plate` = 1, *do not offer this combination*.
+
+**8. Publish.** The switch "Leash plate" now stands in the configurator, its width appears as soon as it is on, and in the bill of materials the plate has its own line.
+
+| What you want | Where it goes |
+|---|---|
+| Hole, cut-out, plate, any extra part | Building block, `blocks/<name>.py` |
+| Change the shape of an existing part | Base model, `model.py` |
+| "If this, then that", limits, combinations that are not offered | Rulebook |
+| Names, groups and limits of the fields users see | Configurator setup |
+| One hole for one customer | Special wish in the order, no code |
+
+**Not possible yet:** stretching an uploaded STEP part by a field, and having the AI write a building block. Uploaded parts can be used as they are in the parts library.
+The [handbook](docs/HANDBOOK.md#projects) lists all functions of a building block.
+
 ## The platform
 
 SpecProduce covers the way from the first sentence to the job on the shop floor, for a single bracket as well as for an assembly of several hundred parts.
@@ -135,7 +194,7 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 | **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. What needs a real test is listed. The design is also tested at the limits of its parameters. |
 | **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. |
 | **Publish** | Set up which fields users see, publish the configurator as a fixed version with its own page, and collect orders with several sizes. |
-| **Change** | Write notes on the 3D model, add a new option by specification, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
+| **Change** | Write notes on the 3D model, add a new option by specification, add a building block by click or in Python, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
 | **Produce** | STEP, STL, DXF and PDF, bill of materials, flat patterns, cutting plan, and a process plan for your machine park. An interface passes released orders on to other software. |
 
 ### Design and verify
@@ -255,7 +314,7 @@ analysis and code of the other examples in advance.
 | Agents | LangChain Deep Agents. Kimi K3.1 Pro and Claude Opus 5.6 by default, adjustable per task |
 | CAD | Python, build123d (Open CASCADE), ezdxf |
 | Simulation | gmsh, scikit-fem, MuJoCo |
-| Interface | Django, HTMX, Tailwind CSS, three.js |
+| Interface | Django, HTMX, Tailwind CSS, three.js, CodeMirror |
 | Storage | Project folders and SQLite, all on your machine |
 
 Tests, without API calls:

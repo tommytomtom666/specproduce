@@ -64,6 +64,8 @@ def code_errors(folder: Path) -> str:
     f = check((folder / "model.py").read_text(encoding="utf-8")) if (folder / "model.py").exists() else []
     for d in sorted((folder / "tools").glob("*.py")):
         f += [f"tools/{d.name}: {x}" for x in check(d.read_text(encoding="utf-8"), probe=True)]
+    for d in sorted((folder / "blocks").glob("*.py")):
+        f += [f"blocks/{d.name}: {x}" for x in check(d.read_text(encoding="utf-8"), probe=True)]
     return "Code rejected:\n" + "\n".join(f) if f else ""
 
 
