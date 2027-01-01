@@ -179,23 +179,25 @@
   picture: ventilation_unit
   alt: {en: "Ventilation unit with open doors, filter and fan", de: "Lüftungsgerät mit offenen Türen, Filter und Ventilator"}
   about:
-    en: The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof and an intake on top were added later as changes.
-    de: Das größte Beispiel, mit Rahmen, Paneelen, Türen, Filter, Wärmetauscher und Ventilator. Die App prüft jedes Teil gegen jedes andere, rechnet die Festigkeit der Motorkonsole und den Wärmestrom durch den thermisch getrennten Rahmen und bewegt die Tür. Ein Flachdach und eine Ansaugung von oben kamen später als Änderungen dazu.
+    en: The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top and the option without its own base frame were added later as changes.
+    de: Das größte Beispiel, mit Rahmen, Paneelen, Türen, Filter, Wärmetauscher und Ventilator. Die App prüft jedes Teil gegen jedes andere, rechnet die Festigkeit der Motorkonsole und den Wärmestrom durch den thermisch getrennten Rahmen und bewegt die Tür. Ein Flachdach, eine Ansaugung von oben und die Ausführung ohne eigenen Grundrahmen kamen später als Änderungen dazu.
   note:
     en: Purchased parts are dummies with sample values.
     de: Die Kaufteile sind Platzhalter mit Beispielwerten.
   more:
-  - title: {en: Two changes after the first design, de: Zwei Änderungen nach dem ersten Entwurf}
+  - title: {en: Three changes after the first design, de: Drei Änderungen nach dem ersten Entwurf}
     text:
-    - en: Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model, drawings and results show the unit without them.
-      de: Beide Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator und zunächst aus, 3D-Modell, Zeichnungen und Ergebnisse zeigen das Gerät also ohne sie.
+    - en: All changes were specified first and then built. They are options in the configurator. 3D model, drawings and results show the unit as it was designed first, with its own base frame.
+      de: Alle Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator. 3D-Modell, Zeichnungen und Ergebnisse zeigen das Gerät wie zuerst entworfen, mit eigenem Grundrahmen.
     head: [{en: Option, de: Option}, {en: Why, de: Warum}, {en: What is added, de: Was dazukommt}]
     rows:
     - [{en: Weatherproof with flat roof, de: Wetterfest mit Flachdach}, {en: Outdoors rain would collect on the level ceiling., de: Im Freien würde sich Regen auf der ebenen Decke sammeln.}, {en: "Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails", de: "Dach aus 2 mm Blech mit Gefälle nach hinten und Abtropfkanten, getragen von drei Schienen"}]
     - [{en: Intake on top, de: Ansaugung oben}, {en: Many sites have no room for a duct at the end of the unit., de: Oft ist am Ende des Geräts kein Platz für einen Kanal.}, {en: "Chamber in front of the filter, cut-out in ceiling and roof, collar and rain hood", de: "Kammer vor dem Filter, Ausschnitt in Decke und Dach, Kragen und Regenhaube"}]
+    - [{en: Without its own base frame, de: Ohne eigenen Grundrahmen}, {en: The base frame became a project of its own., de: Der Grundrahmen wurde ein eigenes Projekt.}, {en: "Rails and cross members are left out, the unit stands on the connected frame", de: "Längs- und Querträger entfallen, das Gerät steht auf dem verbundenen Rahmen"}]
     links:
     - {file: changes/1_weatherproof_flat_roof/proposal.md, en: "Proposal for the flat roof", de: Vorschlag für das Flachdach (englisch)}
     - {file: changes/2_intake_on_top/proposal.md, en: "Proposal for the intake on top", de: Vorschlag für die Ansaugung oben (englisch)}
+    - {file: changes/3_without_base_frame/proposal.md, en: "Proposal for the separate base frame", de: Vorschlag für den getrennten Grundrahmen (englisch)}
 - folder: 10_octopus_night_light
   slug: octopus-night-light
   part: K23
@@ -321,3 +323,29 @@
     - [{en: Sensors, de: Sensoren}, {en: "Parts list and circuit still name two purchased modules and pads of 0.3 mm. The model needs one custom flexible board and pads of 1.0 mm.", de: "Stückliste und Schaltung nennen noch zwei gekaufte Module und Pads mit 0,3 mm. Das Modell braucht eine eigene Folienplatine und Pads mit 1,0 mm."}]
     - [{en: Windows and seal, de: Fenster und Dichtung}, {en: "The milled bevel of the windows is missing from the manufacturing plan, and the adhesive is not listed. Nothing locks the USB plug in place.", de: "Die gefräste Fase der Fenster fehlt im Arbeitsplan, der Kleber fehlt in der Stückliste. Der USB-Stopfen rastet nicht ein."}]
     - [{en: Program, de: Programm}, {en: "With a delay below 9 minutes a removed sensor can cause a false notice. The web server can be overloaded from the home network.", de: "Bei einer Wartezeit unter 9 Minuten kann ein abgelegter Sensor einen falschen Hinweis auslösen. Der Webserver lässt sich aus dem Heimnetz überlasten."}]
+- folder: 12_base_frame
+  part: K01
+  slug: base-frame
+  title: {en: Base frame for machines, de: Grundrahmen für Maschinen}
+  fn: {en: Plug projects together, de: Projekte zusammenstecken}
+  picture: base_frame
+  alt: {en: "Ventilation unit floating above an orange base frame with four feet, thin lines show where the two projects join", de: "Lüftungsgerät schwebt über einem orangen Grundrahmen mit vier Füßen, dünne Linien zeigen, wo die beiden Projekte zusammenkommen"}
+  about:
+    en: A project of its own that other projects stand on. It has its own configurator, rulebook and checks. Through its connection it takes over length, width, supports and weight of the machine above. The sample combination puts the ventilation unit on it.
+    de: Ein eigenes Projekt, auf dem andere Projekte stehen. Es hat seinen eigenen Konfigurator, sein eigenes Regelbuch und seine eigenen Prüfungen. Über seinen Anschluss übernimmt es Länge, Breite, Stützen und Gewicht der Maschine darüber. Die Musterkombination setzt das Lüftungsgerät darauf.
+  note:
+    en: Sheet thicknesses, loads and limits are assumptions, the levelling foot is a dummy with sample values.
+    de: Blechdicken, Lasten und Grenzen sind Annahmen, der Stellfuß ist ein Platzhalter mit Beispielwerten.
+  more:
+  - title: {en: What the connection decides, de: Was der Anschluss festlegt}
+    text:
+    - en: The rulebook of the frame applies to whatever stands on it. The unit does not need to know these rules, so either side can be changed or swapped.
+      de: Das Regelbuch des Rahmens gilt für alles, was darauf steht. Das Gerät muss diese Regeln nicht kennen, deshalb lässt sich jede Seite ändern oder austauschen.
+    head: [{en: Ventilation unit, de: Lüftungsgerät}, {en: Weight, de: Gewicht}, {en: Feet per side, de: Füße je Seite}, {en: Rails, de: Längsträger}]
+    rows:
+    - [{en: 2000 × 800 mm, de: 2000 × 800 mm}, {en: 276 kg, de: 276 kg}, {en: "2", de: "2"}, {en: 3 mm, de: 3 mm}]
+    - [{en: 2600 × 1000 mm, de: 2600 × 1000 mm}, {en: 392 kg, de: 392 kg}, {en: "3, rule RB-01", de: "3, Regel RB-01"}, {en: "4 mm, rule RB-03", de: "4 mm, Regel RB-03"}]
+    links:
+    - {file: connections.yaml, en: Connection of the frame, de: Anschluss des Rahmens (englisch)}
+    - {file: rulebook.yaml, en: Rulebook of the frame, de: Regelbuch des Rahmens (englisch)}
+    - {file: analysis.md, en: Analysis with sizing, de: Analyse mit Auslegung (englisch)}

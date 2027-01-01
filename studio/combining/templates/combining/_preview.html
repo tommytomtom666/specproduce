@@ -1,0 +1,9 @@
+{% if entry_error %}<p class="note error" role="alert">{{ entry_error|say }}</p>
+{% elif preview.error %}<p class="note error" role="alert">{{ preview.error|say }}</p>
+{% elif not preview.done %}<div hx-get="{% url 'combination_preview' c.pk %}{% if first %}?first=1{% endif %}" hx-trigger="load delay:800ms" hx-target="#preview" class="flex items-center gap-3"><span class="size-5 flex-none rounded-full border-2 border-accent border-t-transparent motion-safe:animate-spin"></span><span>{{ preview.text|say }}</span></div>
+{% else %}<dl class="flex flex-wrap gap-x-8 gap-y-2">
+  <div><dt class="muted">{% translate "Mass" %}</dt><dd class="font-semibold tabular-nums">{{ rows|total_mass|floatformat:"-2" }} kg</dd></div>
+  <div><dt class="muted">{% translate "Length × width × height" %}</dt><dd class="font-semibold tabular-nums">{{ preview.size.0|floatformat }} × {{ preview.size.1|floatformat }} × {{ preview.size.2|floatformat }} mm</dd></div>
+</dl>
+<p class="muted mt-2">{% translate "Preview. Interference between the projects, FEM and drawings are only calculated in the complete build." %}</p>{% endif %}
+{% if swap %}{% if built %}{% include "combining/_outdated.html" %}{% endif %}{% include "combining/_checks.html" %}{% for x in rows %}{% include "combining/_given.html" %}{% for f in x.fields %}{% include "studio/_field_note.html" with n=f.rule %}{% endfor %}{% endfor %}{% endif %}

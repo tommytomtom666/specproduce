@@ -154,7 +154,7 @@ def check_scenarios(scenarios, configurations):
 
 
 def check_requirements(spec, values, preview=False, configurations=None):
-    res = []
+    res, now = [], {p["name"]: p["value"] for p in spec["parameter"]}
     for a in spec["requirements"]:
         pr = a.get("check_spec")
         z = {"id": a["id"], "text": a["text"], "kind": a["kind"]}
@@ -165,6 +165,9 @@ def check_requirements(spec, values, preview=False, configurations=None):
             continue
         if not pr:
             res.append(z | {"status": {"image": "visual check", "trial": "trial"}.get(z.get("method"), "manual")})
+            continue
+        if any(now.get(n) != w for n, w in (a.get("only_if") or {}).items()):   # the option it belongs to is not chosen
+            res.append(z | {"status": "not applicable"})
             continue
         actual, target = values.get(pr["metric"]), pr["limit"]
         z |= {"metric": pr["metric"], "op": pr["op"], "target": target, "actual": actual}

@@ -1,6 +1,6 @@
 # Ventilation unit 2500 m³/h
 
-Generated automatically from version 1. Please make changes to the design, not in this file.
+Generated automatically from version 4. Please make changes to the design, not in this file.
 
 Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance doors and thermally broken frame
 
@@ -29,8 +29,14 @@ Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance door
 | A-19 | Filter can be pulled out through the door: clearance in width | F | Subassembly B4 | >= 20 | 202 | met |
 | A-20 | Casing fits on a pallet 800 mm wide plus fittings | W | System | <= 900 | 863 | met |
 | A-21 | Casing airtight to the desired tightness class | F | Subassembly B2 | – | – | physical test needed |
-| D-casing_length | Outer length of the casing without duct connection frames | F | Subassembly B1, B2, B3 | == 2000 | 2000 | met |
-| D-filter_post | Front end of the casing to the centre of the post between filter and coil section | F | Subassembly B1, B2, B3, B4, B5 | == 620 | 620 | met |
+| A-22 | On a weatherproof unit a flat roof covers the whole casing with an overhang | F | Subassembly B7 | – | – | met |
+| A-23 | The roof drains to the rear and is ventilated from below | F | Subassembly B7 | – | – | met |
+| A-24 | The roof sheet carries the snow load and does not lift off in the wind | F | Subassembly B7 | – | – | met |
+| A-25 | With intake on top the air enters through ceiling and roof, the end panel at the inlet is closed | F | Subassembly B8 | – | – | met |
+| A-26 | No rain gets in through the opening in the roof | F | Subassembly B8 | – | – | met |
+| A-27 | The unit can be delivered without its base frame, to stand on a separate one | F | Subassembly B1 | – | – | met |
+| D-casing_length | Outer length of the casing without duct connection frames | F | Subassembly B1, B2, B3, B7 | == 2000 | 2000 | met |
+| D-filter_post | Front end of the casing to the centre of the post between filter and coil section | F | Subassembly B1, B2, B3, B4, B5, B8 | == 620 | 620 | met |
 | D-fan_post | Front end of the casing to the centre of the post between coil and fan section | F | Subassembly B1, B2, B3, B5, B6 | == 1180 | 1180 | met |
 | D-clear_width | Clear width inside, from inner sheet to inner sheet | F | Subassembly B1, B2, B4, B5, B6 | == 700 | 700 | met |
 | D-partition_width | Width of filter wall, coil wall and fan wall, leaves 7 mm on each side for the sealing strip | F | Subassembly B1, B4, B5, B6 | == 686 | 686 | met |
@@ -46,14 +52,21 @@ Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance door
 | `cross_section` | Width and height of the casing | 800 | 800 | 1000 | mm |
 | `base_frame_h` | Height of base frame | 100 | 90 | 160 | mm |
 | `air_volume_m3h` | Air volume | 2500 | 1000 | 2800 | m³/h |
+| `weatherproof` | Weatherproof with flat roof | 0 | 0 | 1 |  |
+| `roof_overhang` | Overhang of the roof on all sides | 100 | 60 | 200 | mm |
+| `roof_slope` | Slope of the roof, falls to the rear | 2 | 1.5 | 5 | ° |
+| `snow_load` | Snow load on the roof | 1.5 | 0.5 | 2 | kN/m² |
+| `top_intake` | Intake on top, air enters through the ceiling | 0 | 0 | 1 |  |
+| `intake_length` | Length of the intake chamber in front of the filter | 400 | 360 | 600 | mm |
+| `own_base_frame` | With its own base frame | 1 | 0 | 1 |  |
 
 ## Main and interface dimensions
 
 | Main dimension | Meaning | Value | Formula | Used by |
 |---|---|---|---|---|
-| `casing_length` | Outer length of the casing without duct connection frames | 2000 mm | l_filter + l_register + l_fan | B1, B2, B3 |
-| `filter_post` | Front end of the casing to the centre of the post between filter and coil section | 620 mm | l_filter | B1, B2, B3, B4, B5 |
-| `fan_post` | Front end of the casing to the centre of the post between coil and fan section | 1180 mm | l_filter + l_register | B1, B2, B3, B5, B6 |
+| `casing_length` | Outer length of the casing without duct connection frames | 2000 mm | filter_post + l_register + l_fan | B1, B2, B3, B7 |
+| `filter_post` | Front end of the casing to the centre of the post between filter and coil section | 620 mm | l_filter + top_intake * intake_length | B1, B2, B3, B4, B5, B8 |
+| `fan_post` | Front end of the casing to the centre of the post between coil and fan section | 1180 mm | filter_post + l_register | B1, B2, B3, B5, B6 |
 | `clear_width` | Clear width inside, from inner sheet to inner sheet | 700 mm | cross_section - 100 | B1, B2, B4, B5, B6 |
 | `partition_width` | Width of filter wall, coil wall and fan wall, leaves 7 mm on each side for the sealing strip | 686 mm | clear_width - 14 | B1, B4, B5, B6 |
 
@@ -63,10 +76,13 @@ Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance door
 - Test pressure 1000 Pa and limit 4 mm/m assumed as in casing class D1.
 - Heating from 0 to 25 °C with water, which gives about 21 kW.
 - Pressure rise 550 Pa and overall efficiency 0.55 for the fan.
-- Indoor installation, no roof, no weather protection.
 - Panels 50 mm with mineral wool, sheets 1 mm.
 - All purchased parts are placeholders in common sizes, not manufacturer models.
 - Material values and bending rules are common guide values from expert knowledge, not backed by data sheets.
+- Indoor installation unless weatherproof is chosen. Then the unit gets a flat roof with a slope to the rear.
+- Roof: snow 1.5 kN/m² as a default, wind 0.8 kN/m² with a factor of 1.4 for suction and pressure from below. Both depend on the place of installation.
+- Intake on top: at most 3.5 m/s in the opening. The unit becomes longer by the intake chamber, the filter section itself stays the same.
+- Without its own base frame the unit must not be lifted on its own. It is bolted to the separate base frame first.
 
 ## Notes
 
@@ -75,6 +91,9 @@ Ventilation unit that filters, heats and moves 2500 m³/h, with maintenance door
 - The corner node is drawn as a solid body. For injection moulding it has to be cored out.
 - Not included: control, wiring, service switch, screws and rivets, siphon.
 - The thermal calculation only looks at the corner profile, not the whole unit. Doors, corners and penetrations are worse.
+- The roof only covers the unit from above. Hoods or grilles for the openings at the ends are not included.
+- For outdoor use the seals of doors and panels have to be weather and UV resistant.
+- Not included at the intake on top: bird screen, droplet separator, damper. The top of the hood is drawn level, cross-break it slightly in production.
 
 ## Made parts
 

@@ -1,0 +1,52 @@
+{% extends "studio/basis.html" %}
+{% block title %}{{ c.name|say }} · SpecProduce{% endblock %}
+{% block content %}
+<p class="mb-1"><a class="text-muted hover:underline" href="{% url 'combinations' %}">{% translate "Combinations" %}</a></p>
+<div class="mb-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-3"><div><h1>{{ c.name|say }}</h1><p class="status {{ c.status }}">{{ c.get_status_display|say }}</p></div>
+  {% if result %}<div class="flex flex-wrap gap-2"><a class="btn small" href="{% url 'combination_package' c.pk %}">{% translate "Everything as ZIP" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'model.step' %}">STEP</a><a class="btn small" href="{% url 'combination_file' c.pk 'drawing.pdf' %}">{% translate "Drawing" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'bom.csv' %}">{% translate "Bill of materials" %}</a></div>{% endif %}</div>
+{% if error %}<p class="note error mb-4" role="alert">{{ error|say }}</p>{% endif %}
+{% if c.status == "building" %}{% include "combining/_state.html" with running=None %}{% elif c.error %}<p class="note error mb-4" role="alert">{{ c.error|say }}</p>{% endif %}
+<div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
+  <div class="flex min-w-0 flex-col gap-5">
+    <section class="card">
+      {% if scene %}{% include "studio/_view_control.html" %}{{ colours3d|json_script:"colours3d" }}<div id="space" class="area" data-basis="{{ scene }}" data-scene="1"></div>{% else %}<div class="area empty muted">{% translate "The picture appears as soon as all projects have been built once." %}</div>{% endif %}
+      <div id="preview" class="border-t border-stroke p-4" aria-live="polite">{% if scene %}{% include "combining/_preview.html" %}{% else %}{% include "combining/_preview.html" with first=True %}{% endif %}</div>
+    </section>
+    <section class="card p-5"><h2 class="mb-3">{% translate "Do the projects fit together?" %}</h2>{% include "combining/_checks.html" %}</section>
+    {% if result %}<section class="card p-5"><h2>{% translate "Complete build" %}</h2>
+      {% include "combining/_outdated.html" with outdated=result.outdated %}
+      <dl class="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-3 [&_dt]:text-sm [&_dt]:text-muted">
+        <div><dt>{% translate "Mass" %}</dt><dd class="font-semibold tabular-nums">{{ result.mass_kg|floatformat:"-2" }} kg</dd></div>
+        <div><dt>{% translate "Length × width × height" %}</dt><dd class="font-semibold tabular-nums">{{ result.size.0|floatformat }} × {{ result.size.1|floatformat }} × {{ result.size.2|floatformat }} mm</dd></div>
+        <div><dt>{% translate "Interference between the projects" %}</dt><dd class="font-semibold {% if result.pairs %}text-danger{% else %}text-good{% endif %}">{% if result.pairs %}{{ result.collision_mm3|floatformat }} mm³{% else %}{% translate "No interference" %}{% endif %}</dd></div></dl>
+      {% if result.pairs %}<ul class="mt-3 text-sm">{% for p in result.pairs|slice:":12" %}<li>{{ p.a|say }} {{ p.a_part }} / {{ p.b|say }} {{ p.b_part }}: <span class="text-danger tabular-nums">{{ p.mm3|floatformat }} mm³</span></li>{% endfor %}</ul>{% endif %}
+      {% for x in result.export_error %}<p class="note mt-3">{{ x|say }}</p>{% endfor %}
+      <ul class="mt-4 flex flex-col gap-2">{% for x in result.rows %}<li>{% if x.v %}<a class="textlink" href="{% url 'design' x.v.design_id %}?v={{ x.v.number }}">{{ x.title|say }}, {% blocktranslate with number=x.v.number %}Version {{ number }}{% endblocktranslate %}</a>{% else %}{{ x.title|say }}{% endif %} <span class="status {{ x.status }}">{% if x.violated %}{% translate "Requirement violated" %}{% else %}{% translate "Requirements met" %}{% endif %}</span>{% for y in x.violated %}<span class="muted block">{{ y }}</span>{% endfor %}</li>{% endfor %}</ul>
+      <details class="mt-4"><summary class="textlink">{% blocktranslate count n=result.bom|length %}Bill of materials, {{ n }} item{% plural %}Bill of materials, {{ n }} items{% endblocktranslate %}</summary><div class="datatable mt-2"><table><thead><tr><th>{% translate "Project" %}</th><th>{% translate "Item" %}</th><th>{% translate "Qty" %}</th><th>{% translate "Description" %}</th><th>{% translate "Mass" %}</th></tr></thead><tbody>{% for z in result.bom %}<tr><td>{{ z.title|say }}</td><td>{{ z.id }}</td><td class="num">{{ z.qty }}</td><td>{{ z.name|say }}</td><td class="num">{{ z.mass_kg|floatformat:"-2" }} kg</td></tr>{% endfor %}</tbody></table></div></details>
+    </section>{% endif %}
+  </div>
+  <div class="flex min-w-0 flex-col gap-5">
+    <form id="build" method="post" action="{% url 'combination_build' c.pk %}">{% csrf_token %}{% if not scene %}<input type="hidden" name="first" value="1">{% endif %}
+      <fieldset id="fields" class="flex min-w-0 flex-col gap-5" {% if c.status == "building" %}disabled{% endif %} hx-post="{% url 'combination_values' c.pk %}" hx-trigger="changed delay:350ms" hx-include="closest form" hx-target="#preview" hx-sync="this:replace">{% for x in rows %}
+        <section id="member-{{ x.m.number }}" class="card p-5 {% if x.culprit %}border-danger{% endif %}">
+          <h2>{{ x.m.title|say }}</h2>
+          <p class="muted mb-4">{% if x.link %}{% blocktranslate with own=x.link.own.label|say onto=x.link.onto.label|say parent=x.parent.title|say %}“{{ own }}” is connected to “{{ onto }}” of {{ parent }}.{% endblocktranslate %} {% endif %}<a class="textlink" href="{% url 'design' x.m.version.design_id %}?v={{ x.m.version.number }}">{% blocktranslate with number=x.m.version.number %}Version {{ number }}{% endblocktranslate %}</a> · <a class="textlink" href="{% url 'project_rulebook' x.m.version.design.project_id %}">{% translate "Rulebook" %}</a> · <a class="textlink" href="{% url 'project_connections' x.m.version.design.project_id %}?design={{ x.m.version.design_id }}">{% translate "Connections" %}</a></p>
+          {% include "combining/_given.html" %}
+          {% include "studio/_fields.html" with groups=x.groups %}
+        </section>{% endfor %}</fieldset>
+      <button class="btn main mt-5 w-full" {% if c.status == "building" %}disabled{% endif %}>{% translate "Build everything" %}</button>
+      <p class="muted mt-2">{% translate "Calculates every project with all its checks, joins the models and looks for interference between them. Without a language model, a few minutes." %}</p>
+    </form>
+    <section class="card p-5"><h2>{% translate "Attach, swap, remove" %}</h2>
+      {% for x in rows %}<div class="mt-4 border-t border-stroke pt-4 first-of-type:border-0 first-of-type:pt-0"><div class="flex flex-wrap items-center justify-between gap-2"><h3>{{ x.m.title|say }}</h3><div class="flex flex-wrap gap-2">
+        {% if x.news %}<form method="post" action="{% url 'combination_member' c.pk x.m.number 'update' %}">{% csrf_token %}<button class="btn small">{% translate "Take over the changes from the project" %}</button></form>{% endif %}
+        {% if x.removable %}<form method="post" action="{% url 'combination_member' c.pk x.m.number 'remove' %}">{% csrf_token %}<button class="btn small">{% translate "Remove" %}</button></form>{% endif %}</div></div>
+        {% if x.exchange %}<form method="post" action="{% url 'combination_member' c.pk x.m.number 'swap' %}" class="mt-2 flex flex-wrap items-center gap-2">{% csrf_token %}<label class="flex min-w-0 flex-1 items-center gap-2"><span class="flex-none">{% translate "Swap for" %}</span> <select class="entry min-w-0" name="design">{% for d in x.exchange %}<option value="{{ d.pk }}">{{ d.title|say }}</option>{% endfor %}</select></label><button class="btn small">{% translate "Swap" %}</button></form>{% endif %}
+        {% for f in x.free %}<div class="mt-2"><p>{% translate "Free:" %} {{ f.c.label|say }} <span class="muted">{{ f.type.name|say }}</span></p>{% if f.fitting %}<form method="post" action="{% url 'combination_attach' c.pk %}" class="mt-1 flex flex-wrap items-center gap-2">{% csrf_token %}<input type="hidden" name="onto" value="{{ x.m.number }}:{{ f.c.name }}"><select class="entry w-auto min-w-0 flex-1" name="with" aria-label="{% translate "Project" %}">{% for d, own in f.fitting %}<option value="{{ d.pk }}:{{ own.name }}">{{ d.title|say }}: {{ own.label|say }}</option>{% endfor %}</select><button class="btn small">{% translate "Attach" %}</button></form>{% else %}<p class="muted">{% translate "No project has the matching side yet." %}</p>{% endif %}</div>{% endfor %}
+      </div>{% endfor %}
+      <details class="mt-5 border-t border-stroke pt-4"><summary class="textlink">{% translate "Delete this combination" %}</summary><form method="post" action="{% url 'combination_delete' c.pk %}" class="mt-2">{% csrf_token %}<p class="muted mb-2">{% translate "The projects themselves stay as they are." %}</p><button class="btn small danger">{% translate "Delete permanently" %}</button></form></details>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block script_code %}{% include "studio/_script_code.html" %}{% endblock %}

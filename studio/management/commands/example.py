@@ -11,7 +11,7 @@ from studio.design import changes, rebuild
 from studio.electronics import controls
 from studio.engine import toolbox
 from studio.pipeline import workflow
-from studio.spec import configurator, rulebook
+from studio.spec import rulebook
 from studio.models import Design, Project
 
 SOURCE = Path(__file__).resolve().parents[2] / "example"
@@ -42,6 +42,45 @@ class Command(BaseCommand):
                     self.load(folder)
                 known.append(folder.name)
                 listing.write_text(json.dumps(known), encoding="utf-8")
+            else:
+                self.catch_up(folder, title)
+        for d in sorted((SOURCE / "combinations").glob("*.yaml")):
+            if f"combinations/{d.stem}" not in known and self.combine(d):
+                known.append(f"combinations/{d.stem}")
+                listing.write_text(json.dumps(known), encoding="utf-8")
+
+    def catch_up(self, folder, title):
+        """After an update of the app an example may have got connections and further changes. One that somebody has worked on stays as it is."""
+        design = Design.objects.filter(example=True, title=title).first()
+        if not design or not (folder / "connections.yaml").exists() or (design.folder / "connections.yaml").exists():
+            return
+        later = [v for v in design.versions.filter(for_order=False).order_by("number") if v.number > 1]
+        steps = sorted((folder / "changes").glob("*"))
+        titles = [yaml.safe_load((d / "change.yaml").read_text(encoding="utf-8"))["title"] for d in steps]
+        if [(changes.head(v) or {}).get("title") if v.change else None for v in later] != titles[:len(later)] or any(changes.is_open(v) for v in later):
+            return
+        if all([self.change(design, d) for d in steps[len(later):]]):
+            shutil.copy2(folder / "connections.yaml", design.folder / "connections.yaml")
+
+    def combine(self, file):
+        """A combination of two examples, connected and built like one put together on the page."""
+        from studio.combining import assembly
+        job = yaml.safe_load(file.read_text(encoding="utf-8"))
+        designs = [Design.objects.filter(example=True, title=x["design"]).first() for x in job["members"]]
+        if None in designs:
+            return False
+        self.stdout.write(f"Building combination: {job['name']}")
+        self.stdout.flush()
+        try:
+            c = assembly.start(job["name"], designs[0])
+            members = list(c.members.all())
+            for x, design in zip(job["members"][1:], designs[1:]):
+                members.append(assembly.attach(c, members[x["parent"] - 1], x["onto"], design, x["own"]))
+        except ValueError as e:
+            self.stdout.write(f"  skipped: {e}")
+            return False
+        assembly.run_build(c.pk)
+        return True
 
     def load(self, folder):
         text = (folder / "description.txt").read_text(encoding="utf-8").strip()
@@ -56,9 +95,10 @@ class Command(BaseCommand):
         if (folder / "rulebook.yaml").exists():
             shutil.copy2(folder / "rulebook.yaml", rulebook.file(p))
         b = Design.objects.create(project=p, title=title, description=text, example=True)
-        if (folder / "configurator.yaml").exists():
-            b.folder.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(folder / "configurator.yaml", configurator.file(b))
+        b.folder.mkdir(parents=True, exist_ok=True)
+        for name in ("configurator.yaml", "connections.yaml"):
+            if (folder / name).exists():
+                shutil.copy2(folder / name, b.folder / name)
         v = workflow.create_version(b, text)
         for name in workflow.TAKEOVER:
             shutil.copy2(folder / name, v.folder / name)

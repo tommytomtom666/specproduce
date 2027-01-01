@@ -234,6 +234,43 @@ A project with orders cannot be deleted.
 
 **Not built yet:** logins and groups. Everybody who can open the app can also publish and release, so it still belongs on your own machine only.
 
+## Combining projects
+
+*Combinations* in the top bar joins finished projects, like a ventilation unit on a base frame. The code is a part of its own, `studio/combining/`, and nothing else in the app depends on it.
+
+**Connection types** are YAML files with two sides and the quantities they agree on. Two come along in `studio/combining/types/`, your own lie in `connection_types/` in the data folder. A type cannot be changed once it exists, because projects rely on it.
+
+```yaml
+name: Machine on base frame
+sides: {machine: Machine, frame: Base frame}
+quantities:
+- {name: length, label: Length of the bearing surface, unit: mm, given_by: machine, op: "==", tolerance: 0.5}
+- {name: load, label: Weight to be carried, unit: kg, given_by: machine, op: ">="}
+```
+
+**Connections** belong to a design, in `connections.yaml` or in the form under *Connections*. Both sides describe the same point and the same axes, each in the coordinates of its own model. The app places the models from that.
+
+```yaml
+connections:
+- name: top
+  label: Bearing surface for a machine
+  type: machine_on_base_frame
+  side: frame
+  at: [0, 0, bearing_level]                                      # number, parameter, main dimension or formula
+  states: {length: frame_length, load: load}                     # what this design states for each quantity
+  follows: {length: length, load: round_up(load / 10) * 10}      # own parameter: formula of what the other side gives
+```
+
+`sets` fixes parameters as soon as something is connected, for example `own_base_frame: 0` at the ventilation unit.
+
+**What happens to a value.** The side named in `given_by` states it, the parameter of the other side follows, limits and rulebook of that project apply. Measured values such as the weight are only known after a build, so the project that gives them is built first. If two projects wait for each other, the page names both.
+
+**Changes in a project** do not reach a combination by themselves. It keeps version, fields, rules and connections of the day the project was added, until you click *Take over the changes from the project*. Projects in a combination cannot be deleted.
+
+**Results** lie in `combinations/<number>/build/` in the data folder. The ZIP also has the documents of every project.
+
+**Not built yet:** rings of connections, screws between two projects, publishing a combination as a configurator and ordering it. FEM and motion are calculated per project, not across the joint.
+
 ## Projects
 
 A project is a folder under `data/projects/<short name>/`. Nothing is lost between two runs:
@@ -348,5 +385,5 @@ Modules, their order and interfaces: [ARCHITECTURE.md](../ARCHITECTURE.md). `stu
 `studio/ai/prompts.py` method, `studio/ai/agents.py` deep agents, `studio/ai/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/pipeline/workflow.py` the three stages, `studio/design/extract.py` what a step gets to read,
 `studio/ai/conversation.py` saved conversations, `studio/design/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/spec/specification.py` schema,
 `studio/engine/parts.py` parts library, `studio/spec/configurator.py`, `studio/orders/publishing.py` with `studio/web/order_views.py` published configurators and orders, `studio/spec/rulebook.py` with `studio/cad/rules.py` rulebook, `studio/spec/rule_overview.py` its tree and check, `studio/production/production.py` machine park, process plan and release, `studio/ai/costs.py` tokens and dollars per step, `studio/engine/execution.py` starts the CAD process, `studio/cad/sandbox.py` locks it in, `studio/engine/postprocessing.py` manual work,
-`studio/electronics/circuit.py` circuit and its checks, `studio/electronics/schematic.py` draws it, `studio/electronics/software.py` software folder with `studio/cad/software_test.py`, `studio/electronics/controls.py` joins both with workflow and pages, `studio/design/changes.py` changes to a specification, `studio/design/specs.py` specifications folder, `studio/design/building.py` with `studio/web/block_views.py` and `studio/cad/blocks.py` building blocks, `studio/pipeline/block_writer.py` the agent that writes them, `studio/engine/toolbox.py` tools of a project, `studio/design/rebuild.py` importing finished models, `studio/web/api.py` interface, `studio/design/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
+`studio/electronics/circuit.py` circuit and its checks, `studio/electronics/schematic.py` draws it, `studio/electronics/software.py` software folder with `studio/cad/software_test.py`, `studio/electronics/controls.py` joins both with workflow and pages, `studio/design/changes.py` changes to a specification, `studio/design/specs.py` specifications folder, `studio/design/building.py` with `studio/web/block_views.py` and `studio/cad/blocks.py` building blocks, `studio/pipeline/block_writer.py` the agent that writes them, `studio/engine/toolbox.py` tools of a project, `studio/combining/` connections between projects with `studio/cad/combine.py` for the joined model, `studio/design/rebuild.py` importing finished models, `studio/web/api.py` interface, `studio/design/overview.py` which versions and configurators belong together, `studio/wording.py` German texts for what Python writes, `studio/cad/` everything that runs in the CAD process. User interface: HTMX and Tailwind CSS, see [`frontend/README.md`](../frontend/README.md).
 Tests: `python manage.py test` (without API calls).

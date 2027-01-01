@@ -16,6 +16,7 @@
   <nav class="flex gap-1 overflow-x-auto max-md:order-last max-md:w-full" aria-label="{% translate "Sections" %}">
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if not zone %}bg-white/15{% endif %}" href="{% url 'start' %}">{% translate "Projects" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'configurators' %}bg-white/15{% endif %}" href="{% url 'configurators' %}">{% translate "Configurators" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'combinations' %}bg-white/15{% endif %}" href="{% url 'combinations' %}">{% translate "Combinations" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'orders' %}bg-white/15{% endif %}" href="{% url 'orders' %}">{% translate "Orders" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">{% translate "Machine park" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">{% translate "Interface" %}</a>
@@ -36,6 +37,7 @@
       {% url 'project_specifications' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"specifications" name=_("Specifications") %}
       {% url 'project_rulebook' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"rulebook" name=_("Rulebook") %}
       {% url 'project_blocks' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"blocks" name=_("Building blocks") %}
+      {% url 'project_connections' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"connections" name=_("Connections") %}
       {% url 'project_parts' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"parts" name=_("Parts") %}
       {% url 'project_knowledge' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"knowledge" name=_("Knowledge") %}
       {% url 'project_tools' project.pk as u %}{% include "studio/_tab.html" with to=u active=tab|same:"tools" name=_("Tools") %}

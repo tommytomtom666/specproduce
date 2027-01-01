@@ -1,0 +1,187 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Not built yet"
+msgstr "Noch nicht gebaut"
+
+msgid "Being built"
+msgstr "Wird gebaut"
+
+msgid "Waiting"
+msgstr "Wartet"
+
+msgid "{} is being built"
+msgstr "{0} wird gebaut"
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid "{} has no finished version yet"
+msgstr "{0} hat noch keine fertige Version"
+
+msgid "The connections of {} are faulty: {}"
+msgstr "Die Anschlüsse von {0} sind fehlerhaft: {1}"
+
+msgid "The combination needs a name."
+msgstr "Die Kombination braucht einen Namen."
+
+msgid "This connection is no longer free."
+msgstr "Dieser Anschluss ist nicht mehr frei."
+
+msgid "{} does not have the matching side of this connection"
+msgstr "{0} hat nicht die passende Seite dieses Anschlusses"
+
+msgid "The first project holds the others. Delete the whole combination instead."
+msgstr "Das erste Projekt trägt die anderen. Löschen Sie stattdessen die ganze Kombination."
+
+msgid "Something is still attached to {}. Please remove that first"
+msgstr "An {0} ist noch etwas angebaut. Bitte entfernen Sie das zuerst"
+
+msgid "{} has no connection for {}"
+msgstr "{0} hat keinen Anschluss für {1}"
+
+msgid "{} no longer has the connection with which it was attached"
+msgstr "{0} hat den Anschluss nicht mehr, mit dem es angebaut war"
+
+msgid "The combination is being built. Please wait until that is done."
+msgstr "Die Kombination wird gerade gebaut. Bitte warten Sie, bis das fertig ist."
+
+msgid "These projects wait for each other's measured values: {}"
+msgstr "Diese Projekte warten gegenseitig auf ihre gemessenen Werte: {0}"
+
+msgid "The projects keep changing each other's dimensions and never settle. Let only one side give each quantity"
+msgstr "Die Projekte ändern sich gegenseitig immer weiter die Maße. Lassen Sie jede Größe nur von einer Seite vorgeben"
+
+msgid "{} cannot be built like this: {}"
+msgstr "{0} lässt sich so nicht bauen: {1}"
+
+msgid "{} could not be built: {}"
+msgstr "{0} konnte nicht gebaut werden: {1}"
+
+msgid "The assembly could not be calculated (code {}). {}"
+msgstr "Der Zusammenbau konnte nicht gerechnet werden (Code {0}). {1}"
+
+msgid "The assembly could not be calculated: {}"
+msgstr "Der Zusammenbau konnte nicht gerechnet werden: {0}"
+
+msgid "The preview failed: {}"
+msgstr "Die Vorschau ist fehlgeschlagen: {0}"
+
+msgid "The build failed: {}"
+msgstr "Das Bauen ist fehlgeschlagen: {0}"
+
+msgid "The build was interrupted because the server was restarted. Please start it again."
+msgstr "Das Bauen wurde unterbrochen, weil der Server neu gestartet wurde. Bitte starten Sie es noch einmal."
+
+msgid "Duplicate quantity: {}"
+msgstr "Größe doppelt: {0}"
+
+msgid "given_by must be one of the two sides: {}"
+msgstr "given_by muss eine der beiden Seiten sein: {0}"
+
+msgid "Duplicate connection: {}"
+msgstr "Anschluss doppelt: {0}"
+
+msgid "The YAML is not readable: {}"
+msgstr "Das YAML ist nicht lesbar: {0}"
+
+msgid "The short name may only contain lowercase letters, digits and _ and must start with a letter"
+msgstr "Der Kurzname darf nur Kleinbuchstaben, Ziffern und _ enthalten und muss mit einem Buchstaben beginnen"
+
+msgid "The connection type {} already exists. Please choose another short name"
+msgstr "Die Anschlussart {0} gibt es schon. Bitte wählen Sie einen anderen Kurznamen"
+
+msgid "The connection type {} does not exist"
+msgstr "Die Anschlussart {0} gibt es nicht"
+
+msgid "{}: the connection it was attached with no longer exists. Please remove it and attach it again"
+msgstr "{0}: Den Anschluss, mit dem es angebaut war, gibt es nicht mehr. Bitte entfernen Sie es und bauen Sie es neu an"
+
+msgid "{} does not fit: {} needs {} {n} {}, possible are {n} to {n}"
+msgstr "{0} passt nicht: {1} braucht {2} {3} {4}, möglich sind {5} bis {6}"
+
+msgid "{}: its place depends on a value that is only known after the build. Use parameters and main dimensions for it"
+msgstr "{0}: Seine Stelle hängt von einem Wert ab, der erst nach dem Bauen feststeht. Nehmen Sie dafür Parameter und Hauptmaße"
+
+msgid "{}: the connection type {} does not exist"
+msgstr "{0}: Die Anschlussart {1} gibt es nicht"
+
+msgid "{}: the side must be {}"
+msgstr "{0}: Die Seite muss {1} sein"
+
+msgid "{}: no value for {}"
+msgstr "{0}: kein Wert für {1}"
+
+msgid "{}: the connection type does not know {}"
+msgstr "{0}: Die Anschlussart kennt {1} nicht"
+
+msgid "{}: {} is not known here"
+msgstr "{0}: {1} ist hier nicht bekannt"
+
+msgid "{}: {} is not a parameter of this design"
+msgstr "{0}: {1} ist kein Parameter dieses Entwurfs"
+
+msgid "{}: {} can only be set to {n} to {n}"
+msgstr "{0}: {1} lässt sich nur auf {2} bis {3} setzen"
+
+msgid "Machine on base frame"
+msgstr "Maschine auf Grundrahmen"
+
+msgid "Carries a machine on its outer edges and, where needed, under two supports in between"
+msgstr "Trägt eine Maschine an den Außenkanten und bei Bedarf unter zwei Stützen dazwischen"
+
+msgid "Machine"
+msgstr "Maschine"
+
+msgid "Base frame"
+msgstr "Grundrahmen"
+
+msgid "Length of the bearing surface"
+msgstr "Länge der Auflagefläche"
+
+msgid "Width of the bearing surface"
+msgstr "Breite der Auflagefläche"
+
+msgid "First support from the front end"
+msgstr "Erste Stütze ab Stirnseite"
+
+msgid "Second support from the front end"
+msgstr "Zweite Stütze ab Stirnseite"
+
+msgid "Weight to be carried"
+msgstr "Zu tragendes Gewicht"
+
+msgid "Passes air from one unit to the next"
+msgstr "Leitet Luft von einem Gerät zum nächsten"
+
+msgid "Width of the opening"
+msgstr "Breite der Öffnung"
+
+msgid "Height of the opening"
+msgstr "Höhe der Öffnung"
+
+msgid "Air volume"
+msgstr "Luftmenge"
+
+msgid "Air duct"
+msgstr "Luftkanal"
+
+msgid "Air outlet"
+msgstr "Luftauslass"
+
+msgid "Air inlet"
+msgstr "Lufteinlass"
+
+msgid "Bearing surface"
+msgstr "Auflagefläche"
+
+msgid "Bearing surface for a machine"
+msgstr "Auflagefläche für eine Maschine"
+
+msgid "Ventilation unit on base frame"
+msgstr "Lüftungsgerät auf Grundrahmen"

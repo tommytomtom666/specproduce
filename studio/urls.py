@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from .web import block_views as b
 from .web import change_views as c
@@ -8,6 +8,7 @@ from .web import project_views as p
 from .web import views
 
 urlpatterns = [
+    path("", include("studio.combining.urls")),
     path("", p.start, name="start"),
     path("configurators", p.configurators, name="configurators"),
     path("version/<int:pk>/publish", o.publish, name="publish"),

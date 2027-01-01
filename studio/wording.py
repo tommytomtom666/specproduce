@@ -9,7 +9,9 @@ from __future__ import annotations
 import gettext as catalogues
 import re
 from functools import lru_cache
+from pathlib import Path
 
+from django.apps import apps
 from django.conf import settings
 from django.utils.safestring import SafeData
 from django.utils.translation import get_language
@@ -20,7 +22,9 @@ HOLE = re.compile(r"(\{n?\})")
 @lru_cache(maxsize=8)
 def _texts(language) -> tuple[dict, list]:
     """(fixed texts, patterns). Longest fixed part first, so that the most precise pattern wins."""
-    known = {k: v for k, v in catalogues.translation("messages", settings.LOCALE_PATHS[0], [language], fallback=True).__dict__.get("_catalog", {}).items() if k}
+    known = {}
+    for folder in [*(Path(a.path) / "locale" for a in apps.get_app_configs() if a.name.startswith("studio.")), settings.LOCALE_PATHS[0]]:   # a part of the app may bring its own texts
+        known |= {k: v for k, v in catalogues.translation("messages", folder, [language], fallback=True).__dict__.get("_catalog", {}).items() if k}
     patterns = sorted((k for k in known if HOLE.search(k)), key=lambda k: -len(HOLE.sub("", k)))
     return known, [(re.compile("".join({"{n}": r"([\d.,]+)", "{}": "(.*?)"}.get(x) or re.escape(x) for x in HOLE.split(k)), re.DOTALL), known[k]) for k in patterns]
 

@@ -1,59 +1,59 @@
 ﻿Item;Qty;Description;Article number;Drawing number;Material;Type;Total mass kg
-1;4;Outer profile lengthwise;;SP-1-v1-K01;EN AW-6060 T66;Made part;9.421
-2;4;Outer profile crosswise;;SP-1-v1-K02;EN AW-6060 T66;Made part;3.408
-3;4;Outer profile vertical;;SP-1-v1-K03;EN AW-6060 T66;Made part;3.408
-4;4;Inner profile lengthwise;;SP-1-v1-K04;EN AW-6060 T66;Made part;5.604
-5;4;Inner profile crosswise;;SP-1-v1-K05;EN AW-6060 T66;Made part;1.976
-6;4;Inner profile vertical;;SP-1-v1-K06;EN AW-6060 T66;Made part;2.001
+1;4;Outer profile lengthwise;;SP-2-v4-K01;EN AW-6060 T66;Made part;9.421
+2;4;Outer profile crosswise;;SP-2-v4-K02;EN AW-6060 T66;Made part;3.408
+3;4;Outer profile vertical;;SP-2-v4-K03;EN AW-6060 T66;Made part;3.408
+4;4;Inner profile lengthwise;;SP-2-v4-K04;EN AW-6060 T66;Made part;5.604
+5;4;Inner profile crosswise;;SP-2-v4-K05;EN AW-6060 T66;Made part;1.976
+6;4;Inner profile vertical;;SP-2-v4-K06;EN AW-6060 T66;Made part;2.001
 7;40;Insulating strip;;;PA66 GF25;Purchased part;3.061
-8;4;Post outside;;SP-1-v1-K08;EN AW-6060 T66;Made part;1.939
-9;4;Post inside;;SP-1-v1-K09;EN AW-6060 T66;Made part;2.726
-10;4;Rail outside;;SP-1-v1-K10;EN AW-6060 T66;Made part;1.939
-11;4;Rail inside;;SP-1-v1-K11;EN AW-6060 T66;Made part;2.726
-12;8;Corner node;;SP-1-v1-K12;PA6 GF30;Made part;2.946
-13;16;Post connector;;SP-1-v1-K13;EN AW-6060;Made part;1.312
-14;3;Panel filter section, outer sheet;;SP-1-v1-K14;DX51D+Z275;Made part;9.405
-15;3;Panel filter section, inner sheet;;SP-1-v1-K15;DX51D+Z275;Made part;9.405
-16;3;Panel coil section, outer sheet;;SP-1-v1-K16;DX51D+Z275;Made part;8.901
-17;3;Panel coil section, inner sheet;;SP-1-v1-K17;DX51D+Z275;Made part;8.901
-18;3;Panel fan section, outer sheet;;SP-1-v1-K18;DX51D+Z275;Made part;12.762
-19;3;Panel fan section, inner sheet;;SP-1-v1-K19;DX51D+Z275;Made part;12.762
-20;1;Panel pipe connection, outer sheet;;SP-1-v1-K20;DX51D+Z275;Made part;2.916
-21;1;Panel pipe connection, inner sheet;;SP-1-v1-K21;DX51D+Z275;Made part;2.916
-22;1;Filter door, outer sheet;;SP-1-v1-K22;DX51D+Z275;Made part;3.124
-23;1;Filter door, inner sheet;;SP-1-v1-K23;DX51D+Z275;Made part;3.124
-24;1;Fan door, outer sheet;;SP-1-v1-K24;DX51D+Z275;Made part;4.243
-25;1;Fan door, inner sheet;;SP-1-v1-K25;DX51D+Z275;Made part;4.243
-26;2;End panel, outer sheet;;SP-1-v1-K26;DX51D+Z275;Made part;4.023
-27;2;End panel, inner sheet;;SP-1-v1-K27;DX51D+Z275;Made part;4.023
+8;4;Post outside;;SP-2-v4-K08;EN AW-6060 T66;Made part;1.939
+9;4;Post inside;;SP-2-v4-K09;EN AW-6060 T66;Made part;2.726
+10;4;Rail outside;;SP-2-v4-K10;EN AW-6060 T66;Made part;1.939
+11;4;Rail inside;;SP-2-v4-K11;EN AW-6060 T66;Made part;2.726
+12;8;Corner node;;SP-2-v4-K12;PA6 GF30;Made part;2.946
+13;16;Post connector;;SP-2-v4-K13;EN AW-6060;Made part;1.312
+14;3;Panel filter section, outer sheet;;SP-2-v4-K14;DX51D+Z275;Made part;9.405
+15;3;Panel filter section, inner sheet;;SP-2-v4-K15;DX51D+Z275;Made part;9.405
+16;3;Panel coil section, outer sheet;;SP-2-v4-K16;DX51D+Z275;Made part;8.901
+17;3;Panel coil section, inner sheet;;SP-2-v4-K17;DX51D+Z275;Made part;8.901
+18;3;Panel fan section, outer sheet;;SP-2-v4-K18;DX51D+Z275;Made part;12.762
+19;3;Panel fan section, inner sheet;;SP-2-v4-K19;DX51D+Z275;Made part;12.762
+20;1;Panel pipe connection, outer sheet;;SP-2-v4-K20;DX51D+Z275;Made part;2.916
+21;1;Panel pipe connection, inner sheet;;SP-2-v4-K21;DX51D+Z275;Made part;2.916
+22;1;Filter door, outer sheet;;SP-2-v4-K22;DX51D+Z275;Made part;3.124
+23;1;Filter door, inner sheet;;SP-2-v4-K23;DX51D+Z275;Made part;3.124
+24;1;Fan door, outer sheet;;SP-2-v4-K24;DX51D+Z275;Made part;4.243
+25;1;Fan door, inner sheet;;SP-2-v4-K25;DX51D+Z275;Made part;4.243
+26;2;End panel, outer sheet;;SP-2-v4-K26;DX51D+Z275;Made part;4.023
+27;2;End panel, inner sheet;;SP-2-v4-K27;DX51D+Z275;Made part;4.023
 28;14;Insulating core;;;Mineral wool;Purchased part;19.432
 29;14;Edge strip;;;PVC-U;Purchased part;0.994
 30;14;Perimeter seal;;;EPDM;Purchased part;1.877
-31;72;Panel clamp;DUMMY-2001;SP-1-v1-K31;1.4301;Made part;1.444
+31;72;Panel clamp;DUMMY-2001;SP-2-v4-K31;1.4301;Made part;1.444
 32;4;Hinge, frame part;;;1.4301;Purchased part;0.286
 33;4;Hinge, door part;;;1.4301;Purchased part;0.362
 34;4;Lever latch;DUMMY-1004;;PA6 GF30;Purchased part;0.228
-35;2;Base frame side rail;;SP-1-v1-K35;S235JR, galvanised;Made part;15.922
-36;4;Base frame cross member;;SP-1-v1-K36;S235JR, galvanised;Made part;10.325
+35;2;Base frame side rail;;SP-2-v4-K35;S235JR, galvanised;Made part;15.922
+36;4;Base frame cross member;;SP-2-v4-K36;S235JR, galvanised;Made part;10.325
 37;1;Compact filter 592 × 592 × 292;DUMMY-1001;;Glass fibre, plastic;Purchased part;6.140
-38;1;Filter wall;;SP-1-v1-K38;DX51D+Z275;Made part;2.436
-39;1;Filter support;;SP-1-v1-K39;DX51D+Z275;Made part;2.977
+38;1;Filter wall;;SP-2-v4-K38;DX51D+Z275;Made part;2.436
+39;1;Filter support;;SP-2-v4-K39;DX51D+Z275;Made part;2.977
 40;4;Filter clamp;;;1.4301;Purchased part;0.674
 41;12;Sealing strip partition;;;EPDM;Purchased part;1.294
 42;1;Heat exchanger;;;Cu/Al;Purchased part;50.616
-43;1;Coil wall;;SP-1-v1-K43;DX51D+Z275;Made part;2.569
-44;1;Condensate tray;;SP-1-v1-K44;1.4301;Made part;3.273
-45;2;Tray support;;SP-1-v1-K45;DX51D+Z275;Made part;2.276
+43;1;Coil wall;;SP-2-v4-K43;DX51D+Z275;Made part;2.569
+44;1;Condensate tray;;SP-2-v4-K44;1.4301;Made part;3.273
+45;2;Tray support;;SP-2-v4-K45;DX51D+Z275;Made part;2.276
 46;1;Condensate drain;;;1.4301;Purchased part;0.470
 47;3;Pipe penetration;;;PA6;Purchased part;0.279
-48;1;Fan wall;;SP-1-v1-K48;DX51D+Z275;Made part;7.540
+48;1;Fan wall;;SP-2-v4-K48;DX51D+Z275;Made part;7.540
 49;1;Inlet cone;;;DX51D+Z275;Purchased part;1.633
 50;1;Impeller 355;;;Aluminium;Purchased part;2.697
 51;1;Motor;DUMMY-1002;;Mixed;Purchased part;15.000
-52;1;Motor bracket;;SP-1-v1-K52;S235JR, galvanised;Made part;3.999
-53;1;Base plate;;SP-1-v1-K53;S235JR, galvanised;Made part;4.664
+52;1;Motor bracket;;SP-2-v4-K52;S235JR, galvanised;Made part;3.999
+53;1;Base plate;;SP-2-v4-K53;S235JR, galvanised;Made part;4.664
 54;4;Vibration damper;DUMMY-1003;;NR/steel;Purchased part;0.180
-55;2;Cross member fan;;SP-1-v1-K55;DX51D+Z275;Made part;4.196
-56;2;Reveal;;SP-1-v1-K56;PVC-U;Made part;0.835
-57;2;Duct connection frame;;SP-1-v1-K57;DX51D+Z275;Made part;2.785
-58;2;Gusset plate;;SP-1-v1-K58;S235JR, galvanised;Made part;1.220
+55;2;Cross member fan;;SP-2-v4-K55;DX51D+Z275;Made part;4.196
+56;2;Reveal;;SP-2-v4-K56;PVC-U;Made part;0.835
+57;2;Duct connection frame;;SP-2-v4-K57;DX51D+Z275;Made part;2.785
+58;2;Gusset plate;;SP-2-v4-K58;S235JR, galvanised;Made part;1.220

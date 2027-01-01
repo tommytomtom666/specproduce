@@ -1,0 +1,22 @@
+connections:
+- name: base
+  label: Bearing surface
+  type: machine_on_base_frame
+  side: machine
+  at: [0, 0, 0]
+  states: {length: casing_length, width: cross_section, support_1: filter_post, support_2: fan_post, load: mass_kg}
+  sets: {own_base_frame: 0}
+- name: outlet
+  label: Air outlet
+  type: air_duct
+  side: outlet
+  at: [casing_length + 3, cross_section / 2, cross_section / 2]
+  states: {opening_w: 500, opening_h: 500, air_volume: air_volume_m3h}
+- name: inlet
+  label: Air inlet
+  type: air_duct
+  side: inlet
+  at: [-3, cross_section / 2, cross_section / 2]
+  states: {opening_w: 500, opening_h: 500, air_volume: air_volume_m3h}
+  follows: {air_volume_m3h: air_volume}
+  sets: {top_intake: 0}

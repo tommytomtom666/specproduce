@@ -75,6 +75,14 @@ The same examples can be turned in 3D on the [website](https://tommytomtom666.gi
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="12_base_frame/README.md"><img src="../../docs/images/samples/base_frame.jpg" alt="Ventilation unit floating above an orange base frame with four feet, thin lines show where the two projects join"></a>
+
+**[Base frame for machines](12_base_frame/README.md)**<br>Plug projects together<br>35.4 kg, 18 pieces
+
+</td>
+</tr>
 </table>
 
 ## What is in a folder

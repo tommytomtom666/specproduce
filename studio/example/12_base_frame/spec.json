@@ -1,0 +1,664 @@
+{
+  "designation": "Base frame for machines",
+  "dest": "Base frame that carries a machine on its edges and under two supports, stands on feet and can be lifted by crane",
+  "material": "see bill of materials",
+  "density_kg_m3": 7850,
+  "production": "Laser cutting, bending, welding, galvanising",
+  "stock": "Sheet 3 to 6 mm",
+  "general_tolerance": "ISO 2768-mK",
+  "requirements": [
+    {
+      "id": "A-01",
+      "text": "The rails lie flush under the long edges, for narrow and wide machines",
+      "kind": "F",
+      "source": "User",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "scenario",
+        "description": "The frame is built for the smallest and the largest width.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [
+        {
+          "name": "Narrow machine",
+          "when": {
+            "width": 700
+          },
+          "then": [
+            {
+              "metric": "frame_width",
+              "op": "==",
+              "limit": 700
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        },
+        {
+          "name": "Wide machine",
+          "when": {
+            "width": 1200
+          },
+          "then": [
+            {
+              "metric": "frame_width",
+              "op": "==",
+              "limit": 1200
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-02",
+      "text": "No interference of the parts",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "collision_mm3 is at most 1.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "collision_mm3",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-03",
+      "text": "All bent parts comply with the bending rules",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "measurement",
+        "description": "No violation of the bending rules.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "sheet_metal_rule_violations",
+        "op": "<=",
+        "limit": 0,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-04",
+      "text": "Side rail during crane lifting at 2 g: safety against yielding",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "fem",
+        "description": "Rail with half the machine on its top flange, held by two lifting tubes.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "fem_rail_safety",
+        "op": ">=",
+        "limit": 2,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-05",
+      "text": "Each foot carries at most 2000 N, including 50 % for uneven ground",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "calculation",
+        "description": "Weight of the machine times 1.5, spread over all feet.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "calc_foot_load_n",
+        "op": "<=",
+        "limit": 2000,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-06",
+      "text": "The rail sags at most 1 mm between two feet",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Part",
+      "reference": "K01",
+      "test": {
+        "method": "calculation",
+        "description": "Beam on two supports with the evenly spread weight.",
+        "why_not_virtual": null
+      },
+      "check_spec": {
+        "metric": "calc_rail_deflection_mm",
+        "op": "<=",
+        "limit": 1,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "A-07",
+      "text": "The frame can also be ordered without feet, for a flat floor",
+      "kind": "F",
+      "source": "User",
+      "level": "Subassembly",
+      "reference": "B2",
+      "test": {
+        "method": "scenario",
+        "description": "The frame is built without feet and checked for interference.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [
+        {
+          "name": "Without feet",
+          "when": {
+            "feet": 0
+          },
+          "then": [
+            {
+              "metric": "feet_count",
+              "op": "==",
+              "limit": 0
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        },
+        {
+          "name": "Long and heavy with four feet per side",
+          "when": {
+            "length": 3000,
+            "support_1": 1000,
+            "support_2": 1900,
+            "load": 900,
+            "feet_per_side": 4,
+            "rail_thickness": 5
+          },
+          "then": [
+            {
+              "metric": "feet_count",
+              "op": "==",
+              "limit": 8
+            },
+            {
+              "metric": "calc_foot_load_n",
+              "op": "<=",
+              "limit": 2000
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-08",
+      "text": "The cross members stand under the supports of the machine",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "Subassembly",
+      "reference": "B1",
+      "test": {
+        "method": "scenario",
+        "description": "The frame is built for supports close together and far apart.",
+        "why_not_virtual": null
+      },
+      "check_spec": null,
+      "scenarios": [
+        {
+          "name": "Supports close together",
+          "when": {
+            "support_1": 600,
+            "support_2": 1100
+          },
+          "then": [
+            {
+              "metric": "cross_member_1",
+              "op": "==",
+              "limit": 600
+            },
+            {
+              "metric": "cross_member_2",
+              "op": "==",
+              "limit": 1100
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        },
+        {
+          "name": "Supports far apart",
+          "when": {
+            "length": 3000,
+            "support_1": 800,
+            "support_2": 2100
+          },
+          "then": [
+            {
+              "metric": "cross_member_1",
+              "op": "==",
+              "limit": 800
+            },
+            {
+              "metric": "cross_member_2",
+              "op": "==",
+              "limit": 2100
+            },
+            {
+              "metric": "collision_mm3",
+              "op": "<=",
+              "limit": 1
+            },
+            {
+              "metric": "sheet_metal_rule_violations",
+              "op": "<=",
+              "limit": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A-09",
+      "text": "Lifting by crane is tested once with 1.25 times the load",
+      "kind": "F",
+      "source": "Assumption",
+      "level": "System",
+      "reference": null,
+      "test": {
+        "method": "trial",
+        "description": "Lift the frame with test weights, no permanent deformation.",
+        "why_not_virtual": "Welds are not part of the calculation"
+      },
+      "check_spec": null
+    }
+  ],
+  "sub_functions": [
+    {
+      "id": "TF1",
+      "name": "Carry the machine",
+      "solution": "Two C rails under the long edges, end cross members under the short ones"
+    },
+    {
+      "id": "TF2",
+      "name": "Support the machine in between",
+      "solution": "Two cross members whose position follows the machine"
+    },
+    {
+      "id": "TF3",
+      "name": "Stand level",
+      "solution": "Levelling feet, their number follows weight and length"
+    },
+    {
+      "id": "TF4",
+      "name": "Lift",
+      "solution": "Holes for two tubes at a fifth of the length"
+    },
+    {
+      "id": "TF5",
+      "name": "Keep the machine in place",
+      "solution": "Four lugs on the long sides and a sealing tape"
+    }
+  ],
+  "scope": "full",
+  "criteria": [
+    {
+      "name": "Load capacity",
+      "weight": 30
+    },
+    {
+      "name": "Production cost",
+      "weight": 30
+    },
+    {
+      "name": "Adapts to different machines",
+      "weight": 30
+    },
+    {
+      "name": "Mass",
+      "weight": 10
+    }
+  ],
+  "variants": [
+    {
+      "name": "Bent C rails with cross members",
+      "description": "Laser cut, bent and welded sheet, holes included in the cut",
+      "points": [
+        3,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "name": "Square tubes",
+      "description": "Sawn tubes, welded, holes drilled afterwards",
+      "points": [
+        4,
+        2,
+        3,
+        2
+      ]
+    },
+    {
+      "name": "Bolted aluminium profiles",
+      "description": "Profiles with slots and angle brackets",
+      "points": [
+        2,
+        1,
+        4,
+        4
+      ]
+    }
+  ],
+  "chosen_variant": "Bent C rails with cross members",
+  "reason": "All dimensions come out of laser and press brake, so every machine gets its own frame without tooling. Lifting holes and positions of the cross members cost nothing extra.",
+  "parameter": [
+    {
+      "name": "length",
+      "value": 2000,
+      "min": 1500,
+      "max": 3000,
+      "unit": "mm",
+      "description": "Length of the machine",
+      "integer": false
+    },
+    {
+      "name": "width",
+      "value": 800,
+      "min": 700,
+      "max": 1200,
+      "unit": "mm",
+      "description": "Width of the machine",
+      "integer": false
+    },
+    {
+      "name": "height",
+      "value": 120,
+      "min": 100,
+      "max": 200,
+      "unit": "mm",
+      "description": "Height of the frame without feet",
+      "integer": false
+    },
+    {
+      "name": "support_1",
+      "value": 620,
+      "min": 500,
+      "max": 1400,
+      "unit": "mm",
+      "description": "First support of the machine from the front end",
+      "integer": false
+    },
+    {
+      "name": "support_2",
+      "value": 1180,
+      "min": 900,
+      "max": 2200,
+      "unit": "mm",
+      "description": "Second support of the machine from the front end",
+      "integer": false
+    },
+    {
+      "name": "load",
+      "value": 300,
+      "min": 100,
+      "max": 1000,
+      "unit": "kg",
+      "description": "Weight of the machine",
+      "integer": false
+    },
+    {
+      "name": "rail_thickness",
+      "value": 3,
+      "min": 3,
+      "max": 6,
+      "unit": "mm",
+      "description": "Sheet thickness of the rails",
+      "integer": true
+    },
+    {
+      "name": "feet",
+      "value": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "description": "Levelling feet",
+      "integer": true
+    },
+    {
+      "name": "feet_per_side",
+      "value": 2,
+      "min": 2,
+      "max": 4,
+      "unit": "",
+      "description": "Feet per side",
+      "integer": true
+    }
+  ],
+  "components": [
+    {
+      "id": "K01",
+      "name": "Side rail",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#5b6f78",
+      "qty": 2,
+      "envelope_mm": [
+        "length",
+        50,
+        "height"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "End cross member",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#7d8f98",
+      "qty": 2,
+      "envelope_mm": [
+        40,
+        "width - 4 * rail_thickness",
+        "height - 2 * rail_thickness"
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Cross member under support",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#4f86a0",
+      "qty": 2,
+      "envelope_mm": [
+        40,
+        "width - 4 * rail_thickness",
+        "height - 2 * rail_thickness"
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Sealing tape",
+      "material": "EPDM",
+      "density_kg_m3": 1200,
+      "kind": "Purchased part",
+      "colour": "#2b2b2b",
+      "qty": 4,
+      "envelope_mm": [
+        "length",
+        30,
+        5
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Lug",
+      "material": "S235JR, galvanised",
+      "density_kg_m3": 7850,
+      "kind": "Made part",
+      "colour": "#d2541b",
+      "qty": 4,
+      "envelope_mm": [
+        60,
+        3,
+        70
+      ]
+    },
+    {
+      "id": "K06",
+      "name": "Levelling foot",
+      "material": "Mixed",
+      "density_kg_m3": 3000,
+      "kind": "Purchased part",
+      "colour": "#3b3b3b",
+      "qty": "2 * feet * feet_per_side",
+      "optional": true,
+      "article": "DUMMY-3001"
+    }
+  ],
+  "subassemblies": [
+    {
+      "id": "B1",
+      "name": "Frame",
+      "task": "Carries the machine and takes the lifting tubes",
+      "interfaces": "Cross members are welded between the flanges of the rails, the tape on top carries the machine, lugs hold it sideways",
+      "components": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05"
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "Feet",
+      "task": "Stand level on the floor",
+      "interfaces": "Feet are screwed into the lower flange of the rails",
+      "components": [
+        "K06"
+      ]
+    }
+  ],
+  "main_dimensions": [
+    {
+      "name": "frame_length",
+      "value": "length",
+      "unit": "mm",
+      "description": "Outer length of the rails",
+      "used_by": [
+        "B1",
+        "B2"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "bearing_level",
+      "value": "height + 5",
+      "unit": "mm",
+      "description": "Underside of the rail to the surface on which the machine rests",
+      "used_by": [
+        "B1"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "cross_member_1",
+      "value": "support_1",
+      "unit": "mm",
+      "description": "Front end to the centre of the first cross member",
+      "used_by": [
+        "B1"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "cross_member_2",
+      "value": "support_2",
+      "unit": "mm",
+      "description": "Front end to the centre of the second cross member",
+      "used_by": [
+        "B1"
+      ],
+      "tolerance": 0.1
+    },
+    {
+      "name": "frame_width",
+      "value": "width",
+      "unit": "mm",
+      "description": "Outer width over both rails",
+      "used_by": [
+        "B1",
+        "B2"
+      ],
+      "tolerance": 0.1
+    }
+  ],
+  "assumptions": [
+    "Flat floor or even supports under the feet.",
+    "The machine spreads its weight evenly over both rails.",
+    "Lifting with two tubes and a spreader, 2 g for jerks.",
+    "All sheet thicknesses and limits are general guide values."
+  ],
+  "notes": [
+    "Not included: screws between machine and lugs, lifting tubes, earthing.",
+    "Welds are not calculated. The safety factor of 2 is meant to cover them, a welding engineer has to confirm it.",
+    "Foot and tape are placeholders in common sizes."
+  ]
+}

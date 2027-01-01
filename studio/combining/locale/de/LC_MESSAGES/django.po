@@ -1,0 +1,320 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Quantity"
+msgstr "Größe"
+
+msgid "Given by"
+msgstr "Vorgegeben von"
+
+msgid "Other side"
+msgstr "Gegenseite"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "fits"
+msgstr "passt"
+
+msgid "does not fit"
+msgstr "passt nicht"
+
+msgid "known after the build"
+msgstr "steht nach dem Bauen fest"
+
+msgid "Nothing is connected yet."
+msgstr "Es ist noch nichts verbunden."
+
+msgid "Set by the connections"
+msgstr "Durch die Anschlüsse festgelegt"
+
+#, python-format
+msgid "from %(name)s"
+msgstr "von %(name)s"
+
+msgid "Preview. Interference between the projects, FEM and drawings are only calculated in the complete build."
+msgstr "Vorschau. Kollisionen zwischen den Projekten, FEM und Zeichnungen werden erst beim vollständigen Bauen berechnet."
+
+#, python-format
+msgid "%(name)s is being calculated with all checks."
+msgstr "%(name)s wird mit allen Prüfungen gerechnet."
+
+msgid "The projects are being joined."
+msgstr "Die Projekte werden zusammengefügt."
+
+msgid "Combinations"
+msgstr "Kombinationen"
+
+msgid "Everything as ZIP"
+msgstr "Alles als ZIP"
+
+msgid "The picture appears as soon as all projects have been built once."
+msgstr "Das Bild erscheint, sobald alle Projekte einmal gebaut sind."
+
+msgid "Do the projects fit together?"
+msgstr "Passen die Projekte zusammen?"
+
+msgid "Complete build"
+msgstr "Vollständig gebaut"
+
+msgid "Something has been changed since this build. The files still show the state before."
+msgstr "Seit diesem Stand wurde etwas geändert. Die Dateien zeigen noch den Stand davor."
+
+msgid "Interference between the projects"
+msgstr "Kollisionen zwischen den Projekten"
+
+msgid "No interference"
+msgstr "Keine"
+
+msgid "Requirement violated"
+msgstr "Anforderung verletzt"
+
+#, python-format
+msgid "“%(own)s” is connected to “%(onto)s” of %(parent)s."
+msgstr "„%(own)s“ ist mit „%(onto)s“ von %(parent)s verbunden."
+
+msgid "Connections"
+msgstr "Anschlüsse"
+
+msgid "Build everything"
+msgstr "Alles bauen"
+
+msgid "Calculates every project with all its checks, joins the models and looks for interference between them. Without a language model, a few minutes."
+msgstr "Rechnet jedes Projekt mit allen seinen Prüfungen, fügt die Modelle zusammen und sucht Kollisionen zwischen ihnen. Ohne Sprachmodell, einige Minuten."
+
+msgid "Attach, swap, remove"
+msgstr "Anbauen, tauschen, entfernen"
+
+msgid "Take over the changes from the project"
+msgstr "Änderungen aus dem Projekt übernehmen"
+
+msgid "Swap for"
+msgstr "Tauschen gegen"
+
+msgid "Swap"
+msgstr "Tauschen"
+
+msgid "Free:"
+msgstr "Frei:"
+
+msgid "Attach"
+msgstr "Anbauen"
+
+msgid "No project has the matching side yet."
+msgstr "Noch kein Projekt hat die passende Seite."
+
+msgid "Delete this combination"
+msgstr "Diese Kombination löschen"
+
+msgid "The projects themselves stay as they are."
+msgstr "Die Projekte selbst bleiben, wie sie sind."
+
+msgid "Plug projects together like building bricks. Each one keeps its own configurator and its own rulebook. Two projects fit if they have the two sides of the same connection type."
+msgstr "Projekte zusammenstecken wie Bausteine. Jedes behält seinen eigenen Konfigurator und sein eigenes Regelbuch. Zwei Projekte passen zusammen, wenn sie die beiden Seiten derselben Anschlussart haben."
+
+msgid "All connection types"
+msgstr "Alle Anschlussarten"
+
+msgid "None yet."
+msgstr "Noch keine."
+
+msgid "New combination"
+msgstr "Neue Kombination"
+
+msgid "First project"
+msgstr "Erstes Projekt"
+
+msgid "Start"
+msgstr "Anfangen"
+
+msgid "No project has connections yet. Open a project with a finished model and add one under Connections."
+msgstr "Noch kein Projekt hat Anschlüsse. Öffnen Sie ein Projekt mit fertigem Modell und legen Sie unter Anschlüsse einen an."
+
+msgid "Here other projects can be attached. A connection says where the place is, what this project states there and which of its own fields follow the other side."
+msgstr "Hier lassen sich andere Projekte anbauen. Ein Anschluss sagt, wo die Stelle ist, was dieses Projekt dort angibt und welche seiner Felder der Gegenseite folgen."
+
+msgid "Connections refer to a finished model. This project has none yet."
+msgstr "Anschlüsse beziehen sich auf ein fertiges Modell. Dieses Projekt hat noch keines."
+
+msgid "Design:"
+msgstr "Entwurf:"
+
+msgid "this side:"
+msgstr "diese Seite:"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "Value in this project"
+msgstr "Wert in diesem Projekt"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "gives it"
+msgstr "gibt sie vor"
+
+msgid "follows"
+msgstr "folgt"
+
+msgid "When connected:"
+msgstr "Wenn verbunden:"
+
+msgid "Fits:"
+msgstr "Passt zu:"
+
+msgid "Edit connection"
+msgstr "Anschluss bearbeiten"
+
+msgid "New connection"
+msgstr "Neuer Anschluss"
+
+msgid "Connection type"
+msgstr "Anschlussart"
+
+msgid "This project is the"
+msgstr "Dieses Projekt ist"
+
+msgid "Change"
+msgstr "Ändern"
+
+msgid "Continue"
+msgstr "Weiter"
+
+msgid "In every field a number or a formula of the quantities below is possible, for example width / 2."
+msgstr "In jedem Feld geht eine Zahl oder eine Formel aus den Größen dieses Projekts, zum Beispiel width / 2."
+
+msgid "Place in the model, mm"
+msgstr "Stelle im Modell, mm"
+
+msgid "Rotation in degrees, usually 0"
+msgstr "Drehung in Grad, meist 0"
+
+msgid "What this project states"
+msgstr "Was dieses Projekt angibt"
+
+msgid "optional"
+msgstr "freiwillig"
+
+msgid "Own fields that follow the other side"
+msgstr "Eigene Felder, die der Gegenseite folgen"
+
+msgid "Given by the other side:"
+msgstr "Von der Gegenseite vorgegeben:"
+
+msgid "Own field"
+msgstr "Eigenes Feld"
+
+msgid "Formula"
+msgstr "Formel"
+
+msgid "Own fields with a fixed value as soon as something is connected"
+msgstr "Eigene Felder mit festem Wert, sobald etwas verbunden ist"
+
+msgid "As a file: connections.yaml"
+msgstr "Als Datei: connections.yaml"
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "Connection types"
+msgstr "Anschlussarten"
+
+msgid "A connection type is the contract between two projects: which quantities they agree on and who gives each of them. Neither side knows the other project, so everything with the matching side can be swapped."
+msgstr "Eine Anschlussart ist der Vertrag zwischen zwei Projekten: welche Größen sie abstimmen und wer jede davon vorgibt. Keine Seite kennt das andere Projekt, deshalb lässt sich alles mit der passenden Seite austauschen."
+
+msgid "No project yet"
+msgstr "Noch kein Projekt"
+
+msgid "Condition for the other side"
+msgstr "Bedingung für die Gegenseite"
+
+msgid "Own connection type"
+msgstr "Eigene Anschlussart"
+
+msgid "lowercase letters, digits and _, for example flange_4_bolts. It cannot be changed later."
+msgstr "Kleinbuchstaben, Ziffern und _, zum Beispiel flange_4_bolts. Er lässt sich später nicht ändern."
+
+#, python-format
+msgid "Bill of materials, %(n)s item"
+msgid_plural "Bill of materials, %(n)s items"
+msgstr[0] "Stückliste, %(n)s Position"
+msgstr[1] "Stückliste, %(n)s Positionen"
+
+#, python-format
+msgid "Version %(number)s"
+msgstr "Version %(number)s"
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "Length × width × height"
+msgstr "Länge × Breite × Höhe"
+
+msgid "The rulebook applies"
+msgstr "Das Regelbuch greift"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Requirements met"
+msgstr "Anforderungen erfüllt"
+
+msgid "Drawing"
+msgstr "Zeichnung"
+
+msgid "Bill of materials"
+msgstr "Stückliste"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Item"
+msgstr "Pos."
+
+msgid "Qty"
+msgstr "Menge"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Rulebook"
+msgstr "Regelbuch"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Short name"
+msgstr "Kurzname"
+
+msgid "Not saved."
+msgstr "Nicht gespeichert."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Content"
+msgstr "Inhalt"

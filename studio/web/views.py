@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .. import storage
 from ..ai import agents, conversation, costs, language_models
+from ..design.overview import three_d
 from ..design import changes, memos, overview, rebuild, specs, versions
 from ..electronics import controls, software
 from ..engine import execution, parts, postprocessing, toolbox
@@ -88,17 +89,6 @@ def _html(md):
     attr = {k: set(v) for k, v in nh3.ALLOWED_ATTRIBUTES.items()} | {"code": {"class"}, "th": {"style"}, "td": {"style"}}
     tidy = nh3.clean(raw, tags=nh3.ALLOWED_TAGS - {"img"}, attributes=attr, filter_style_properties={"text-align"})
     return mark_safe(tidy.replace("<table>", '<div class="datatable"><table>').replace("</table>", "</table></div>"))
-
-
-def three_d(v, listing):
-    """Colours and names of the parts for the 3D view. Adds the colour to the bill of materials."""
-    colours = ["#7f97a3", "#a3b3bb", "#c9a36a", "#2f5d73", "#4f86a0", "#f0dfa8", "#3b3b3b", "#d2541b", "#7a9a5b", "#8d6fa8"]
-    wish = {k["id"]: k for k in (v.data("spec.json") or {}).get("components") or []}
-    for i, z in enumerate(listing):
-        z["colour"] = wish.get(z["id"], {}).get("colour") or colours[i % len(colours)]
-    # Parts that only appear at other dimensions also need a colour in the preview
-    extra = [{"id": k["id"], "name": k["name"], "colour": k.get("colour") or colours[i % len(colours)]} for i, k in enumerate(wish.values()) if listing and k["id"] not in {z["id"] for z in listing}]
-    return {z["id"]: {"colour": z["colour"], "name": z["name"], "clear": bool(wish.get(z["id"], {}).get("transparent"))} for z in [*listing, *extra]}
 
 
 @require_GET
@@ -333,7 +323,7 @@ def delete(request, pk):
     try:
         versions.discard(b)
     except ProtectedError:
-        return HttpResponse(say("There are orders for this design. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
+        return HttpResponse(say("There are orders for this design or it is part of a combination. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
     return redirect("project_designs", project)
 
 

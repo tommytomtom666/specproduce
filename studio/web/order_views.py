@@ -13,7 +13,7 @@ from ..orders import publishing
 from ..pipeline import workflow
 from ..spec import configurator, rulebook
 from ..models import CustomerOrder, Position, Publication, Version
-from .views import three_d
+from ..design.overview import three_d
 from ..wording import say
 
 O = CustomerOrder.Status

@@ -17,7 +17,7 @@ from ..cad import blocks
 from ..cad.code_check import check
 from ..ai.language_models import Task
 from ..models import Design, Project
-from .views import three_d
+from ..design.overview import three_d
 from ..wording import say
 
 SIDE_NAMES = {"+x": "right", "-x": "left", "+y": "rear", "-y": "front", "+z": "top", "-z": "bottom"}

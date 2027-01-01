@@ -69,7 +69,7 @@ cp .env.example .env        # add your API key now or later
 docker compose up --build
 ```
 
-Then open **http://127.0.0.1:8000**. On first start SpecProduce builds eight examples, which takes several minutes
+Then open **http://127.0.0.1:8000**. On first start SpecProduce builds nine examples and joins two of them, which takes several minutes
 and needs about 11 GB of memory for the largest one.
 The page does not respond until that is done, `docker compose logs -f` shows the progress.
 
@@ -195,6 +195,18 @@ This needs an API key and costs tokens, the page shows how much. The marking on 
 **Not possible yet:** stretching an uploaded STEP part by a field. Uploaded parts can be used as they are in the parts library.
 The [handbook](docs/HANDBOOK.md#projects) lists all functions of a building block.
 
+## Plug projects together
+
+Each project is a building brick. A base frame, a ventilation unit or a motor console is designed, checked and maintained by itself, and a **combination** joins them step by step.
+
+1. **Connection type.** The contract between two sides, for example *machine on base frame*: which quantities they agree on, who gives each of them, and how the other side is compared with it. Two types come along, you can add your own.
+2. **Connection.** In the project, under *Connections*, you say which side it takes, where the place is, which values it states and which of its own fields follow the other side. It never names the other project, so every project with the matching side can take its place.
+3. **Combination.** Start with one project and attach others to its free connections. Dimensions travel through the connection, then the rulebook of the receiving project applies as if somebody had typed them in. If something does not fit, the page says which project and why.
+4. **Build everything.** Every project is calculated with all its own checks. Then the app joins the models, looks for interference between them and writes STEP, drawing and one bill of materials.
+
+There are no rules across projects on purpose: you can swap or change one brick without touching the others. A combination keeps the versions it was built with until you take over the changes.
+Details are in the [handbook](docs/HANDBOOK.md#combining-projects).
+
 ## The platform
 
 SpecProduce covers the way from the first sentence to the job on the shop floor, for a single bracket as well as for an assembly of several hundred parts.
@@ -205,6 +217,7 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 | **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. If the product has electronics, one agent draws the circuit and another writes the software. The app shows what each agent costs. |
 | **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. What needs a real test is listed. The design is also tested at the limits of its parameters. |
 | **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. |
+| **Combine** | Plug projects together at their connections, each with its own configurator and rulebook, and build them as one assembly. |
 | **Publish** | Set up which fields users see, publish the configurator as a fixed version with its own page, and collect orders with several sizes. |
 | **Change** | Write notes on the 3D model, add a new option by specification, add a building block by click or in Python, place a hole by hand, or edit a part in Inventor via STEP. Every version is kept. |
 | **Produce** | STEP, STL, DXF and PDF, bill of materials, flat patterns, cutting plan, and a process plan for your machine park. An interface passes released orders on to other software. |
@@ -275,8 +288,17 @@ The [handbook](docs/HANDBOOK.md) describes every function in detail.
 
 ## Sample projects
 
-Ten projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
+Eleven projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
 The [examples folder](studio/example) has a page for each with specification, drawings, bill of materials and check results. On the [website](https://tommytomtom666.github.io/specproduce/#samples) you can turn the models in 3D.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="studio/example/12_base_frame/README.md"><img src="docs/images/samples/base_frame.jpg" alt="Ventilation unit floating above an orange base frame, thin lines show where the two projects join"></a><br>
+<b>Base frame for machines: plug projects together.</b> A project with its own configurator and rulebook. Connected to the ventilation unit, it takes over length, width, supports and weight. Above 2400 mm its rulebook adds a third foot per side, above 350 kg a thicker sheet. <a href="studio/example/12_base_frame/README.md">All results</a></td>
+<td width="50%" valign="top"><img src="docs/images/combination.png" alt="Page of a combination: unit on frame in 3D, the values that follow the connection, and the rules of the frame that apply"><br>
+<b>The combination in the app.</b> Here with the fields of the frame. What a connection decides is shown, not asked again, and the page lists whether all quantities fit.</td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -301,7 +323,7 @@ The [examples folder](studio/example) has a page for each with specification, dr
 <td width="50%" valign="top"><a href="studio/example/5_spirulina/README.md"><img src="docs/images/samples/spirulina.jpg" alt="Spirulina unit with open hood, paddle wheel and harvest tray"></a><br>
 <b>Spirulina unit: designed by the agents, moved in simulation.</b> Agents wrote analysis and code from a short description. MuJoCo checks that the hood opens and the paddle wheel turns. <a href="studio/example/5_spirulina/README.md">All results</a></td>
 <td width="50%" valign="top"><a href="studio/example/3_ventilation_unit/README.md"><img src="docs/images/samples/ventilation_unit.jpg" alt="Ventilation unit with open doors, filter and fan"></a><br>
-<b>Ventilation unit: large assemblies with collision check.</b> About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof and an intake on top were added later as changes. <a href="studio/example/3_ventilation_unit/README.md">All results</a></td>
+<b>Ventilation unit: large assemblies with collision check.</b> About 310 parts for 2500 m³/h, with bill of materials, FEM and heat calculation. A flat roof, an intake on top and the option without its own base frame were added later as changes. <a href="studio/example/3_ventilation_unit/README.md">All results</a></td>
 </tr>
 </table>
 

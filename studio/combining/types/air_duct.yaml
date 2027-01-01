@@ -1,0 +1,8 @@
+# Two openings meet. Both projects describe the same point: centre of the opening in the flange face, x in the direction of the air, z upwards.
+name: Air duct
+purpose: Passes air from one unit to the next
+sides: {outlet: Air outlet, inlet: Air inlet}
+quantities:
+- {name: opening_w, label: Width of the opening, unit: mm, given_by: outlet, op: "==", tolerance: 1}
+- {name: opening_h, label: Height of the opening, unit: mm, given_by: outlet, op: "==", tolerance: 1}
+- {name: air_volume, label: Air volume, unit: m³/h, given_by: outlet, op: "==", tolerance: 1}

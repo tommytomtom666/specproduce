@@ -9,6 +9,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
 from studio.ai import agents, language_models
+from studio.combining import assembly
 from studio.engine import execution
 from studio.pipeline import workflow
 from studio.production import production
@@ -40,6 +41,7 @@ class Command(BaseCommand):
         language_models.ensure()
         call_command("example", verbosity=0)
         workflow.clean_up()
+        assembly.clean_up()
         api.token()
         if not production.park_file().exists():
             production.park_file().write_text(production.park_text(), encoding="utf-8")

@@ -1,0 +1,663 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 35.41961,
+  "volume_mm3": 5228276.77,
+  "length_x_mm": 2000.0,
+  "width_y_mm": 806.0,
+  "height_z_mm": 210.0,
+  "solid_count": 18,
+  "collision_mm3": 0.0,
+  "frame_length": 2000.0,
+  "frame_width": 800.0,
+  "bearing_level": 125.0,
+  "cross_member_1": 620.0,
+  "cross_member_2": 1180.0,
+  "feet_count": 4,
+  "foot_span_mm": 1880.0,
+  "calc_foot_load_n": 1103.625,
+  "calc_rail_deflection_mm": 0.4078,
+  "sheet_metal_rule_violations": 0,
+  "fem_rail_stress_mpa": 89.84,
+  "fem_rail_stress_tip_mpa": 204.03,
+  "fem_rail_deformation_mm": 1.573,
+  "fem_rail_safety": 2.62
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "sheet_metal": {
+  "K01": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 1251966,
+    "target": 1251966,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 50,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 33.0,
+    "target": 6,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 379.0,
+    "target": 4.5,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 42,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 2000.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K02": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 435086,
+    "target": 435086,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 40,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 788.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K03": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 435086,
+    "target": 435086,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3,
+    "target": 3,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 40,
+    "target": 18,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 788.0,
+    "target": 3000,
+    "ok": true
+   }
+  ]
+ },
+ "sheet_metal_violations": [],
+ "fem": [
+  {
+   "name": "rail",
+   "title": "Side rail during crane lifting at 2 g",
+   "kind": "strength",
+   "assumption": "300 kg spread evenly over both rails, two tubes through the holes",
+   "values": {
+    "stress_mpa": 89.84,
+    "stress_tip_mpa": 204.03,
+    "deformation_mm": 1.573,
+    "safety": 2.62
+   },
+   "mesh": {
+    "last_n": [
+     0.0,
+     0.0,
+     -2943.0
+    ],
+    "node_set": 6142,
+    "elements": 18385,
+    "degrees_of_freedom": 109884,
+    "mesh_mm": 20
+   }
+  }
+ ],
+ "stress_test": {
+  "cases": 17,
+  "passed": 17,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "The rails lie flush under the long edges, for narrow and wide machines",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "scenario",
+   "test": "The frame is built for the smallest and the largest width.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Narrow machine",
+     "when": {
+      "width": 700
+     },
+     "checks": [
+      {
+       "metric": "frame_width",
+       "op": "==",
+       "target": 700,
+       "actual": 700.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Wide machine",
+     "when": {
+      "width": 1200
+     },
+     "checks": [
+      {
+       "metric": "frame_width",
+       "op": "==",
+       "target": 1200,
+       "actual": 1200.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Narrow machine, Wide machine"
+  },
+  {
+   "id": "A-02",
+   "text": "No interference of the parts",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "collision_mm3 is at most 1.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-03",
+   "text": "All bent parts comply with the bending rules",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "No violation of the bending rules.",
+   "metric": "sheet_metal_rule_violations",
+   "op": "<=",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-04",
+   "text": "Side rail during crane lifting at 2 g: safety against yielding",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "fem",
+   "test": "Rail with half the machine on its top flange, held by two lifting tubes.",
+   "metric": "fem_rail_safety",
+   "op": ">=",
+   "target": 2,
+   "actual": 2.62,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "Each foot carries at most 2000 N, including 50 % for uneven ground",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Weight of the machine times 1.5, spread over all feet.",
+   "metric": "calc_foot_load_n",
+   "op": "<=",
+   "target": 2000,
+   "actual": 1103.625,
+   "status": "met"
+  },
+  {
+   "id": "A-06",
+   "text": "The rail sags at most 1 mm between two feet",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K01",
+   "method": "calculation",
+   "test": "Beam on two supports with the evenly spread weight.",
+   "metric": "calc_rail_deflection_mm",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.4078,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "The frame can also be ordered without feet, for a flat floor",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "scenario",
+   "test": "The frame is built without feet and checked for interference.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Without feet",
+     "when": {
+      "feet": 0
+     },
+     "checks": [
+      {
+       "metric": "feet_count",
+       "op": "==",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Long and heavy with four feet per side",
+     "when": {
+      "length": 3000,
+      "support_1": 1000,
+      "support_2": 1900,
+      "load": 900,
+      "feet_per_side": 4,
+      "rail_thickness": 5
+     },
+     "checks": [
+      {
+       "metric": "feet_count",
+       "op": "==",
+       "target": 8,
+       "actual": 8,
+       "ok": true
+      },
+      {
+       "metric": "calc_foot_load_n",
+       "op": "<=",
+       "target": 2000,
+       "actual": 1655.4375,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Without feet, Long and heavy with four feet per side"
+  },
+  {
+   "id": "A-08",
+   "text": "The cross members stand under the supports of the machine",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "method": "scenario",
+   "test": "The frame is built for supports close together and far apart.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Supports close together",
+     "when": {
+      "support_1": 600,
+      "support_2": 1100
+     },
+     "checks": [
+      {
+       "metric": "cross_member_1",
+       "op": "==",
+       "target": 600,
+       "actual": 600.0,
+       "ok": true
+      },
+      {
+       "metric": "cross_member_2",
+       "op": "==",
+       "target": 1100,
+       "actual": 1100.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Supports far apart",
+     "when": {
+      "length": 3000,
+      "support_1": 800,
+      "support_2": 2100
+     },
+     "checks": [
+      {
+       "metric": "cross_member_1",
+       "op": "==",
+       "target": 800,
+       "actual": 800.0,
+       "ok": true
+      },
+      {
+       "metric": "cross_member_2",
+       "op": "==",
+       "target": 2100,
+       "actual": 2100.0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Supports close together, Supports far apart"
+  },
+  {
+   "id": "A-09",
+   "text": "Lifting by crane is tested once with 1.25 times the load",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Lift the frame with test weights, no permanent deformation.",
+   "status": "trial"
+  },
+  {
+   "id": "D-frame_length",
+   "text": "Outer length of the rails",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "frame_length",
+   "op": "==",
+   "target": 2000.0,
+   "actual": 2000.0,
+   "status": "met"
+  },
+  {
+   "id": "D-bearing_level",
+   "text": "Underside of the rail to the surface on which the machine rests",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "used_by": [
+    "B1"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "bearing_level",
+   "op": "==",
+   "target": 125.0,
+   "actual": 125.0,
+   "status": "met"
+  },
+  {
+   "id": "D-cross_member_1",
+   "text": "Front end to the centre of the first cross member",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "used_by": [
+    "B1"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "cross_member_1",
+   "op": "==",
+   "target": 620.0,
+   "actual": 620.0,
+   "status": "met"
+  },
+  {
+   "id": "D-cross_member_2",
+   "text": "Front end to the centre of the second cross member",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1",
+   "used_by": [
+    "B1"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "cross_member_2",
+   "op": "==",
+   "target": 1180.0,
+   "actual": 1180.0,
+   "status": "met"
+  },
+  {
+   "id": "D-frame_width",
+   "text": "Outer width over both rails",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "frame_width",
+   "op": "==",
+   "target": 800.0,
+   "actual": 800.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  },
+  {
+   "id": "RB-02",
+   "kind": "F",
+   "text": "Rulebook: Number of feet by weight (feet_per_side)",
+   "rule": true,
+   "metric": "feet_per_side",
+   "op": ">=",
+   "target": 2,
+   "actual": 2,
+   "status": "met"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 2,
+   "name": "Side rail",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 19.6559
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 2,
+   "name": "End cross member",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 6.8308
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 2,
+   "name": "Cross member under support",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 6.8308
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 4,
+   "name": "Sealing tape",
+   "material": "EPDM",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.9864
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 4,
+   "name": "Lug",
+   "material": "S235JR, galvanised",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.3956
+  },
+  {
+   "pos": 6,
+   "id": "K06",
+   "qty": 4,
+   "name": "Levelling foot",
+   "material": "Mixed",
+   "kind": "Purchased part",
+   "article": "DUMMY-3001",
+   "mass_kg": 0.72
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+# Sample combination of two sample projects: each keeps its own configurator and rulebook, they only meet at one connection
+name: Ventilation unit on base frame
+members:
+- {design: Ventilation unit 2500 m³/h}
+- {design: Base frame for machines, own: top, parent: 1, onto: base}

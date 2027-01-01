@@ -4,7 +4,7 @@
 
 ![Ventilation unit with open doors, filter and fan](../../../docs/images/samples/ventilation_unit.jpg)
 
-The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof and an intake on top were added later as changes.
+The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top and the option without its own base frame were added later as changes.
 
 > Purchased parts are dummies with sample values.
 
@@ -16,20 +16,23 @@ The largest example, with frame, panels, doors, filter, heat exchanger and fan. 
 
 | Size | Mass | Pieces | Requirements met |
 |---|---|---|---|
-| 2006 × 863 × 903 mm | 301.8 kg | 310 | 18 of 21 |
+| 2006 × 863 × 903 mm | 301.8 kg | 310 | 24 of 27 |
 
-## Two changes after the first design
+## Three changes after the first design
 
-Both changes were specified first and then built. They are options in the configurator and off by default, so the 3D model, drawings and results show the unit without them.
+All changes were specified first and then built. They are options in the configurator. 3D model, drawings and results show the unit as it was designed first, with its own base frame.
 
 | Option | Why | What is added |
 |---|---|---|
 | Weatherproof with flat roof | Outdoors rain would collect on the level ceiling. | Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails |
 | Intake on top | Many sites have no room for a duct at the end of the unit. | Chamber in front of the filter, cut-out in ceiling and roof, collar and rain hood |
+| Without its own base frame | The base frame became a project of its own. | Rails and cross members are left out, the unit stands on the connected frame |
 
 [Proposal for the flat roof](changes/1_weatherproof_flat_roof/proposal.md)
 
 [Proposal for the intake on top](changes/2_intake_on_top/proposal.md)
+
+[Proposal for the separate base frame](changes/3_without_base_frame/proposal.md)
 
 ## Requirements and results
 
@@ -58,16 +61,26 @@ SpecProduce checks everything that can be measured or calculated, and does so ag
 | A-19 | Filter can be pulled out through the door: clearance in width | Fixed | ≥ 20 mm | 202 mm | Measured on the model | met |
 | A-20 | Casing fits on a pallet 800 mm wide plus fittings | Wish | ≤ 900 mm | 863 mm | Measured on the model | met |
 | A-21 | Casing airtight to the desired tightness class | Fixed | – | – | Trial on the real part | trial needed |
+| A-22 | On a weatherproof unit a flat roof covers the whole casing with an overhang | Fixed | 2 scenarios | 2 met | Scenarios | met |
+| A-23 | The roof drains to the rear and is ventilated from below | Fixed | 1 scenarios | 1 met | Scenarios | met |
+| A-24 | The roof sheet carries the snow load and does not lift off in the wind | Fixed | 1 scenarios | 1 met | Scenarios | met |
+| A-25 | With intake on top the air enters through ceiling and roof, the end panel at the inlet is closed | Fixed | 2 scenarios | 2 met | Scenarios | met |
+| A-26 | No rain gets in through the opening in the roof | Fixed | 1 scenarios | 1 met | Scenarios | met |
+| A-27 | The unit can be delivered without its base frame, to stand on a separate one | Fixed | 2 scenarios | 2 met | Scenarios | met |
 
 In addition, 6 main dimensions and quantities between the subassemblies are checked. All results are in [measurement.json](output/measurement.json).
 
-The code was also built with 17 other sets of dimensions. 17 of them gave a valid model.
+The code was also built with 28 other sets of dimensions. 28 of them gave a valid model.
 
 ## Drawings
 
 **Drawing sheet of the assembly** [PDF](output/drawing.pdf)
 
 ![Drawing sheet of the assembly](output/drawing.png)
+
+**Opened assembly without the outer parts** [PDF](output/drawing_inner.pdf)
+
+![Opened assembly without the outer parts](output/drawing_inner.png)
 
 **Section with dimensions** [PDF](output/drawing_section.pdf)
 
@@ -101,13 +114,13 @@ Unit mass 302 kg from the model, load evenly on the top flange
 
 ![Side rail during crane lifting at 2 g](output/fem_base_frame.png)
 
-**Thermal bridge corner profile, PA strips**: heat flow 0.107 W, thermal bridging factor kb 0.929, coldest spot inside 14.4 °C.
+**Thermal bridge corner profile, PA strips**: heat flow 0.107 W, thermal bridging factor kb 0.929, coldest spot inside 14.4 °C, warmest spot inside 17 °C.
 
 20 °C inside, 0 °C outside, heat transfer 8 and 23 W/(m² K), air in the chambers 0.1 W/(m K)
 
 ![Thermal bridge corner profile, PA strips](output/fem_heat.png)
 
-**Thermal bridge corner profile, aluminium strips for comparison**: heat flow 0.221 W, thermal bridging factor kb 0.777, coldest spot inside 5.61 °C.
+**Thermal bridge corner profile, aluminium strips for comparison**: heat flow 0.221 W, thermal bridging factor kb 0.777, coldest spot inside 5.61 °C, warmest spot inside 14.8 °C.
 
 20 °C inside, 0 °C outside, heat transfer 8 and 23 W/(m² K), air in the chambers 0.1 W/(m K)
 
@@ -197,6 +210,13 @@ These dimensions can be changed in the configurator without a language model.
 | Width and height of the casing | 800 mm | 800 | 1,000 |
 | Height of base frame | 100 mm | 90 | 160 |
 | Air volume | 2,500 m³/h | 1,000 | 2,800 |
+| Weatherproof with flat roof | 0 | 0 | 1 |
+| Overhang of the roof on all sides | 100 mm | 60 | 200 |
+| Slope of the roof, falls to the rear | 2 ° | 1.5 | 5 |
+| Snow load on the roof | 1.5 kN/m² | 0.5 | 2 |
+| Intake on top, air enters through the ceiling | 0 | 0 | 1 |
+| Length of the intake chamber in front of the filter | 400 mm | 360 | 600 |
+| With its own base frame | 1 | 0 | 1 |
 
 ## Assumptions and limits
 
@@ -204,15 +224,21 @@ These dimensions can be changed in the configurator without a language model.
 - Test pressure 1000 Pa and limit 4 mm/m assumed as in casing class D1.
 - Heating from 0 to 25 °C with water, which gives about 21 kW.
 - Pressure rise 550 Pa and overall efficiency 0.55 for the fan.
-- Indoor installation, no roof, no weather protection.
 - Panels 50 mm with mineral wool, sheets 1 mm.
 - All purchased parts are placeholders in common sizes, not manufacturer models.
 - Material values and bending rules are common guide values from expert knowledge, not backed by data sheets.
+- Indoor installation unless weatherproof is chosen. Then the unit gets a flat roof with a slope to the rear.
+- Roof: snow 1.5 kN/m² as a default, wind 0.8 kN/m² with a factor of 1.4 for suction and pressure from below. Both depend on the place of installation.
+- Intake on top: at most 3.5 m/s in the opening. The unit becomes longer by the intake chamber, the filter section itself stays the same.
+- Without its own base frame the unit must not be lifted on its own. It is bolted to the separate base frame first.
 - Doors on the fan section need access protection: can only be opened with a tool or with a safety switch. Neither is modelled.
 - The corners of the bent parts are open. Weld the condensate tray watertight, seal partitions and panels.
 - The corner node is drawn as a solid body. For injection moulding it has to be cored out.
 - Not included: control, wiring, service switch, screws and rivets, siphon.
 - The thermal calculation only looks at the corner profile, not the whole unit. Doors, corners and penetrations are worse.
+- The roof only covers the unit from above. Hoods or grilles for the openings at the ends are not included.
+- For outdoor use the seals of doors and panels have to be weather and UV resistant.
+- Not included at the intake on top: bird screen, droplet separator, damper. The top of the hood is drawn level, cross-break it slightly in production.
 
 ## Files
 

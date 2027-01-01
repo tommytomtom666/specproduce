@@ -1,6 +1,7 @@
 /* Source of the user interface. To rebuild: see frontend/README.md. The app serves studio/static/studio/app.css. */
 @import "tailwindcss" source(none);
 @source "../studio/templates";
+@source "../studio/combining/templates";
 @source "../studio/static/studio/page.js";
 @source "../studio/static/studio/blocks.js";
 
@@ -71,6 +72,7 @@
 
   .status, .res { @apply text-sm font-semibold whitespace-nowrap text-muted; }
   .res, .status.deviation, .status.release, .status.running, .status.interrupted { @apply text-warn; }
+  .res.applicable { @apply text-muted; }   /* class "not applicable" */
   .res.met, .status.done { @apply text-good; }
   .res.violated, .res.missing, .status.error, .status.stopped { @apply text-danger; }
 

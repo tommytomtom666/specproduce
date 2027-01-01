@@ -2794,3 +2794,9 @@ msgstr "Hier steht jeder Stand eines Entwurfs, der neueste zuerst. „Gültig“
 
 msgid "No versions yet. They are created with the first design."
 msgstr "Noch keine Versionen. Sie entstehen mit dem ersten Entwurf."
+
+msgid "Combinations"
+msgstr "Kombinationen"
+
+msgid "Connections"
+msgstr "Anschlüsse"

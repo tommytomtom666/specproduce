@@ -1,0 +1,1 @@
+Base frame for machines that stand on their outer edges, such as ventilation units. Length, width and the position of the supports follow the machine. With levelling feet and holes for crane lifting.

@@ -1,0 +1,8 @@
+connections:
+- name: top
+  label: Bearing surface for a machine
+  type: machine_on_base_frame
+  side: frame
+  at: [0, 0, bearing_level]
+  states: {length: frame_length, width: frame_width, support_1: cross_member_1, support_2: cross_member_2, load: load}
+  follows: {length: length, width: width, support_1: support_1, support_2: support_2, load: 'max(100, round_up(load / 10) * 10)'}

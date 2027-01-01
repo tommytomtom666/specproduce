@@ -1,0 +1,96 @@
+added:
+  parameter:
+  - name: own_base_frame
+    value: 1
+    min: 0
+    max: 1
+    unit: ''
+    description: With its own base frame
+    integer: true
+  requirements:
+  - id: A-27
+    text: The unit can be delivered without its base frame, to stand on a separate one
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B1
+    test:
+      method: scenario
+      description: The unit is built without rails and cross members. Its lower edge is then the outer profile of the frame.
+    scenarios:
+    - name: Without base frame
+      when:
+        own_base_frame: 0
+      then:
+      - metric: base_frame_parts
+        op: ==
+        limit: 0
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+    - name: Without base frame, weatherproof with intake on top
+      when:
+        own_base_frame: 0
+        weatherproof: 1
+        top_intake: 1
+      then:
+      - metric: base_frame_parts
+        op: ==
+        limit: 0
+      - metric: collision_mm3
+        op: <=
+        limit: 1
+modified:
+  components:
+  - id: K35
+    name: Base frame side rail
+    material: S235JR, galvanised
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#4a565b'
+    optional: true
+    qty: 2 * own_base_frame
+    envelope_mm:
+    - casing_length
+    - 40
+    - base_frame_h
+  - id: K36
+    name: Base frame cross member
+    material: S235JR, galvanised
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#4a565b'
+    optional: true
+    qty: 4 * own_base_frame
+    envelope_mm:
+    - 30
+    - cross_section - 6
+    - base_frame_h - 12
+  requirements:
+  - id: A-13
+    text: 'Side rail during crane lifting at 2 g: safety against yielding'
+    kind: F
+    source: Assumption
+    level: Part
+    reference: K35
+    only_if:
+      own_base_frame: 1
+    test:
+      method: fem
+      description: fem_base_frame_safety is at least 2. Without its own base frame the unit is lifted together with the separate one, whose project
+        calculates it.
+    check_spec:
+      metric: fem_base_frame_safety
+      op: '>='
+      limit: 2
+assumptions:
+- Without its own base frame the unit must not be lifted on its own. It is bolted to the separate base frame first.
+rules:
+- id: RB-03
+  name: Height of the base frame only with a base frame
+  when:
+  - quantity: own_base_frame
+    op: ==
+    value: 0
+  hide: [base_frame_h]
+  reason: On a separate base frame the field has no effect, its height is set in the project of that frame.

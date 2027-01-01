@@ -9,6 +9,7 @@ Every folder in `studio/` is a module. **A module may only use the ones below it
 | Module | What it does |
 |---|---|
 | `web` | Pages and the JSON interface for the shop floor. Nothing else may use it |
+| `combining` | Joins projects at their connections, with pages, tables and translations of its own. Can be taken out without a trace |
 | `orders` | Published configurators and customer orders |
 | `pipeline` | Runs: analysis, code, model, and building blocks written by AI |
 | `ai` | Language models, agents, their tools and prompts, costs |
@@ -34,6 +35,7 @@ higher one enters itself, as `electronics` does in `studio/apps.py` with `execut
 | Large files, `studio/storage/` | `Disk` leaves them in the project folder, `Bucket` uses any S3 compatible store, `Folder` | `SPECPRODUCE_S3_URL` |
 | Checks on a measurement | `electronics/controls.py` | `execution.EXTENSIONS` |
 | Language model per task | OpenRouter, Anthropic | Admin, *AI models* |
+| Two projects in a combination | Every design with the matching side of a connection type, `combining/types/` and your own in the data folder | *Combinations*, *Swap* |
 | CAD process | `cad/worker.py`, talks through files: `spec.json` and `model.py` in, `measurement.json`, `scene.json` and exports out | `execution.WORKER` |
 
 ## Long work

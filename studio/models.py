@@ -46,7 +46,7 @@ class Project(models.Model):
 
     def discard(self):
         folder = self.folder
-        self.delete()   # fails with ProtectedError as long as production orders depend on it
+        self.delete()   # fails with ProtectedError as long as production orders or combinations depend on it
         storage.forget(folder)
         shutil.rmtree(folder, ignore_errors=True)
 

@@ -184,6 +184,9 @@ added:
         limit: 0
     - name: Weatherproof with intake on top
       when:
+        l_filter: 620   # the options are tested at the usual length, longer roofs have a joint
+        l_register: 560
+        l_fan: 820
         weatherproof: 1
         top_intake: 1
       then:
@@ -220,6 +223,9 @@ added:
     scenarios:
     - name: Weatherproof with the largest intake
       when:
+        l_filter: 620   # the options are tested at the usual length, longer roofs have a joint
+        l_register: 560
+        l_fan: 820
         weatherproof: 1
         top_intake: 1
         intake_length: 600

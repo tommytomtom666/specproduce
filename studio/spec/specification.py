@@ -81,6 +81,8 @@ class Requirement(Strict):
     check_spec: CheckSpec | None = Field(default=None, description="Mandatory for measurement, calculation, fem and mbs, otherwise null")
     scenarios: list[Scenario] = Field(default=[], description="Only for the method scenario, there mandatory: for what is optional or only exists at certain dimensions")
     paths: list[Path] = Field(default=[], description="Only for the method circuit, instead of check_spec")
+    only_if: dict[str, float] | None = Field(default=None, description="parameter -> value. Only for check_spec and only if the requirement makes no sense without an option, such as the strength of a part "
+                                             "that the option leaves out. With other values it does not apply. Otherwise null")
 
 
 class SubFunction(Strict):
@@ -405,6 +407,8 @@ class Specification(Strict):
         if foreign := sorted(set(distributed) - parts):
             f.append(f"Subassemblies name unknown components: {', '.join(foreign)}")
         for a in self.requirements:
+            if a.only_if and (not a.check_spec or set(a.only_if) - {p.name for p in self.parameter}):
+                f.append(f"{a.id}: only_if needs a check_spec and may only name parameters")
             allowed = {"System": {None, ""}, "Subassembly": groups, "Part": parts}[a.level]
             if a.reference not in allowed:
                 f.append(f"{a.id}: reference {a.reference!r} does not match the level {a.level}")
@@ -490,7 +494,7 @@ def path_text(w: dict) -> str:
 def passed_if(a: dict) -> str:
     """In one line when a requirement is met."""
     if a.get("check_spec"):
-        return check_text(a["check_spec"])
+        return check_text(a["check_spec"]) + (f", only if {', '.join(f'{n} = {w:g}' for n, w in a['only_if'].items())}" if a.get("only_if") else "")
     return "; ".join([*map(scenario_text, a.get("scenarios") or []), *map(path_text, a.get("paths") or [])]) or (a.get("test") or {}).get("description") or "–"
 
 

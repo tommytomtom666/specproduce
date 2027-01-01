@@ -398,7 +398,7 @@ def obstacles(v: Version) -> dict:
     if a and a.get("rounds") and a.get("model") == v.fingerprint():
         blocked += [{"id": b["site"], "text": f"Critical defect from the acceptance: {b['findings']}"} for b in a["rounds"][-1]["defects"] if b["severity"] == "critical"]
     # Rows of manual changes have their own hint in the process plan (missing laser file)
-    confirm = [{"id": p["id"], "text": p["text"]} for p in m.get("checks", []) if p["kind"] in "FM" and not p.get("hand") and p["status"] not in ("met", "violated", "missing")]
+    confirm = [{"id": p["id"], "text": p["text"]} for p in m.get("checks", []) if p["kind"] in "FM" and not p.get("hand") and p["status"] not in ("met", "violated", "missing", "not applicable")]
     return {"blocked": blocked, "confirm": confirm}
 
 

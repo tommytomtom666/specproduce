@@ -1,0 +1,5 @@
+<div id="checks" {% if swap %}hx-swap-oob="true"{% endif %}>{% if fit_error and not entry_error and not preview.error %}<p class="note error mb-3" role="alert">{{ fit_error|say }}</p>{% endif %}{% if checks %}<div class="datatable"><table>
+  <thead><tr><th>{% translate "Quantity" %}</th><th>{% translate "Given by" %}</th><th>{% translate "Other side" %}</th><th>{% translate "Result" %}</th></tr></thead>
+  <tbody>{% for x in checks %}<tr><td>{{ x.label|say }}</td><td><span class="num">{% if x.given is None %}–{% else %}{{ x.given|neat }} {{ x.unit }}{% endif %}</span><span class="muted block">{{ x.giver|say }}</span></td><td><span class="num">{{ x.op }} {% if x.stated is None %}–{% else %}{{ x.stated|neat }} {{ x.unit }}{% endif %}</span><span class="muted block">{{ x.other|say }}</span></td>
+    <td><span class="res {{ x.status }}">{% if x.status == "met" %}{% translate "fits" %}{% elif x.status == "violated" %}{% translate "does not fit" %}{% else %}{% translate "known after the build" %}{% endif %}</span></td></tr>{% endfor %}</tbody></table></div>
+{% elif not fit_error %}<p class="muted">{% translate "Nothing is connected yet." %}</p>{% endif %}</div>

@@ -1,0 +1,16 @@
+title: Base frame for machines
+groups:
+- name: Machine
+  fields:
+  - {parameter: length, label: Length of the machine, step: 10}
+  - {parameter: width, label: Width of the machine, step: 10}
+  - {parameter: support_1, label: First support of the machine from the front end, step: 10}
+  - {parameter: support_2, label: Second support of the machine from the front end, step: 10}
+  - {parameter: load, label: Weight of the machine, step: 10}
+- name: Frame
+  fields:
+  - {parameter: height, label: Height of the frame without feet, step: 10}
+  - {parameter: rail_thickness, label: Sheet thickness of the rails}
+  - {parameter: feet, label: Levelling feet}
+  - {parameter: feet_per_side, label: Feet per side}
+presets: []

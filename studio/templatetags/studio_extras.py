@@ -60,3 +60,9 @@ def neat(value):
     except (TypeError, ValueError):
         return value
     return re.sub(r"[.,]?0+$", "", text) if re.search(r"[.,]\d{3}$", text) else text
+
+
+@register.filter
+def total_mass(rows):
+    """Of all projects of a combination."""
+    return sum(x["mass"] or 0 for x in rows)

@@ -1979,12 +1979,6 @@ msgstr "Nur eine gesendete Anfrage lässt sich beantworten."
 msgid "The due date is invalid."
 msgstr "Der Termin ist ungültig."
 
-msgid "There are orders for this design. It therefore cannot be deleted."
-msgstr "Zu diesem Entwurf gibt es Aufträge. Er lässt sich deshalb nicht löschen."
-
-msgid "This project contains orders. It therefore cannot be deleted."
-msgstr "Dieses Projekt enthält Aufträge. Es lässt sich deshalb nicht löschen."
-
 msgid "Requested"
 msgstr "Angefragt"
 
@@ -2629,3 +2623,90 @@ msgstr "{0} braucht mindestens zwei Werte"
 
 msgid "The main dimension {} refers to {}, which is neither a parameter nor a main dimension"
 msgstr "Das Hauptmaß {0} verweist auf {1}, das weder Parameter noch Hauptmaß ist"
+
+msgid "Base frame for machines"
+msgstr "Grundrahmen für Maschinen"
+
+msgid "Length of the machine"
+msgstr "Länge der Maschine"
+
+msgid "Width of the machine"
+msgstr "Breite der Maschine"
+
+msgid "Height of the frame without feet"
+msgstr "Höhe des Rahmens ohne Füße"
+
+msgid "First support of the machine from the front end"
+msgstr "Erste Stütze der Maschine ab Stirnseite"
+
+msgid "Second support of the machine from the front end"
+msgstr "Zweite Stütze der Maschine ab Stirnseite"
+
+msgid "Weight of the machine"
+msgstr "Gewicht der Maschine"
+
+msgid "Sheet thickness of the rails"
+msgstr "Blechdicke der Längsträger"
+
+msgid "Levelling feet"
+msgstr "Stellfüße"
+
+msgid "Feet per side"
+msgstr "Füße je Seite"
+
+msgid "Side rail"
+msgstr "Längsträger"
+
+msgid "End cross member"
+msgstr "Querträger am Ende"
+
+msgid "Cross member under support"
+msgstr "Querträger unter Stütze"
+
+msgid "Sealing tape"
+msgstr "Dichtband"
+
+msgid "Lug"
+msgstr "Lasche"
+
+msgid "Levelling foot"
+msgstr "Stellfuß"
+
+msgid "Long frames need more feet"
+msgstr "Lange Rahmen brauchen mehr Füße"
+
+msgid "Number of feet by weight"
+msgstr "Anzahl der Füße nach Gewicht"
+
+msgid "Rails of {n} mm above {n} kg"
+msgstr "Längsträger mit {0} mm über {1} kg"
+
+msgid "Supports in the right order"
+msgstr "Stützen in der richtigen Reihenfolge"
+
+msgid "Supports under the machine"
+msgstr "Stützen unter der Maschine"
+
+msgid "Number of feet only with feet"
+msgstr "Anzahl der Füße nur mit Füßen"
+
+msgid "Without its own base frame"
+msgstr "Ohne eigenen Grundrahmen"
+
+msgid "With its own base frame"
+msgstr "Mit eigenem Grundrahmen"
+
+msgid "not applicable"
+msgstr "nicht anwendbar"
+
+msgid "There are orders for this design or it is part of a combination. It therefore cannot be deleted."
+msgstr "Zu diesem Entwurf gibt es Aufträge oder er gehört zu einer Kombination. Er lässt sich deshalb nicht löschen."
+
+msgid "This project contains orders or is part of a combination. It therefore cannot be deleted."
+msgstr "Dieses Projekt enthält Aufträge oder gehört zu einer Kombination. Es lässt sich deshalb nicht löschen."
+
+msgid "Height of the base frame only with a base frame"
+msgstr "Höhe des Grundrahmens nur mit Grundrahmen"
+
+msgid "Higher rails above {n} kg"
+msgstr "Höhere Längsträger über {0} kg"

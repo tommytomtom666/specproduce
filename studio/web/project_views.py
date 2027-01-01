@@ -24,7 +24,8 @@ from ..spec import configurator, rule_overview, rulebook, specification
 from ..models import WorkStep, Order, Design, Project, Version
 from ..spec.specification import PROCESS
 from ..wording import say
-from .views import _html, three_d
+from ..design.overview import three_d
+from .views import _html
 
 PLAIN_TEXT = "text/plain; charset=utf-8"
 
@@ -62,7 +63,7 @@ def project_delete(request, pk):
     try:
         get_object_or_404(Project, pk=pk).discard()
     except ProtectedError:
-        return HttpResponse(say("This project contains orders. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
+        return HttpResponse(say("This project contains orders or is part of a combination. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
     return redirect("start")
 
 

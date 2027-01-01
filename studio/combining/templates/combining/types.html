@@ -1,0 +1,15 @@
+{% extends "studio/basis.html" %}
+{% block title %}{% translate "Connection types" %} · SpecProduce{% endblock %}
+{% block content %}
+<p class="mb-1"><a class="text-muted hover:underline" href="{% url 'combinations' %}">{% translate "Combinations" %}</a></p>
+<h1>{% translate "Connection types" %}</h1>
+<p class="mt-1 mb-6 max-w-[75ch]">{% translate "A connection type is the contract between two projects: which quantities they agree on and who gives each of them. Neither side knows the other project, so everything with the matching side can be swapped." %}</p>
+{% for x in rows %}<section class="card mb-5 p-5"><h2>{{ x.t.name|say }} <code class="muted">{{ x.key }}</code></h2><p>{{ x.t.purpose|say }}</p>
+  <dl class="mt-3 grid gap-4 sm:grid-cols-2">{% for s in x.sides %}<div><dt class="font-semibold">{{ s.name|say }}</dt><dd>{% for d in s.designs %}<a class="textlink block" href="{% url 'project_connections' d.project_id %}?design={{ d.pk }}">{{ d.title|say }}</a>{% empty %}<span class="muted">{% translate "No project yet" %}</span>{% endfor %}</dd></div>{% endfor %}</dl>
+  <div class="datatable mt-3"><table><thead><tr><th>{% translate "Quantity" %}</th><th>{% translate "Given by" %}</th><th>{% translate "Condition for the other side" %}</th></tr></thead><tbody>{% for q in x.quantities %}<tr><td>{{ q.q.label|say }}{% if q.q.optional %} <span class="muted">{% translate "optional" %}</span>{% endif %}</td><td>{{ q.giver|say }}</td><td>{{ q.other|say }} {{ q.op }} {{ q.giver|say }}{% if q.q.tolerance %} ± {{ q.q.tolerance|neat }} {{ q.q.unit }}{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endfor %}
+<form method="post" class="card flex max-w-3xl flex-col gap-3 p-5">{% csrf_token %}<h2>{% translate "Own connection type" %}</h2>
+  {% if error %}<p class="note error" role="alert">{{ error|say }}</p>{% endif %}
+  <label class="flex flex-col gap-1">{% translate "Short name" %} <span class="muted">{% translate "lowercase letters, digits and _, for example flange_4_bolts. It cannot be changed later." %}</span><input class="entry max-w-md" name="key" value="{{ key }}" required pattern="[a-z][a-z0-9_]*"></label>
+  <label class="flex flex-col gap-1">{% translate "Content" %} <textarea class="yaml h-64!" name="text" spellcheck="false">{{ text }}</textarea></label>
+  <div><button class="btn main">{% translate "Save" %}</button></div></form>
+{% endblock %}

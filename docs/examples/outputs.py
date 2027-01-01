@@ -10,6 +10,7 @@ import gzip
 import json
 import os
 import shutil
+import sqlite3
 import struct
 import sys
 import tempfile
@@ -32,6 +33,9 @@ def version_in_force(title):
     """Folder of the newest finished version of the example with this title."""
     found = [f.parent for f in DATA.glob("projects/*/designs/*/v*/measurement.json")
              if json.loads((f.parent / "spec.json").read_text(encoding="utf-8"))["designation"] == title]
+    with sqlite3.connect(DATA / "db.sqlite3") as db:   # variants for orders and combinations are no state of the design
+        aside = {tuple(x) for x in db.execute("select design_id, number from studio_version where for_order")}
+    found = [f for f in found if (int(f.parent.name), int(f.name[1:])) not in aside]
     return max(found, key=lambda f: int(f.name[1:]), default=None)
 
 

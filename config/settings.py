@@ -20,7 +20,7 @@ SECRET_KEY = _key.read_text()
 DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]   # start --terminal adds its address
 INSTALLED_APPS = ["django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions", "django.contrib.messages",
-                  "django.contrib.staticfiles", "studio.jobs", "studio"]
+                  "django.contrib.staticfiles", "studio.jobs", "studio", "studio.combining"]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

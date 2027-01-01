@@ -1,0 +1,11 @@
+# A machine stands on a base frame. Both projects describe the same point: lower front corner of the machine at its front end,
+# x along the length, y to the rear, z upwards.
+name: Machine on base frame
+purpose: Carries a machine on its outer edges and, where needed, under two supports in between
+sides: {machine: Machine, frame: Base frame}
+quantities:
+- {name: length, label: Length of the bearing surface, unit: mm, given_by: machine, op: "==", tolerance: 0.5}
+- {name: width, label: Width of the bearing surface, unit: mm, given_by: machine, op: "==", tolerance: 0.5}
+- {name: support_1, label: First support from the front end, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}
+- {name: support_2, label: Second support from the front end, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}
+- {name: load, label: Weight to be carried, unit: kg, given_by: machine, op: ">="}
