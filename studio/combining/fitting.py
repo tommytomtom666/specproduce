@@ -75,18 +75,22 @@ def fit(members, measured=lambda m, spec: None) -> dict[int, Fitted]:
             f.metrics = measured(f.member, f.spec)
         new = {}
         for m in members:
-            force, taken = {}, {}
+            force, taken, by = {}, {}, {}
             for one, c1, two, c2, t in joined:
                 for (me, mine), (them, theirs) in (((one, c1), (two, c2)), ((two, c2), (one, c1))):
                     if me.pk != m.pk:
                         continue
+                    for n, w in mine.sets.items():
+                        _agree(m, by, n, w, them)
                     force |= mine.sets
                     given = {q.name: contracts.evaluate(theirs.states[q.name], state[them.pk].values) for q in t.quantities if q.given_by == theirs.side and q.name in theirs.states}
                     for n, formula in mine.follows.items():
                         names = core.names(formula) if isinstance(formula, str) else ()
                         if any(x not in given for x in names):   # optional quantity that the other side does not state
                             continue
-                        taken[n] = {"value": contracts.evaluate(formula, {k: w for k, w in given.items() if w is not None}), "from": them, "quantity": ", ".join(q.label for q in t.quantities if q.name in names)}
+                        asked = contracts.evaluate(formula, {k: w for k, w in given.items() if w is not None})
+                        _agree(m, by, n, asked, them)
+                        taken[n] = {"value": asked, "from": them, "quantity": ", ".join(q.label for q in t.quantities if q.name in names)}
             new[m.pk] = _solve(m, force, taken)
             new[m.pk].metrics = measured(m, new[m.pk].spec)
         settled = all(new[k].key == state[k].key and new[k].metrics == state[k].metrics for k in new)
@@ -94,6 +98,16 @@ def fit(members, measured=lambda m, spec: None) -> dict[int, Fitted]:
         if settled:
             return state
     raise DoesNotFit("The projects keep changing each other's dimensions and never settle. Let only one side give each quantity")
+
+
+def _agree(m, by, name, value, them):
+    """Two connections may decide the same parameter only if both want the same value."""
+    if value is None:
+        return
+    if name in by and abs(by[name][0] - value) > 1e-6:
+        p = next(p for p in m.version.data("spec.json")["parameter"] if p["name"] == name)
+        raise DoesNotFit(f"{m.title} cannot follow both {by[name][1].title} and {them.title}: {p['description']} would have to be {core.num(by[name][0])} and {core.num(value)}", m)
+    by[name] = (value, them)
 
 
 def _solve(m, force, taken) -> Fitted:

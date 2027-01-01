@@ -29,6 +29,28 @@ def param(name, start, end, **more):
     return {"name": name, "min": start, "max": end, "description": name} | more
 
 
+class Choices(SimpleTestCase):
+    """A whole number with names: a list in the configurator, and rules speak of the names."""
+    HEATER = param("heater", 1, 3, integer=True, value=1, unit="", choices=["Water coil", "Electric heater", "Rotary wheel"])
+    BOTH = param("both", 0, 1, integer=True, value=0, unit="", choices=["Supply air only", "Combined unit"])
+    SPEC_ = {"designation": "Unit", "parameter": [HEATER, BOTH], "requirements": []}
+
+    def test_configurator_offers_a_list(self):
+        k = configurator.from_specification(self.SPEC_)
+        fields = {f["name"]: f for g in configurator.view(k, self.SPEC_) for f in g["fields"]}
+        self.assertEqual([(a["value"], a["name"]) for a in fields["heater"]["choices"]], [(1, "Water coil"), (2, "Electric heater"), (3, "Rotary wheel")])
+        self.assertFalse(fields["both"]["option"])   # a list with two names, no Yes and No
+        with self.assertRaises(ValueError):
+            configurator.adopt(self.SPEC_, {"heater": "2.5"}, k)
+
+    def test_rules_keep_to_the_list_and_every_choice_is_tried(self):
+        r = [rule(1, [("both", "==", 1)], [("heater", ">=", 3)])]
+        self.assertEqual(core.solve(r, {"heater": 1, "both": 1}, self.SPEC_["parameter"], {})[0]["heater"], 3)
+        self.assertEqual(rulebook.amount(self.HEATER, 3), "Rotary wheel")
+        tried = [{"when": {"heater": 2, "both": 1}}]
+        self.assertEqual(specification.untested_options(self.SPEC_ | {"requirements": [{"scenarios": tried}]}), ["No scenario ever switches heater to Rotary wheel. Every new option needs a requirement with the method scenario"])
+
+
 class Core(SimpleTestCase):
     P = [param("length", 800, 2400), param("props", 0, 2, integer=True), param("thickness", 16, 28)]
     W = {"length": 1200, "props": 0, "thickness": 19}

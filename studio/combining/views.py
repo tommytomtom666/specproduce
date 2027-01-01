@@ -10,7 +10,7 @@ from .. import storage
 from ..design.overview import three_d
 from ..models import Design, Project, Version
 from ..spec import configurator, rulebook
-from . import assembly, contracts, fitting
+from . import assembly, attached, contracts, fitting
 from .models import Combination
 
 PREVIEW_FILES = {"scene.json": "application/json", "scene.bin": "application/octet-stream"}
@@ -74,11 +74,11 @@ def _live(c, members) -> dict:
             p = next(p for p in spec["parameter"] if p["name"] == n)
             t = f.taken.get(n) if f else {"value": None, "from": None, "quantity": ""}
             given.append({"label": labels[n]["label"] if n in labels else p["description"], "unit": p.get("unit", "mm"), "value": t["value"] if t else next(x["value"] for x in f.spec["parameter"] if x["name"] == n),
-                          "option": bool(labels.get(n, {}).get("option")), "from": t["from"].title if t and t["from"] else None, "unknown": not f, "quantity": t["quantity"] if t else ""})
+                          "text": rulebook.amount(p, t["value"] if t and t["value"] is not None else next(x["value"] for x in (f.spec if f else spec)["parameter"] if x["name"] == n)), "from": t["from"].title if t and t["from"] else None, "unknown": not f, "quantity": t["quantity"] if t else ""})
         for g in groups:
             g["fields"] = [x | {"rule": notes[x["name"]], "name": f"m{m.number}-{x['name']}"} for x in g["fields"] if x["name"] not in fixed]
         rows.append({"m": m, "groups": [g for g in groups if g["fields"]], "given": given, "in_force": f.result.in_force if f else [], "mass": f.metrics["mass_kg"] if f and f.metrics else None,
-                     "culprit": culprit is not None and culprit.pk == m.pk, "parent": by.get(m.parent_id), "fields": [x for g in groups for x in g["fields"]]})
+                     "culprit": culprit is not None and culprit.pk == m.pk, "parent": by.get(m.parent_id), "presets": [{"name": x.name, "values": {f"m{m.number}-{n}": w for n, w in x.values.items() if n not in fixed}} for x in k.presets if not x.article and set(x.values) - fixed], "fields": [x for g in groups for x in g["fields"]]})
     return {"c": c, "rows": rows, "fit_error": error, "checks": fitting.checks(members, state) if state else [], "preview": assembly.preview_state(c)}
 
 
@@ -92,6 +92,8 @@ def _colours(members) -> dict:
 
 
 def _page(request, c, error=None):
+    if c.home_id:
+        error = error or attached.follow(c)
     members = _members(c)
     k = assembly.launch_preview(c)
     context, r = _live(c, members), assembly.result(c)
@@ -112,7 +114,39 @@ def _page(request, c, error=None):
         r["pairs"] = [{"a": titles[x["a"][0]], "a_part": x["a"][1], "b": titles[x["b"][0]], "b_part": x["b"][1], "mm3": x["mm3"]} for x in r["pairs"]]
         r["rows"] = [x | {"v": Version.objects.filter(pk=x["version"]).select_related("design").first()} for x in r["projects"]]
     return render(request, "combining/combination.html", context | {
-        "zone": "combinations", "error": error, "result": r, "scene": f"{reverse('combination_preview_file', args=[c.pk, k, 'x'])[:-1]}" if ready else "", "colours3d": _colours(members)}, status=400 if error else 200)
+        "zone": "combinations", "error": error, "result": r, "scene": f"{reverse('combination_preview_file', args=[c.pk, k, 'x'])[:-1]}" if ready else "", "colours3d": _colours(members)} | _home(c), status=400 if error else 200)
+
+
+def _home(c) -> dict:
+    """What the page needs as the configurator of a project."""
+    return {"project": c.home.project, "tab": "configurator", "b": c.home, "slots": attached.slots(c.home, c), "zone": ""} if c.home_id else {}
+
+
+def _place(c):
+    """Address of the page: a combination that belongs to a project is shown there."""
+    return redirect(f"{reverse('project', args=[c.home.project_id])}?design={c.home_id}") if c.home_id else redirect("combination", c.pk)
+
+
+def home(request, c):
+    """The configurator of a project with everything that is attached to it."""
+    return _page(request, c)
+
+
+@require_POST
+def slot(request, pk):
+    """Attaches, swaps or removes a project, chosen in the configurator of another one."""
+    d, other, own = _built(pk), None, ""
+    c = attached.of(d)
+    if what := request.POST.get("with", ""):
+        number, _, own = what.partition(":")
+        other = get_object_or_404(Design, pk=int(number) if number.isdecimal() else 0)
+    try:
+        c = attached.choose(d, request.POST.get("onto", ""), other, own)
+    except ValueError as e:
+        if c:
+            return _page(request, c, str(e))
+        return render(request, "studio/_message.html", {"error": str(e)}, status=400)
+    return _place(c) if c else redirect(f"{reverse('project', args=[d.project_id])}?design={d.pk}")
 
 
 def _usable_from(offers):
@@ -121,7 +155,8 @@ def _usable_from(offers):
 
 @require_GET
 def combination(request, pk):
-    return _page(request, _combination(pk))
+    c = _combination(pk)
+    return _place(c) if c.home_id else _page(request, c)
 
 
 @require_POST
@@ -171,7 +206,7 @@ def attach(request, pk):
         assembly.attach(c, get_object_or_404(c.members, number=int(number)), onto, get_object_or_404(Design, pk=int(design)), own)
     except ValueError as e:
         return _page(request, c, str(e))
-    return redirect("combination", pk)
+    return _place(c)
 
 
 @require_POST
@@ -189,7 +224,7 @@ def member(request, pk, number, what):
             raise Http404
     except ValueError as e:
         return _page(request, c, str(e))
-    return redirect("combination", pk)
+    return _place(c)
 
 
 @require_POST
@@ -201,7 +236,7 @@ def build(request, pk):
         assembly.launch(c)
     except ValueError as e:
         return _page(request, c, str(e))
-    return redirect("combination", pk)
+    return _place(c)
 
 
 @require_GET
@@ -239,8 +274,9 @@ def delete(request, pk):
     c = _combination(pk)
     if c.status == Combination.Status.BUILDING:
         return _page(request, c, "The combination is being built. Please wait until that is done.")
+    to = f"{reverse('project', args=[c.home.project_id])}?design={c.home_id}" if c.home_id else reverse("combinations")
     c.discard()
-    return redirect("combinations")
+    return redirect(to)
 
 
 # ---------------------------------------------------------------- Connections of a project

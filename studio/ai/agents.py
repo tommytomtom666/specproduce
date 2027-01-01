@@ -219,7 +219,7 @@ def check_agent(version, role, store, llm=None):
 
 def rule_suggestion(project, text, llm=None) -> rulebook.RuleSuggestion:
     """Turns a sentence into the form of the rulebook. The user checks, tries out and saves it."""
-    designs = [{"design": b.title, "parameters": [{"name": p["name"], "meaning": p["description"], "unit": p.get("unit", "mm"), "min": p["min"], "max": p["max"], "now": p["value"]} | ({"whole_number": True} if p.get("integer") else {}) for p in v.data("spec.json")["parameter"]]}
+    designs = [{"design": b.title, "parameters": [{"name": p["name"], "meaning": p["description"], "unit": p.get("unit", "mm"), "min": p["min"], "max": p["max"], "now": p["value"]} | ({"choices": p["choices"]} if p.get("choices") else {}) | ({"whole_number": True} if p.get("integer") else {}) for p in v.data("spec.json")["parameter"]]}
                for b in project.designs.all() if (v := b.built)]
     known = {p["name"] for d in designs for p in d["parameters"]}
     metrics = {n: m for n, m in rulebook.sizes(project).items() if n not in known}

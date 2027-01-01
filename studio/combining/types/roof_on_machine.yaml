@@ -1,0 +1,14 @@
+# A roof rests on the upper edges of a machine. Both projects describe the same point: upper front corner of the machine at its front end,
+# x along the length, y to the rear, z upwards. The machine has a collar of 60 mm height and 1.5 mm sheet around its opening.
+name: Roof on machine
+purpose: Keeps rain and snow off a machine, with an opening for an air duct where the machine wants it
+sides: {machine: Machine, roof: Roof}
+quantities:
+- {name: length, label: Length of the machine, unit: mm, given_by: machine, op: "==", tolerance: 0.5}
+- {name: width, label: Width of the machine, unit: mm, given_by: machine, op: "==", tolerance: 0.5}
+- {name: weight, label: Weight of the roof, unit: kg, given_by: roof, op: ">="}
+- {name: opening, label: Opening in the roof, unit: "", given_by: roof, op: "==", optional: true}
+- {name: opening_x, label: Front end to the opening, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}
+- {name: opening_y, label: Front side to the opening, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}
+- {name: opening_length, label: Clear length of the opening, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}
+- {name: opening_width, label: Clear width of the opening, unit: mm, given_by: machine, op: "==", tolerance: 1, optional: true}

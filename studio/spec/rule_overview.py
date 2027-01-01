@@ -168,7 +168,7 @@ def _sample(design, v, out, add):
         return
     spec = rulebook.with_wish(v)
     k = configurator.load(design, spec)
-    selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
+    selection = configurator.selections(k, spec)
     start = {p["name"]: p["value"] for p in spec["parameter"]}
     try:
         out.applying |= {r["id"] for r in core.solve(rules, start, spec["parameter"], selection)[1]}

@@ -16,6 +16,7 @@
 {% if yaml_error and not customer %}<p class="note error mb-4" role="alert">{% translate "configurator.yaml is faulty, all parameters are shown:" %}
 {{ yaml_error|say }}</p>{% endif %}
 {% if rule_error %}<p class="note error mb-4" role="alert">{{ rule_error|say }}</p>{% elif new_ruled and not customer %}<p class="note mb-4">{% blocktranslate with number=v.number %}The rulebook has changed since version {{ number }}. The fields already show what it requires today, the model only after the next build.{% endblocktranslate %} <a class="textlink" href="{% url 'project_rulebook' project.pk %}">{% translate "Rulebook" %}</a></p>{% endif %}
+{% if not customer and not origin %}{% include "combining/_slots.html" %}{% endif %}
 <form method="post" action="{% url 'parameter' v.pk %}" class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">{% csrf_token %}
   {% if customer %}<input type="hidden" name="customer" value="1">{% endif %}
   <section class="card lg:sticky lg:top-4">

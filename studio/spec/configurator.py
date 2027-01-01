@@ -12,7 +12,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from ..cad import blocks
-from .specification import error_text, is_option
+from .specification import choice_name, error_text, is_option
 
 HEAD = """# Configurator for this design, generated automatically from the parameters.
 # Here you define what can be adjusted in the customer view:
@@ -185,9 +185,21 @@ def limits(input_field, p):
     return max(p["min"], input_field.min if input_field.min is not None else p["min"]), min(p["max"], input_field.max if input_field.max is not None else p["max"])
 
 
+def selections(k: Configurator, spec) -> dict[str, list[float]]:
+    """{parameter: values to choose from}, for fields that are a list instead of a range."""
+    out = {p["name"]: [float(p["min"] + i) for i in range(len(p["choices"]))] for p in spec["parameter"] if p.get("choices")}
+    for g in k.groups:
+        for f in g.fields:
+            if f.selection:
+                out[f.parameter] = [x for x in f.selection if x in out[f.parameter]] or out[f.parameter] if f.parameter in out else f.selection
+            elif f.parameter in out and (f.min is not None or f.max is not None):
+                out[f.parameter] = [x for x in out[f.parameter] if (f.min is None or x >= f.min) and (f.max is None or x <= f.max)] or out[f.parameter]
+    return out
+
+
 def view(k: Configurator, spec, values=None, only_visible=False):
     """Ready-made fields for user interface and API: groups with limits, step, unit and current value."""
-    param = {p["name"]: p for p in spec["parameter"]}
+    param, lists = {p["name"]: p for p in spec["parameter"]}, selections(k, spec)
     groups = []
     for g in k.groups:
         fields = []
@@ -197,7 +209,8 @@ def view(k: Configurator, spec, values=None, only_visible=False):
                 continue
             u, o = limits(f, p)
             fields.append({"name": f.parameter, "label": f.label, "min": u, "max": o, "step": f.step or step_size(p), "unit": p.get("unit", "mm"),
-                           "integer": bool(p.get("integer")), "selection": f.selection, "option": is_option(p), "visible": f.visible, "value": (values or {}).get(f.parameter, p["value"])})
+                           "integer": bool(p.get("integer")), "selection": lists.get(f.parameter), "option": is_option(p) and not p.get("choices"),
+                           "choices": [{"value": x, "name": choice_name(p, x)} for x in lists[f.parameter]] if p.get("choices") else None, "visible": f.visible, "value": (values or {}).get(f.parameter, p["value"])})
         if fields:
             groups.append({"name": g.name, "fields": fields})
     return groups

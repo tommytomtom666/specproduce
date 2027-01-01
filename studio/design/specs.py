@@ -74,7 +74,7 @@ def requirement_md(a: dict, parameter=()) -> str:
               f"- **THEN** {w['source']} {'reaches' if w['connected'] else 'does not reach'} {w['dest']}", *([f"- **AND** the path is cut as soon as {x} opens" for x in w.get("through") or []]), ""]
     if not a.get("scenarios") and not a.get("paths"):
         how = specification.METHODS.get(test.get("method"), "Check by a person")
-        z += [f"#### Scenario: {how}", "- **GIVEN** the model with the specified parameters" + "".join(f" and `{n}` = {w:g}" for n, w in (a.get("only_if") or {}).items()),
+        z += [f"#### Scenario: {how}", "- **GIVEN** the model with the specified parameters" + (f" and {specification.only_if_text(a['only_if'])}" if a.get("only_if") else ""),
               f"- **WHEN** the test runs: {_one_line(test.get('description') or 'not described')}",
               "- **THEN** " + (f"`{pr['metric']}` {pr['op']} {pr['limit']:g}" if pr else "the requirement is visibly met" if test.get("method") == "image" else "the test has passed"), ""]
     z.append(f"Source: {_one_line(a['source'])}")

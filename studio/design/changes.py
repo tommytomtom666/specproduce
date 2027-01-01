@@ -503,7 +503,7 @@ def after_build(v):
         return
     if k.groups and k.groups[-1].name == configurator.NEW:
         k.groups[-1].name = title[:60]
-    known, options = {x.name for x in k.presets}, {p["name"] for p in spec["parameter"] if configurator.is_option(p)}
+    known, options = {x.name for x in k.presets}, {p["name"] for p in spec["parameter"] if configurator.is_option(p) or p.get("choices")}
     for a in d.added.requirements:
         for s in a.scenarios:
             if s.name[:60] not in known and set(s.when) <= options:
@@ -717,7 +717,7 @@ def _rows(d: Delta, now: dict) -> list[dict]:
 
     def say(field, x):
         if field == "parameter":
-            return x["description"] + (": off by default" if not x["value"] else ": on by default") if configurator.is_option(x) else f"{x['description']}: {x['value']:g} {x['unit']} ({x['min']:g} to {x['max']:g})"
+            return x["description"] + (": off by default" if not x["value"] else ": on by default") if configurator.is_option(x) and not x.get("choices") else f"{x['description']}: {', '.join(x['choices'])}" if x.get("choices") else f"{x['description']}: {x['value']:g} {x['unit']} ({x['min']:g} to {x['max']:g})"
         if field == "requirements":
             return x["text"]
         if field == "components":

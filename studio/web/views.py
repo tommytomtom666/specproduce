@@ -5,7 +5,7 @@ import zipfile
 
 import markdown
 import nh3
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, RestrictedError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.safestring import mark_safe
@@ -322,7 +322,7 @@ def delete(request, pk):
     project = b.project_id
     try:
         versions.discard(b)
-    except ProtectedError:
+    except (ProtectedError, RestrictedError):
         return HttpResponse(say("There are orders for this design or it is part of a combination. It therefore cannot be deleted."), status=409, content_type="text/plain; charset=utf-8")
     return redirect("project_designs", project)
 

@@ -14,12 +14,13 @@ from dataclasses import dataclass
 from typing import Annotated, Literal
 
 import yaml
+from django.utils.formats import number_format
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_serializer, model_validator
 
 from . import configurator
 from ..cad import blocks
 from ..cad import rules as core
-from .specification import AUTO_METRICS, AUTO_PREFIXES, error_text
+from .specification import AUTO_METRICS, AUTO_PREFIXES, choice_name, error_text, is_option
 from ..wording import say
 
 HEAD = """# Rulebook of the project. Easier to maintain in the app under "Rulebook", where your own comments in this file get lost.
@@ -203,12 +204,13 @@ def new_dimensions(v, entries, only_visible=False, k=None, rules=None) -> Result
     spec, _ = configurator.adopt(with_wish(v), entries, k, only_visible)
     rules = for_(v.design) if rules is None else rules
     wish = {p["name"]: p["value"] for p in spec["parameter"]}
-    values, active = core.solve(rules, wish, spec["parameter"], {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection})
+    values, active = core.solve(rules, wish, spec["parameter"], configurator.selections(k, spec))
     so_far = {p["name"]: p["value"] for p in v.data("spec.json")["parameter"]}
     labels = {f.parameter: f.label for g in k.groups for f in g.fields}
     param, in_force = {p["name"]: p for p in spec["parameter"]}, []
     for r in active:
-        effect = [{"label": labels.get(n, n), "start": wish[n], "onto": values[n], "unit": param[n].get("unit", "mm")}
+        effect = [{"label": labels.get(n, n), "start": wish[n], "onto": values[n], "unit": param[n].get("unit", "mm"),
+                   "start_text": amount(param[n], wish[n]), "onto_text": amount(param[n], values[n])}
                    for n in dict.fromkeys(f["quantity"] for f in r["then"]) if n in values and values[n] != wish[n]]
         if effect or r["when"] and (r["then"] or r.get("text")) and not r.get("hide"):
             in_force.append(r | {"effect": effect})
@@ -227,7 +229,7 @@ def choices(v, entries, only_visible=False, k=None, rules=None) -> dict[str, dic
         return {}
     rules = [*rules, *blocks.hiding(spec)]
     parameter, wish = spec["parameter"], {p["name"]: p["value"] for p in spec["parameter"]}
-    selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
+    selection = configurator.selections(k, spec)
     try:
         values = core.solve(rules, wish, parameter, selection)[0]
     except core.Contradiction:
@@ -240,6 +242,17 @@ def choices(v, entries, only_visible=False, k=None, rules=None) -> dict[str, dic
     return out
 
 
+def amount(p, value) -> str:
+    """A value of a parameter as the configurator shows it: 620 mm, Yes, or the name of the choice."""
+    if name := choice_name(p, value):
+        return say(name)
+    if is_option(p):
+        return say("Yes") if value else say("No")
+    value = round(value, 2)
+    text = number_format(int(value) if value == int(value) else value, use_l10n=True)
+    return f"{text} {p.get('unit', 'mm')}".strip()
+
+
 def _left(left, f):
     if "min" in left:
         return f"Now possible: {core.num(left['min'])} to {core.num(left['max'])} {f['unit']}".strip()
@@ -247,6 +260,9 @@ def _left(left, f):
         return "With the other entries nothing is possible here"
     if f["option"] and not f["selection"]:
         return "Now only Yes is possible" if left["options"][0] else "Now only No is possible"
+    if f.get("choices"):
+        names = {x["value"]: x["name"] for x in f["choices"]}
+        return say("Choices now:") + " " + ", ".join(say(names.get(x, core.num(x))) for x in left["options"])
     return f"Choices now: {', '.join(map(core.num, left['options']))} {f['unit']}".strip()
 
 
@@ -258,7 +274,10 @@ def field_notes(res: Result | None, fields, customer=False, limits=None) -> list
         text = ""
         if res and f["name"] in res.wish:
             culprit = ", ".join(r["id"] for r in res.in_force if any(x["quantity"] == f["name"] for x in r["then"]))
-            text = f"Will be built as {core.num(values[f['name']])} {f['unit']}".strip() + ("" if customer else f", rulebook {culprit}")
+            if f.get("choices") or f["option"]:
+                text = f"{say('Will be built as')} {amount(next(p for p in res.spec['parameter'] if p['name'] == f['name']), values[f['name']])}" + ("" if customer else f", {say('rulebook')} {culprit}")
+            else:
+                text = f"Will be built as {core.num(values[f['name']])} {f['unit']}".strip() + ("" if customer else f", rulebook {culprit}")
         limit = (limits or {}).get(f["name"], {})
         left = limit.get("left")
         out.append({"name": f["name"], "text": text, "hidden": limit.get("hidden", False), "left": _left(left, f) if left else "", "options": left.get("options") if left else None})
@@ -293,17 +312,28 @@ def quantities(r) -> set[str]:
 
 
 # ---------------------------------------------------------------- Display
+class Meaning(dict):
+    """name -> meaning. choices holds the parameters that stand for a selection, so that rules name the choice instead of its number."""
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.choices = {}
+
+
 def sizes(project) -> dict[str, str]:
     """name -> meaning of all parameters and measured metrics in the project, as suggestions for the form."""
-    param, ident = {}, {}
+    param, ident, lists = {}, {}, {}
     for b in project.designs.all():
         if v := b.built:
             for p in v.data("spec.json")["parameter"]:
+                if p.get("choices") or is_option(p):
+                    lists.setdefault(p["name"], p)
                 param.setdefault(p["name"], f"{p['description']}" + (f", {p.get('unit', 'mm')}" if p.get("unit", "mm") else ""))
             for k, w in v.data("measurement.json")["metrics"].items():
                 if isinstance(w, (int, float)) and k not in param:
                     ident.setdefault(k, f"measured or calculated on the model, most recently {core.num(w)}")
-    return param | dict(sorted(ident.items()))
+    out = Meaning(param | dict(sorted(ident.items())))
+    out.choices = lists
+    return out
 
 
 FOLLOW_WORDS = {">=": "at least", "<=": "at most", "==": "exactly"}
@@ -336,6 +366,9 @@ UNITS = {"kg": "kg", "mm": "mm", "mm2": "mm²", "mm3": "mm³", "n": "N", "deg": 
 def limit(v, meaning, sequence=False) -> str:
     """The comparison without its quantity: above 1500 mm."""
     b, n = meaning.get(v["quantity"], ""), v["quantity"]
+    if (p := getattr(meaning, "choices", {}).get(n)) and not isinstance(v["value"], str):
+        names = [amount(p, x) for x in range(int(p["min"]), int(p["max"]) + 1) if core.COMPARISON[v["op"]](x, v["value"])]
+        return "= " + f" {say('or')} ".join(names)
     if not b or "measured" in b:
         unit = UNITS.get(n.rpartition("_")[2], "")
     else:
@@ -409,7 +442,7 @@ def trial(project, new: Rule) -> list[dict]:
         out.append(row)
         if unknown or row["not_parameter"]:
             continue
-        selection = {f.parameter: f.selection for g in k.groups for f in g.fields if f.selection}
+        selection = configurator.selections(k, spec)
 
         def run(rules, wish, parameter=parameter, selection=selection):
             try:
@@ -424,9 +457,9 @@ def trial(project, new: Rule) -> list[dict]:
                 return None
             values, active, message = run([*before, r], wish)
             return any(x["id"] == r["id"] for x in active), {n: (old[n], values[n]) for n in old if old[n] != values[n]} if values else {}, message
-        start = {p["name"]: p["value"] for p in parameter}
+        start, param = {p["name"]: p["value"] for p in parameter}, {p["name"]: p for p in parameter}
         labels = {f.parameter: f.label for g in k.groups for f in g.fields}
-        row["now"] = [{"name": name, "applies": x[0], "changes": [{"label": labels.get(n, n), "start": a, "onto": w} for n, (a, w) in x[1].items()], "message": x[2]}
+        row["now"] = [{"name": name, "applies": x[0], "changes": [{"label": labels.get(n, n), "start": a, "onto": w, "start_text": amount(param[n], a), "onto_text": amount(param[n], w)} for n, (a, w) in x[1].items()], "message": x[2]}
                       for name, wish in [("", start), *((p.name, start | {n: w for n, w in p.values.items() if n in start}) for p in k.presets)] if (x := compare(wish)) and (x[0] or x[2])]
         results = []
         for wish in random_settings(k, spec, SAMPLES):

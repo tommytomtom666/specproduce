@@ -6,6 +6,51 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "{} cannot follow both {} and {}: {} would have to be {} and {}"
+msgstr "{0} kann nicht {1} und {2} zugleich folgen: {3} müsste {4} und {5} sein"
+
+msgid "Roof on machine"
+msgstr "Dach auf Maschine"
+
+msgid "Keeps rain and snow off a machine, with an opening for an air duct where the machine wants it"
+msgstr "Hält Regen und Schnee von einer Maschine ab, mit einer Öffnung für einen Luftkanal dort, wo die Maschine sie braucht"
+
+msgid "Length of the machine"
+msgstr "Länge der Maschine"
+
+msgid "Width of the machine"
+msgstr "Breite der Maschine"
+
+msgid "Weight of the roof"
+msgstr "Gewicht des Dachs"
+
+msgid "Opening in the roof"
+msgstr "Öffnung im Dach"
+
+msgid "Front end to the opening"
+msgstr "Stirnseite bis zur Öffnung"
+
+msgid "Front side to the opening"
+msgstr "Vorderseite bis zur Öffnung"
+
+msgid "Clear length of the opening"
+msgstr "Lichte Länge der Öffnung"
+
+msgid "Clear width of the opening"
+msgstr "Lichte Breite der Öffnung"
+
+msgid "Upper edge of the casing"
+msgstr "Oberkante des Gehäuses"
+
+msgid "Underside of the roof"
+msgstr "Unterseite des Dachs"
+
+msgid "Roof"
+msgstr "Dach"
+
+msgid "Ventilation unit with base frame and roof"
+msgstr "Lüftungsgerät mit Grundrahmen und Dach"
+
 msgid "Not built yet"
 msgstr "Noch nicht gebaut"
 
@@ -182,6 +227,3 @@ msgstr "Auflagefläche"
 
 msgid "Bearing surface for a machine"
 msgstr "Auflagefläche für eine Maschine"
-
-msgid "Ventilation unit on base frame"
-msgstr "Lüftungsgerät auf Grundrahmen"

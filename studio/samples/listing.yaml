@@ -1,8 +1,9 @@
 # What the page shows, in this order. Key = folder in studio/example or file in studio/example/combinations. The times are rounded measurements on four cores
 - {key: 1_mounting_bracket, picture: mounting_bracket, minutes: 1, shows: "New dimensions without AI: one code, many sizes"}
-- {key: 3_ventilation_unit, picture: ventilation_unit, minutes: 15, memory: 11, shows: "Large assembly of about 310 parts with collision check, FEM and three later changes"}
+- {key: 3_ventilation_unit, picture: ventilation_unit, minutes: 20, memory: 11, shows: "Combined unit or supply air only, with selectable fans, heat exchangers and filters, in four changes"}
 - {key: 12_base_frame, picture: base_frame, minutes: 1, shows: "Project that plugs onto others and adapts to the machine on top"}
-- {key: unit_on_base_frame, picture: unit_on_base_frame, minutes: 3, shows: "Combination of two projects that meet at one connection"}
+- {key: 13_unit_roof, picture: unit_roof, minutes: 1, shows: "Roof with a cut-out for an air duct whose place the machine gives"}
+- {key: unit_with_frame_and_roof, picture: unit_with_frame_and_roof, minutes: 8, shows: "Base frame and roof attached to the ventilation unit, all in one configurator"}
 - {key: 9_snowboard_binding, picture: snowboard_binding, minutes: 2, shows: "Change by specification: cut-outs in the foot holder"}
 - {key: 6_linear_axis, picture: linear_axis, minutes: 1, shows: "Swap purchased parts, the brackets follow the data sheet"}
 - {key: 7_rule_table, picture: rule_table, minutes: 1, shows: "Rulebook that adds or splits parts by itself"}

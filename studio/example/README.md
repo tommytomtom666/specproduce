@@ -82,6 +82,12 @@ The same examples can be turned in 3D on the [website](https://tommytomtom666.gi
 **[Base frame for machines](12_base_frame/README.md)**<br>Plug projects together<br>35.4 kg, 18 pieces
 
 </td>
+<td width="50%" valign="top">
+<a href="13_unit_roof/README.md"><img src="../../docs/images/samples/unit_roof.jpg" alt="Flat roof with a rain hood over its opening, floating above a ventilation unit"></a>
+
+**[Weather roof for machines](13_unit_roof/README.md)**<br>A cut-out where the machine needs it<br>69.8 kg, 14 pieces
+
+</td>
 </tr>
 </table>
 

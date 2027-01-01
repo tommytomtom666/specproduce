@@ -14,6 +14,7 @@ from django.test import SimpleTestCase
 from django.utils import translation
 
 from .cad import worker
+from .design import specs
 from .engine import execution
 from .models import Design, Project, Version
 from .pipeline import workflow
@@ -21,12 +22,12 @@ from .spec import rulebook
 from .tests import Basis
 from .tests_language import catalogue
 from .wording import say
-from .combining import assembly, contracts, fitting
+from .combining import assembly, attached, contracts, fitting
 from .combining.models import Combination
 
 HERE = Path(__file__).resolve().parent / "combining"
 EXAMPLES = HERE.parent / "example"
-FRAME, UNIT = EXAMPLES / "12_base_frame", EXAMPLES / "3_ventilation_unit"
+FRAME, UNIT, ROOF = EXAMPLES / "12_base_frame", EXAMPLES / "3_ventilation_unit", EXAMPLES / "13_unit_roof"
 
 
 def machine_spec(**parameter):
@@ -85,7 +86,7 @@ class Combining(Basis):
         return [{p["name"]: p["value"] for p in state[m.pk].spec["parameter"]} for m in c.members.all()], state
 
     def test_examples_state_what_their_contract_asks(self):
-        for folder in (FRAME, UNIT):
+        for folder in (FRAME, UNIT, ROOF):
             listing = contracts.read((folder / "connections.yaml").read_text(encoding="utf-8"))
             spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
             for change in sorted((folder / "changes").glob("*/delta.yaml")):   # parameters that only come with a change
@@ -93,7 +94,7 @@ class Combining(Basis):
                 spec["parameter"] += added.get("parameter", [])
                 spec["main_dimensions"] += added.get("main_dimensions", [])
             self.assertEqual(contracts.check(listing, spec, {"mass_kg": 1}), [], folder.name)
-        self.assertEqual({c.type for c in contracts.read((UNIT / "connections.yaml").read_text(encoding="utf-8"))}, {"machine_on_base_frame", "air_duct"})
+        self.assertEqual({c.type for c in contracts.read((UNIT / "connections.yaml").read_text(encoding="utf-8"))}, {"machine_on_base_frame", "roof_on_machine", "air_duct"})
 
     def test_frame_follows_the_machine_and_its_own_rulebook_applies(self):
         c, first, _ = self.joined()
@@ -223,6 +224,40 @@ quantities:
         self.assertEqual(self.client.post(f"/project/{self.frame.project_id}/delete").status_code, 409)
         self.client.post(f"/combination/{c.pk}/delete")
         self.assertEqual(self.client.post(f"/project/{self.frame.project_id}/delete").status_code, 302)
+
+    def test_attached_inside_the_project(self):
+        """Chosen in the configurator of the machine: the frame brings its fields along, and everything stays on the page of the project."""
+        specs.ensure(self.frame)
+        page, d = f"/project/{self.machine.project_id}/?design={self.machine.pk}", self.machine
+        self.assertContains(self.client.get(page), f'value="{self.frame.pk}:top"')
+        self.assertRedirects(self.client.post(f"/design/{d.pk}/attached", {"onto": "base", "with": f"{self.frame.pk}:top"}), page)
+        c = attached.of(d)
+        r = self.client.get(page)
+        for text in ('name="m2-height"', "Set by the connections", "Attached projects", f"/project/{d.project_id}/rulebook"):
+            self.assertContains(r, text)
+        self.assertContains(self.client.get(f"{page}&alone=1"), "Build as version")
+        self.assertRedirects(self.client.get(f"/combination/{c.pk}/"), page)
+        contracts.file(self.frame).write_text(contracts.file(self.frame).read_text(encoding="utf-8").replace("label: Bearing surface for a machine", "label: New name"), encoding="utf-8")
+        self.assertContains(self.client.get(page), "New name")   # nobody has to take over what has changed in a project
+        self.assertEqual(self.client.post(f"/project/{self.frame.project_id}/delete").status_code, 409)
+        self.client.post(f"/design/{d.pk}/attached", {"onto": "base", "with": ""})
+        self.assertIsNone(attached.of(d))
+        self.assertFalse(c.folder.exists())
+        self.assertContains(self.client.get(page), "Build as version")
+
+    def test_project_goes_with_what_is_attached_to_it(self):
+        attached.choose(self.machine, "base", self.frame, "top")
+        self.assertEqual(self.client.post(f"/project/{self.machine.project_id}/delete").status_code, 302)
+        self.assertEqual((Combination.objects.count(), list(Design.objects.all())), (0, [self.frame]))
+
+    def test_two_connections_that_want_different_values(self):
+        c, first, _ = self.joined()
+        first.frozen["connections"][2]["sets"] = {"own_feet": 1}   # the inlet wants the feet that the frame rules out
+        first.save()
+        before = self.design("Machine before", machine_spec(), MACHINE)
+        assembly.attach(c, first, "in", before, "out")
+        with self.assertRaisesRegex(fitting.DoesNotFit, "^Machine cannot follow both Frame and Machine before: Size own_feet would have to be 0 and 1"):
+            self.values(c)
 
     def test_connection_from_the_form(self):
         url = f"/design/{self.frame.pk}/connections/store"

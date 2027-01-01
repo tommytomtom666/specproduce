@@ -1,0 +1,9 @@
+# Three sample projects, each with its own configurator and rulebook. They only meet at their connections.
+# home: the configurator of the first project shows and builds all of it
+name: Ventilation unit with base frame and roof
+home: true
+members:
+- design: Ventilation unit 2500 m³/h
+  values: {combined: 1, heat_exchanger: 4, fan_type: 2, filter_type: 1, l_filter: 800}
+- {design: Base frame for machines, own: top, parent: 1, onto: base}
+- {design: Weather roof for machines, own: bottom, parent: 1, onto: roof}

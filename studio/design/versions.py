@@ -69,7 +69,7 @@ def presets_pass_along(version):
 def discard(design: Design):
     """Removes a design with its folder, its specification and its changes."""
     project, folder, gone = design.project, design.folder, [changes.folder(v) for v in design.versions.exclude(change="")]
-    design.delete()   # fails with ProtectedError as long as production orders or combinations depend on it
+    design.delete()   # fails with ProtectedError or RestrictedError as long as production orders or combinations depend on it
     specs.forget(project, folder.name)
     storage.forget(folder)
     for d in (folder, *gone):

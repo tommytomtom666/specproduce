@@ -1,11 +1,12 @@
 {% extends "studio/basis.html" %}
 {% block title %}{{ c.name|say }} · SpecProduce{% endblock %}
 {% block content %}
-<p class="mb-1"><a class="text-muted hover:underline" href="{% url 'combinations' %}">{% translate "Combinations" %}</a></p>
+{% if not c.home_id %}<p class="mb-1"><a class="text-muted hover:underline" href="{% url 'combinations' %}">{% translate "Combinations" %}</a></p>{% endif %}
 <div class="mb-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-3"><div><h1>{{ c.name|say }}</h1><p class="status {{ c.status }}">{{ c.get_status_display|say }}</p></div>
-  {% if result %}<div class="flex flex-wrap gap-2"><a class="btn small" href="{% url 'combination_package' c.pk %}">{% translate "Everything as ZIP" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'model.step' %}">STEP</a><a class="btn small" href="{% url 'combination_file' c.pk 'drawing.pdf' %}">{% translate "Drawing" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'bom.csv' %}">{% translate "Bill of materials" %}</a></div>{% endif %}</div>
+  <div class="flex flex-wrap gap-2">{% if c.home_id %}<a class="btn small" href="{% url 'project' project.pk %}?design={{ b.pk }}&amp;alone=1">{% translate "Only this project, without what is attached" %}</a>{% endif %}{% if result %}<a class="btn small" href="{% url 'combination_package' c.pk %}">{% translate "Everything as ZIP" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'model.step' %}">STEP</a><a class="btn small" href="{% url 'combination_file' c.pk 'drawing.pdf' %}">{% translate "Drawing" %}</a><a class="btn small" href="{% url 'combination_file' c.pk 'bom.csv' %}">{% translate "Bill of materials" %}</a>{% endif %}</div></div>
 {% if error %}<p class="note error mb-4" role="alert">{{ error|say }}</p>{% endif %}
 {% if c.status == "building" %}{% include "combining/_state.html" with running=None %}{% elif c.error %}<p class="note error mb-4" role="alert">{{ c.error|say }}</p>{% endif %}
+{% if c.home_id %}{% include "combining/_slots.html" %}{% endif %}
 <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
   <div class="flex min-w-0 flex-col gap-5">
     <section class="card">
@@ -32,12 +33,13 @@
           <h2>{{ x.m.title|say }}</h2>
           <p class="muted mb-4">{% if x.link %}{% blocktranslate with own=x.link.own.label|say onto=x.link.onto.label|say parent=x.parent.title|say %}“{{ own }}” is connected to “{{ onto }}” of {{ parent }}.{% endblocktranslate %} {% endif %}<a class="textlink" href="{% url 'design' x.m.version.design_id %}?v={{ x.m.version.number }}">{% blocktranslate with number=x.m.version.number %}Version {{ number }}{% endblocktranslate %}</a> · <a class="textlink" href="{% url 'project_rulebook' x.m.version.design.project_id %}">{% translate "Rulebook" %}</a> · <a class="textlink" href="{% url 'project_connections' x.m.version.design.project_id %}?design={{ x.m.version.design_id }}">{% translate "Connections" %}</a></p>
           {% include "combining/_given.html" %}
+          {% if x.presets %}<div class="mb-6 flex flex-wrap items-center gap-2"><span class="muted">{% translate "Presets" %}</span>{% for p in x.presets %}<button type="button" class="btn small" data-values='{{ p.values|safe_json }}'>{{ p.name|say }}</button>{% endfor %}</div>{% endif %}
           {% include "studio/_fields.html" with groups=x.groups %}
         </section>{% endfor %}</fieldset>
       <button class="btn main mt-5 w-full" {% if c.status == "building" %}disabled{% endif %}>{% translate "Build everything" %}</button>
       <p class="muted mt-2">{% translate "Calculates every project with all its checks, joins the models and looks for interference between them. Without a language model, a few minutes." %}</p>
     </form>
-    <section class="card p-5"><h2>{% translate "Attach, swap, remove" %}</h2>
+    {% if not c.home_id %}<section class="card p-5"><h2>{% translate "Attach, swap, remove" %}</h2>
       {% for x in rows %}<div class="mt-4 border-t border-stroke pt-4 first-of-type:border-0 first-of-type:pt-0"><div class="flex flex-wrap items-center justify-between gap-2"><h3>{{ x.m.title|say }}</h3><div class="flex flex-wrap gap-2">
         {% if x.news %}<form method="post" action="{% url 'combination_member' c.pk x.m.number 'update' %}">{% csrf_token %}<button class="btn small">{% translate "Take over the changes from the project" %}</button></form>{% endif %}
         {% if x.removable %}<form method="post" action="{% url 'combination_member' c.pk x.m.number 'remove' %}">{% csrf_token %}<button class="btn small">{% translate "Remove" %}</button></form>{% endif %}</div></div>
@@ -45,7 +47,7 @@
         {% for f in x.free %}<div class="mt-2"><p>{% translate "Free:" %} {{ f.c.label|say }} <span class="muted">{{ f.type.name|say }}</span></p>{% if f.fitting %}<form method="post" action="{% url 'combination_attach' c.pk %}" class="mt-1 flex flex-wrap items-center gap-2">{% csrf_token %}<input type="hidden" name="onto" value="{{ x.m.number }}:{{ f.c.name }}"><select class="entry w-auto min-w-0 flex-1" name="with" aria-label="{% translate "Project" %}">{% for d, own in f.fitting %}<option value="{{ d.pk }}:{{ own.name }}">{{ d.title|say }}: {{ own.label|say }}</option>{% endfor %}</select><button class="btn small">{% translate "Attach" %}</button></form>{% else %}<p class="muted">{% translate "No project has the matching side yet." %}</p>{% endif %}</div>{% endfor %}
       </div>{% endfor %}
       <details class="mt-5 border-t border-stroke pt-4"><summary class="textlink">{% translate "Delete this combination" %}</summary><form method="post" action="{% url 'combination_delete' c.pk %}" class="mt-2">{% csrf_token %}<p class="muted mb-2">{% translate "The projects themselves stay as they are." %}</p><button class="btn small danger">{% translate "Delete permanently" %}</button></form></details>
-    </section>
+    </section>{% endif %}
   </div>
 </div>
 {% endblock %}

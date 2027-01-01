@@ -17,6 +17,7 @@ urlpatterns = [
     path("combination/<int:pk>/package", v.package, name="combination_package"),
     path("combination/<int:pk>/delete", v.delete, name="combination_delete"),
     path("project/<int:pk>/connections", v.connections, name="project_connections"),
+    path("design/<int:pk>/attached", v.slot, name="attached"),
     path("design/<int:pk>/connections/store", v.connection_store, name="connection_store"),
     path("design/<int:pk>/connections/delete", v.connection_delete, name="connection_delete"),
     path("design/<int:pk>/connections.yaml", v.connections_file, name="connections_file"),

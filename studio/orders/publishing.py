@@ -190,11 +190,12 @@ def remove(x: Position):
 def view(x: Position, k=None) -> dict:
     """What the order page shows of a position: dimensions as entered and as built, bill of materials, state of the model."""
     v, p = x.version, x.customer_order.publication
+    param = {q["name"]: q for q in p.version.data("spec.json")["parameter"]}
     built = {q["name"]: q["value"] for q in (v.data("spec.json") or {}).get("parameter", [])}
     fields = [f for g in configurator.view(k or config(p), p.version.data("spec.json"), x.values, only_visible=True) for f in g["fields"]]
     m = v.data("measurement.json") if v.status in FINISHED else None
     hidden = {n for r in [*p.rules, *blocks.hiding(p.version.data("spec.json"))] if r.get("hide") and rulebook.core.applies(r, built) for n in r["hide"]}
-    return {"x": x, "v": v, "fields": [f | {"built": built.get(f["name"], f["value"])} for f in fields if f["name"] not in hidden], "measurement": m, "bom": (m or {}).get("bom") or [],
+    return {"x": x, "v": v, "fields": [f | {"built": built.get(f["name"], f["value"]), "built_text": rulebook.amount(param[f["name"]], built.get(f["name"], f["value"]))} for f in fields if f["name"] not in hidden], "measurement": m, "bom": (m or {}).get("bom") or [],
             "obstacles": _obstacles(x) if m else {"blocked": [], "confirm": []}, "hand": [postprocessing.text(h) for h in x.hand], "drawing": v.has("drawing.pdf"), "step": v.has("model.step")}
 
 

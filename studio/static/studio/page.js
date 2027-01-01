@@ -42,7 +42,7 @@ else drawDiagrams();
 // ---------- Configurator: slider and number field belong together, presets set all fields
 const fields = document.getElementById("fields");
 if (fields) {
-  const put = (name, w) => fields.querySelectorAll(`[data-input_field="${name}"]`).forEach(x => { x.value = w; });
+  const put = (name, w) => fields.querySelectorAll(`[data-input_field="${name}"]`).forEach(x => { x.value = w; if (x.selectedOptions?.[0]) x.selectedOptions[0].disabled = false; });   // a disabled option would not be sent
   const report = () => fields.dispatchEvent(new Event("changed", { bubbles: true }));
   fields.addEventListener("input", e => { if (e.target.dataset.input_field) put(e.target.dataset.input_field, e.target.value); });
   fields.addEventListener("change", e => { if (e.target.dataset.input_field || "article" in e.target.dataset) report(); });

@@ -62,7 +62,8 @@ V-model. Develop from coarse to fine and define the test for every requirement s
   of the model (part present, accessible, covered, fastened, sensibly arranged), write down exactly what must be visible.
   scenario: for everything that is optional or only exists at certain parameter values, such as a roof that can be switched on. scenarios lists the configurations
   with when (parameter -> value) and then (metrics with limits). The app builds each configuration and measures it, check_spec stays null. Also list the combinations of
-  options that influence each other. Every option (integer parameter from 0 to 1) is switched over in at least one scenario. metrics() returns 0 for what is not there.
+  options that influence each other. Every option (integer parameter from 0 to 1) is switched over in at least one scenario. A selection between
+  several components, such as three fans, is one integer parameter with `choices`: one name per value. Every choice needs a scenario as well. metrics() returns 0 for what is not there.
   trial: only if none of this works, with why_not_virtual. Even then, first ask whether part of the requirement can be verified virtually.
 - Every connection that carries load gets a verification, including the bolts (calculation is sufficient).
 - Subassemblies are listed in spec.json in the order in which they are developed: first whatever carries the others. Say under interfaces in words what connects them.

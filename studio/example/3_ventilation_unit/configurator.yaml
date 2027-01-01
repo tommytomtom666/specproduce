@@ -1,0 +1,42 @@
+# Configurator of the finished design. It is copied once all changes are in, because most of its fields come from them.
+title: Ventilation unit 2500 m³/h
+groups:
+- name: Type and components
+  fields:
+  - {parameter: combined, label: Type of unit}
+  - {parameter: heat_exchanger, label: Heat exchanger}
+  - {parameter: fan_type, label: Fan}
+  - {parameter: filter_type, label: Filter}
+  - {parameter: air_volume_m3h, label: Air volume, step: 50}
+- name: Dimensions
+  fields:
+  - {parameter: cross_section, label: Width and height of the casing, step: 10}
+  - {parameter: l_filter, label: Length of filter section, step: 10}
+  - {parameter: l_register, label: Length of coil section, step: 10}
+  - {parameter: l_fan, label: Length of fan section, step: 10}
+- name: Intake on top
+  fields:
+  - {parameter: top_intake, label: "Intake on top, air enters through the ceiling"}
+  - {parameter: intake_length, label: Length of the intake chamber in front of the filter, step: 10}
+- name: Built-in flat roof
+  fields:
+  - {parameter: weatherproof, label: Weatherproof with flat roof}
+  - {parameter: roof_overhang, label: Overhang of the roof on all sides, step: 5}
+  - {parameter: roof_slope, label: "Slope of the roof, falls to the rear", step: 0.1}
+  - {parameter: snow_load, label: Snow load on the roof, step: 0.1}
+- name: Built-in base frame
+  fields:
+  - {parameter: own_base_frame, label: With its own base frame}
+  - {parameter: base_frame_h, label: Height of base frame, step: 2}
+  - {parameter: roof_weight, label: Weight of a separate roof on top, visible: false, step: 1}
+presets:
+- name: "Supply air, water coil"
+  values: {combined: 0, heat_exchanger: 1, fan_type: 1, filter_type: 1}
+- name: "Supply air, electric heater, EC fan"
+  values: {combined: 0, heat_exchanger: 3, fan_type: 2, filter_type: 1}
+- name: "Combined unit, rotary heat exchanger"
+  values: {combined: 1, heat_exchanger: 4, fan_type: 2, filter_type: 1, l_filter: 800, own_base_frame: 0}
+- name: "Combined unit, two coils joined by pipes"
+  values: {combined: 1, heat_exchanger: 5, fan_type: 3, filter_type: 1, l_filter: 800, own_base_frame: 0}
+- name: "Outdoors, intake on top"
+  values: {weatherproof: 1, top_intake: 1}

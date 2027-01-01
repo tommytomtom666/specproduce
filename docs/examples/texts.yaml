@@ -179,13 +179,13 @@
   picture: ventilation_unit
   alt: {en: "Ventilation unit with open doors, filter and fan", de: "Lüftungsgerät mit offenen Türen, Filter und Ventilator"}
   about:
-    en: The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top and the option without its own base frame were added later as changes.
-    de: Das größte Beispiel, mit Rahmen, Paneelen, Türen, Filter, Wärmetauscher und Ventilator. Die App prüft jedes Teil gegen jedes andere, rechnet die Festigkeit der Motorkonsole und den Wärmestrom durch den thermisch getrennten Rahmen und bewegt die Tür. Ein Flachdach, eine Ansaugung von oben und die Ausführung ohne eigenen Grundrahmen kamen später als Änderungen dazu.
+    en: The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top, the option without its own base frame and the combined unit with a choice of components were added later as changes.
+    de: Das größte Beispiel, mit Rahmen, Paneelen, Türen, Filter, Wärmetauscher und Ventilator. Die App prüft jedes Teil gegen jedes andere, rechnet die Festigkeit der Motorkonsole und den Wärmestrom durch den thermisch getrennten Rahmen und bewegt die Tür. Ein Flachdach, eine Ansaugung von oben, die Ausführung ohne eigenen Grundrahmen und das Kombigerät mit Auswahl der Komponenten kamen später als Änderungen dazu.
   note:
     en: Purchased parts are dummies with sample values.
     de: Die Kaufteile sind Platzhalter mit Beispielwerten.
   more:
-  - title: {en: Three changes after the first design, de: Drei Änderungen nach dem ersten Entwurf}
+  - title: {en: Four changes after the first design, de: Vier Änderungen nach dem ersten Entwurf}
     text:
     - en: All changes were specified first and then built. They are options in the configurator. 3D model, drawings and results show the unit as it was designed first, with its own base frame.
       de: Alle Änderungen wurden zuerst spezifiziert und dann gebaut. Sie sind Optionen im Konfigurator. 3D-Modell, Zeichnungen und Ergebnisse zeigen das Gerät wie zuerst entworfen, mit eigenem Grundrahmen.
@@ -194,10 +194,13 @@
     - [{en: Weatherproof with flat roof, de: Wetterfest mit Flachdach}, {en: Outdoors rain would collect on the level ceiling., de: Im Freien würde sich Regen auf der ebenen Decke sammeln.}, {en: "Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails", de: "Dach aus 2 mm Blech mit Gefälle nach hinten und Abtropfkanten, getragen von drei Schienen"}]
     - [{en: Intake on top, de: Ansaugung oben}, {en: Many sites have no room for a duct at the end of the unit., de: Oft ist am Ende des Geräts kein Platz für einen Kanal.}, {en: "Chamber in front of the filter, cut-out in ceiling and roof, collar and rain hood", de: "Kammer vor dem Filter, Ausschnitt in Decke und Dach, Kragen und Regenhaube"}]
     - [{en: Without its own base frame, de: Ohne eigenen Grundrahmen}, {en: The base frame became a project of its own., de: Der Grundrahmen wurde ein eigenes Projekt.}, {en: "Rails and cross members are left out, the unit stands on the connected frame", de: "Längs- und Querträger entfallen, das Gerät steht auf dem verbundenen Rahmen"}]
+    - [{en: Combined unit, de: Kombigerät}, {en: Supply and extract air need heat recovery., de: Zuluft und Abluft brauchen eine Wärmerückgewinnung.}, {en: "Extract unit below with the same frame, storage wheel or two coils joined by pipes", de: "Abluftgerät darunter mit dem gleichen Rahmen, Rotor oder zwei Register mit Rohrleitung"}]
+    - [{en: Choice of components, de: Auswahl der Komponenten}, {en: Every site needs something else., de: Jeder Einsatzort braucht etwas anderes.}, {en: "Three fans, five heat exchangers and two filters as lists in the configurator", de: "Drei Ventilatoren, fünf Wärmetauscher und zwei Filter als Listen im Konfigurator"}]
     links:
     - {file: changes/1_weatherproof_flat_roof/proposal.md, en: "Proposal for the flat roof", de: Vorschlag für das Flachdach (englisch)}
     - {file: changes/2_intake_on_top/proposal.md, en: "Proposal for the intake on top", de: Vorschlag für die Ansaugung oben (englisch)}
     - {file: changes/3_without_base_frame/proposal.md, en: "Proposal for the separate base frame", de: Vorschlag für den getrennten Grundrahmen (englisch)}
+    - {file: changes/4_combined_unit/proposal.md, en: "Proposal for combined unit and components", de: Vorschlag für Kombigerät und Komponenten (englisch)}
 - folder: 10_octopus_night_light
   slug: octopus-night-light
   part: K23
@@ -331,8 +334,8 @@
   picture: base_frame
   alt: {en: "Ventilation unit floating above an orange base frame with four feet, thin lines show where the two projects join", de: "Lüftungsgerät schwebt über einem orangen Grundrahmen mit vier Füßen, dünne Linien zeigen, wo die beiden Projekte zusammenkommen"}
   about:
-    en: A project of its own that other projects stand on. It has its own configurator, rulebook and checks. Through its connection it takes over length, width, supports and weight of the machine above. The sample combination puts the ventilation unit on it.
-    de: Ein eigenes Projekt, auf dem andere Projekte stehen. Es hat seinen eigenen Konfigurator, sein eigenes Regelbuch und seine eigenen Prüfungen. Über seinen Anschluss übernimmt es Länge, Breite, Stützen und Gewicht der Maschine darüber. Die Musterkombination setzt das Lüftungsgerät darauf.
+    en: A project of its own that other projects stand on. It has its own configurator, rulebook and checks. Through its connection it takes over length, width, supports and weight of the machine above. In the configurator of the ventilation unit it can be attached directly.
+    de: Ein eigenes Projekt, auf dem andere Projekte stehen. Es hat seinen eigenen Konfigurator, sein eigenes Regelbuch und seine eigenen Prüfungen. Über seinen Anschluss übernimmt es Länge, Breite, Stützen und Gewicht der Maschine darüber. Im Konfigurator des Lüftungsgeräts lässt er sich direkt anbauen.
   note:
     en: Sheet thicknesses, loads and limits are assumptions, the levelling foot is a dummy with sample values.
     de: Blechdicken, Lasten und Grenzen sind Annahmen, der Stellfuß ist ein Platzhalter mit Beispielwerten.
@@ -348,4 +351,31 @@
     links:
     - {file: connections.yaml, en: Connection of the frame, de: Anschluss des Rahmens (englisch)}
     - {file: rulebook.yaml, en: Rulebook of the frame, de: Regelbuch des Rahmens (englisch)}
+    - {file: analysis.md, en: Analysis with sizing, de: Analyse mit Auslegung (englisch)}
+- folder: 13_unit_roof
+  part: K05
+  slug: unit-roof
+  title: {en: Weather roof for machines, de: Wetterdach für Maschinen}
+  fn: {en: A cut-out where the machine needs it, de: "Ein Ausschnitt dort, wo die Maschine ihn braucht"}
+  picture: unit_roof
+  alt: {en: "Flat roof with a rain hood over its opening, floating above a ventilation unit", de: "Flachdach mit Regenhaube über der Öffnung, schwebt über einem Lüftungsgerät"}
+  about:
+    en: A project of its own that lies on other projects. The machine gives length, width and the place of its air intake. The roof makes the cut-out with upstand, sleeve and rain hood, and tells the machine its weight. In the configurator of the ventilation unit it can be attached directly.
+    de: Ein eigenes Projekt, das auf anderen Projekten liegt. Die Maschine gibt Länge, Breite und die Stelle ihrer Ansaugung vor. Das Dach macht den Ausschnitt mit Aufkantung, Muffe und Regenhaube und sagt der Maschine sein Gewicht. Im Konfigurator des Lüftungsgeräts lässt es sich direkt anbauen.
+  note:
+    en: Snow load, wind and limits are assumptions. This is no proof of stability for a certain place.
+    de: Schneelast, Wind und Grenzen sind Annahmen. Das ist kein Standsicherheitsnachweis für einen bestimmten Ort.
+  more:
+  - title: {en: What the rulebook decides, de: Was das Regelbuch festlegt}
+    text:
+    - en: The roof applies its own rules to whatever carries it.
+      de: Das Dach wendet seine eigenen Regeln an, egal worauf es liegt.
+    head: [{en: When, de: Wenn}, {en: Then, de: Dann}]
+    rows:
+    - [{en: Machine wider than 1050 mm, de: Maschine breiter als 1050 mm}, {en: "Four rails instead of three, rule RB-01", de: "Vier Träger statt drei, Regel RB-01"}]
+    - [{en: Snow load above 2 kN/m², de: Schneelast über 2 kN/m²}, {en: "At most 440 mm between two rails, rule RB-02", de: "Höchstens 440 mm zwischen zwei Trägern, Regel RB-02"}]
+    - [{en: Machine with intake on top, de: Maschine mit Ansaugung oben}, {en: "The opening ends 280 mm before the end of the machine, rule RB-04", de: "Die Öffnung endet 280 mm vor dem Ende der Maschine, Regel RB-04"}]
+    links:
+    - {file: connections.yaml, en: Connection of the roof, de: Anschluss des Dachs (englisch)}
+    - {file: rulebook.yaml, en: Rulebook of the roof, de: Regelbuch des Dachs (englisch)}
     - {file: analysis.md, en: Analysis with sizing, de: Analyse mit Auslegung (englisch)}

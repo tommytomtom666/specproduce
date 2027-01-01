@@ -1,0 +1,849 @@
+{
+ "ok": true,
+ "valid": true,
+ "metrics": {
+  "mass_kg": 69.82669,
+  "volume_mm3": 9377816.84,
+  "length_x_mm": 2200.0,
+  "width_y_mm": 1001.2564,
+  "height_z_mm": 296.0267,
+  "solid_count": 14,
+  "collision_mm3": 0.0,
+  "roof_length": 2000.0,
+  "roof_width": 800.0,
+  "bearing_level": -0.0,
+  "roof_sheets_count": 1,
+  "rail_rows_count": 3,
+  "rail_span_mm": 375.0,
+  "roof_overhang_mm": 99.8604,
+  "roof_slope_deg": 2.0,
+  "roof_gap_mm": 45.0,
+  "calc_deflection_mm": 1.1453,
+  "calc_safety": 3.5398,
+  "calc_uplift_n": 112.1407,
+  "opening_count": 1,
+  "clear_length": 390.0,
+  "clear_width": 596.0,
+  "upstand_mm": 90.0012,
+  "hood_cover_mm": 28.0,
+  "hood_overhang_mm": 135.5,
+  "sheet_metal_rule_violations": 0
+ },
+ "collisions": [],
+ "export_error": [],
+ "invalid_parts": [],
+ "sheet_metal": {
+  "K02": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 318608,
+    "target": 318608,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30.0,
+    "target": 12.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 10.9,
+    "target": 4.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 10.9,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 4.2,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 1430.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K01": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 493016,
+    "target": 493016,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30.0,
+    "target": 12.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 10.9,
+    "target": 4.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 10.9,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 4.2,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 1980.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K03": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 389301,
+    "target": 389301,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30.0,
+    "target": 12.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 10.9,
+    "target": 4.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 10.9,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 4.2,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 1980.0,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K05": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 4364991,
+    "target": 4364991,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 40.0,
+    "target": 12.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 115.82,
+    "target": 4.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 6.5,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 2272.8,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K10": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 2033180,
+    "target": 2033180,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 2.0,
+    "target": 2.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 150.0,
+    "target": 12.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 1159.8,
+    "target": 3000,
+    "ok": true
+   }
+  ],
+  "K11": [
+   {
+    "rule": "3D part and flat pattern from the same dimensions (volume mm³)",
+    "actual": 25604,
+    "target": 25604,
+    "ok": true
+   },
+   {
+    "rule": "Inside radius at least sheet thickness",
+    "actual": 3.0,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Flange height at least 5 t + r",
+    "actual": 30,
+    "target": 18.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to bend zone at least 2 t",
+    "actual": 140.75,
+    "target": 6.0,
+    "ok": true
+   },
+   {
+    "rule": "Hole edge to sheet edge at least 1.5 t",
+    "actual": 11.75,
+    "target": 4.5,
+    "ok": true
+   },
+   {
+    "rule": "Hole diameter at least t",
+    "actual": 6.5,
+    "target": 3.0,
+    "ok": true
+   },
+   {
+    "rule": "Blank fits on the sheet 1500 × 3000",
+    "actual": 214.6,
+    "target": 3000,
+    "ok": true
+   }
+  ]
+ },
+ "sheet_metal_violations": [],
+ "stress_test": {
+  "cases": 24,
+  "passed": 24,
+  "error": []
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "text": "The roof covers the whole machine with an overhang, for short and long, narrow and wide machines",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "scenario",
+   "test": "The roof is built in the smallest and the largest size.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Shortest and narrowest machine",
+     "when": {
+      "length": 1500,
+      "width": 700,
+      "opening_width": 500
+     },
+     "checks": [
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "target": 1,
+       "actual": 1,
+       "ok": true
+      },
+      {
+       "metric": "roof_overhang_mm",
+       "op": ">=",
+       "target": 95,
+       "actual": 99.8604,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Longest and widest machine",
+     "when": {
+      "length": 3000,
+      "width": 1200,
+      "rails": 4
+     },
+     "checks": [
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "target": 2,
+       "actual": 2,
+       "ok": true
+      },
+      {
+       "metric": "roof_overhang_mm",
+       "op": ">=",
+       "target": 95,
+       "actual": 99.8604,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Shortest and narrowest machine, Longest and widest machine"
+  },
+  {
+   "id": "A-02",
+   "text": "The roof has an opening for an air duct whose position the machine gives",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "scenario",
+   "test": "The opening is built in the middle of a long roof and not at all.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Opening in the middle",
+     "when": {
+      "length": 3000,
+      "opening_x": 1200,
+      "opening_length": 500
+     },
+     "checks": [
+      {
+       "metric": "opening_count",
+       "op": "==",
+       "target": 1,
+       "actual": 1,
+       "ok": true
+      },
+      {
+       "metric": "clear_length",
+       "op": "==",
+       "target": 500,
+       "actual": 500.0,
+       "ok": true
+      },
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "target": 2,
+       "actual": 2,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    },
+    {
+     "name": "Without opening",
+     "when": {
+      "opening": 0
+     },
+     "checks": [
+      {
+       "metric": "opening_count",
+       "op": "==",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "target": 1,
+       "actual": 0.0,
+       "ok": true
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "target": 0,
+       "actual": 0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "2 configurations built and measured: Opening in the middle, Without opening"
+  },
+  {
+   "id": "A-03",
+   "text": "No rain gets in through the opening: upstand above the roof",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "measurement",
+   "test": "Height of the upstand above the roof at the upper edge of the opening.",
+   "metric": "upstand_mm",
+   "op": ">=",
+   "target": 80,
+   "actual": 90.0012,
+   "status": "met"
+  },
+  {
+   "id": "A-04",
+   "text": "The skirt of the hood reaches below the rim of the sleeve",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B3",
+   "method": "measurement",
+   "test": "Rain at 45 degrees must not reach the rim.",
+   "metric": "hood_cover_mm",
+   "op": ">=",
+   "target": 25,
+   "actual": 28.0,
+   "status": "met"
+  },
+  {
+   "id": "A-05",
+   "text": "The roof drains to the rear and air passes below it",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "scenario",
+   "test": "Slope and height of the rear rail are measured at the smallest slope.",
+   "status": "met",
+   "scenarios": [
+    {
+     "name": "Smallest slope",
+     "when": {
+      "slope": 1.5
+     },
+     "checks": [
+      {
+       "metric": "roof_slope_deg",
+       "op": ">=",
+       "target": 1.49,
+       "actual": 1.5,
+       "ok": true
+      },
+      {
+       "metric": "roof_gap_mm",
+       "op": ">=",
+       "target": 40,
+       "actual": 45.0,
+       "ok": true
+      }
+     ],
+     "error": "",
+     "ok": true
+    }
+   ],
+   "verdict": "1 configuration built and measured: Smallest slope"
+  },
+  {
+   "id": "A-06",
+   "text": "The roof sheet does not yield under snow",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K05",
+   "method": "calculation",
+   "test": "Strip of the sheet over two spans with the snow load from the parameter.",
+   "metric": "calc_safety",
+   "op": ">=",
+   "target": 1.5,
+   "actual": 3.5398,
+   "status": "met"
+  },
+  {
+   "id": "A-07",
+   "text": "The roof sheet sags at most 5 mm under snow",
+   "kind": "F",
+   "level": "Part",
+   "reference": "K05",
+   "method": "calculation",
+   "test": "Same strip as for the strength.",
+   "metric": "calc_deflection_mm",
+   "op": "<=",
+   "target": 5,
+   "actual": 1.1453,
+   "status": "met"
+  },
+  {
+   "id": "A-08",
+   "text": "Wind pulls with at most 500 N on every screw",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2",
+   "method": "calculation",
+   "test": "Suction 1.12 kN/m² spread over all screws of the roof sheets.",
+   "metric": "calc_uplift_n",
+   "op": "<=",
+   "target": 500,
+   "actual": 112.1407,
+   "status": "met"
+  },
+  {
+   "id": "A-09",
+   "text": "Parts do not interfere",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Intersection volume of all pairs of parts.",
+   "metric": "collision_mm3",
+   "op": "<=",
+   "target": 1,
+   "actual": 0.0,
+   "status": "met"
+  },
+  {
+   "id": "A-10",
+   "text": "All bent parts comply with the bending rules",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "measurement",
+   "test": "Radius, flange height and distances of holes.",
+   "metric": "sheet_metal_rule_violations",
+   "op": "<=",
+   "target": 0,
+   "actual": 0,
+   "status": "met"
+  },
+  {
+   "id": "A-11",
+   "text": "The roof is tight at joints, screws and opening",
+   "kind": "F",
+   "level": "System",
+   "reference": null,
+   "method": "trial",
+   "test": "Spray the finished roof with water for 15 minutes, nothing may drip below it.",
+   "status": "trial"
+  },
+  {
+   "id": "D-roof_length",
+   "text": "Length of the machine the roof rests on",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "roof_length",
+   "op": "==",
+   "target": 2000.0,
+   "actual": 2000.0,
+   "status": "met"
+  },
+  {
+   "id": "D-roof_width",
+   "text": "Width of the machine the roof rests on",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "roof_width",
+   "op": "==",
+   "target": 800.0,
+   "actual": 800.0,
+   "status": "met"
+  },
+  {
+   "id": "D-bearing_level",
+   "text": "Upper edge of the machine to the underside of the rails",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B3",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "bearing_level",
+   "op": "==",
+   "target": 0.0,
+   "actual": -0.0,
+   "status": "met"
+  },
+  {
+   "id": "D-clear_length",
+   "text": "Clear length of the opening",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B1, B2, B3",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "clear_length",
+   "op": "==",
+   "target": 390.0,
+   "actual": 390.0,
+   "status": "met"
+  },
+  {
+   "id": "D-clear_width",
+   "text": "Clear width of the opening",
+   "kind": "F",
+   "level": "Subassembly",
+   "reference": "B2, B3",
+   "used_by": [
+    "B2",
+    "B3"
+   ],
+   "method": "measurement",
+   "test": "Main dimension from the specification, measured on the model",
+   "metric": "clear_width",
+   "op": "==",
+   "target": 596.0,
+   "actual": 596.0,
+   "status": "met"
+  },
+  {
+   "id": "D-parts",
+   "kind": "W",
+   "level": "System",
+   "reference": null,
+   "status": "met",
+   "text": "Parts as specified (quantity, bounding dimensions)"
+  },
+  {
+   "id": "RB-01",
+   "kind": "F",
+   "text": "Rulebook: Number of rails by width (rails)",
+   "rule": true,
+   "metric": "rails",
+   "op": ">=",
+   "target": 3,
+   "actual": 3,
+   "status": "met"
+  },
+  {
+   "id": "RB-04",
+   "kind": "F",
+   "text": "Rulebook: Opening clear of the rear end (opening_x)",
+   "rule": true,
+   "metric": "opening_x",
+   "op": "<=",
+   "target": 1330.0,
+   "actual": 110.0,
+   "status": "met"
+  },
+  {
+   "id": "RB-05",
+   "kind": "F",
+   "text": "Rulebook: Opening clear of the outer rails (opening_width)",
+   "rule": true,
+   "metric": "opening_width",
+   "op": "<=",
+   "target": 618.0,
+   "actual": 596.0,
+   "status": "met"
+  },
+  {
+   "id": "RB-06",
+   "kind": "F",
+   "text": "Rulebook: Overhang that still fits on the sheet (overhang)",
+   "rule": true,
+   "metric": "overhang",
+   "op": "<=",
+   "target": 300,
+   "actual": 100.0,
+   "status": "met"
+  }
+ ],
+ "bom": [
+  {
+   "pos": 1,
+   "id": "K01",
+   "qty": 1,
+   "name": "Front rail",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.8702
+  },
+  {
+   "pos": 2,
+   "id": "K02",
+   "qty": 1,
+   "name": "Middle rail",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 2.5011
+  },
+  {
+   "pos": 3,
+   "id": "K03",
+   "qty": 1,
+   "name": "Rear rail",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 3.056
+  },
+  {
+   "pos": 4,
+   "id": "K04",
+   "qty": 3,
+   "name": "Rail seal",
+   "material": "EPDM",
+   "kind": "Purchased part",
+   "article": null,
+   "mass_kg": 0.6838
+  },
+  {
+   "pos": 5,
+   "id": "K05",
+   "qty": 1,
+   "name": "Roof sheet",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 34.2652
+  },
+  {
+   "pos": 6,
+   "id": "K08",
+   "qty": 1,
+   "name": "Upstand",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.5987
+  },
+  {
+   "pos": 7,
+   "id": "K09",
+   "qty": 1,
+   "name": "Sleeve",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 4.0874
+  },
+  {
+   "pos": 8,
+   "id": "K10",
+   "qty": 1,
+   "name": "Rain hood",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 15.9605
+  },
+  {
+   "pos": 9,
+   "id": "K11",
+   "qty": 4,
+   "name": "Hood bracket",
+   "material": "DX51D+Z275",
+   "kind": "Made part",
+   "article": null,
+   "mass_kg": 0.804
+  }
+ ]
+}

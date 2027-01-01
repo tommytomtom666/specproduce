@@ -20,7 +20,7 @@ import yaml
 from django.conf import settings
 
 from .. import jobs
-from ..combining import assembly
+from ..combining import assembly, attached, contracts
 from ..combining.models import Combination
 from ..design import changes, rebuild
 from ..electronics import controls
@@ -172,9 +172,14 @@ def _design(s, say):
         if not design:
             say(f"Building example: {s.title}")
             design = _first(s)
-        for step in _open_steps(s.folder, design):   # the next change builds on this one
+        steps = _open_steps(s.folder, design)
+        for step in steps:   # the next change builds on this one
             say(f"  with the change: {_head(step)['title']}")
             _change(design, step)
+        if steps:   # both files describe the finished design, every change has added its own groups in the meantime
+            for name in ("configurator.yaml", "connections.yaml"):
+                if (s.folder / name).exists():
+                    shutil.copy2(s.folder / name, design.folder / name)
 
 
 @contextmanager
@@ -212,6 +217,7 @@ def _first(s):
     for name in workflow.TAKEOVER:
         shutil.copy2(folder / name, v.folder / name)
     controls.adopt(folder, v.folder)
+    toolbox.adopt(folder, v.folder)
     if (folder / "blocks").is_dir():
         shutil.copytree(folder / "blocks", v.folder / "blocks", ignore=shutil.ignore_patterns("__pycache__"))
     if (folder / "original").is_dir():   # Rebuild: uploaded files and findings belong to it
@@ -279,14 +285,10 @@ def _combine(s, say):
     if _combination(s):
         return
     say(f"Building combination: {s.title}")
-    members, designs = [], [design_of(catalogue()[k]) for k in s.needs]
-    c = assembly.start(s.title, designs[0])
-    try:
-        members.append(c.members.get())
-        for x, design in zip(_plan(s.key)["members"][1:], designs[1:]):
-            members.append(assembly.attach(c, members[x["parent"] - 1], x["onto"], design, x["own"]))
+    designs, plan = [design_of(catalogue()[k]) for k in s.needs], _plan(s.key)
+    try:   # somebody may have attached something to the project already, then it stands on its own
+        c = assembly.assemble(plan | {"name": s.title, "home": bool(plan.get("home")) and not attached.of(designs[0])}, designs)
     except ValueError as e:
-        c.delete()
         raise NotLoaded(str(e)) from e
     Combination.objects.filter(pk=c.pk).update(status=Combination.Status.BUILDING)
     assembly.run_build(c.pk)   # if this fails, the page of the combination says why and can start it again
@@ -297,8 +299,12 @@ def catch_up():
     """A sample that is already there may have got connections and further changes. One that somebody has worked on stays as it is."""
     for s in catalogue().values():
         design = None if s.needs else design_of(s)
-        if design and _finished(design) and (s.folder / "connections.yaml").exists() and not (design.folder / "connections.yaml").exists() and not jobs.current(_key(s.key)) and _untouched(s, design):
+        if design and _finished(design) and (_open_steps(s.folder, design) or _connections_missing(s, design)) and not jobs.current(_key(s.key)) and _untouched(s, design):
             jobs.submit("samples.catch_up", s.key, key=_key(s.key))
+
+
+def _connections_missing(s, design):
+    return (s.folder / "connections.yaml").exists() and not (design.folder / "connections.yaml").exists()
 
 
 def _untouched(s, design):
@@ -308,7 +314,24 @@ def _untouched(s, design):
 
 @jobs.task("samples.catch_up", queue=jobs.BUILD)
 def _catch_up(key):
-    s = catalogue()[key]
+    s, kept = catalogue()[key], {}
+    if before := design_of(s):   # what somebody has set up in the meantime stays, the changes only add to it
+        kept = {name: text for name in ("configurator.yaml", "connections.yaml") if (text := _text(before.folder / name))}
     load(key)
-    if design := design_of(s):
+    if not (design := design_of(s)):
+        return
+    for name, text in kept.items():
+        (design.folder / name).write_text(text, encoding="utf-8")
+    if not (s.folder / "connections.yaml").exists():
+        return
+    new = contracts.read(_text(s.folder / "connections.yaml"))
+    try:
+        mine = contracts.load(design)
+    except ValueError:   # faulty, its page says why
+        return
+    if {c.name for c in mine} <= {c.name for c in new}:
         shutil.copy2(s.folder / "connections.yaml", design.folder / "connections.yaml")
+
+
+def _text(file):
+    return file.read_text(encoding="utf-8") if file.exists() else ""

@@ -20,9 +20,17 @@ def is_option(p) -> bool:
     return bool(p.get("integer")) and p["min"] == 0 and p["max"] == 1
 
 
+def choice_name(p, value) -> str | None:
+    """Name of the choice this value stands for, None if the parameter is no selection."""
+    i = round(value - p["min"]) if p.get("choices") else -1
+    return p["choices"][i] if p.get("choices") and 0 <= i < len(p["choices"]) else None
+
+
 def _untested(spec) -> list[str]:
     cases = [s["when"] for a in spec["requirements"] for s in a.get("scenarios") or []]
-    return [p["name"] for p in spec["parameter"] if is_option(p) and not any(w.get(p["name"], p["value"]) != p["value"] for w in cases)]
+    tried = lambda p: {p["value"], *(w[p["name"]] for w in cases if p["name"] in w)}  # noqa: E731
+    out = [p["name"] for p in spec["parameter"] if is_option(p) and not p.get("choices") and len(tried(p)) < 2]
+    return out + [f"{p['name']} to {p['choices'][i]}" for p in spec["parameter"] if p.get("choices") for i in range(len(p["choices"])) if p["min"] + i not in tried(p)]
 
 
 def untested_options(spec: dict, old: dict | None = None) -> list[str]:
@@ -81,7 +89,7 @@ class Requirement(Strict):
     check_spec: CheckSpec | None = Field(default=None, description="Mandatory for measurement, calculation, fem and mbs, otherwise null")
     scenarios: list[Scenario] = Field(default=[], description="Only for the method scenario, there mandatory: for what is optional or only exists at certain dimensions")
     paths: list[Path] = Field(default=[], description="Only for the method circuit, instead of check_spec")
-    only_if: dict[str, float] | None = Field(default=None, description="parameter -> value. Only for check_spec and only if the requirement makes no sense without an option, such as the strength of a part "
+    only_if: dict[str, float | list[float]] | None = Field(default=None, description="parameter -> value or list of values. Only for check_spec and only if the requirement makes no sense without an option, such as the strength of a part "
                                              "that the option leaves out. With other values it does not apply. Otherwise null")
 
 
@@ -110,6 +118,8 @@ class Parameter(Strict):
     unit: str = "mm"
     description: str
     integer: bool = False
+    choices: list[str] | None = Field(default=None, min_length=2, max_length=20, description="Only for an integer that stands for a selection, such as the type of fan: one name for every value "
+                                                                                             "from min to max, in this order. The configurator shows them as a list")
 
     @model_validator(mode="after")
     def limits(self):
@@ -119,6 +129,8 @@ class Parameter(Strict):
             raise ValueError(f"Parameter {self.name}: min <= value <= max violated")
         if self.integer and any(x != int(x) for x in (self.value, self.min, self.max)):
             raise ValueError(f"Parameter {self.name}: integer expected")
+        if self.choices and (not self.integer or len(self.choices) != self.max - self.min + 1):
+            raise ValueError(f"Parameter {self.name}: choices needs an integer parameter and one name for every value from min to max")
         return self
 
 
@@ -491,10 +503,14 @@ def path_text(w: dict) -> str:
     return f"{w['state']}: {w['source']} {'reaches' if w['connected'] else 'does not reach'} {w['dest']}" + (f", cut by {', '.join(w['through'])}" if w.get("through") else "")
 
 
+def only_if_text(conditions) -> str:
+    return ", ".join(f"{n} = {' or '.join(f'{x:g}' for x in (w if isinstance(w, list) else [w]))}" for n, w in (conditions or {}).items())
+
+
 def passed_if(a: dict) -> str:
     """In one line when a requirement is met."""
     if a.get("check_spec"):
-        return check_text(a["check_spec"]) + (f", only if {', '.join(f'{n} = {w:g}' for n, w in a['only_if'].items())}" if a.get("only_if") else "")
+        return check_text(a["check_spec"]) + (f", only if {only_if_text(a['only_if'])}" if a.get("only_if") else "")
     return "; ".join([*map(scenario_text, a.get("scenarios") or []), *map(path_text, a.get("paths") or [])]) or (a.get("test") or {}).get("description") or "–"
 
 

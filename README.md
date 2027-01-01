@@ -203,6 +203,8 @@ Each project is a building brick. A base frame, a ventilation unit or a motor co
 3. **Combination.** Start with one project and attach others to its free connections. Dimensions travel through the connection, then the rulebook of the receiving project applies as if somebody had typed them in. If something does not fit, the page says which project and why.
 4. **Build everything.** Every project is calculated with all its own checks. Then the app joins the models, looks for interference between them and writes STEP, drawing and one bill of materials.
 
+**Or right inside the project:** the configurator of the ventilation unit offers base frame and roof at its free connections. Choose one and its fields appear there too, with one 3D model and one build for everything.
+
 There are no rules across projects on purpose: you can swap or change one brick without touching the others. A combination keeps the versions it was built with until you take over the changes.
 Details are in the [handbook](docs/HANDBOOK.md#combining-projects).
 
@@ -287,15 +289,20 @@ The [handbook](docs/HANDBOOK.md) describes every function in detail.
 
 ## Sample projects
 
-Eleven projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
+Twelve projects come with SpecProduce, from a single part to a complete device. Each one shows a different function.
 The [examples folder](studio/example) has a page for each with specification, drawings, bill of materials and check results. On the [website](https://tommytomtom666.github.io/specproduce/#samples) you can turn the models in 3D.
 
 <table>
 <tr>
 <td width="50%" valign="top"><a href="studio/example/12_base_frame/README.md"><img src="docs/images/samples/base_frame.jpg" alt="Ventilation unit floating above an orange base frame, thin lines show where the two projects join"></a><br>
 <b>Base frame for machines: plug projects together.</b> A project with its own configurator and rulebook. Connected to the ventilation unit, it takes over length, width, supports and weight. Above 2400 mm its rulebook adds a third foot per side, above 350 kg a thicker sheet. <a href="studio/example/12_base_frame/README.md">All results</a></td>
-<td width="50%" valign="top"><img src="docs/images/combination.png" alt="Page of a combination: unit on frame in 3D, the values that follow the connection, and the rules of the frame that apply"><br>
-<b>The combination in the app.</b> Here with the fields of the frame. What a connection decides is shown, not asked again, and the page lists whether all quantities fit.</td>
+<td width="50%" valign="top"><img src="docs/images/combination.png" alt="Configurator of the ventilation unit with attached base frame and roof, 3D model on the left, lists for the components on the right"><br>
+<b>All in one configurator.</b> The ventilation unit with attached base frame and roof. Type of unit, fan, heat exchanger and filter are lists. What a connection decides is shown, not asked again.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="studio/example/13_unit_roof/README.md"><img src="docs/images/samples/unit_roof.jpg" alt="Flat roof with a rain hood over its opening, floating above a ventilation unit"></a><br>
+<b>Weather roof for machines: a cut-out where the machine needs it.</b> The machine gives length, width and the place of its air intake, the roof makes the opening with upstand, sleeve and hood. Its rulebook sets the rails by width and snow load. <a href="studio/example/13_unit_roof/README.md">All results</a></td>
+<td width="50%" valign="top"></td>
 </tr>
 </table>
 

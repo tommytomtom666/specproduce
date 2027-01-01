@@ -18,7 +18,7 @@ from .tests_language import catalogue
 from .wording import say
 
 HERE = Path(__file__).resolve().parent / "samples"
-BRACKET, UNIT, FRAME, BINDING, BOTH = "1_mounting_bracket", "3_ventilation_unit", "12_base_frame", "9_snowboard_binding", "unit_on_base_frame"
+BRACKET, UNIT, FRAME, ROOF, BINDING, BOTH = "1_mounting_bracket", "3_ventilation_unit", "12_base_frame", "13_unit_roof", "9_snowboard_binding", "unit_with_frame_and_roof"
 
 
 def built(v, ab=3, llm=None):
@@ -64,13 +64,14 @@ class Samples(Basis):
         self.assertEqual(self.state(BRACKET)["state"], "available")
 
     def test_a_combination_brings_its_projects_along(self):
-        self.assertEqual([s.key for s in self.state(BOTH)["needs"]], [UNIT, FRAME])
+        self.assertEqual([s.key for s in self.state(BOTH)["needs"]], [UNIT, FRAME, ROOF])
         loading.submit(FRAME)
-        self.assertEqual([s.key for s in self.state(BOTH)["needs"]], [UNIT])
+        self.assertEqual([s.key for s in self.state(BOTH)["needs"]], [UNIT, ROOF])
         loading.submit(BOTH)
-        self.assertEqual([self.state(k)["state"] for k in (UNIT, FRAME, BOTH)], ["loaded"] * 3)
-        self.assertEqual(Project.objects.count(), 2)
-        self.assertEqual(loading.design_of(loading.catalogue()[UNIT]).versions.count(), 4)
+        self.assertEqual([self.state(k)["state"] for k in (UNIT, FRAME, ROOF, BOTH)], ["loaded"] * 4)
+        self.assertEqual(Project.objects.count(), 3)
+        self.assertEqual(loading.design_of(loading.catalogue()[UNIT]).versions.count(), 5)
+        self.assertTrue((loading.design_of(loading.catalogue()[ROOF]).built.folder / "tools" / "flat_roof.py").exists())
         self.assertContains(self.client.get("/samples"), f"/combination/{Combination.objects.get().pk}/")
 
     def test_what_comes_along_is_not_offered_a_second_time(self):
@@ -79,7 +80,7 @@ class Samples(Basis):
             loading.submit(UNIT)
         self.assertEqual([j.key for j in Job.objects.all()], [f"sample:{BOTH}"])
         self.assertEqual(self.state(UNIT)["state"], "waiting")
-        self.assertContains(self.client.get("/samples/state"), "Comes with Ventilation unit on base frame", count=2)
+        self.assertContains(self.client.get("/samples/state"), "Comes with Ventilation unit with base frame and roof", count=3)
         self.assertContains(self.client.get("/samples/state"), "delay:3s")
 
     def test_goes_on_after_an_interruption(self):

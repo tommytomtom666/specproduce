@@ -1,0 +1,40 @@
+title: Weather roof for machines
+groups:
+- name: Roof
+  fields:
+  - parameter: overhang
+    label: Overhang on all sides
+    step: 10
+  - parameter: slope
+    label: Slope, falls to the rear
+    step: 0.5
+  - parameter: snow_load
+    label: Snow load
+    step: 0.1
+  - parameter: rails
+    label: Number of rails
+- name: Opening
+  fields:
+  - parameter: opening
+    label: Opening for an air duct
+  - parameter: opening_x
+    label: Front end to the opening
+    step: 10
+  - parameter: opening_y
+    label: Front side to the opening
+    step: 2
+  - parameter: opening_length
+    label: Clear length of the opening
+    step: 10
+  - parameter: opening_width
+    label: Clear width of the opening
+    step: 2
+- name: Machine
+  fields:
+  - parameter: length
+    label: Length of the machine
+    step: 10
+  - parameter: width
+    label: Width of the machine
+    step: 10
+presets: []

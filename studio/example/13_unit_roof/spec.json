@@ -1,0 +1,823 @@
+{
+ "designation": "Weather roof for machines",
+ "dest": "Flat roof that rests on the upper edges of a machine, drains to the rear and can have an opening for an air duct",
+ "material": "DX51D+Z275",
+ "density_kg_m3": 7850,
+ "production": "Laser cutting, bending, welding at the opening",
+ "stock": "Sheet 1.5 to 3 mm",
+ "general_tolerance": "ISO 2768-mK",
+ "requirements": [
+  {
+   "id": "A-01",
+   "text": "The roof covers the whole machine with an overhang, for short and long, narrow and wide machines",
+   "kind": "F",
+   "source": "User",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "scenario",
+    "description": "The roof is built in the smallest and the largest size."
+   },
+   "check_spec": null,
+   "scenarios": [
+    {
+     "name": "Shortest and narrowest machine",
+     "when": {
+      "length": 1500,
+      "width": 700,
+      "opening_width": 500
+     },
+     "then": [
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "limit": 1
+      },
+      {
+       "metric": "roof_overhang_mm",
+       "op": ">=",
+       "limit": 95
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "limit": 0
+      }
+     ]
+    },
+    {
+     "name": "Longest and widest machine",
+     "when": {
+      "length": 3000,
+      "width": 1200,
+      "rails": 4
+     },
+     "then": [
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "limit": 2
+      },
+      {
+       "metric": "roof_overhang_mm",
+       "op": ">=",
+       "limit": 95
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "limit": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-02",
+   "text": "The roof has an opening for an air duct whose position the machine gives",
+   "kind": "F",
+   "source": "User",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "scenario",
+    "description": "The opening is built in the middle of a long roof and not at all."
+   },
+   "check_spec": null,
+   "scenarios": [
+    {
+     "name": "Opening in the middle",
+     "when": {
+      "length": 3000,
+      "opening_x": 1200,
+      "opening_length": 500
+     },
+     "then": [
+      {
+       "metric": "opening_count",
+       "op": "==",
+       "limit": 1
+      },
+      {
+       "metric": "clear_length",
+       "op": "==",
+       "limit": 500
+      },
+      {
+       "metric": "roof_sheets_count",
+       "op": "==",
+       "limit": 2
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "limit": 0
+      }
+     ]
+    },
+    {
+     "name": "Without opening",
+     "when": {
+      "opening": 0
+     },
+     "then": [
+      {
+       "metric": "opening_count",
+       "op": "==",
+       "limit": 0
+      },
+      {
+       "metric": "collision_mm3",
+       "op": "<=",
+       "limit": 1
+      },
+      {
+       "metric": "sheet_metal_rule_violations",
+       "op": "<=",
+       "limit": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-03",
+   "text": "No rain gets in through the opening: upstand above the roof",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "measurement",
+    "description": "Height of the upstand above the roof at the upper edge of the opening."
+   },
+   "check_spec": {
+    "metric": "upstand_mm",
+    "op": ">=",
+    "limit": 80
+   },
+   "only_if": {
+    "opening": 1
+   }
+  },
+  {
+   "id": "A-04",
+   "text": "The skirt of the hood reaches below the rim of the sleeve",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B3",
+   "test": {
+    "method": "measurement",
+    "description": "Rain at 45 degrees must not reach the rim."
+   },
+   "check_spec": {
+    "metric": "hood_cover_mm",
+    "op": ">=",
+    "limit": 25
+   },
+   "only_if": {
+    "opening": 1
+   }
+  },
+  {
+   "id": "A-05",
+   "text": "The roof drains to the rear and air passes below it",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "scenario",
+    "description": "Slope and height of the rear rail are measured at the smallest slope."
+   },
+   "check_spec": null,
+   "scenarios": [
+    {
+     "name": "Smallest slope",
+     "when": {
+      "slope": 1.5
+     },
+     "then": [
+      {
+       "metric": "roof_slope_deg",
+       "op": ">=",
+       "limit": 1.49
+      },
+      {
+       "metric": "roof_gap_mm",
+       "op": ">=",
+       "limit": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A-06",
+   "text": "The roof sheet does not yield under snow",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Part",
+   "reference": "K05",
+   "test": {
+    "method": "calculation",
+    "description": "Strip of the sheet over two spans with the snow load from the parameter."
+   },
+   "check_spec": {
+    "metric": "calc_safety",
+    "op": ">=",
+    "limit": 1.5
+   }
+  },
+  {
+   "id": "A-07",
+   "text": "The roof sheet sags at most 5 mm under snow",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Part",
+   "reference": "K05",
+   "test": {
+    "method": "calculation",
+    "description": "Same strip as for the strength."
+   },
+   "check_spec": {
+    "metric": "calc_deflection_mm",
+    "op": "<=",
+    "limit": 5
+   }
+  },
+  {
+   "id": "A-08",
+   "text": "Wind pulls with at most 500 N on every screw",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "Subassembly",
+   "reference": "B2",
+   "test": {
+    "method": "calculation",
+    "description": "Suction 1.12 kN/m² spread over all screws of the roof sheets."
+   },
+   "check_spec": {
+    "metric": "calc_uplift_n",
+    "op": "<=",
+    "limit": 500
+   }
+  },
+  {
+   "id": "A-09",
+   "text": "Parts do not interfere",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Intersection volume of all pairs of parts."
+   },
+   "check_spec": {
+    "metric": "collision_mm3",
+    "op": "<=",
+    "limit": 1
+   }
+  },
+  {
+   "id": "A-10",
+   "text": "All bent parts comply with the bending rules",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "measurement",
+    "description": "Radius, flange height and distances of holes."
+   },
+   "check_spec": {
+    "metric": "sheet_metal_rule_violations",
+    "op": "<=",
+    "limit": 0
+   }
+  },
+  {
+   "id": "A-11",
+   "text": "The roof is tight at joints, screws and opening",
+   "kind": "F",
+   "source": "Assumption",
+   "level": "System",
+   "reference": null,
+   "test": {
+    "method": "trial",
+    "description": "Spray the finished roof with water for 15 minutes, nothing may drip below it.",
+    "why_not_virtual": "Depends on sealing tape and workmanship"
+   },
+   "check_spec": null
+  }
+ ],
+ "sub_functions": [
+  {
+   "id": "TF1",
+   "name": "Keep off rain and snow",
+   "solution": "Roof sheet with slope, drip edges on all sides"
+  },
+  {
+   "id": "TF2",
+   "name": "Pass the load on",
+   "solution": "Three or four rails on the machine, their number follows width and snow load"
+  },
+  {
+   "id": "TF3",
+   "name": "Let air through",
+   "solution": "Cut-out with upstand, a sleeve over the collar of the machine, rain hood"
+  },
+  {
+   "id": "TF4",
+   "name": "Fit every machine",
+   "solution": "Length, width and position of the opening come from the machine"
+  }
+ ],
+ "scope": "full",
+ "criteria": [
+  {
+   "name": "Tightness",
+   "weight": 35
+  },
+  {
+   "name": "Adapts to different machines",
+   "weight": 30
+  },
+  {
+   "name": "Production cost",
+   "weight": 25
+  },
+  {
+   "name": "Mass",
+   "weight": 10
+  }
+ ],
+ "variants": [
+  {
+   "name": "Bent sheets on rails",
+   "description": "Laser cut and bent, air passes between machine and roof",
+   "points": [
+    3,
+    4,
+    4,
+    3
+   ]
+  },
+  {
+   "name": "Trapezoidal sheet",
+   "description": "Bought by the metre, needs its own frame and closures at the ribs",
+   "points": [
+    2,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "Sandwich panels",
+   "description": "Insulated, thick, hard to seal at an opening",
+   "points": [
+    3,
+    2,
+    2,
+    2
+   ]
+  }
+ ],
+ "chosen_variant": "Bent sheets on rails",
+ "reason": "Every size comes from the same machines without tooling, and the cut-out is part of the blank. The air gap keeps the top of the machine cool and dry.",
+ "parameter": [
+  {
+   "name": "length",
+   "value": 2000,
+   "min": 1500,
+   "max": 3000,
+   "unit": "mm",
+   "description": "Length of the machine",
+   "integer": false
+  },
+  {
+   "name": "width",
+   "value": 800,
+   "min": 700,
+   "max": 1200,
+   "unit": "mm",
+   "description": "Width of the machine",
+   "integer": false
+  },
+  {
+   "name": "overhang",
+   "value": 100,
+   "min": 60,
+   "max": 200,
+   "unit": "mm",
+   "description": "Overhang on all sides",
+   "integer": false
+  },
+  {
+   "name": "slope",
+   "value": 2,
+   "min": 1.5,
+   "max": 5,
+   "unit": "°",
+   "description": "Slope, falls to the rear",
+   "integer": false
+  },
+  {
+   "name": "snow_load",
+   "value": 1.5,
+   "min": 0.5,
+   "max": 3,
+   "unit": "kN/m²",
+   "description": "Snow load",
+   "integer": false
+  },
+  {
+   "name": "rails",
+   "value": 3,
+   "min": 3,
+   "max": 4,
+   "unit": "",
+   "description": "Number of rails",
+   "integer": true
+  },
+  {
+   "name": "opening",
+   "value": 1,
+   "min": 0,
+   "max": 1,
+   "unit": "",
+   "description": "Opening for an air duct",
+   "integer": true
+  },
+  {
+   "name": "opening_x",
+   "value": 110,
+   "min": 80,
+   "max": 2000,
+   "unit": "mm",
+   "description": "Front end to the opening",
+   "integer": false
+  },
+  {
+   "name": "opening_y",
+   "value": 102,
+   "min": 80,
+   "max": 320,
+   "unit": "mm",
+   "description": "Front side to the opening",
+   "integer": false
+  },
+  {
+   "name": "opening_length",
+   "value": 390,
+   "min": 250,
+   "max": 700,
+   "unit": "mm",
+   "description": "Clear length of the opening",
+   "integer": false
+  },
+  {
+   "name": "opening_width",
+   "value": 596,
+   "min": 300,
+   "max": 900,
+   "unit": "mm",
+   "description": "Clear width of the opening",
+   "integer": false
+  }
+ ],
+ "components": [
+  {
+   "id": "K01",
+   "name": "Front rail",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": 1,
+   "envelope_mm": [
+    "length - 20",
+    30,
+    "45 + (width - 50) * 1 * slope * 0.01746"
+   ]
+  },
+  {
+   "id": "K02",
+   "name": "Middle rail",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": 1,
+   "envelope_mm": [
+    "length - 20 - opening * (opening_x + opening_length + 50)",
+    30,
+    "45 + (width - 50) * (1 - 1 / (rails - 1)) * slope * 0.01746"
+   ]
+  },
+  {
+   "id": "K03",
+   "name": "Rear rail",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": 1,
+   "envelope_mm": [
+    "length - 20",
+    30,
+    45
+   ]
+  },
+  {
+   "id": "K04",
+   "name": "Rail seal",
+   "material": "EPDM",
+   "density_kg_m3": 1200,
+   "kind": "Purchased part",
+   "colour": "#2b2b2b",
+   "qty": "rails + opening * min(1, round_down(max(0, opening_x - 70) / 200)) * (rails - 2)",
+   "envelope_mm": [
+    "length - 20",
+    30,
+    "3 + 30 * slope * 0.01746"
+   ]
+  },
+  {
+   "id": "K05",
+   "name": "Roof sheet",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#c9d2d6",
+   "qty": 1
+  },
+  {
+   "id": "K06",
+   "name": "Roof sheet, second half",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#c9d2d6",
+   "qty": "round_up((length + 2 * overhang) / 2900) - 1",
+   "optional": true
+  },
+  {
+   "id": "K07",
+   "name": "Cover strip over the joint",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#c9d2d6",
+   "qty": "round_up((length + 2 * overhang) / 2900) - 1",
+   "envelope_mm": [
+    120,
+    "width + 2 * overhang",
+    "2 + (width + 2 * overhang) * slope * 0.01746"
+   ],
+   "optional": true
+  },
+  {
+   "id": "K08",
+   "name": "Upstand",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#8a979c",
+   "qty": "opening",
+   "envelope_mm": [
+    "opening_length + 103",
+    "opening_width + 103",
+    "90 + (opening_width + 52) * slope * 0.01746"
+   ],
+   "optional": true,
+   "process": [
+    "laser_cutting",
+    "bending",
+    "welding"
+   ]
+  },
+  {
+   "id": "K09",
+   "name": "Sleeve",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#5f87a3",
+   "qty": "opening",
+   "envelope_mm": [
+    "opening_length + 27",
+    "opening_width + 27",
+    "140 + (width - 10 - opening_y) * slope * 0.01746"
+   ],
+   "optional": true,
+   "process": [
+    "laser_cutting",
+    "bending",
+    "welding"
+   ]
+  },
+  {
+   "id": "K10",
+   "name": "Rain hood",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#c9d2d6",
+   "qty": "opening",
+   "envelope_mm": [
+    "opening_length + 31 + 2 * (round_up(opening_length * opening_width / (2 * (opening_length + opening_width)) / 10) * 10)",
+    "opening_width + 31 + 2 * (round_up(opening_length * opening_width / (2 * (opening_length + opening_width)) / 10) * 10)",
+    "(round_up(opening_length * opening_width / (2 * (opening_length + opening_width)) / 10) * 10) + 30"
+   ],
+   "optional": true
+  },
+  {
+   "id": "K11",
+   "name": "Hood bracket",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": "4 * opening",
+   "envelope_mm": [
+    30,
+    40,
+    "(round_up(opening_length * opening_width / (2 * (opening_length + opening_width)) / 10) * 10) + 70"
+   ],
+   "optional": true
+  },
+  {
+   "id": "K12",
+   "name": "Middle rail in front of the opening",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": "opening * min(1, round_down(max(0, opening_x - 70) / 200))",
+   "envelope_mm": [
+    "opening_x - 70",
+    30,
+    "45 + (width - 50) * (1 - 1 / (rails - 1)) * slope * 0.01746"
+   ],
+   "optional": true
+  },
+  {
+   "id": "K13",
+   "name": "Second middle rail",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": "rails - 3",
+   "envelope_mm": [
+    "length - 20 - opening * (opening_x + opening_length + 50)",
+    30,
+    "45 + (width - 50) * (1 - 2 / (rails - 1)) * slope * 0.01746"
+   ],
+   "optional": true
+  },
+  {
+   "id": "K14",
+   "name": "Second rail in front of the opening",
+   "material": "DX51D+Z275",
+   "density_kg_m3": 7850,
+   "kind": "Made part",
+   "colour": "#7d8f98",
+   "qty": "(rails - 3) * opening * min(1, round_down(max(0, opening_x - 70) / 200))",
+   "envelope_mm": [
+    "opening_x - 70",
+    30,
+    "45 + (width - 50) * (1 - 2 / (rails - 1)) * slope * 0.01746"
+   ],
+   "optional": true
+  }
+ ],
+ "subassemblies": [
+  {
+   "id": "B1",
+   "name": "Rails",
+   "task": "Carry the roof and pass its load to the edges of the machine",
+   "interfaces": "Lie on the upper edges of the machine, seals level out the slope",
+   "components": [
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K12",
+    "K13",
+    "K14"
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Roof sheets",
+   "task": "Keep off rain and snow",
+   "interfaces": "Screwed to the rails, drip edges hang over the machine on all sides",
+   "components": [
+    "K05",
+    "K06",
+    "K07"
+   ]
+  },
+  {
+   "id": "B3",
+   "name": "Opening",
+   "task": "Lets air through, not rain",
+   "interfaces": "Upstand on the roof sheet, sleeve over the collar of the machine, hood on the upstand",
+   "components": [
+    "K08",
+    "K09",
+    "K10",
+    "K11"
+   ]
+  }
+ ],
+ "main_dimensions": [
+  {
+   "name": "roof_length",
+   "value": "length",
+   "unit": "mm",
+   "description": "Length of the machine the roof rests on",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "roof_width",
+   "value": "width",
+   "unit": "mm",
+   "description": "Width of the machine the roof rests on",
+   "used_by": [
+    "B1",
+    "B2"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "bearing_level",
+   "value": 0,
+   "unit": "mm",
+   "description": "Upper edge of the machine to the underside of the rails",
+   "used_by": [
+    "B1",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "clear_length",
+   "value": "opening * opening_length",
+   "unit": "mm",
+   "description": "Clear length of the opening",
+   "used_by": [
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  },
+  {
+   "name": "clear_width",
+   "value": "opening * opening_width",
+   "unit": "mm",
+   "description": "Clear width of the opening",
+   "used_by": [
+    "B2",
+    "B3"
+   ],
+   "tolerance": 0.1
+  }
+ ],
+ "assumptions": [
+  "The machine carries the roof on its outer edges and can take the middle rails on its top.",
+  "Snow 1.5 kN/m² as a default, wind 0.8 kN/m² with a factor of 1.4 for suction and pressure from below. Both depend on the place of installation.",
+  "The machine has a collar of 60 mm height and 1.5 mm sheet around its own opening, if it wants one.",
+  "All limits are general guide values."
+ ],
+ "notes": [
+  "Not included: screws, sealing tape, bird screen and damper in the opening, side walls.",
+  "The top of the hood is drawn level, cross-break it slightly in production.",
+  "No proof of stability for a certain place."
+ ]
+}

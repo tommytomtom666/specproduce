@@ -1,0 +1,73 @@
+# Rulebook of the project. Easier to maintain in the app under "Rulebook", where your own comments in this file get lost.
+rules:
+- id: RB-01
+  name: Number of rails by width
+  text: At most 500 mm between two rails.
+  when: []
+  then:
+  - quantity: rails
+    op: '>='
+    value: round_up((width - 50) / 500) + 1
+  reason: Sheet of 2 mm at 2 kN/m² snow, sag at most 5 mm.
+  assumption: true
+- id: RB-02
+  name: More rails for heavy snow
+  text: Above 2 kN/m² there are at most 440 mm between two rails.
+  when:
+  - quantity: snow_load
+    op: '>'
+    value: 2
+  then:
+  - quantity: rails
+    op: '>='
+    value: round_up((width - 50) / 440) + 1
+  reason: Sheet of 2 mm at 3 kN/m² snow, sag at most 5 mm.
+  assumption: true
+- id: RB-03
+  name: Dimensions of the opening only with an opening
+  when:
+  - quantity: opening
+    op: ==
+    value: 0
+  then: []
+  hide:
+  - opening_x
+  - opening_y
+  - opening_length
+  - opening_width
+  reason: Without an opening these fields have no effect.
+- id: RB-04
+  name: Opening clear of the rear end
+  text: The opening ends at least 280 mm before the end of the machine, so that the middle rails go on behind it.
+  when:
+  - quantity: opening
+    op: ==
+    value: 1
+  then:
+  - quantity: opening_x
+    op: <=
+    value: length - opening_length - 280
+  reason: Shortest useful piece of a middle rail is 200 mm.
+  assumption: true
+- id: RB-05
+  name: Opening clear of the outer rails
+  text: The opening stays at least 80 mm away from the front and the rear of the machine.
+  when:
+  - quantity: opening
+    op: ==
+    value: 1
+  then:
+  - quantity: opening_width
+    op: <=
+    value: width - opening_y - 80
+  reason: Room for the flange of the upstand beside the rails.
+- id: RB-06
+  name: Overhang that still fits on the sheet
+  text: Roof sheets are cut from sheets 1500 mm wide, without a joint along the slope.
+  when: []
+  then:
+  - quantity: overhang
+    op: <=
+    value: round_down((1400 - width) / 2)
+  reason: Width, overhang on both sides and drip edges together at most 1500 mm.
+  assumption: true

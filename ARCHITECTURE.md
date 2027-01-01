@@ -9,8 +9,8 @@ Every folder in `studio/` is a module. **A module may only use the ones below it
 | Module | What it does |
 |---|---|
 | `web` | Pages and the JSON interface for the shop floor. Nothing else may use it |
-| `samples` | The bundled sample projects, loaded one by one when somebody wants them. Can be taken out like `combining` |
-| `combining` | Joins projects at their connections, with pages, tables and translations of its own. Can be taken out without a trace |
+| `samples` | The bundled sample projects, loaded one by one when somebody wants them. Can be taken out |
+| `combining` | Joins projects at their connections, with pages, tables and translations of its own. Outside of it only the configurator page (`web/project_views.py`) uses it, through `combining/attached.py` |
 | `orders` | Published configurators and customer orders |
 | `pipeline` | Runs: analysis, code, model, and building blocks written by AI |
 | `ai` | Language models, agents, their tools and prompts, costs |

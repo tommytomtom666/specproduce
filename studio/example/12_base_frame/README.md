@@ -4,7 +4,7 @@
 
 ![Ventilation unit floating above an orange base frame with four feet, thin lines show where the two projects join](../../../docs/images/samples/base_frame.jpg)
 
-A project of its own that other projects stand on. It has its own configurator, rulebook and checks. Through its connection it takes over length, width, supports and weight of the machine above. The sample combination puts the ventilation unit on it.
+A project of its own that other projects stand on. It has its own configurator, rulebook and checks. Through its connection it takes over length, width, supports and weight of the machine above. In the configurator of the ventilation unit it can be attached directly.
 
 > Sheet thicknesses, loads and limits are assumptions, the levelling foot is a dummy with sample values.
 

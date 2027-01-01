@@ -4,7 +4,7 @@
 
 ![Ventilation unit with open doors, filter and fan](../../../docs/images/samples/ventilation_unit.jpg)
 
-The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top and the option without its own base frame were added later as changes.
+The largest example, with frame, panels, doors, filter, heat exchanger and fan. The app checks every part against every other, calculates the strength of the motor console and the heat flow through the thermally broken frame, and moves the door. A flat roof, an intake on top, the option without its own base frame and the combined unit with a choice of components were added later as changes.
 
 > Purchased parts are dummies with sample values.
 
@@ -18,7 +18,7 @@ The largest example, with frame, panels, doors, filter, heat exchanger and fan. 
 |---|---|---|---|
 | 2006 × 863 × 903 mm | 301.8 kg | 310 | 24 of 27 |
 
-## Three changes after the first design
+## Four changes after the first design
 
 All changes were specified first and then built. They are options in the configurator. 3D model, drawings and results show the unit as it was designed first, with its own base frame.
 
@@ -27,12 +27,16 @@ All changes were specified first and then built. They are options in the configu
 | Weatherproof with flat roof | Outdoors rain would collect on the level ceiling. | Roof of 2 mm sheet with a slope to the rear and drip edges, carried by three rails |
 | Intake on top | Many sites have no room for a duct at the end of the unit. | Chamber in front of the filter, cut-out in ceiling and roof, collar and rain hood |
 | Without its own base frame | The base frame became a project of its own. | Rails and cross members are left out, the unit stands on the connected frame |
+| Combined unit | Supply and extract air need heat recovery. | Extract unit below with the same frame, storage wheel or two coils joined by pipes |
+| Choice of components | Every site needs something else. | Three fans, five heat exchangers and two filters as lists in the configurator |
 
 [Proposal for the flat roof](changes/1_weatherproof_flat_roof/proposal.md)
 
 [Proposal for the intake on top](changes/2_intake_on_top/proposal.md)
 
 [Proposal for the separate base frame](changes/3_without_base_frame/proposal.md)
+
+[Proposal for combined unit and components](changes/4_combined_unit/proposal.md)
 
 ## Requirements and results
 

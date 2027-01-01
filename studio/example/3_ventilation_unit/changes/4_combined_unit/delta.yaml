@@ -1,0 +1,1489 @@
+added:
+  main_dimensions:
+  - name: unit_pitch
+    value: combined * (cross_section + 10)
+    unit: mm
+    description: Lower edge of the extract unit to the lower edge of the supply unit above it, 0 without extract unit
+    used_by:
+    - B1
+    - B9
+    tolerance: 0.1
+  parameter:
+  - name: combined
+    value: 0
+    min: 0
+    max: 1
+    unit: ''
+    description: Type of unit
+    integer: true
+    choices:
+    - Supply air only
+    - Combined unit, supply and extract air
+  - name: heat_exchanger
+    value: 1
+    min: 1
+    max: 5
+    unit: ''
+    description: Heat exchanger
+    integer: true
+    choices:
+    - Water coil for heating
+    - Water coil for cooling
+    - Electric heater
+    - Rotary heat exchanger
+    - Two coils joined by pipes
+  - name: fan_type
+    value: 1
+    min: 1
+    max: 3
+    unit: ''
+    description: Fan
+    integer: true
+    choices:
+    - Plug fan with motor on dampers
+    - EC fan
+    - Four EC fans
+  - name: filter_type
+    value: 1
+    min: 1
+    max: 2
+    unit: ''
+    description: Filter
+    integer: true
+    choices:
+    - Compact filter, 292 mm deep
+    - Panel filter, 96 mm deep
+  - name: roof_weight
+    value: 0
+    min: 0
+    max: 300
+    unit: kg
+    description: Weight of a separate roof on top
+  subassemblies:
+  - id: B9
+    name: Heat recovery
+    task: Joins supply and extract unit and passes heat from the extract air to the supply air
+    interfaces: The extract unit carries the supply unit on bearing strips, all posts stand on top of each other. The wheel reaches through the opening
+      between both, or two pipes join the coils
+    components:
+    - K79
+    - K80
+    - K81
+    - K82
+    - K83
+    - K84
+    - K85
+    - K86
+    - K89
+    - K94
+    - K95
+    - K96
+  components:
+  - id: K75
+    name: Panel between the units, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#e4e9ea'
+    optional: true
+    qty: 2 * max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - l_register - 64
+    - cross_section - 124
+    - 20
+  - id: K76
+    name: Panel between the units, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    optional: true
+    qty: 2 * max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - l_register - 64
+    - cross_section - 124
+    - 20
+  - id: K77
+    name: Pipe panel extract unit, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#e4e9ea'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - l_register - 64
+    - 20
+    - cross_section - 124
+  - id: K78
+    name: Pipe panel extract unit, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - l_register - 64
+    - 20
+    - cross_section - 124
+  - id: K79
+    name: Bearing strip between the units
+    material: PA6
+    density_kg_m3: 1140
+    kind: Purchased part
+    colour: '#2b2b2b'
+    optional: true
+    qty: 6 * combined
+    envelope_mm:
+    - casing_length - 10
+    - 35
+    - 10
+  - id: K80
+    name: Connector plate
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    optional: true
+    qty: 4 * combined
+    envelope_mm:
+    - 50
+    - 3
+    - 140
+  - id: K81
+    name: Ring in the opening
+    material: PVC-U
+    density_kg_m3: 1400
+    kind: Made part
+    colour: '#e39a5a'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 280
+    - (round_down((cross_section - 214) / 10) * 10) + 10
+    - 110
+    process:
+    - sawing
+    - gluing
+  - id: K82
+    name: Rotor casing
+    material: Steel, galvanised, hollow
+    density_kg_m3: 900
+    kind: Purchased part
+    colour: '#5b6f78'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 270
+    - (round_down((cross_section - 214) / 10) * 10)
+    - (round_down((cross_section - 214) / 10) * 10)
+  - id: K83
+    name: Partition above the rotor
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 57 - (round_down((cross_section - 214) / 10) * 10) / 2 + 5
+  - id: K84
+    name: Partition beside the rotor
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    optional: true
+    qty: 4 * max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 25
+    - (cross_section - 114 - (round_down((cross_section - 214) / 10) * 10)) / 2
+    - ((round_down((cross_section - 214) / 10) * 10) / 2 - 62)
+  - id: K85
+    name: Storage wheel
+    material: Aluminium, corrugated foil
+    density_kg_m3: 450
+    kind: Purchased part
+    colour: '#d9a13b'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 260
+    - (round_down((cross_section - 214) / 10) * 10) - 40
+    - (round_down((cross_section - 214) / 10) * 10) - 40
+  - id: K86
+    name: Support of the rotor
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#6f858f'
+    optional: true
+    qty: 2 * max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 30
+    - cross_section - 114
+    - cross_section - 57 - (round_down((cross_section - 214) / 10) * 10) / 2 + 5
+  - id: K87
+    name: Water coil for cooling
+    material: Copper, aluminium
+    density_kg_m3: 1100
+    kind: Purchased part
+    colour: '#3f7fb5'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 2))
+    envelope_mm:
+    - 190
+    - 780
+    - 620.5
+  - id: K88
+    name: Droplet separator
+    material: PP, stainless steel
+    density_kg_m3: 1000
+    kind: Purchased part
+    colour: '#9db7c4'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 2))
+    envelope_mm:
+    - 60
+    - 580
+    - 620.5
+  - id: K89
+    name: Coil for heat recovery
+    material: Copper, aluminium
+    density_kg_m3: 1100
+    kind: Purchased part
+    colour: '#d9a13b'
+    optional: true
+    qty: 2 * max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - 190
+    - 780
+    - 620.5
+  - id: K90
+    name: Electric heater
+    material: Steel, stainless steel
+    density_kg_m3: 2500
+    kind: Purchased part
+    colour: '#c8553d'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 3))
+    envelope_mm:
+    - 130
+    - 750
+    - 580
+  - id: K91
+    name: EC fan 355
+    material: Steel, aluminium
+    density_kg_m3: 3300
+    kind: Purchased part
+    colour: '#2f6f8f'
+    optional: true
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 2))
+    envelope_mm:
+    - 337
+    - 442.4
+    - 442.4
+  - id: K92
+    name: Fan wall for four fans
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    optional: true
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 3))
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 114
+  - id: K93
+    name: EC fan 250
+    material: Steel, aluminium
+    density_kg_m3: 3300
+    kind: Purchased part
+    colour: '#2f6f8f'
+    optional: true
+    qty: 4 * (1 + combined) * max(0, 1 - abs(fan_type - 3))
+    envelope_mm:
+    - 250
+    - 318.4
+    - 318.4
+  - id: K94
+    name: Coil wall extract unit
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 114
+  - id: K95
+    name: Condensate tray extract unit
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#8a979c'
+    optional: true
+    qty: max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - l_register - 245
+    - cross_section - 124
+    - 35
+  - id: K96
+    name: Connecting pipe
+    material: Steel, galvanised
+    density_kg_m3: 3000
+    kind: Purchased part
+    colour: '#b5532f'
+    optional: true
+    qty: 2 * max(0, 1 - abs(heat_exchanger - 5))
+    envelope_mm:
+    - 42 + max(42, abs(l_register - 548) + 16.85)
+    - 128
+    - cross_section + 483.7
+  - id: K97
+    name: Panel filter 592 × 592 × 96
+    material: Glass fibre, cardboard
+    density_kg_m3: 90
+    kind: Purchased part
+    colour: '#f0ead2'
+    optional: true
+    qty: (1 + combined) * max(0, 1 - abs(filter_type - 2))
+    envelope_mm:
+    - 96
+    - 592
+    - 592
+  - id: K98
+    name: Stiffener of the fan wall
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    optional: true
+    qty: 2 * (1 + combined) * max(0, 1 - abs(fan_type - 2))
+    envelope_mm:
+    - 30
+    - 60
+    - cross_section - 174
+  requirements:
+  - id: A-28
+    text: The unit can be ordered for supply air only or as a combined unit for supply and extract air with heat recovery
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B9
+    test:
+      method: scenario
+      description: Both kinds of heat recovery are built. Posts stand on top of each other, both filters come out through their doors.
+    scenarios:
+    - name: Combined unit with rotary heat exchanger
+      when:
+        combined: 1
+        own_base_frame: 0
+        l_filter: 800
+        heat_exchanger: 4
+        cross_section: 960
+      then:
+      - metric: heat_recovery_count
+        op: ==
+        limit: 1
+      - metric: calc_register_velocity_ms
+        op: <=
+        limit: 4
+      - &id001
+        metric: units_count
+        op: ==
+        limit: 2
+      - &id002
+        metric: post_offset_mm
+        op: <=
+        limit: 0.1
+      - &id003
+        metric: fan_intake_distance_mm
+        op: '>='
+        limit: 100
+      - &id004
+        metric: extract_filter_clearance_mm
+        op: '>='
+        limit: 20
+      - &id005
+        metric: separation_mm
+        op: '>='
+        limit: 4
+      - &id006
+        metric: collision_mm3
+        op: <=
+        limit: 1
+      - &id007
+        metric: sheet_metal_rule_violations
+        op: <=
+        limit: 0
+    - name: Combined unit with coils and pipes
+      when:
+        combined: 1
+        own_base_frame: 0
+        l_filter: 800
+        heat_exchanger: 5
+        fan_type: 2
+      then:
+      - metric: heat_recovery_count
+        op: ==
+        limit: 2
+      - metric: calc_register_velocity_ms
+        op: <=
+        limit: 2.5
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+    - name: Combined unit with flat roof and intake on top
+      when:
+        combined: 1
+        own_base_frame: 0
+        l_filter: 800
+        heat_exchanger: 5
+        fan_type: 3
+        filter_type: 2
+        weatherproof: 1
+        top_intake: 1
+      then:
+      - metric: heat_recovery_count
+        op: ==
+        limit: 2
+      - metric: roof_sheets_count
+        op: ==
+        limit: 1
+      - metric: top_opening_count
+        op: ==
+        limit: 1
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+  - id: A-29
+    text: 'Three fans to choose from: with motor on dampers, one EC fan, four small EC fans'
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B6
+    test:
+      method: scenario
+      description: Every fan is built and counted, the distance to the heat exchanger in front of it is measured.
+    scenarios:
+    - name: One EC fan
+      when:
+        combined: 0
+        heat_exchanger: 1
+        fan_type: 2
+      then:
+      - metric: fans_count
+        op: ==
+        limit: 1
+      - &id008
+        metric: units_count
+        op: ==
+        limit: 1
+      - &id009
+        metric: heat_recovery_count
+        op: ==
+        limit: 0
+      - &id010
+        metric: fan_intake_distance_mm
+        op: '>='
+        limit: 100
+      - *id005
+      - *id006
+      - *id007
+    - name: Four EC fans
+      when:
+        combined: 0
+        heat_exchanger: 1
+        fan_type: 3
+      then:
+      - metric: fans_count
+        op: ==
+        limit: 4
+      - *id008
+      - *id009
+      - *id010
+      - *id005
+      - *id006
+      - *id007
+  - id: A-30
+    text: Water coil for heating, water coil for cooling or electric heater, compact or panel filter
+    kind: F
+    source: User
+    level: Subassembly
+    reference: B5
+    test:
+      method: scenario
+      description: Every heat exchanger and filter is built in the same casing.
+    scenarios:
+    - name: Cooling with droplet separator
+      when:
+        combined: 0
+        heat_exchanger: 2
+      then: &id011
+      - *id008
+      - *id009
+      - *id010
+      - *id005
+      - *id006
+      - *id007
+    - name: Electric heater
+      when:
+        combined: 0
+        heat_exchanger: 3
+      then: *id011
+    - name: Panel filter
+      when:
+        combined: 0
+        heat_exchanger: 1
+        filter_type: 2
+      then:
+      - metric: filter_removal_clearance_b_mm
+        op: '>='
+        limit: 20
+      - *id008
+      - *id009
+      - *id010
+      - *id005
+      - *id006
+      - *id007
+  - id: A-31
+    text: 'Fan wall with EC fans at 2 g: safety against yielding'
+    kind: F
+    source: Assumption
+    level: Subassembly
+    reference: B6
+    only_if:
+      fan_type:
+      - 2
+      - 3
+    test:
+      method: fem
+      description: fem_fan_wall_safety is at least 2, fans hanging on their rods.
+    check_spec:
+      metric: fem_fan_wall_safety
+      op: '>='
+      limit: 2
+modified:
+  main_dimensions:
+  - name: filter_post
+    value: l_filter + top_intake * intake_length
+    unit: mm
+    description: Front end of the casing to the centre of the post between filter and coil section
+    used_by:
+    - B1
+    - B2
+    - B3
+    - B4
+    - B5
+    - B8
+    - B9
+    tolerance: 0.1
+  - name: fan_post
+    value: filter_post + l_register
+    unit: mm
+    description: Front end of the casing to the centre of the post between coil and fan section
+    used_by:
+    - B1
+    - B2
+    - B3
+    - B5
+    - B6
+    - B9
+    tolerance: 0.1
+  - name: clear_width
+    value: cross_section - 100
+    unit: mm
+    description: Clear width inside, from inner sheet to inner sheet
+    used_by:
+    - B1
+    - B2
+    - B4
+    - B5
+    - B6
+    - B9
+    tolerance: 0.1
+  - name: partition_width
+    value: clear_width - 14
+    unit: mm
+    description: Width of filter wall, coil wall and fan wall, leaves 7 mm on each side for the sealing strip
+    used_by:
+    - B1
+    - B4
+    - B5
+    - B6
+    - B9
+    tolerance: 0.1
+  components:
+  - id: K01
+    name: Outer profile lengthwise
+    material: EN AW-6060 T66
+    density_kg_m3: 2700.0
+    kind: Made part
+    colour: '#b9c4c9'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - casing_length - 120
+    - 60.0
+    - 60.0
+  - id: K02
+    name: Outer profile crosswise
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#b9c4c9'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 60
+    - cross_section - 120
+    - 60
+  - id: K03
+    name: Outer profile vertical
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#b9c4c9'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 60
+    - 60
+    - cross_section - 120
+  - id: K04
+    name: Inner profile lengthwise
+    material: EN AW-6060 T66
+    density_kg_m3: 2700.0
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - casing_length - 120
+    - 42.0
+    - 42.0
+  - id: K05
+    name: Inner profile crosswise
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 42
+    - cross_section - 120
+    - 42
+  - id: K06
+    name: Inner profile vertical
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 42
+    - 42
+    - cross_section - 120
+  - id: K08
+    name: Post outside
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#b9c4c9'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 60
+    - 10
+    - cross_section - 120
+  - id: K09
+    name: Post inside
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 96
+    - 20
+    - cross_section - 156
+  - id: K10
+    name: Rail outside
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#b9c4c9'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 60
+    - cross_section - 120
+    - 10
+  - id: K11
+    name: Rail inside
+    material: EN AW-6060 T66
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 96
+    - cross_section - 156
+    - 20
+  - id: K07
+    name: Insulating strip
+    material: PA66 GF25
+    density_kg_m3: 1300.0
+    kind: Purchased part
+    colour: '#e2711d'
+    qty: 40 * (1 + combined)
+    envelope_mm:
+    - casing_length - 120
+    - 2.5
+    - 26.0
+  - id: K12
+    name: Corner node
+    material: PA6 GF30
+    density_kg_m3: 1350
+    kind: Made part
+    colour: '#c9571a'
+    process:
+    - injection_moulding
+    qty: 8 * (1 + combined)
+    envelope_mm:
+    - 100
+    - 100
+    - 100
+  - id: K13
+    name: Post connector
+    material: EN AW-6060
+    density_kg_m3: 2700
+    kind: Made part
+    colour: '#5f87a3'
+    qty: 16 * (1 + combined)
+    envelope_mm:
+    - 35
+    - 14
+    - 62
+  - id: K14
+    name: Panel filter section, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#e4e9ea'
+    qty: 3 * (1 + combined) - top_intake
+    envelope_mm:
+    - filter_post - 94
+    - cross_section - 124
+    - 20.0
+  - id: K15
+    name: Panel filter section, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 3 * (1 + combined) - top_intake
+    envelope_mm:
+    - filter_post - 94
+    - cross_section - 124
+    - 20.0
+  - id: K16
+    name: Panel coil section, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#e4e9ea'
+    qty: 3 * (1 + combined)
+    envelope_mm:
+    - l_register - 64
+    - cross_section - 124
+    - 20
+  - id: K17
+    name: Panel coil section, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 3 * (1 + combined)
+    envelope_mm:
+    - l_register - 64
+    - cross_section - 124
+    - 20
+  - id: K18
+    name: Panel fan section, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#e4e9ea'
+    qty: 3 * (1 + combined)
+    envelope_mm:
+    - l_fan - 94
+    - cross_section - 124
+    - 20
+  - id: K19
+    name: Panel fan section, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 3 * (1 + combined)
+    envelope_mm:
+    - l_fan - 94
+    - cross_section - 124
+    - 20
+  - id: K22
+    name: Filter door, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#9fc3b4'
+    qty: 1 + combined
+    envelope_mm:
+    - filter_post - 96
+    - 20.0
+    - cross_section - 124
+  - id: K23
+    name: Filter door, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 1 + combined
+    envelope_mm:
+    - filter_post - 96
+    - 20.0
+    - cross_section - 124
+  - id: K24
+    name: Fan door, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#9fc3b4'
+    qty: 1 + combined
+    envelope_mm:
+    - l_fan - 96
+    - 20
+    - cross_section - 124
+  - id: K25
+    name: Fan door, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 1 + combined
+    envelope_mm:
+    - l_fan - 96
+    - 20
+    - cross_section - 124
+  - id: K26
+    name: End panel, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#e4e9ea'
+    qty: 2 * (1 + combined) - top_intake
+    envelope_mm:
+    - 20.0
+    - cross_section - 124
+    - cross_section - 124
+  - id: K27
+    name: End panel, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 2 * (1 + combined) - top_intake
+    envelope_mm:
+    - 20.0
+    - cross_section - 124
+    - cross_section - 124
+  - id: K56
+    name: Reveal
+    material: PVC-U
+    density_kg_m3: 1400.0
+    kind: Made part
+    colour: '#e39a5a'
+    qty: 2 * (1 + combined) - top_intake
+    envelope_mm:
+    - 50.0
+    - 500.0
+    - 500.0
+    process:
+    - sawing
+    - gluing
+  - id: K57
+    name: Duct connection frame
+    material: DX51D+Z275
+    density_kg_m3: 7850.0
+    kind: Made part
+    colour: '#8a979c'
+    qty: 2 * (1 + combined) - top_intake
+    envelope_mm:
+    - 3.0
+    - 556.0
+    - 556.0
+  - id: K28
+    name: Insulating core
+    material: Mineral wool
+    density_kg_m3: 80.0
+    kind: Purchased part
+    colour: '#ead27a'
+    qty: 14 * (1 + combined)
+    envelope_mm:
+    - max(filter_post - 94, l_fan - 98, cross_section - 128)
+    - cross_section - 128
+    - 48.0
+  - id: K29
+    name: Edge strip
+    material: PVC-U
+    density_kg_m3: 1400.0
+    kind: Purchased part
+    colour: '#e39a5a'
+    qty: 14 * (1 + combined)
+    envelope_mm:
+    - max(filter_post - 94, l_fan - 94, cross_section - 124)
+    - cross_section - 124
+    - 10.0
+  - id: K30
+    name: Perimeter seal
+    material: EPDM
+    density_kg_m3: 1200.0
+    kind: Purchased part
+    colour: '#2b2b2b'
+    qty: 14 * (1 + combined)
+    envelope_mm:
+    - max(filter_post - 94, l_fan - 94, cross_section - 124)
+    - cross_section - 124
+    - 3.0
+  - id: K31
+    name: Panel clamp
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Made part
+    colour: '#8a979c'
+    article: DUMMY-2001
+    qty: 72 * (1 + combined)
+    envelope_mm:
+    - 30
+    - 29
+    - 3
+  - id: K32
+    name: Hinge, frame part
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Purchased part
+    colour: '#6d7b80'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 37
+    - 14
+    - 60
+  - id: K33
+    name: Hinge, door part
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Purchased part
+    colour: '#6d7b80'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 51
+    - 14
+    - 60
+  - id: K34
+    name: Lever latch
+    material: PA6 GF30
+    density_kg_m3: 1350
+    kind: Purchased part
+    colour: '#30383b'
+    article: DUMMY-1004
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 70
+    - 36
+    - 90
+  - id: K40
+    name: Filter clamp
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Purchased part
+    colour: '#59676c'
+    qty: 4 * (1 + combined)
+    envelope_mm:
+    - 310 - 196 * max(0, 1 - abs(filter_type - 2))
+    - 40
+    - 30
+  - id: K38
+    name: Filter wall
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    qty: 1 + combined
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 114
+  - id: K39
+    name: Filter support
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    qty: 1 + combined
+    envelope_mm:
+    - 292 - 196 * max(0, 1 - abs(filter_type - 2))
+    - cross_section - 160
+    - 54
+  - id: K20
+    name: Panel pipe connection, outer sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#e4e9ea'
+    qty: 1 - max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - l_register - 64
+    - 20
+    - cross_section - 124
+    optional: true
+  - id: K21
+    name: Panel pipe connection, inner sheet
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#c3d5de'
+    qty: 1 - max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - l_register - 64
+    - 20
+    - cross_section - 124
+    optional: true
+  - id: K37
+    name: Compact filter 592 × 592 × 292
+    material: Glass fibre, plastic
+    density_kg_m3: 60
+    kind: Purchased part
+    colour: '#7fae6b'
+    article: DUMMY-1001
+    qty: (1 + combined) * max(0, 1 - abs(filter_type - 1))
+    envelope_mm:
+    - 292
+    - 592
+    - 592
+    optional: true
+  - id: K41
+    name: Sealing strip partition
+    material: EPDM
+    density_kg_m3: 1200
+    kind: Purchased part
+    colour: '#2b2b2b'
+    qty: 12 * (1 + combined) + 2 * max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 20
+    - cross_section - 158
+    - 7
+  - id: K42
+    name: Water coil for heating
+    material: Cu/Al
+    density_kg_m3: 1100
+    kind: Purchased part
+    colour: '#b8703c'
+    qty: max(0, 1 - abs(heat_exchanger - 1))
+    envelope_mm:
+    - 130
+    - 780
+    - 620.5
+    optional: true
+  - id: K43
+    name: Coil wall
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    qty: 1 - max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 114
+    optional: true
+  - id: K44
+    name: Condensate tray
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Made part
+    colour: '#a9bcc6'
+    qty: 1 - max(0, 1 - abs(heat_exchanger - 3)) - max(0, 1 - abs(heat_exchanger - 4))
+    envelope_mm:
+    - l_register - 245
+    - cross_section - 124
+    - 35
+    optional: true
+  - id: K45
+    name: Tray support
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    qty: 2 * (max(0, 1 - abs(heat_exchanger - 1)) + max(0, 1 - abs(heat_exchanger - 2)) + 2 * max(0, 1 - abs(heat_exchanger - 5)))
+    envelope_mm:
+    - 40
+    - cross_section - 160
+    - 58
+    optional: true
+  - id: K46
+    name: Condensate drain
+    material: '1.4301'
+    density_kg_m3: 7900
+    kind: Purchased part
+    colour: '#a9bcc6'
+    qty: (max(0, 1 - abs(heat_exchanger - 1)) + max(0, 1 - abs(heat_exchanger - 2)) + 2 * max(0, 1 - abs(heat_exchanger - 5)))
+    envelope_mm:
+    - 22
+    - 153
+    - 24
+    optional: true
+  - id: K47
+    name: Pipe penetration
+    material: PA6
+    density_kg_m3: 1150
+    kind: Purchased part
+    colour: '#c9571a'
+    qty: 3 * (max(0, 1 - abs(heat_exchanger - 1)) + max(0, 1 - abs(heat_exchanger - 2)) + 2 * max(0, 1 - abs(heat_exchanger - 5))) + max(0, 1 - abs(heat_exchanger
+      - 3))
+    envelope_mm:
+    - 70 - 28 * max(0, 1 - abs(heat_exchanger - 3))
+    - 54
+    - 70 - 28 * max(0, 1 - abs(heat_exchanger - 3))
+    optional: true
+  - id: K48
+    name: Fan wall
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#93a7b1'
+    qty: (1 + combined) * (1 - max(0, 1 - abs(fan_type - 3)))
+    envelope_mm:
+    - 25
+    - cross_section - 114
+    - cross_section - 114
+    optional: true
+  - id: K49
+    name: Inlet cone
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Purchased part
+    colour: '#5c7f94'
+    qty: (1 + combined) * (1 - max(0, 1 - abs(fan_type - 3)))
+    envelope_mm:
+    - 70
+    - 300
+    - 300
+    optional: true
+  - id: K50
+    name: Impeller 355
+    material: Aluminium
+    density_kg_m3: 2700
+    kind: Purchased part
+    colour: '#2f5d73'
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 130
+    - 355
+    - 355
+    optional: true
+  - id: K51
+    name: Motor
+    material: Mixed
+    density_kg_m3: 5000
+    kind: Purchased part
+    colour: '#27343a'
+    article: DUMMY-1002
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 170
+    - 150
+    - 150
+    optional: true
+  - id: K52
+    name: Motor bracket
+    material: S235JR, galvanised
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 60
+    - 300
+    - 0.5 * cross_section - 19
+    optional: true
+  - id: K53
+    name: Base plate
+    material: S235JR, galvanised
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    qty: (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 380
+    - 420
+    - 30
+    optional: true
+  - id: K54
+    name: Vibration damper
+    material: NR/steel
+    density_kg_m3: 1200
+    kind: Purchased part
+    colour: '#1f1f1f'
+    article: DUMMY-1003
+    qty: 4 * (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 40
+    - 40
+    - 30
+    optional: true
+  - id: K55
+    name: Cross member fan
+    material: DX51D+Z275
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    qty: 2 * (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 60
+    - cross_section - 114
+    - 40
+    optional: true
+  - id: K58
+    name: Gusset plate
+    material: S235JR, galvanised
+    density_kg_m3: 7850
+    kind: Made part
+    colour: '#7d8f98'
+    qty: 2 * (1 + combined) * max(0, 1 - abs(fan_type - 1))
+    envelope_mm:
+    - 190
+    - 3
+    - 240
+    optional: true
+  subassemblies:
+  - id: B2
+    name: Panels
+    task: Close the casing, insulated and tight
+    interfaces: Sit in the frame bays with a perimeter seal, panel clamps pull them tight
+    components:
+    - K14
+    - K15
+    - K16
+    - K17
+    - K18
+    - K19
+    - K20
+    - K21
+    - K26
+    - K27
+    - K28
+    - K29
+    - K30
+    - K31
+    - K58
+    - K66
+    - K67
+    - K68
+    - K69
+    - K75
+    - K76
+    - K77
+    - K78
+  - id: B4
+    name: Filter section
+    task: Cleans the air, filter replaceable through the door
+    interfaces: Filter wall seals against the inner profiles
+    components:
+    - K37
+    - K38
+    - K39
+    - K40
+    - K41
+    - K97
+  - id: B5
+    name: Heat exchanger and condensate
+    task: Heats or cools the air and drains condensate, as water coil or electric heater
+    interfaces: Coil wall on the inner profiles, tray with drain on supports, pipes through the connection panel
+    components:
+    - K42
+    - K43
+    - K44
+    - K45
+    - K46
+    - K47
+    - K87
+    - K88
+    - K90
+  - id: B6
+    name: Fan
+    task: Moves the air, isolated from vibration
+    interfaces: One fan on a bracket with dampers, or EC fans that hang on the fan wall
+    components:
+    - K48
+    - K49
+    - K50
+    - K51
+    - K52
+    - K53
+    - K54
+    - K55
+    - K91
+    - K92
+    - K93
+    - K98
+  requirements:
+  - id: A-09
+    text: Air velocity at the heat exchanger in m/s
+    kind: F
+    source: Assumption
+    level: Subassembly
+    reference: B5
+    test:
+      method: calculation
+      description: calc_register_velocity_ms is at most 2.5.
+    check_spec:
+      metric: calc_register_velocity_ms
+      op: <=
+      limit: 2.5
+    only_if:
+      heat_exchanger:
+      - 1
+      - 2
+      - 3
+      - 5
+  - id: A-12
+    text: 'Motor bracket at 2 g: safety against yielding'
+    kind: F
+    source: Assumption
+    level: Part
+    reference: K52
+    test:
+      method: fem
+      description: fem_motor_bracket_safety is at least 2.
+    check_spec:
+      metric: fem_motor_bracket_safety
+      op: '>='
+      limit: 2
+    only_if:
+      fan_type: 1
+  - id: A-17
+    text: Vibration force in the dampers at most 20 % of the unbalance force of 6.3 N
+    kind: F
+    source: Assumption
+    level: Subassembly
+    reference: B6
+    test:
+      method: mbs
+      description: mbs_fan_drive_unit_high_spring_force_n is at most 1.27.
+    check_spec:
+      metric: mbs_fan_drive_unit_high_spring_force_n
+      op: <=
+      limit: 1.27
+    only_if:
+      fan_type: 1
+rules:
+- id: RB-04
+  name: A combined unit has heat recovery
+  text: With supply and extract air a rotary heat exchanger or two coils joined by pipes recover the heat.
+  when:
+  - quantity: combined
+    op: ==
+    value: 1
+  then:
+  - quantity: heat_exchanger
+    op: '>='
+    value: 4
+  reason: Regulation (EU) No 1253/2014 requires heat recovery for ventilation units with both air streams.
+- id: RB-05
+  name: Heat recovery only with extract air
+  text: Without extract air there is no heat to recover.
+  when:
+  - quantity: combined
+    op: ==
+    value: 0
+  then:
+  - quantity: heat_exchanger
+    op: <=
+    value: 3
+- id: RB-06
+  name: Room for the fan of the extract unit
+  text: In a combined unit the fan of the extract unit sits below the filter of the supply unit, so that section is at least 790 mm long.
+  when:
+  - quantity: combined
+    op: ==
+    value: 1
+  then:
+  - quantity: l_filter
+    op: '>='
+    value: 790
+  reason: Shortest fan section in which motor, bracket and door fit. The posts of both units stand on top of each other.
+- id: RB-07
+  name: A combined unit stands on the separate base frame
+  text: The built-in base frame is not offered for the combined unit, the project “Base frame for machines” carries it.
+  when:
+  - quantity: combined
+    op: ==
+    value: 1
+  then:
+  - quantity: own_base_frame
+    op: <=
+    value: 0
+  reason: 'FEM, lifting at 2 g: 680 kg on the built-in rails of 3 mm only reach a safety of 1.1, 2 is required. The separate frame chooses its sheet by
+    the weight.'
+  assumption: true
+- id: RB-08
+  name: Storage wheel large enough for the air volume
+  text: With the rotary heat exchanger the casing is so wide that the air passes the wheel at no more than 4 m/s.
+  when:
+  - quantity: heat_exchanger
+    op: ==
+    value: 4
+  then:
+  - quantity: cross_section
+    op: '>='
+    value: round_up((sqrt(air_volume_m3h / 3600 / 4 / 0.3613) * 1000 + 254) / 10) * 10
+  reason: Guide value. Each air stream gets half of the wheel, 8 % are lost to hub, bar and seal.
+  assumption: true
+- id: RB-09
+  name: Dimensions of the flat roof only with the flat roof
+  when:
+  - quantity: weatherproof
+    op: ==
+    value: 0
+  then: []
+  hide:
+  - roof_overhang
+  - roof_slope
+  - snow_load
+- id: RB-10
+  name: Length of the intake chamber only with intake on top
+  when:
+  - quantity: top_intake
+    op: ==
+    value: 0
+  then: []
+  hide:
+  - intake_length
+assumptions:
+- 'Combined unit: the extract unit below has the same casing and the same air volume, filter and fan as the supply unit.'
+- EC fans weigh 16 kg and 7 kg, their mass hangs on four rods each.
+- Storage wheel 200 mm deep, at most 4 m/s, half of it for each air stream.
+notes:
+- 'Not included: drive, seals and purge sector of the storage wheel, expansion vessel, antifreeze and controls of the pipe circuit, safety cut-out of the
+  electric heater.'
+- How much heat is recovered is not calculated. Regulation (EU) No 1253/2014 sets minimum values, the supplier of wheel or coils has to confirm them.
+- The combined unit has no additional heating coil. If the supply air has to be warmer, it goes into the duct.

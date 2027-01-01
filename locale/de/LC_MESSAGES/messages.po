@@ -2710,3 +2710,294 @@ msgstr "Höhe des Grundrahmens nur mit Grundrahmen"
 
 msgid "Higher rails above {n} kg"
 msgstr "Höhere Längsträger über {0} kg"
+
+msgid "Type of unit"
+msgstr "Geräteart"
+
+msgid "Supply air only"
+msgstr "Nur Zuluft"
+
+msgid "Combined unit, supply and extract air"
+msgstr "Kombigerät, Zuluft und Abluft"
+
+msgid "Heat exchanger"
+msgstr "Wärmetauscher"
+
+msgid "Water coil for heating"
+msgstr "Wasserregister zum Heizen"
+
+msgid "Water coil for cooling"
+msgstr "Wasserregister zum Kühlen"
+
+msgid "Electric heater"
+msgstr "Elektroheizregister"
+
+msgid "Rotary heat exchanger"
+msgstr "Rotationswärmetauscher"
+
+msgid "Two coils joined by pipes"
+msgstr "Kreislaufverbund aus zwei Registern"
+
+msgid "Fan"
+msgstr "Ventilator"
+
+msgid "Plug fan with motor on dampers"
+msgstr "Freiläufer mit Motor auf Dämpfern"
+
+msgid "EC fan"
+msgstr "EC-Ventilator"
+
+msgid "Four EC fans"
+msgstr "Vier EC-Ventilatoren"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Compact filter, 292 mm deep"
+msgstr "Kompaktfilter, 292 mm tief"
+
+msgid "Panel filter, 96 mm deep"
+msgstr "Plattenfilter, 96 mm tief"
+
+msgid "Weight of a separate roof on top"
+msgstr "Gewicht eines eigenen Dachs darauf"
+
+msgid "Weather roof for machines"
+msgstr "Wetterdach für Maschinen"
+
+msgid "Flat roof that rests on the upper edges of a machine, drains to the rear and can have an opening for an air duct"
+msgstr "Flachdach, das auf den Oberkanten einer Maschine liegt, nach hinten entwässert und eine Öffnung für einen Luftkanal haben kann"
+
+msgid "Overhang on all sides"
+msgstr "Überstand an allen Seiten"
+
+msgid "Slope, falls to the rear"
+msgstr "Neigung, fällt nach hinten"
+
+msgid "Snow load"
+msgstr "Schneelast"
+
+msgid "Number of rails"
+msgstr "Anzahl der Träger"
+
+msgid "Opening for an air duct"
+msgstr "Öffnung für einen Luftkanal"
+
+msgid "Front end to the opening"
+msgstr "Stirnseite bis zur Öffnung"
+
+msgid "Front side to the opening"
+msgstr "Vorderseite bis zur Öffnung"
+
+msgid "Clear length of the opening"
+msgstr "Lichte Länge der Öffnung"
+
+msgid "Clear width of the opening"
+msgstr "Lichte Breite der Öffnung"
+
+msgid "Opening"
+msgstr "Öffnung"
+
+msgid "Roof"
+msgstr "Dach"
+
+msgid "Front rail"
+msgstr "Vorderer Träger"
+
+msgid "Middle rail"
+msgstr "Mittlerer Träger"
+
+msgid "Rear rail"
+msgstr "Hinterer Träger"
+
+msgid "Rail seal"
+msgstr "Trägerdichtung"
+
+msgid "Roof sheet"
+msgstr "Dachblech"
+
+msgid "Roof sheet, second half"
+msgstr "Dachblech, zweite Hälfte"
+
+msgid "Cover strip over the joint"
+msgstr "Deckstreifen über dem Stoß"
+
+msgid "Upstand"
+msgstr "Aufkantung"
+
+msgid "Sleeve"
+msgstr "Muffe"
+
+msgid "Rain hood"
+msgstr "Regenhaube"
+
+msgid "Hood bracket"
+msgstr "Haubenhalter"
+
+msgid "Rails"
+msgstr "Träger"
+
+msgid "Roof sheets"
+msgstr "Dachbleche"
+
+msgid "Number of rails by width"
+msgstr "Anzahl der Träger nach Breite"
+
+msgid "At most 500 mm between two rails."
+msgstr "Höchstens 500 mm zwischen zwei Trägern."
+
+msgid "Sheet of 2 mm at 2 kN/m² snow, sag at most 5 mm."
+msgstr "Blech 2 mm bei 2 kN/m² Schnee, Durchhang höchstens 5 mm."
+
+msgid "More rails for heavy snow"
+msgstr "Mehr Träger bei viel Schnee"
+
+msgid "Above 2 kN/m² there are at most 440 mm between two rails."
+msgstr "Über 2 kN/m² liegen höchstens 440 mm zwischen zwei Trägern."
+
+msgid "Sheet of 2 mm at 3 kN/m² snow, sag at most 5 mm."
+msgstr "Blech 2 mm bei 3 kN/m² Schnee, Durchhang höchstens 5 mm."
+
+msgid "Dimensions of the opening only with an opening"
+msgstr "Maße der Öffnung nur mit Öffnung"
+
+msgid "Without an opening these fields have no effect."
+msgstr "Ohne Öffnung haben diese Felder keine Wirkung."
+
+msgid "Opening clear of the rear end"
+msgstr "Öffnung mit Abstand zum hinteren Ende"
+
+msgid "The opening ends at least 280 mm before the end of the machine, so that the middle rails go on behind it."
+msgstr "Die Öffnung endet mindestens 280 mm vor dem Ende der Maschine, damit die mittleren Träger dahinter weiterlaufen."
+
+msgid "Shortest useful piece of a middle rail is 200 mm."
+msgstr "Das kürzeste sinnvolle Stück eines mittleren Trägers ist 200 mm lang."
+
+msgid "Opening clear of the outer rails"
+msgstr "Öffnung mit Abstand zu den äußeren Trägern"
+
+msgid "The opening stays at least 80 mm away from the front and the rear of the machine."
+msgstr "Die Öffnung bleibt mindestens 80 mm von Vorder- und Rückseite der Maschine entfernt."
+
+msgid "Room for the flange of the upstand beside the rails."
+msgstr "Platz für den Flansch der Aufkantung neben den Trägern."
+
+msgid "Overhang that still fits on the sheet"
+msgstr "Überstand, der noch auf die Blechtafel passt"
+
+msgid "Roof sheets are cut from sheets 1500 mm wide, without a joint along the slope."
+msgstr "Dachbleche werden aus 1500 mm breiten Tafeln geschnitten, ohne Stoß in Richtung der Neigung."
+
+msgid "Width, overhang on both sides and drip edges together at most 1500 mm."
+msgstr "Breite, Überstand auf beiden Seiten und Tropfkanten zusammen höchstens 1500 mm."
+
+msgid "A combined unit has heat recovery"
+msgstr "Ein Kombigerät hat eine Wärmerückgewinnung"
+
+msgid "With supply and extract air a rotary heat exchanger or two coils joined by pipes recover the heat."
+msgstr "Mit Zuluft und Abluft gewinnt ein Rotationswärmetauscher oder ein Kreislaufverbund die Wärme zurück."
+
+msgid "Regulation (EU) No 1253/2014 requires heat recovery for ventilation units with both air streams."
+msgstr "Die Verordnung (EU) Nr. 1253/2014 verlangt eine Wärmerückgewinnung für Lüftungsgeräte mit beiden Luftströmen."
+
+msgid "Heat recovery only with extract air"
+msgstr "Wärmerückgewinnung nur mit Abluft"
+
+msgid "Without extract air there is no heat to recover."
+msgstr "Ohne Abluft gibt es keine Wärme zum Zurückgewinnen."
+
+msgid "Room for the fan of the extract unit"
+msgstr "Platz für den Ventilator des Abluftgeräts"
+
+msgid "In a combined unit the fan of the extract unit sits below the filter of the supply unit, so that section is at least 790 mm long."
+msgstr "Im Kombigerät sitzt der Ventilator des Abluftgeräts unter dem Filter des Zuluftgeräts, deshalb ist dieser Teil mindestens 790 mm lang."
+
+msgid "Shortest fan section in which motor, bracket and door fit. The posts of both units stand on top of each other."
+msgstr "Kürzester Ventilatorteil, in den Motor, Konsole und Tür passen. Die Pfosten beider Geräte stehen übereinander."
+
+msgid "A combined unit stands on the separate base frame"
+msgstr "Ein Kombigerät steht auf dem eigenen Projekt Grundrahmen"
+
+msgid "The built-in base frame is not offered for the combined unit, the project “Base frame for machines” carries it."
+msgstr "Den eingebauten Grundrahmen gibt es für das Kombigerät nicht, das Projekt „Grundrahmen für Maschinen“ trägt es."
+
+msgid "FEM, lifting at 2 g: 680 kg on the built-in rails of 3 mm only reach a safety of 1.1, 2 is required. The separate frame chooses its sheet by the weight."
+msgstr "FEM, Kranen mit 2 g: 680 kg erreichen auf den eingebauten Trägern aus 3 mm nur eine Sicherheit von 1,1, gefordert sind 2. Der eigene Rahmen wählt sein Blech nach dem Gewicht."
+
+msgid "Storage wheel large enough for the air volume"
+msgstr "Rotor groß genug für die Luftmenge"
+
+msgid "With the rotary heat exchanger the casing is so wide that the air passes the wheel at no more than 4 m/s."
+msgstr "Mit Rotationswärmetauscher ist das Gehäuse so breit, dass die Luft mit höchstens 4 m/s durch den Rotor strömt."
+
+msgid "Guide value. Each air stream gets half of the wheel, 8 % are lost to hub, bar and seal."
+msgstr "Richtwert. Jeder Luftstrom bekommt die halbe Radfläche, 8 % gehen für Nabe, Steg und Dichtung verloren."
+
+msgid "Type and components"
+msgstr "Geräteart und Komponenten"
+
+msgid "Built-in flat roof"
+msgstr "Eingebautes Flachdach"
+
+msgid "Built-in base frame"
+msgstr "Eingebauter Grundrahmen"
+
+msgid "Supply air, water coil"
+msgstr "Zuluft, Wasserregister"
+
+msgid "Supply air, electric heater, EC fan"
+msgstr "Zuluft, Elektroheizregister, EC-Ventilator"
+
+msgid "Combined unit, rotary heat exchanger"
+msgstr "Kombigerät, Rotationswärmetauscher"
+
+msgid "Combined unit, two coils joined by pipes"
+msgstr "Kombigerät, Kreislaufverbund"
+
+msgid "Outdoors, intake on top"
+msgstr "Im Freien, Ansaugung oben"
+
+msgid "Combined unit and choice of components"
+msgstr "Kombigerät und Auswahl der Komponenten"
+
+msgid "The unit should be available as a combined unit for supply and extract air or for supply air only. Fan, heat exchanger and filter should be selectable in the configurator."
+msgstr "Das Gerät soll es als Kombigerät für Zuluft und Abluft oder nur für Zuluft geben. Ventilator, Wärmetauscher und Filter sollen im Konfigurator wählbar sein."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Intake opening large enough for the air volume"
+msgstr "Ansaugöffnung groß genug für die Luftmenge"
+
+msgid "Longest unit with intake on top"
+msgstr "Längstes Gerät mit Ansaugung oben"
+
+msgid "Dimensions of the flat roof only with the flat roof"
+msgstr "Maße des Flachdachs nur mit Flachdach"
+
+msgid "Length of the intake chamber only with intake on top"
+msgstr "Länge der Ansaugkammer nur mit Ansaugung oben"
+
+msgid "With intake on top the chamber is so long that the air passes the opening at no more than 3.5 m/s."
+msgstr "Mit Ansaugung oben ist die Kammer so lang, dass die Luft mit höchstens 3,5 m/s durch die Öffnung strömt."
+
+msgid "Guide value for low noise and little rain carried in"
+msgstr "Richtwert für wenig Geräusch und wenig mitgerissenen Regen"
+
+msgid "Side rails and roof rails are bent from one piece, 3000 mm is the longest bend."
+msgstr "Längsträger und Dachträger sind aus einem Stück gekantet, 3000 mm ist die längste Kantung."
+
+msgid "Bending length of the machine park"
+msgstr "Kantlänge des Maschinenparks"
+
+msgid "or"
+msgstr "oder"
+
+msgid "sqrt"
+msgstr "Wurzel"
+
+msgid "Slope of the roof"
+msgstr "Dachneigung"

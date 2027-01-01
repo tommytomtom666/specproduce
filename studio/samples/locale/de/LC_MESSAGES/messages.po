@@ -9,14 +9,8 @@ msgstr ""
 msgid "New dimensions without AI: one code, many sizes"
 msgstr "Neue Maße ohne KI: ein Code, viele Größen"
 
-msgid "Large assembly of about 310 parts with collision check, FEM and three later changes"
-msgstr "Große Baugruppe aus rund 310 Teilen mit Kollisionsprüfung, FEM und drei späteren Änderungen"
-
 msgid "Project that plugs onto others and adapts to the machine on top"
 msgstr "Projekt zum Anstecken, das sich der Maschine darauf anpasst"
-
-msgid "Combination of two projects that meet at one connection"
-msgstr "Kombination aus zwei Projekten, die sich an einem Anschluss treffen"
 
 msgid "Change by specification: cut-outs in the foot holder"
 msgstr "Änderung per Spezifikation: Aussparungen im Fußhalter"
@@ -53,3 +47,12 @@ msgstr "{0} dauert zu lange"
 
 msgid "The project was deleted while it was loading."
 msgstr "Das Projekt wurde während des Ladens gelöscht."
+
+msgid "Combined unit or supply air only, with selectable fans, heat exchangers and filters, in four changes"
+msgstr "Kombigerät oder nur Zuluft, mit wählbaren Ventilatoren, Wärmetauschern und Filtern, in vier Änderungen"
+
+msgid "Roof with a cut-out for an air duct whose place the machine gives"
+msgstr "Dach mit Ausschnitt für einen Luftkanal, dessen Stelle die Maschine vorgibt"
+
+msgid "Base frame and roof attached to the ventilation unit, all in one configurator"
+msgstr "Grundrahmen und Dach am Lüftungsgerät angebaut, alles in einem Konfigurator"

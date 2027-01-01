@@ -1,0 +1,8 @@
+connections:
+- name: bottom
+  label: Underside of the roof
+  type: roof_on_machine
+  side: roof
+  at: [0, 0, bearing_level]
+  states: {length: roof_length, width: roof_width, weight: mass_kg, opening: opening, opening_x: opening_x, opening_y: opening_y, opening_length: opening_length, opening_width: opening_width}
+  follows: {length: length, width: width, opening_x: opening_x, opening_y: opening_y, opening_length: opening_length, opening_width: opening_width}

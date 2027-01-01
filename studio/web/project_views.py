@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 
 import yaml
 from django.conf import settings
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, RestrictedError
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,6 +15,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .. import storage
 from ..ai import agents, language_models
+from ..combining import attached
+from ..combining import views as combining
 from ..design import changes, knowledge, overview, specs
 from ..engine import execution, parts, postprocessing, preview
 from ..orders import publishing
@@ -62,7 +64,7 @@ def project_new(request):
 def project_delete(request, pk):
     try:
         get_object_or_404(Project, pk=pk).discard()
-    except ProtectedError:
+    except (ProtectedError, RestrictedError):
         return HttpResponse(say("This project contains orders or is part of a combination. It therefore cannot be deleted."), status=409, content_type=PLAIN_TEXT)
     return redirect("start")
 
@@ -98,6 +100,8 @@ def project(request, pk):
         v = changes.accepted(b) or v
     if (nr := request.GET.get("v", "")).isdecimal():
         v = b.versions.filter(number=nr, status__in=[Version.Status.DONE, Version.Status.DEVIATION]).first() or v
+    elif (c := attached.of(b)) and not changes.open_origin(v) and not {"alone", "wish"} & set(request.GET):
+        return combining.home(request, c)
     return _configurator(request, v, {"project": p, "tab": "configurator", "done": done, "wish": request.GET.get("wish", "")[:2000]})
 
 
@@ -138,7 +142,7 @@ def _configurator(request, v, context, status=200):
     if "customer" not in context:
         origin = changes.open_origin(v)
         context |= {"origin": origin, "origin_title": changes.title(origin) if origin else "", "origin_url": changes.url(origin) if origin else "", "open_changes": changes.listing(v.design.project, v.design)["open"],
-                    "key_present": agents.key_present(), "rule_key": agents.key_present(language_models.Task.PARTS), "accepted": "accepted" in request.GET, "published": (out := overview.published(v.design)), "news": publishing.news(out[0], v) if out else [], "next_publication": out[0].number + 1 if out else 1}
+                    "key_present": agents.key_present(), "rule_key": agents.key_present(language_models.Task.PARTS), "accepted": "accepted" in request.GET, "slots": attached.slots(v.design, attached.of(v.design)), "published": (out := overview.published(v.design)), "news": publishing.news(out[0], v) if out else [], "next_publication": out[0].number + 1 if out else 1}
     return render(request, "studio/configurator.html", {
         "b": v.design, "v": v, "row": overview.row(v), "next_number": v.design.versions.last().number + 1, "title": k.title, "groups": groups, "presets": [x for x in k.presets if not x.article or "customer" not in context],
         "in_force": res.in_force if res else [], "rule_error": rule_error, "new_ruled": bool(res and res.new_ruled),

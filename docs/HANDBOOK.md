@@ -237,9 +237,9 @@ A project with orders cannot be deleted.
 
 ## Combining projects
 
-*Combinations* in the top bar joins finished projects, like a ventilation unit on a base frame. The code is a part of its own, `studio/combining/`, and nothing else in the app depends on it.
+*Combinations* in the top bar joins finished projects, like a ventilation unit on a base frame. The code is a part of its own, `studio/combining/`. Outside of it only the configurator page of a project knows it, through `combining/attached.py`.
 
-**Connection types** are YAML files with two sides and the quantities they agree on. Two come along in `studio/combining/types/`, your own lie in `connection_types/` in the data folder. A type cannot be changed once it exists, because projects rely on it.
+**Connection types** are YAML files with two sides and the quantities they agree on. Three come along in `studio/combining/types/`, your own lie in `connection_types/` in the data folder. A type cannot be changed once it exists, because projects rely on it.
 
 ```yaml
 name: Machine on base frame
@@ -264,9 +264,13 @@ connections:
 
 `sets` fixes parameters as soon as something is connected, for example `own_base_frame: 0` at the ventilation unit.
 
+**Attached inside a project.** The configurator of a project with connections offers what fits on each of them, for example *Base frame* and *Roof* at the ventilation unit. Choose one, and its fields, its rulebook and its model appear right there, and *Build everything* builds all of them. Behind it is an ordinary combination that belongs to this project, with one difference: it always follows the versions in force. *Only this project* leads back to the configurator without what is attached.
+
+If two connections want different values for the same parameter, the page names both projects instead of picking one.
+
 **What happens to a value.** The side named in `given_by` states it, the parameter of the other side follows, limits and rulebook of that project apply. Measured values such as the weight are only known after a build, so the project that gives them is built first. If two projects wait for each other, the page names both.
 
-**Changes in a project** do not reach a combination by themselves. It keeps version, fields, rules and connections of the day the project was added, until you click *Take over the changes from the project*. Projects in a combination cannot be deleted.
+**Changes in a project** do not reach a combination of its own by themselves. It keeps version, fields, rules and connections of the day the project was added, until you click *Take over the changes from the project*. Projects in a combination cannot be deleted.
 
 **Results** lie in `combinations/<number>/build/` in the data folder. The ZIP also has the documents of every project.
 
@@ -295,6 +299,7 @@ The agent reads knowledge, parts, machine park and the specifications of the oth
   accordingly and takes the change back when the condition no longer applies. The app checks rules on metrics (mass, FEM) on the finished model. Values may be
   formulas. The agents get the rules as `rules.json` and cannot continue if the specification violates them. Parts that only appear above a certain
   dimension carry `optional: true` in `spec.json`. Example: *Rope cross table with rulebook*. All limits there are **assumptions**.
+  A parameter with whole numbers can have names for its values (`choices` in the specification, such as *Water coil* and *Electric heater*). The configurator then offers a list, and rules, notes and orders use the names.
   Rules also make the configurator more precise: *Do not offer this combination* (`forbid`) refuses entries that do not go together and tells the user why, *is not shown* (`hide`)
   removes fields that have no effect at the moment. Below every field the configurator says what the rules leave of it with the other entries.
   The overview shows the rules as a **tree**: each branch starts with the quantity that triggers it, and rules that set off other rules have them hanging below. *Table* lists them one by one.

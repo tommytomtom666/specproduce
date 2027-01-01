@@ -6,6 +6,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Presets"
+msgstr "Voreinstellungen"
+
+msgid "Attached projects"
+msgstr "Angebaute Projekte"
+
+msgid "None"
+msgstr "Keins"
+
+msgid "Apply"
+msgstr "Übernehmen"
+
+msgid "An attached project brings its own fields and its own rulebook along. Dimensions and weight go through the connection by themselves."
+msgstr "Ein angebautes Projekt bringt seine eigenen Felder und sein eigenes Regelbuch mit. Maße und Gewicht gehen von selbst durch den Anschluss."
+
+msgid "Only this project, without what is attached"
+msgstr "Nur dieses Projekt, ohne das Angebaute"
+
 msgid "Quantity"
 msgstr "Größe"
 
@@ -264,12 +282,6 @@ msgstr "Länge × Breite × Höhe"
 
 msgid "The rulebook applies"
 msgstr "Das Regelbuch greift"
-
-msgid "Yes"
-msgstr "Ja"
-
-msgid "No"
-msgstr "Nein"
 
 msgid "Requirements met"
 msgstr "Anforderungen erfüllt"

@@ -51,12 +51,12 @@ def frozen(design) -> tuple[Version, dict]:
     return v, {"config": configurator.load(design, spec).model_dump(mode="json"), "rules": rulebook.for_(design), "connections": [c.model_dump(mode="json") for c in connections]}
 
 
-def start(name, design) -> Combination:
+def start(name, design, home=None) -> Combination:
     if len(name.strip()) < 2:
         raise ValueError("The combination needs a name.")
     v, state = frozen(design)
     with transaction.atomic():
-        c = Combination.objects.create(name=name.strip()[:120])
+        c = Combination.objects.create(name=name.strip()[:120], home=home)
         Member.objects.create(combination=c, number=1, version=v, frozen=state)
     return c
 
@@ -74,6 +74,21 @@ def attach(c, parent, onto, design, own) -> Member:
         raise ValueError(f"{design.title} does not have the matching side of this connection")
     nr = c.members.aggregate(n=Max("number"))["n"] + 1
     return Member.objects.create(combination=c, number=nr, version=v, frozen=state, parent=parent, onto=onto, own=own)
+
+
+def assemble(job, designs) -> Combination:
+    """A combination from its description: {"name", "home", "members": [{"values", "parent", "onto", "own"}]} with one design for each member. "home" shows it in the configurator of the first project."""
+    c = start(job["name"], designs[0], designs[0] if job.get("home") else None)
+    try:
+        members = list(c.members.all())
+        for x, design in zip(job["members"][1:], designs[1:]):
+            members.append(attach(c, members[x["parent"] - 1], x["onto"], design, x["own"]))
+        if values := {f"m{m.number}-{n}": w for m, x in zip(members, job["members"]) for n, w in (x.get("values") or {}).items()}:
+            enter(c, values)
+    except ValueError:
+        c.discard()
+        raise
+    return c
 
 
 def remove(m):
@@ -385,6 +400,11 @@ def release(v):
         v.delete()
         storage.forget(folder)
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def release_if_unused(pk):
+    if v := Version.objects.filter(pk=pk).first():
+        release(v)
 
 
 @jobs.task("combining.build", queue=jobs.BUILD)

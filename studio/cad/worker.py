@@ -166,7 +166,7 @@ def check_requirements(spec, values, preview=False, configurations=None):
         if not pr:
             res.append(z | {"status": {"image": "visual check", "trial": "trial"}.get(z.get("method"), "manual")})
             continue
-        if any(now.get(n) != w for n, w in (a.get("only_if") or {}).items()):   # the option it belongs to is not chosen
+        if any(now.get(n) not in (w if isinstance(w, list) else [w]) for n, w in (a.get("only_if") or {}).items()):   # the option it belongs to is not chosen
             res.append(z | {"status": "not applicable"})
             continue
         actual, target = values.get(pr["metric"]), pr["limit"]
@@ -300,9 +300,17 @@ def _tidy(calculate, *args):
 
 
 def launch_stress_test(pool, folder, spec, single):
-    """Runs alongside everything else, hence start and evaluation are separate. What the rulebook does not offer nobody can order, so it is not built either."""
-    ruled_out = [r for r in rules.lies(folder) if r.get("forbid")]
-    return [(n, pool.submit(_tidy, one_case, folder, q, single)) for n, q in parameter_cases(spec["parameter"]) if not any(all(x["quantity"] in q for x in r["when"]) and rules.applies(r, q) for r in ruled_out)]
+    """Runs alongside everything else, hence start and evaluation are separate. What the rulebook does not offer nobody can order, so it is not built either.
+    Values that a rule adjusts are built as adjusted, just like entries in the configurator."""
+    book, cases = rules.lies(folder), []
+    for n, q in parameter_cases(spec["parameter"]):
+        try:
+            q, _ = rules.solve(book, q, spec["parameter"])
+        except rules.Contradiction:
+            continue
+        if not any(q == known for _, known in cases):
+            cases.append((n, q))
+    return [(n, pool.submit(_tidy, one_case, folder, q, single)) for n, q in cases]
 
 
 def verdict(b, values, names) -> str:
