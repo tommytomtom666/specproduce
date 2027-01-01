@@ -1,0 +1,13 @@
+{% load static %}<ul id="samples" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"{% if active %} hx-get="{% url 'samples_state' %}" hx-trigger="load delay:3s" hx-swap="outerHTML"{% endif %}>{% for x in rows %}
+  <li class="card flex flex-col">
+    {% if x.s.picture %}<img class="aspect-[3/2] w-full border-b border-stroke object-cover" src="{% static 'samples/' %}{{ x.s.picture }}.jpg" alt="" width="600" height="400" loading="lazy">{% endif %}
+    <div class="flex grow flex-col gap-2 p-4"><h2 class="text-lg leading-snug">{{ x.s.title|say }}</h2><p>{{ x.s.shows|say }}</p>
+      <div class="mt-auto flex flex-col items-start gap-2 pt-2">
+      {% if x.state == "loaded" %}<span class="status done">{% translate "Loaded" %}</span><a class="btn" href="{% if x.s.needs %}{% url 'combination' x.found.pk %}{% else %}{% url 'project_designs' x.found.project_id %}{% endif %}">{% translate "Open" %}</a>
+      {% elif x.state == "waiting" %}<span class="status running">{% if x.with %}{% blocktranslate with name=x.with.title|say %}Comes with {{ name }}{% endblocktranslate %}{% else %}{% translate "Waiting for its turn" %}{% endif %}</span>
+      {% elif x.state == "running" %}<span class="status running">{% if x.step and x.s.steps > 1 %}{% blocktranslate with a=x.step b=x.s.steps %}Calculating model {{ a }} of {{ b }}{% endblocktranslate %}{% else %}{% translate "Is being calculated" %}{% endif %}</span>
+      {% else %}{% if x.error %}<p class="note error w-full" role="alert">{{ x.error|say }}</p>{% endif %}
+        <p class="muted">{% blocktranslate count n=x.minutes %}about {{ n }} minute{% plural %}about {{ n }} minutes{% endblocktranslate %}{% if x.s.memory %}, {% blocktranslate with n=x.s.memory %}needs {{ n }} GB of memory{% endblocktranslate %}{% endif %}{% if x.needs %}<br>{% translate "Also loads" %}: {% for s in x.needs %}{{ s.title|say }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+        <form method="post" action="{% url 'sample_load' x.s.key %}" hx-post="{% url 'sample_load' x.s.key %}" hx-target="#samples" hx-swap="outerHTML">{% csrf_token %}<button class="btn main" aria-label="{% if x.error %}{% translate "Continue" %}{% else %}{% translate "Load" %}{% endif %}: {{ x.s.title|say }}">{% if x.error %}{% translate "Continue" %}{% else %}{% translate "Load" %}{% endif %}</button></form>{% endif %}
+      </div></div>
+  </li>{% endfor %}</ul>

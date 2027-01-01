@@ -1,0 +1,1 @@
+Building and measuring takes about an hour. With a message broker it runs in the queue for long work, so that it does not hold up other builds.

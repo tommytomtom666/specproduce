@@ -11,7 +11,7 @@ from studio.jobs.backends import AT_ONCE, Broker, broker
 
 
 def wait_for_database(pause=2):
-    """The web server sets it up. Building the examples afterwards can take long, the workers need not wait for that."""
+    """The web server sets it up when it starts."""
     while not ready():
         time.sleep(pause)
 

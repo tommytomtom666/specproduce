@@ -668,5 +668,6 @@ def check_alive(v: Version) -> bool:
 def clean_up():
     """After a restart: whatever is still marked as running and has no job is no longer running."""
     jobs.tidy_up()
-    pending = [v.pk for v in Version.objects.filter(status__in=Version.ACTIVE_RUN) if not jobs.current(_key(v.pk))]
+    larger = jobs.busy(without="pipeline.run")   # a combination or sample that builds versions along the way, with workers it survives a restart of the web server
+    pending = [v.pk for v in Version.objects.filter(status__in=Version.ACTIVE_RUN) if not jobs.current(_key(v.pk)) and (jobs.last(_key(v.pk)) or not larger)]
     return Version.objects.filter(pk__in=pending).update(status=S.ERROR, error="The server was stopped during the run. You can restart the stage.")

@@ -1,6 +1,6 @@
 # Examples
 
-Each folder holds one finished design. The app builds them on the first start, without a language model and without an API key. Two are left out there because they take longer: the octopus night light and the temperature sensor for baby socks. Build them with `python manage.py example 10_octopus_night_light` and `python manage.py example 11_baby_sock_sensor`.
+Each folder holds one finished design. Load the ones you want on the page *Examples* of the app, or with `python manage.py example 3_ventilation_unit`. That works without a language model and without an API key. Most take a few minutes, the ventilation unit and the temperature sensor for baby socks about a quarter of an hour, the octopus night light about an hour.
 
 The same examples can be turned in 3D on the [website](https://tommytomtom666.github.io/specproduce/#samples).
 

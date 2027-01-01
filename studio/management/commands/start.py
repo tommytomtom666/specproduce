@@ -13,6 +13,7 @@ from studio.combining import assembly
 from studio.engine import execution
 from studio.pipeline import workflow
 from studio.production import production
+from studio.samples import loading
 from studio.web import api
 
 
@@ -39,9 +40,9 @@ class Command(BaseCommand):
     def handle(self, *args, port, without_browser, in_container=False, terminal=None, **kw):
         call_command("migrate", verbosity=0)
         language_models.ensure()
-        call_command("example", verbosity=0)
         workflow.clean_up()
         assembly.clean_up()
+        loading.catch_up()   # in the background
         api.token()
         if not production.park_file().exists():
             production.park_file().write_text(production.park_text(), encoding="utf-8")

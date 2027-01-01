@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Examples"
+msgstr "Beispiele"
+
+msgid "Load only what you want to look at. Specification and code are included, model, drawings and checks are calculated on your machine. They are built one after the other in the background. You can keep working meanwhile, your own builds queue up behind them."
+msgstr "Laden Sie nur, was Sie ansehen möchten. Spezifikation und Code liegen bei, Modell, Zeichnungen und Prüfungen werden auf Ihrem Rechner berechnet. Die Beispiele entstehen nacheinander im Hintergrund. Sie können währenddessen weiterarbeiten, eigene Berechnungen reihen sich dahinter ein."
+
+msgid "Loaded"
+msgstr "Geladen"
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Comes with %(name)s"
+msgstr "Kommt mit: %(name)s"
+
+msgid "Waiting for its turn"
+msgstr "Wartet, bis es an der Reihe ist"
+
+msgid "Calculating model %(a)s of %(b)s"
+msgstr "Modell %(a)s von %(b)s wird berechnet"
+
+msgid "Is being calculated"
+msgstr "Wird berechnet"
+
+msgid "needs %(n)s GB of memory"
+msgstr "braucht %(n)s GB Arbeitsspeicher"
+
+msgid "Also loads"
+msgstr "Lädt mit"
+
+msgid "Continue"
+msgstr "Fortsetzen"
+
+msgid "Load"
+msgstr "Laden"
+
+msgid "about %(n)s minute"
+msgid_plural "about %(n)s minutes"
+msgstr[0] "etwa %(n)s Minute"
+msgstr[1] "etwa %(n)s Minuten"

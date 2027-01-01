@@ -9,6 +9,7 @@ from .web import views
 
 urlpatterns = [
     path("", include("studio.combining.urls")),
+    path("", include("studio.samples.urls")),
     path("", p.start, name="start"),
     path("configurators", p.configurators, name="configurators"),
     path("version/<int:pk>/publish", o.publish, name="publish"),

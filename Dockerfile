@@ -23,8 +23,7 @@ RUN install -d -o ubuntu -g ubuntu /data
 USER ubuntu
 VOLUME /data
 EXPOSE 8000
-# The first start builds the examples, which takes a few minutes
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20m --start-interval=5s \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=2m --start-interval=5s \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=4)"]
 ENTRYPOINT ["tini", "-g", "--"]
 CMD ["python", "manage.py", "start", "--in-container"]

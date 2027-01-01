@@ -20,6 +20,7 @@
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'orders' %}bg-white/15{% endif %}" href="{% url 'orders' %}">{% translate "Orders" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'machine_park' %}bg-white/15{% endif %}" href="{% url 'machine_park' %}">{% translate "Machine park" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'interface' %}bg-white/15{% endif %}" href="{% url 'interface' %}">{% translate "Interface" %}</a>
+    <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10 {% if zone == 'samples' %}bg-white/15{% endif %}" href="{% url 'samples' %}">{% translate "Examples" %}</a>
     <a class="rounded px-3 py-1 whitespace-nowrap hover:bg-white/10" href="{% url 'admin:studio_aimodel_changelist' %}">{% translate "AI models" %}</a>
   </nav>
   <div class="ml-auto">{% include "studio/_language.html" %}</div>

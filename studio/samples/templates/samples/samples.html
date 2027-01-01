@@ -1,0 +1,7 @@
+{% extends "studio/basis.html" %}
+{% block title %}{% translate "Examples" %} · SpecProduce{% endblock %}
+{% block content %}
+<h1>{% translate "Examples" %}</h1>
+<p class="mt-1 mb-6 max-w-[75ch]">{% translate "Load only what you want to look at. Specification and code are included, model, drawings and checks are calculated on your machine. They are built one after the other in the background. You can keep working meanwhile, your own builds queue up behind them." %}</p>
+{% include "samples/_listing.html" %}
+{% endblock %}

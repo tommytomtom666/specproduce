@@ -69,9 +69,8 @@ cp .env.example .env        # add your API key now or later
 docker compose up --build
 ```
 
-Then open **http://127.0.0.1:8000**. On first start SpecProduce builds nine examples and joins two of them, which takes several minutes
-and needs about 11 GB of memory for the largest one.
-The page does not respond until that is done, `docker compose logs -f` shows the progress.
+Then open **http://127.0.0.1:8000**. It starts empty. Under *Examples* you load the sample projects you want to look at, one by one.
+Their models are calculated on your machine in the background, from about a minute for the mounting bracket to an hour for the octopus night light. The ventilation unit needs about 11 GB of memory.
 
 | | |
 |---|---|
@@ -334,8 +333,7 @@ The [examples folder](studio/example) has a page for each with specification, dr
 The answers of the electronics and software agents were written in advance, the checks ran for real. <a href="studio/example/10_octopus_night_light/README.md">All results</a></td>
 <td width="50%" valign="top"><img src="docs/images/samples/octopus_schematic.png" alt="Part of the schematic: battery, changeover switch, charging port, thermal cut-out and Raspberry Pi"><br>
 <b>What comes with it.</b> <a href="studio/example/10_octopus_night_light/circuit.json">Circuit</a> with 26 parts, wiring list, 30 software tests and the <a href="studio/example/10_octopus_night_light/software">program</a> with installation guide.
-Nobody has built the device yet. It is not a certified baby monitor and does not replace supervision. Calculating it takes about an hour and 13 GB of memory, so it is only built on request:
-<code>docker compose exec specproduce python manage.py example 10_octopus_night_light</code></td>
+Nobody has built the device yet. It is not a certified baby monitor and does not replace supervision. Calculating it takes about an hour and 13 GB of memory, so it runs next to your other builds.</td>
 </tr>
 </table>
 

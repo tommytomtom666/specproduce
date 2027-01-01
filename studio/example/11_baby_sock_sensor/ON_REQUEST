@@ -1,1 +1,1 @@
-Building and measuring takes about 15 minutes, so it does not run on the first start: python manage.py example 11_baby_sock_sensor
+Building and measuring takes about 15 minutes. With a message broker it runs in the queue for long work, so that it does not hold up other builds.

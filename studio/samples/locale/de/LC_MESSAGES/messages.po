@@ -1,0 +1,55 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "New dimensions without AI: one code, many sizes"
+msgstr "Neue Maße ohne KI: ein Code, viele Größen"
+
+msgid "Large assembly of about 310 parts with collision check, FEM and three later changes"
+msgstr "Große Baugruppe aus rund 310 Teilen mit Kollisionsprüfung, FEM und drei späteren Änderungen"
+
+msgid "Project that plugs onto others and adapts to the machine on top"
+msgstr "Projekt zum Anstecken, das sich der Maschine darauf anpasst"
+
+msgid "Combination of two projects that meet at one connection"
+msgstr "Kombination aus zwei Projekten, die sich an einem Anschluss treffen"
+
+msgid "Change by specification: cut-outs in the foot holder"
+msgstr "Änderung per Spezifikation: Aussparungen im Fußhalter"
+
+msgid "Swap purchased parts, the brackets follow the data sheet"
+msgstr "Kaufteile tauschen, die Halter folgen dem Datenblatt"
+
+msgid "Rulebook that adds or splits parts by itself"
+msgstr "Regelbuch, das Teile selbst ergänzt oder teilt"
+
+msgid "Cutting plan: all panels from one raw board"
+msgstr "Zuschnittplan: alle Platten aus einer Rohplatte"
+
+msgid "Finished STEP model that became adjustable"
+msgstr "Fertiges STEP-Modell, das einstellbar wurde"
+
+msgid "Designed by the agents, moved in simulation"
+msgstr "Von den Agenten konstruiert, in der Simulation bewegt"
+
+msgid "Mechanics, circuit and software from one agent run"
+msgstr "Mechanik, Schaltung und Software aus einem Agentenlauf"
+
+msgid "3D print with circuit, camera and software"
+msgstr "3D-Druck mit Schaltung, Kamera und Software"
+
+msgid "Loading was interrupted. It continues where it stopped."
+msgstr "Das Laden wurde unterbrochen. Es geht dort weiter, wo es stehen geblieben ist."
+
+msgid "Baby sock comfort temperature pod"
+msgstr "Temperatursensor für Babysocken"
+
+msgid "{} takes too long"
+msgstr "{0} dauert zu lange"
+
+msgid "The project was deleted while it was loading."
+msgstr "Das Projekt wurde während des Ladens gelöscht."

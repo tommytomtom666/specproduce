@@ -21,7 +21,7 @@
           <span class="flex flex-wrap items-center gap-x-4 gap-y-1">{% if d.configurator %}<a class="textlink" href="{% url 'project' x.p.pk %}?design={{ d.b.pk }}">{% translate "Configurator" %}</a>{% endif %}<a class="textlink" href="{% url 'project_versions' x.p.pk %}#design-{{ d.b.pk }}">{% blocktranslate count n=d.versions|length %}{{ n }} version{% plural %}{{ n }} versions{% endblocktranslate %}</a>{% if d.running %}<span class="status running">{% blocktranslate with number=d.running.number %}Version {{ number }} is running{% endblocktranslate %}</span>{% elif d.open %}<span class="status release">{% translate "Waiting for you" %}</span>{% endif %}</span></li>{% empty %}<li class="muted">{% translate "No design yet" %}</li>{% endfor %}</ul>
       </li>{% endwith %}{% endfor %}
     </ul>
-    {% else %}<p class="muted">{% translate "No projects yet. Create your first one on the right." %}</p>{% endif %}
+    {% else %}<div class="card flex flex-col items-start gap-3 p-5"><p>{% translate "No projects yet. Create your own, or load an example to look around." %}</p><a class="btn" href="{% url 'samples' %}">{% translate "Choose an example" %}</a></div>{% endif %}
   </section>
   <section>
     <h2 class="mb-4">{% translate "New project" %}</h2>

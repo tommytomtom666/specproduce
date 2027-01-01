@@ -2,6 +2,7 @@
 @import "tailwindcss" source(none);
 @source "../studio/templates";
 @source "../studio/combining/templates";
+@source "../studio/samples/templates";
 @source "../studio/static/studio/page.js";
 @source "../studio/static/studio/blocks.js";
 

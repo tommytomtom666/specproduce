@@ -89,8 +89,9 @@ If the design has several parts, the app checks for collisions and creates a bil
 asks for it, a detail section. The 3D view can be exploded and sectioned.
 Examples: a ventilation unit with about 310 parts, a rope cross table made of pressed panels and climbing rope,
 a linear axis from uploaded purchased parts,
-and a Spirulina unit that the agents of the app developed themselves with Claude Opus 5.6 (the log is with the design). All examples are built on first start, which
-takes several minutes depending on the machine.
+and a Spirulina unit that the agents of the app developed themselves with Claude Opus 5.6 (the log is with the design). The app starts without them. The page *Examples* loads each one
+when you want it, a combination brings its projects along. In the terminal `python manage.py example` lists them, `python manage.py example 3_ventilation_unit` loads one and `--all` all except the two that take longest.
+If loading is interrupted, *Continue* goes on after the last finished model.
 
 ## FEM, motion and sheet metal
 
@@ -134,7 +135,7 @@ The design page shows the tabs *Schematic*, *Electronics* and *Software*. Files:
 The agents only design up to 60 V DC. Mains voltage belongs in a finished power supply, lithium cells only as a pack with its own protection circuit.
 Tests for safety, radio, electromagnetic compatibility and batteries are not included.
 
-The example *Octopus night light* shows all of it. It takes about an hour and 13 GB of memory to calculate, less memory with `SPECPRODUCE_PROCESSES=2` in `.env`, and is therefore only built on request: `python manage.py example 10_octopus_night_light`, with Docker `docker compose exec specproduce python manage.py example 10_octopus_night_light`.
+The example *Octopus night light* shows all of it. It takes about an hour and 13 GB of memory to calculate, less memory with `SPECPRODUCE_PROCESSES=2` in `.env`. Load it on the page *Examples*.
 
 ## Changing and reusing
 

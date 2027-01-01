@@ -2651,8 +2651,8 @@ msgstr "Version %(number)s läuft"
 msgid "No design yet"
 msgstr "Noch kein Entwurf"
 
-msgid "No projects yet. Create your first one on the right."
-msgstr "Noch keine Projekte. Legen Sie rechts das erste an."
+msgid "No projects yet. Create your own, or load an example to look around."
+msgstr "Noch keine Projekte. Legen Sie ein eigenes an oder laden Sie ein Beispiel zum Umsehen."
 
 msgid "New project"
 msgstr "Neues Projekt"
@@ -2800,3 +2800,9 @@ msgstr "Kombinationen"
 
 msgid "Connections"
 msgstr "Anschlüsse"
+
+msgid "Examples"
+msgstr "Beispiele"
+
+msgid "Choose an example"
+msgstr "Beispiel auswählen"

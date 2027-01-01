@@ -80,6 +80,12 @@ def current(key: str):
     return job if job and job.active else None
 
 
+def busy(without: str = "") -> bool:
+    """Does any job wait or run, apart from those of one task?"""
+    from .models import Job
+    return any(j.active for j in Job.objects.filter(state__in=[Job.State.WAITING, Job.State.RUNNING]).exclude(task=without))
+
+
 def cancel(key: str):
     """What still waits never starts, what runs is asked to stop."""
     from .models import Job
