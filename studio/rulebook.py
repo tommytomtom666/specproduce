@@ -273,7 +273,7 @@ def check_specification(rules, spec) -> tuple[list[str], list[str]]:
     error, notes = [], []
     for r in rules:
         knows = lambda n: n in values or n in measurable or n.startswith(AUTO_PREFIXES)  # noqa: E731
-        if foreign := sorted(n for n in _sizes(r) if not knows(n)):
+        if foreign := sorted(n for n in quantities(r) if not knows(n)):
             text = f"Rulebook {r['id']} {r['name']}: {', '.join(foreign)} exists neither as a parameter nor as a checked metric. If the rule concerns this design, use exactly these names"
             (error if r["design"] else notes).append(text)
         elif not r["then"] and not r.get("forbid") and not r.get("hide"):
@@ -287,7 +287,8 @@ def check_specification(rules, spec) -> tuple[list[str], list[str]]:
     return error, notes
 
 
-def _sizes(r):
+def quantities(r) -> set[str]:
+    """All quantities a rule mentions, also in formulas."""
     return set(r.get("hide", ())) | {n for v in r["when"] + r["then"] for n in {v["quantity"], *(core.names(v["value"]) if isinstance(v["value"], str) else ())}}
 
 
@@ -312,19 +313,37 @@ WORDS = {">": "above", ">=": "from", "<": "below", "<=": "up to", "==": "equal t
 
 def consequences(r: dict, meaning) -> list[str]:
     """What follows from a rule, in words."""
-    shown = lambda n: re.split(r"[:(,]", meaning.get(n, "") or n.replace("_", " "))[0].strip()  # noqa: E731
-    return ([say("This combination is not offered")] if r.get("forbid") else []) + [readable(x, meaning, True) for x in r["then"]] + [f"{say(shown(n))} {say('is not shown')}" for n in r.get("hide", ())]
+    return ([say("This combination is not offered")] if r.get("forbid") else []) + [readable(x, meaning, True) for x in r["then"]] + [f"{quantity_name(n, meaning)} {say('is not shown')}" for n in r.get("hide", ())]
 
 
 def readable(v, meaning, sequence=False):
-    """A comparison in words: table length above 1500."""
-    b = meaning.get(v["quantity"], "")
-    if not b or "measured" in b:   # metric without its own description
-        name, unit = v["quantity"].replace("_", " "), ""
+    """A comparison in words: table length above 1500 mm."""
+    return f"{quantity_name(v['quantity'], meaning)} {limit(v, meaning, sequence)}"
+
+
+def quantity_name(n, meaning) -> str:
+    """table length for length. A metric without a description of its own keeps its name."""
+    b = meaning.get(n, "")
+    if b and "measured" not in b:
+        return say(re.split(r"[:(,]", b)[0].strip())
+    name = re.sub(r"^(fem|mbs|calc)_|_(kg|mm|mm2|mm3|n|deg)$", "", n).replace("_", " ")
+    return ("FEM: " if n.startswith("fem_") else "") + say(name[:1].upper() + name[1:])
+
+
+UNITS = {"kg": "kg", "mm": "mm", "mm2": "mm²", "mm3": "mm³", "n": "N", "deg": "°"}
+
+
+def limit(v, meaning, sequence=False) -> str:
+    """The comparison without its quantity: above 1500 mm."""
+    b, n = meaning.get(v["quantity"], ""), v["quantity"]
+    if not b or "measured" in b:
+        unit = UNITS.get(n.rpartition("_")[2], "")
     else:
-        name, unit = re.split(r"[:(,]", b)[0].strip(), b.rpartition(", ")[2] if b.endswith((", mm", ", kg", ", °", ", degrees")) else ""
+        unit = b.rpartition(", ")[2] if b.endswith((", mm", ", kg", ", °", ", degrees")) else ""
     word = say(FOLLOW_WORDS[v["op"]] if sequence else WORDS[v["op"]])
-    return f"{say(name)} {word} {v['value'] if isinstance(v['value'], str) else f"{core.num(v['value'])} {unit}"}".strip()
+    if isinstance(v["value"], str):
+        return f"{word} " + re.sub(r"[a-z][a-z0-9_]*", lambda m: say(m[0]) if m[0] in core.FUNCTION_LIST else quantity_name(m[0], meaning), v["value"]).replace("*", "×")
+    return f"{word} {core.num(v['value'])} {unit}".strip()
 
 
 def raw(post, number) -> dict:
@@ -338,14 +357,39 @@ def raw(post, number) -> dict:
 
 
 def from_form(post, number) -> Rule:
+    entries = raw(post, number)
+    for x in entries["when"] + entries["then"]:
+        if re.fullmatch(r"\d{1,3}[.,]\d{3}", x["value"]):
+            raise ValueError(f"{x['value']} can be read in two ways. Please write thousands without a separator, such as {re.sub('[.,]', '', x['value'])}, or the decimal number without the last zeros")
     try:
-        return Rule(**raw(post, number))
+        return Rule(**entries)
     except ValidationError as e:
-        raise ValueError(error_text(e).replace("Value error, ", "")) from e
+        raise ValueError("\n".join(_form_error(x, entries) for x in e.errors())) from e
+
+
+def _form_error(x, entries) -> str:
+    """Says which row is meant instead of when.0.quantity."""
+    loc, text = x["loc"], x["msg"].removeprefix("Value error, ").removeprefix(f"{entries['id']}: ")
+    if loc and loc[0] in ("when", "then") and len(loc) > 1:
+        row = entries[loc[0]][loc[1]]
+        if loc[-1] == "quantity":
+            text = f"{row['quantity']} is not a name of a quantity. Please choose one from the list" if row["quantity"] else f"The quantity for {row['value']} is missing"
+        return text
+    if loc and loc[0] == "hide":
+        return "“Is not shown” needs the name of a field from the list"
+    return "The name needs 3 to 80 characters" if loc == ("name",) else text
 
 
 # ---------------------------------------------------------------- Try a rule out before saving it
 SAMPLES = 300
+
+
+def random_settings(k, spec, n):
+    """n sets of entries as a user of the configurator could make them, the same ones every time."""
+    rng, fields = random.Random(1), [f for g in configurator.view(k, spec) for f in g["fields"]]
+    start = {p["name"]: p["value"] for p in spec["parameter"]}
+    for _ in range(n):
+        yield start | {f["name"]: rng.choice(f["selection"]) if f["selection"] else rng.randint(int(f["min"]), int(f["max"])) if f["integer"] else rng.uniform(f["min"], f["max"]) for f in fields}
 
 
 def trial(project, new: Rule) -> list[dict]:
@@ -360,8 +404,8 @@ def trial(project, new: Rule) -> list[dict]:
         parameter = spec["parameter"]
         known = {p["name"] for p in parameter}
         metrics = v.data("measurement.json")["metrics"]
-        unknown = sorted(n for n in _sizes(r) if n not in known and n not in metrics)
-        row = {"design": b, "unknown": unknown, "measured": sorted(n for n in _sizes(r) if n in metrics and n not in known), "not_parameter": sorted(set(r.get("hide", ())) - known)}
+        unknown = sorted(n for n in quantities(r) if n not in known and n not in metrics)
+        row = {"design": b, "unknown": unknown, "measured": sorted(n for n in quantities(r) if n in metrics and n not in known), "not_parameter": sorted(set(r.get("hide", ())) - known)}
         out.append(row)
         if unknown or row["not_parameter"]:
             continue
@@ -384,10 +428,8 @@ def trial(project, new: Rule) -> list[dict]:
         labels = {f.parameter: f.label for g in k.groups for f in g.fields}
         row["now"] = [{"name": name, "applies": x[0], "changes": [{"label": labels.get(n, n), "start": a, "onto": w} for n, (a, w) in x[1].items()], "message": x[2]}
                       for name, wish in [("", start), *((p.name, start | {n: w for n, w in p.values.items() if n in start}) for p in k.presets)] if (x := compare(wish)) and (x[0] or x[2])]
-        rng, fields = random.Random(1), [f for g in configurator.view(k, spec) for f in g["fields"]]
         results = []
-        for _ in range(SAMPLES):
-            wish = start | {f["name"]: rng.choice(f["selection"]) if f["selection"] else rng.randint(int(f["min"]), int(f["max"])) if f["integer"] else rng.uniform(f["min"], f["max"]) for f in fields}
+        for wish in random_settings(k, spec, SAMPLES):
             if x := compare(wish):
                 results.append(x)
         share = lambda test, results=results: round(100 * sum(map(test, results)) / len(results)) if results else 0  # noqa: E731

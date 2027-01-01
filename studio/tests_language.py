@@ -16,7 +16,7 @@ from .wording import say, say_markdown
 HERE = Path(__file__).resolve().parent
 LOCALE = Path(settings.LOCALE_PATHS[0]) / "de/LC_MESSAGES"
 # Modules whose errors reach the person. The checks of specification.py and circuit.py speak to the agents and stay English.
-SEEN = ("block_views", "block_writer", "building", "cad/blocks", "change_views", "changes", "configurator", "knowledge", "memos", "order_views", "parts", "postprocessing", "production", "project_views", "publishing", "rebuild", "rebuild_views", "rulebook", "toolbox", "views", "workflow")
+SEEN = ("block_views", "block_writer", "building", "cad/blocks", "change_views", "changes", "configurator", "knowledge", "memos", "order_views", "parts", "postprocessing", "production", "project_views", "publishing", "rebuild", "rebuild_views", "rule_overview", "rulebook", "cad/rules", "toolbox", "views", "workflow")
 
 
 def catalogue(name) -> dict:
@@ -62,7 +62,7 @@ class Catalogues(SimpleTestCase):
         with translation.override("de"):
             for name in SEEN:
                 for k in ast.walk(ast.parse((HERE / f"{name}.py").read_text(encoding="utf-8"))):
-                    if isinstance(k, ast.Raise) and isinstance(k.exc, ast.Call) and getattr(k.exc.func, "id", "") in ("ValueError", "BlockError") and k.exc.args:
+                    if isinstance(k, ast.Raise) and isinstance(k.exc, ast.Call) and getattr(k.exc.func, "id", "") in ("ValueError", "BlockError", "Contradiction") and k.exc.args:
                         a = k.exc.args[0]
                         if isinstance(a, ast.Constant):
                             t = a.value

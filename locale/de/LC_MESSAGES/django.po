@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SpecProduce\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:21+0000\n"
+"POT-Creation-Date: 2027-01-01 09:42+0000\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -889,6 +889,41 @@ msgstr "Wieder Aufträge annehmen"
 
 msgid "Take no new orders"
 msgstr "Keine neuen Aufträge"
+
+msgctxt "rule"
+msgid "if"
+msgstr "wenn"
+
+msgctxt "rule"
+msgid "and"
+msgstr "und"
+
+msgid "With the current settings of the configurator"
+msgstr "Mit den aktuellen Einstellungen des Konfigurators"
+
+msgid "applies now"
+msgstr "gilt gerade"
+
+msgid "please check"
+msgstr "bitte prüfen"
+
+msgctxt "rule"
+msgid "disabled"
+msgstr "ausgeschaltet"
+
+#, python-format
+msgid "sets off %(id)s %(name)s"
+msgstr "löst %(id)s %(name)s aus"
+
+msgid "see there"
+msgstr "siehe dort"
+
+msgid "Assumption"
+msgstr "Annahme"
+
+#, python-format
+msgid "Edit %(id)s"
+msgstr "%(id)s bearbeiten"
 
 msgid "Write a rule in one sentence"
 msgstr "Schreiben Sie eine Regel in einem Satz"
@@ -2513,24 +2548,39 @@ msgstr "Regeln beruhen auf angenommenen Grenzwerten."
 msgid "Please check and adjust them and untick “only assumed”."
 msgstr "Bitte prüfen, anpassen und das Häkchen „nur angenommen“ entfernen."
 
+msgid "Please look at these rules"
+msgstr "Bitte sehen Sie sich diese Regeln an"
+
+msgid "All rules fit together."
+msgstr "Alle Regeln passen zusammen."
+
+#, python-format
+msgid "Of 300 random settings, %(share)s %% can be built."
+msgstr "Von 300 zufälligen Einstellungen lassen die Regeln %(share)s %% zu."
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Tree"
+msgstr "Baum"
+
+msgid "Table"
+msgstr "Tabelle"
+
+msgid "Always"
+msgstr "Immer"
+
 msgid "Rule"
 msgstr "Regel"
 
 msgid "Why"
 msgstr "Warum"
 
-msgid "Assumption"
-msgstr "Annahme"
-
 msgid ", disabled"
 msgstr ", ausgeschaltet"
 
 msgid "always"
 msgstr "immer"
-
-#, python-format
-msgid "Edit %(id)s"
-msgstr "%(id)s bearbeiten"
 
 msgid "No rules yet. For example: if the table is longer than 1500 mm, then at least one centre support."
 msgstr "Noch keine Regeln. Zum Beispiel: Ist der Tisch länger als 1500 mm, dann mindestens eine Mittelwange."

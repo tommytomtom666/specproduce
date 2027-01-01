@@ -8,7 +8,7 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import agents, workflow, execution, extract, configurator, rulebook, specification, parts, preview, knowledge
+from . import agents, workflow, execution, extract, configurator, rulebook, specification, parts, preview, knowledge, rule_overview
 from .cad import rules as core
 from .models import Design, Project
 from .tests import ANALYSIS, SPEC, Basis, Playbook, write
@@ -100,7 +100,7 @@ class Page(Basis):
         self.client.post(url + "/store", self.FORM)
         self.assertEqual(rulebook.load(p).rules[0].when[0].value, 100.5)
         r = self.client.get(url)
-        self.assertContains(r, "width above 100.5")
+        self.assertContains(r, "above 100.5")
         self.assertContains(r, "1 rule is based")
         self.assertContains(self.client.get(url + "?rule=RB-01"), 'value="100.5"')
         self.client.post(url + "/store", self.FORM | {"id": "RB-01", "name": "New name", "design": "Another part"})
@@ -203,6 +203,26 @@ class Precise(Basis):
         self.assertEqual(x["unknown"], ["moon"])
         x, = rulebook.trial(project, rulebook.Rule(**rule(2, [], [], hide=["mass_kg"])))
         self.assertEqual(x["not_parameter"], ["mass_kg"])
+
+    def test_overview_shows_tree_and_what_is_wrong(self):
+        v, p = self.built()
+        url, project = f"/project/{v.design.project_id}/rulebook", v.design.project
+        save = lambda *rules: rulebook.save(project, rulebook.Rulebook(rules=[rulebook.Rule(**r) for r in rules]))  # noqa: E731
+        save(rule(1, [("width", ">", 60)], [("thickness", ">=", 5)]))
+        r = self.client.get(url)
+        self.assertContains(r, 'id="RB-01"')
+        self.assertContains(r, "All rules fit together.")
+        save(rule(1, [("width", ">", 60)], [("thickness", ">=", 5)]), rule(2, [("width", ">", 60)], [("thickness", ">=", 5)]), rule(3, [("widht", ">", 60)], [("thickness", ">=", 5)]),
+             rule(4, [("width", ">", 99999)], [("thickness", ">=", 5)]), rule(5, [("width", ">", 70)], [("thickness", "<=", 4)]), rule(6, [], [("thickness", ">=", 4)], design="Gone"), rule(7, [], [("fem_lug_safety", ">=", 2)]))
+        report = rule_overview.check(project, rulebook.load(project), rulebook.sizes(project))
+        found = {n: " ".join(t) for n, t in report.by_rule().items()}
+        for n, text in (("RB-02", "says the same as RB-01"), ("RB-03", "uses widht"), ("RB-04", "never applies, "), ("RB-05", "contradict each other"), ("RB-06", "does not exist")):
+            self.assertIn(text, found[n])
+        self.assertNotIn("RB-07", found)
+        self.assertLess(report.offered, 100)
+        self.assertContains(self.client.get(url + "?view=table"), "please check")
+        self.assertContains(self.client.post(url + "/store", Page.FORM | {"when_value": ["1.500", ""]}), "can be read in two ways", status_code=400)
+        self.assertContains(self.client.post(url + "/store", Page.FORM | {"when_quantity": ["Width", ""]}), "Width is not a name of a quantity", status_code=400)
 
     def test_a_sentence_fills_in_the_form(self):
         v, p = self.built()
@@ -330,3 +350,29 @@ class Table(Basis):
         spec["components"][-1].pop("optional")
         (o / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
         self.assertIn("optional: true", execution.quick_build(o)["error"])
+
+
+class Overview(SimpleTestCase):
+    """The tree from the trigger to what follows."""
+    def outline(self, rules):
+        go = lambda n: (n.rule["id"] + ("*" if n.again else ""), [go(x) for x in n.sets_off])  # noqa: E731
+        return {b.quantity: [go(n) for n in b.rules] for b in rule_overview.tree(rules, {"length": "Table length, mm"})}
+
+    def test_a_chain_hangs_below_its_trigger(self):
+        rules = [rule(3, [("parts", ">=", 2)], [("supports", ">=", 2)]), rule(2, [("length", ">", 2000)], [("parts", ">=", 2)]), rule(1, [("length", ">", 1500)], [("supports", ">=", 1)]), rule(4, [], [("mass_kg", "<=", 25)]),
+                 rule(5, [("parts", "<=", 1)], [("crosses", ">=", 2)])]
+        self.assertEqual(self.outline(rules), {"length": [("RB-01", []), ("RB-02", [("RB-03", [])])], "parts": [("RB-05", [])], "": [("RB-04", [])]})
+        b = rule_overview.tree(rules, {"length": "Table length, mm"})[0]
+        self.assertEqual((b.title, b.rules[0].when, b.rules[0].then), ("Table length", ["above 1500 mm"], ["Supports at least 1"]))
+
+    def test_circles_end_and_several_triggers_refer(self):
+        ring = [rule(1, [("a", ">", 1)], [("b", ">=", 2)]), rule(2, [("b", ">", 1)], [("a", ">=", 2)])]
+        self.assertEqual(self.outline(ring), {"a": [("RB-01", [("RB-02", [])])]})
+        two = [rule(1, [("a", ">", 1)], [("c", ">=", 2)]), rule(2, [("b", ">", 1)], [("c", ">=", 3)]), rule(3, [("c", ">", 1)], [("d", ">=", 2)])]
+        self.assertEqual(self.outline(two), {"a": [("RB-01", [("RB-03", [])])], "b": [("RB-02", [("RB-03*", [])])]})
+        off = [two[0], two[2] | {"active": False}]
+        self.assertEqual(self.outline(off), {"a": [("RB-01", [])], "c": [("RB-03", [])]})
+
+    def test_what_sets_off_what(self):
+        for a, b, yes in (((">=", 2), (">", 2), False), ((">=", 2), (">=", 2), True), (("<=", 5), (">", 2), False), (("<=", 5), ("<", 9), True), (("==", 3), ("==", 3), True), ((">=", "x / 2"), (">", 9), True)):
+            self.assertEqual(rule_overview.triggers({"quantity": "q", "op": a[0], "value": a[1]}, {"quantity": "q", "op": b[0], "value": b[1]}), yes, (a, b))

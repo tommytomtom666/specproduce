@@ -22,7 +22,8 @@ INVERSE = {"<": ">=", "<=": ">=", ">": "<=", ">=": "<="}   # for display: what w
 
 
 class Contradiction(ValueError):
-    """The rules cannot be satisfied with these dimensions."""
+    """The rules cannot be satisfied with these dimensions. wanted: somebody wrote a rule that rules out exactly this."""
+    wanted = False
 
 
 class Unknown(LookupError):
@@ -111,7 +112,9 @@ def solve(rules, wish, parameter, selection=None):
         new = _adjust(active, wish, values, {p["name"]: p for p in parameter}, selection or {})
         if new == values:
             if off := next((r for r in active if r.get("forbid")), None):
-                raise Contradiction(f"This combination is not offered: {off.get('text') or off['name']}")
+                e = Contradiction(f"This combination is not offered: {off.get('text') or off['name']}")
+                e.wanted = True
+                raise e
             return values, active
         if new in seen:
             break
@@ -145,9 +148,9 @@ def _adjust(active, wish, values, parameter, selection):
         o, ro = min(top, key=lambda x: x[0], default=(p["max"], None))
         for w, r, word in ((u, ru, "at least"), (o, ro, "at most")):
             if r and not p["min"] - 1e-9 <= w <= p["max"] + 1e-9 and (w > p["max"] if word == "at least" else w < p["min"]):
-                raise Contradiction(f"{r['id']} {r['name']}: requires {title} {word} {num(w)} {unit}, this model can do {num(p['min'])} to {num(p['max'])}.".replace("  ", " "))
+                raise Contradiction(f"{r['id']} {r['name']}: requires {title} {word} {num(w)} {unit}, this model can do {num(p['min'])} to {num(p['max'])}.".replace(" ,", ","))
         if u > o + 1e-9:
-            raise Contradiction(f"{ru['id']} {ru['name']} and {ro['id']} {ro['name']} contradict each other: {title} at least {num(u)} and at most {num(o)} {unit}."
+            raise Contradiction(f"{ru['id']} {ru['name']} and {ro['id']} {ro['name']} contradict each other: {title} at least {num(u)} and at most {num(o)} {unit}.".replace(" .", ".")
                               if ru and ro else f"For {title} no permitted value remains under the rulebook.")
         w = min(max(new[name], u), o)
         if w != new[name]:

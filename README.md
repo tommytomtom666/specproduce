@@ -250,6 +250,10 @@ A project without electronics stays as it is.
 </tr>
 </table>
 
+<img src="docs/images/rulebook_tree.png" alt="Rulebook of a table as a tree: above 2000 mm in length the top is split, and a split top needs two centre supports" width="100%">
+
+**Rulebook as a tree.** You see which dimension triggers what, and which rule sets off the next one. The app warns about rules that do nothing or contradict each other.
+
 **Grows after it is finished.** When a slider is not enough, describe what is missing: "a flat roof if the unit is weatherproof". An agent writes the change as a specification
 you review first, following [OpenSpec](https://openspec.dev). Then it is built, tested and becomes an option in the configurator. All specifications end up in one folder from which
 code and parts can be written again, and functions that keep coming back collect in the project's tool folder.

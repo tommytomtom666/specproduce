@@ -2434,3 +2434,198 @@ msgstr "Die KI hat nach {0} Schritten kein Ergebnis gefunden. Bitte beschreiben 
 
 msgid "The AI did not get the building block to work. Last error:"
 msgstr "Die KI hat den Baustein nicht zum Laufen gebracht. Letzter Fehler:"
+
+msgid "{}: requires {} at least {n} {}, this model can do {n} to {n}."
+msgstr "{0}: verlangt {1} mindestens {2} {3}, dieses Modell kann {4} bis {5}."
+
+msgid "{}: requires {} at least {n}, this model can do {n} to {n}."
+msgstr "{0}: verlangt {1} mindestens {2}, dieses Modell kann {3} bis {4}."
+
+msgid "{}: requires {} at most {n} {}, this model can do {n} to {n}."
+msgstr "{0}: verlangt {1} höchstens {2} {3}, dieses Modell kann {4} bis {5}."
+
+msgid "{}: requires {} at most {n}, this model can do {n} to {n}."
+msgstr "{0}: verlangt {1} höchstens {2}, dieses Modell kann {3} bis {4}."
+
+msgid "{} and {} contradict each other: {} at least {n} and at most {n} {}."
+msgstr "{0} und {1} widersprechen sich: {2} mindestens {3} und höchstens {4} {5}."
+
+msgid "{} and {} contradict each other: {} at least {n} and at most {n}."
+msgstr "{0} und {1} widersprechen sich: {2} mindestens {3} und höchstens {4}."
+
+msgid "For {} no permitted value remains under the rulebook."
+msgstr "Für {0} bleibt nach dem Regelbuch kein zulässiger Wert übrig."
+
+msgid "{}: for {} there is no value to choose from between {n} and {n} {}."
+msgstr "{0}: Für {1} gibt es zwischen {2} und {3} {4} keinen wählbaren Wert."
+
+msgid "The formula {} cannot be calculated with these dimensions"
+msgstr "Die Formel {0} lässt sich mit diesen Maßen nicht berechnen"
+
+msgid "The rulebook finds no stable solution because rules trigger and cancel each other. Possibly involved: {}. Write a fixed limit without a condition instead of letting a rule change its own condition."
+msgstr "Das Regelbuch findet keine stabile Lösung, weil Regeln sich gegenseitig auslösen und wieder aufheben. Möglicherweise beteiligt: {0}. Schreiben Sie eine feste Grenze ohne Bedingung, statt dass eine Regel ihre eigene Bedingung ändert."
+
+msgid "{} applies to the design “{}”, which does not exist. The rule has no effect."
+msgstr "{0} gilt für den Entwurf „{1}“, den es nicht gibt. Die Regel bewirkt nichts."
+
+msgid "{} says the same as {}."
+msgstr "{0} sagt dasselbe wie {1}."
+
+msgid "{} uses {}, which no design knows. The rule has no effect."
+msgstr "{0} verwendet {1}, das kein Entwurf kennt. Die Regel bewirkt nichts."
+
+msgid "{} uses {}, which no design knows. This part of the rule has no effect."
+msgstr "{0} verwendet {1}, das kein Entwurf kennt. Dieser Teil der Regel bewirkt nichts."
+
+msgid "{} hides {}, which is not a field of the configurator."
+msgstr "{0} blendet {1} aus, das kein Feld des Konfigurators ist."
+
+msgid "{} never applies, {} only goes from {n} to {n}."
+msgstr "{0} gilt nie, {1} geht nur von {2} bis {3}."
+
+msgid "{}: the current settings are no longer possible. {}"
+msgstr "{0}: Die aktuellen Einstellungen sind nicht mehr möglich. {1}"
+
+msgid "{}: some settings have no solution. {}"
+msgstr "{0}: Für manche Einstellungen gibt es keine Lösung. {1}"
+
+msgid "{} can be read in two ways. Please write thousands without a separator, such as {}, or the decimal number without the last zeros"
+msgstr "{0} kann zweierlei bedeuten. Bitte Tausender ohne Trennzeichen schreiben, also {1}, oder die Dezimalzahl ohne die letzten Nullen"
+
+msgid "{} is not a name of a quantity. Please choose one from the list"
+msgstr "{0} ist kein Name einer Größe. Bitte eine aus der Liste wählen"
+
+msgid "The quantity for {} is missing"
+msgstr "Die Größe zu {0} fehlt"
+
+msgid "“Is not shown” needs the name of a field from the list"
+msgstr "„Wird nicht gezeigt“ braucht den Namen eines Felds aus der Liste"
+
+msgid "The name needs 3 to 80 characters"
+msgstr "Der Name braucht 3 bis 80 Zeichen"
+
+msgid "Centre support for long tables"
+msgstr "Mittelwange für lange Tische"
+
+msgid "Above 1500 mm in length the table gets at least one support in the middle."
+msgstr "Über 1500 mm Länge bekommt der Tisch mindestens eine Wange in der Mitte."
+
+msgid "FEM with 50 kg on the long edge, top 19 mm: at 1500 mm the edge gives way by 9.8 mm, with a centre support by 3.5 mm. The assumption is that more than 10 mm is annoying."
+msgstr "FEM mit 50 kg auf der langen Kante, Platte 19 mm: Bei 1500 mm gibt die Kante um 9,8 mm nach, mit Mittelwange um 3,5 mm. Angenommen ist, dass mehr als 10 mm stören."
+
+msgid "Split a very long table top"
+msgstr "Sehr lange Tischplatte teilen"
+
+msgid "Above 2000 mm in length the table top consists of two halves."
+msgstr "Über 2000 mm Länge besteht die Tischplatte aus zwei Hälften."
+
+msgid "A panel of more than 2 m is hard to carry alone and hardly fits through a staircase or into a car."
+msgstr "Eine Platte über 2 m lässt sich allein kaum tragen und passt kaum durch ein Treppenhaus oder in ein Auto."
+
+msgid "Panel joint needs two supports"
+msgstr "Plattenstoß braucht zwei Mittelwangen"
+
+msgid "A split top rests on one centre support each to the left and right of the joint."
+msgstr "Eine geteilte Platte liegt links und rechts vom Stoß auf je einer Mittelwange."
+
+msgid "Without a support of its own the panel corner at the joint would cantilever freely. The FEM checks 50 kg on this corner."
+msgstr "Ohne eigene Stütze würde die Plattenecke am Stoß frei auskragen. Die FEM prüft 50 kg auf dieser Ecke."
+
+msgid "Wide tables need thicker panels"
+msgstr "Breite Tische brauchen dickere Platten"
+
+msgid "Above 700 mm in width the panel is at least 22 mm thick."
+msgstr "Über 700 mm Breite ist die Platte mindestens 22 mm dick."
+
+msgid "The top cantilevers freely from the web in the middle to the edge. FEM at 900 mm width: 9.1 mm with 19 mm thickness, 6.3 mm with 22 mm."
+msgstr "Die Platte kragt vom Steg in der Mitte frei bis zur Kante aus. FEM bei 900 mm Breite: 9,1 mm mit 19 mm Dicke, 6,3 mm mit 22 mm."
+
+msgid "Second rope cross for widely spaced sides"
+msgstr "Zweites Seilkreuz bei weitem Wangenabstand"
+
+msgid "If the sides stand far apart, a rope cross is also tensioned at the front. This costs legroom at the front."
+msgstr "Stehen die Wangen weit auseinander, wird auch vorne ein Seilkreuz gespannt. Das kostet vorne Beinfreiheit."
+
+msgid "Requirement A-07: at most 15 mm of travel at 100 N lengthwise. With one cross it is 14.8 mm at 1500 mm length, 15.5 mm at 1600 mm."
+msgstr "Anforderung A-07: höchstens 15 mm Weg bei 100 N in Längsrichtung. Mit einem Kreuz sind es 14,8 mm bei 1500 mm Länge und 15,5 mm bei 1600 mm."
+
+msgid "Second rope cross for low tables"
+msgstr "Zweites Seilkreuz für niedrige Tische"
+
+msgid "Low tables get a rope cross at the front and at the back."
+msgstr "Niedrige Tische bekommen vorne und hinten ein Seilkreuz."
+
+msgid "At low height the rope runs flatter and holds less well against sideways forces. With one cross it is 16 mm instead of 15 mm at 600 mm height and 1200 mm length."
+msgstr "Bei geringer Höhe verläuft das Seil flacher und hält seitliche Kräfte schlechter. Mit einem Kreuz sind es 16 mm statt 15 mm bei 600 mm Höhe und 1200 mm Länge."
+
+msgid "Heaviest wooden part"
+msgstr "Schwerstes Holzteil"
+
+msgid "No wooden part weighs more than 25 kg."
+msgstr "Kein Holzteil wiegt mehr als 25 kg."
+
+msgid "One person should be able to carry every part alone. This rule sets nothing, it checks the finished model."
+msgstr "Eine Person soll jedes Teil allein tragen können. Diese Regel stellt nichts ein, sie prüft das fertige Modell."
+
+msgid "Without support the top sags by almost 10 mm under 50 kg on the edge, with support by 3.5 mm."
+msgstr "Ohne Stütze hängt die Platte bei 50 kg auf der Kante fast 10 mm durch, mit Stütze 3,5 mm."
+
+msgid "Thicker panel for wide tables"
+msgstr "Dickere Platte für breite Tische"
+
+msgid "The top cantilevers freely across and needs more thickness."
+msgstr "Die Platte kragt quer frei aus und braucht mehr Dicke."
+
+msgid "The cross becomes flat and holds less sideways. Two crosses limit the sideways travel to 15 mm."
+msgstr "Das Kreuz wird flach und hält seitlich weniger. Zwei Kreuze begrenzen den seitlichen Weg auf 15 mm."
+
+msgid "From about 1500 mm in length a single cross gives way by more than 15 mm under a lengthwise force of 100 N."
+msgstr "Ab etwa 1500 mm Länge gibt ein einzelnes Kreuz bei 100 N Längskraft um mehr als 15 mm nach."
+
+msgid "Details of the cut-outs only with cut-outs"
+msgstr "Angaben zu den Ausschnitten nur mit Ausschnitten"
+
+msgid "Number and spacing only matter if the foot holder has cut-outs."
+msgstr "Anzahl und Abstand zählen nur, wenn der Fußhalter Ausschnitte hat."
+
+msgid "Without cut-outs both fields change nothing on the model."
+msgstr "Ohne Ausschnitte ändern beide Felder nichts am Modell."
+
+msgid "round_up"
+msgstr "aufrunden"
+
+msgid "round_down"
+msgstr "abrunden"
+
+msgid "RB-{n} {}"
+msgstr "RB-{0} {1}"
+
+msgid "Heaviest part"
+msgstr "Schwerstes Teil"
+
+msgid "Panel joint safety"
+msgstr "Sicherheit am Plattenstoß"
+
+msgid "Collision"
+msgstr "Kollision"
+
+msgid "The formula {} is not readable"
+msgstr "Die Formel {0} ist nicht lesbar"
+
+msgid "Mass"
+msgstr "Masse"
+
+msgid "The formula {} may contain only numbers, quantities, + - * / and {}"
+msgstr "Die Formel {0} darf nur Zahlen, Größen, + - * / und {1} enthalten"
+
+msgid "The main dimensions {} refer to each other in a circle"
+msgstr "Die Hauptmaße {0} verweisen im Kreis aufeinander"
+
+msgid "{} needs exactly one value"
+msgstr "{0} braucht genau einen Wert"
+
+msgid "{} needs at least two values"
+msgstr "{0} braucht mindestens zwei Werte"
+
+msgid "The main dimension {} refers to {}, which is neither a parameter nor a main dimension"
+msgstr "Das Hauptmaß {0} verweist auf {1}, das weder Parameter noch Hauptmaß ist"

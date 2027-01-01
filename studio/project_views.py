@@ -10,9 +10,10 @@ from django.conf import settings
 from django.db.models import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, publishing, rulebook, parts, preview, knowledge, specification
+from . import changes, overview, specs, workflow, agents, execution, language_models, production, configurator, postprocessing, publishing, rulebook, rule_overview, parts, preview, knowledge, specification
 from .models import WorkStep, Order, Design, Project, Version
 from .specification import PROCESS
 from .wording import say
@@ -362,6 +363,8 @@ def _rulebook_page(request, p, pending=None, new=False, status=200, **extra):
     rule = extra.pop("rule", None) or next((r for r in book.rules if r.id == pending), None)
     if pending and not rule:
         raise Http404
+    report = rule_overview.check(p, book, meaning)
+    problems = report.by_rule()
     d = rulebook.file(p)
     empty = [{"quantity": "", "op": "", "value": ""}]
     item_rows = lambda kind: ((rule.model_dump()[kind] if hasattr(rule, "model_dump") else rule[kind]) if rule else []) + empty * 2  # noqa: E731
@@ -369,7 +372,8 @@ def _rulebook_page(request, p, pending=None, new=False, status=200, **extra):
     then = [*r.get("then", ()), *({"quantity": n, "op": rulebook.HIDDEN, "value": ""} for n in r.get("hide", ()))]
     return render(request, "studio/rulebook.html", {
         "project": p, "tab": "rulebook", "pending": pending, "new": new, "r": rule, "sizes": meaning, "book_error": error, "file": d,
-        "rules": [{"r": r, "when": [rulebook.readable(x.model_dump(), meaning) for x in r.when], "then": rulebook.consequences(r.model_dump(), meaning)} for r in book.rules],
+        "rules": [{"r": r, "when": [rulebook.readable(x.model_dump(), meaning) for x in r.when], "then": rulebook.consequences(r.model_dump(), meaning), "problems": problems.get(r.id, [])} for r in book.rules],
+        "tree": rule_overview.tree([r.model_dump() for r in book.rules], meaning, report.applying, problems), "report": report, "as_table": request.GET.get("view") == "table",
         "assumptions": sum(r.assumption and r.active for r in book.rules), "designs": p.designs.all(), "when": item_rows("when"), "then": then + empty * 2, "key_present": agents.key_present(language_models.Task.PARTS), "when_op": rulebook.WORDS.items(),
         "then_op": [*rulebook.FOLLOW_WORDS.items(), (rulebook.HIDDEN, "is not shown")], "text": d.read_text(encoding="utf-8") if d.exists() else rulebook.as_text(book)} | extra, status=status)
 
@@ -389,7 +393,7 @@ def rule_store(request, pk):
         rulebook.save(p, book)
     except ValueError as e:
         return _rulebook_page(request, p, status=400, error=str(e))
-    return redirect("project_rulebook", pk)
+    return redirect(f"{reverse('project_rulebook', args=[pk])}#{number}")
 
 
 @require_POST
