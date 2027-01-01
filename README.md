@@ -181,6 +181,29 @@ Until then nothing changes in the configurator.
 | Names, groups and limits of the fields users see | Configurator setup |
 | One hole for one customer | Special wish in the order, no code |
 
+### Building block or rule?
+
+**A building block makes something possible. A rule decides when it applies.** If the model lacks something, take a building block. If it is there but should depend on something else, take a rule.
+
+| | Building block | Rulebook |
+|---|---|---|
+| **Question** | What can the product have? | When does it get it, how much of it, and with what? |
+| **What it does** | Adds a part, hole or cut-out, with a switch and fields of its own | Sets fields that already exist, rules out combinations, hides fields, and checks results such as mass or strength |
+| **Shape** | Brings new geometry | Adds none of its own, only uses what the model can already do |
+| **Applies to** | One design | The whole project, or one design |
+| **In force** | After building, checking and accepting a new version | As soon as you save. Published configurators keep the old rules |
+| **Written by** | Click, Python or AI | Form, or one sentence to the AI |
+
+| You want | Take |
+|---|---|
+| "One more holder on the side wall" | Building block |
+| "The holes should move with the width of the holder" | Formula inside the building block, it only concerns this one part |
+| "The holder does not go with cut-outs" | Rule, it connects two fields |
+| "Above 1500 mm a centre support" | Rule, if the model already has a field for supports. If not, first a building block, then the rule |
+| "No part heavier than 25 kg" | Rule, checked on the finished model |
+
+Often you need both, one after the other: the leash plate above is a building block, "not together with cut-outs" is the rule for it. If a rule asks for something the model does not have, the rulebook page says that it has no effect.
+
 ### Have it written by AI
 
 Describe the building block in the field **Have it written by AI**: "a holder for an action camera on the side of the foot holder, two M5 screws, width adjustable from 30 to 50 mm".
