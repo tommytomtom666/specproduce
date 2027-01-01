@@ -341,7 +341,10 @@ sensor also comes from a real run. Claude wrote the analysis and code of the oth
 | CAD | Python, build123d (Open CASCADE), ezdxf |
 | Simulation | gmsh, scikit-fem, MuJoCo |
 | Interface | Django, HTMX, Tailwind CSS, three.js, CodeMirror |
-| Storage | Project folders and SQLite, all on your machine |
+| Storage | Project folders and SQLite. In Docker large files go to an S3 bucket (SeaweedFS, or your own MinIO). All on your machine |
+| Long work | In Docker Celery workers with Valkey as message broker, otherwise threads of the app |
+
+The code is split into modules with fixed interfaces, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Tests, without API calls:
 

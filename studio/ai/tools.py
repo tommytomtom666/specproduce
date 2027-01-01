@@ -13,6 +13,7 @@ from ..electronics import controls, software
 from ..engine import execution, toolbox
 from ..production import production
 from ..spec import specification
+from .. import storage
 from ..cad import blocks, image
 from ..cad.code_check import check
 
@@ -108,6 +109,7 @@ def configuration_images(version) -> list[dict]:
 
 
 def stock_sheet(version, camera_views: list[Look]):
+    storage.fetch(version.folder, "scene.json", "scene.bin")
     spec, orders = version.data("spec.json"), []
     for b in camera_views[:4]:
         if b.direction not in image.CAMERA_VIEWS:

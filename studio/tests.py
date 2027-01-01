@@ -18,6 +18,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
+from . import jobs
 from .ai import agents, conversation, language_models, prompts, tools
 from .design import extract, knowledge, versions
 from .electronics import controls
@@ -78,7 +79,7 @@ class Basis(TransactionTestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        for c in (override_settings(DATA_DIR=self.tmp), mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "OPENROUTER_API_KEY": "or-test"}),
+        for c in (override_settings(DATA_DIR=self.tmp, SPECPRODUCE_JOBS="studio.jobs.backends.Inline", SPECPRODUCE_STORAGE="studio.storage.backends.Disk"), mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test", "OPENROUTER_API_KEY": "or-test"}),
                   mock.patch.object(agents, "credit", lambda *tasks: None), mock.patch.object(language_models, "_catalogue", side_effect=OSError("no network in tests"))):
             c.__enter__()
             self.addCleanup(c.__exit__, None, None, None)
@@ -862,7 +863,7 @@ class Configuration(Basis):
         self.assertIn("## Requirements", v.text("specification.md"))
         r = self.client.post(f"/version/{v.pk}/preview", {"width": "100"})
         key = preview.launch(v, configurator.adopt(v.data("spec.json"), {"width": "100"})[0])
-        preview._active_run[v.design_id][1].wait(120)
+        self.assertTrue(jobs.wait(f"preview:{v.design_id}", 120))
         r = self.client.get(f"/version/{v.pk}/preview/{key}")
         self.assertContains(r, "violated")   # fixed requirement is 80 mm
         self.assertIn(key, r["HX-Trigger"])

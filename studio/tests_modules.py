@@ -6,7 +6,7 @@ from django.test import SimpleTestCase
 
 HERE = Path(__file__).resolve().parent
 # From the bottom up. Names without a folder are single files
-ORDER = ["wording", "cad", "spec", "engine", "electronics", "models", "production", "design", "ai", "pipeline", "orders", "web"]
+ORDER = ["wording", "jobs", "storage", "cad", "spec", "engine", "electronics", "models", "production", "design", "ai", "pipeline", "orders", "web"]
 
 
 def imports(file):

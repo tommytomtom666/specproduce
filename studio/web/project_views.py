@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .. import storage
 from ..ai import agents, language_models
 from ..design import changes, knowledge, overview, specs
 from ..engine import execution, parts, postprocessing, preview
@@ -74,7 +75,12 @@ def project_backup(request, pk):
         for d in sorted(p.folder.rglob("*")):
             rel = d.relative_to(p.folder)
             if d.is_file() and not {"preview", "__pycache__"} & set(rel.parts) and not any(x.endswith("_conversations") for x in rel.parts):
-                z.write(d, f"{p.short_code}/{rel}")
+                if d.name == storage.LIST:   # what lies in the store goes to its place
+                    for name in storage.stored(d.parent):
+                        if not (d.parent / name).exists():
+                            z.writestr(f"{p.short_code}/{rel.parent.as_posix()}/{name}", storage.read(d.parent, name))
+                else:
+                    z.write(d, f"{p.short_code}/{rel}")
     buffer.seek(0)
     return FileResponse(buffer, as_attachment=True, filename=f"{p.short_code}.zip")
 

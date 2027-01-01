@@ -1,25 +1,80 @@
+# Web page, workers, message broker and store for large files. Only the web page can be reached from outside, and only from this machine.
+x-app: &app
+  build: .
+  image: specproduce
+  platform: linux/amd64        # gmsh for Linux is x86_64 only; on Apple Silicon it runs emulated and slower
+  env_file:
+    - path: .env               # API key, see .env.example. Examples and configurator work without a key.
+      required: false
+  environment: &environment
+    SPECPRODUCE_BROKER: redis://broker:6379/0
+    SPECPRODUCE_S3_URL: http://files:8333
+    SPECPRODUCE_S3_KEY: &s3key specproduce
+    SPECPRODUCE_S3_SECRET: &s3secret ${SPECPRODUCE_S3_SECRET:-only-inside-this-compose-network}
+  volumes:
+    - data:/data
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 512
+  mem_limit: ${SPECPRODUCE_MEMORY:-0}   # per container, 0 = no limit
+  restart: unless-stopped
+
+x-worker: &worker
+  <<: *app
+  healthcheck: {disable: true}
+  stop_grace_period: 20s
+  depends_on:
+    specproduce: {condition: service_healthy}   # it sets up the database
+
 services:
   specproduce:
-    build: .
-    image: specproduce
-    platform: linux/amd64        # gmsh for Linux is x86_64 only; on Apple Silicon it runs emulated and slower
+    <<: *app
     ports:
       # This machine only. The app has no login and runs code written by a language model:
       # do not remove 127.0.0.1 here.
       - "127.0.0.1:${SPECPRODUCE_PORT:-8000}:8000"
-    env_file:
-      - path: .env               # API key, see .env.example. Examples and configurator work without a key.
-        required: false
+    depends_on:
+      broker: {condition: service_healthy}
+      files: {condition: service_healthy}
+
+  worker-ai:                   # runs with a language model, can take hours
+    <<: *worker
+    command: python manage.py worker --queues ai
+  worker-build:                # complete CAD builds
+    <<: *worker
+    command: python manage.py worker --queues build
+    environment: &without_key
+      <<: *environment
+      OPENROUTER_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+  worker-quick:                # previews while someone is waiting
+    <<: *worker
+    command: python manage.py worker --queues quick
+    environment: *without_key
+
+  broker:
+    image: valkey/valkey:9-alpine    # open source successor of Redis, same protocol
+    command: valkey-server --appendonly yes   # waiting jobs survive a restart
     volumes:
-      - data:/data
-    read_only: true
-    tmpfs:
-      - /tmp:mode=1777
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    pids_limit: 512
-    mem_limit: ${SPECPRODUCE_MEMORY:-0}   # 0 = no limit
+      - broker:/data
+    healthcheck: {test: valkey-cli ping, interval: 5s, timeout: 3s, retries: 10}
+    restart: unless-stopped
+
+  files:                       # any other store with the S3 interface works as well, such as MinIO: set SPECPRODUCE_S3_URL, _KEY, _SECRET and _BUCKET
+    image: chrislusf/seaweedfs:4.60
+    command: server -dir=/data -ip=files -ip.bind=0.0.0.0 -s3 -volume.max=0 -master.volumeSizeLimitMB=1024
+    environment:
+      AWS_ACCESS_KEY_ID: *s3key
+      AWS_SECRET_ACCESS_KEY: *s3secret
+    volumes:
+      - files:/data
+    healthcheck: {test: "nc -z 127.0.0.1 8333", interval: 5s, timeout: 3s, retries: 20}
     restart: unless-stopped
 
 volumes:
   data:
+  broker:
+  files:

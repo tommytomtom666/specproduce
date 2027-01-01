@@ -10,6 +10,8 @@ pydantic>=2,<3
 pyyaml>=6,<7
 python-dotenv
 waitress
+celery[redis]>=5.6,<6
+boto3>=1.40,<2
 gmsh>=5,<6
 scikit-fem>=13,<14
 pyamg>=5.4,<6

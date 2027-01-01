@@ -5,6 +5,7 @@ from pathlib import Path
 from django.db import transaction
 from django.db.models import Max
 
+from .. import storage
 from . import changes, knowledge, rebuild, specs
 from ..electronics import controls
 from ..engine import parts, postprocessing, toolbox
@@ -70,5 +71,6 @@ def discard(design: Design):
     project, folder, gone = design.project, design.folder, [changes.folder(v) for v in design.versions.exclude(change="")]
     design.delete()   # fails with ProtectedError as long as production orders depend on it
     specs.forget(project, folder.name)
+    storage.forget(folder)
     for d in (folder, *gone):
         shutil.rmtree(d, ignore_errors=True)

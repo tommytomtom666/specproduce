@@ -12,6 +12,7 @@ from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from django.views.decorators.http import require_GET, require_POST
 
+from .. import storage
 from ..ai import agents, conversation, costs, language_models
 from ..design import changes, memos, overview, rebuild, specs, versions
 from ..electronics import controls, software
@@ -19,6 +20,7 @@ from ..engine import execution, parts, postprocessing, toolbox
 from ..pipeline import workflow
 from ..spec import rulebook, specification
 from ..models import Design, Project, Version, short_name
+from .files import send
 from ..wording import say, say_markdown
 
 FILES = {"analysis.md": "text/markdown; charset=utf-8", "specification.md": "text/markdown; charset=utf-8", "production.json": "application/json", "hand.json": "application/json", "rules.json": "application/json", "laser.dxf": "image/vnd.dxf", "spec.json": "application/json", "model.py": "text/x-python; charset=utf-8",
@@ -217,6 +219,8 @@ def _acceptance(v):
 def state(request, pk):
     """New log lines for HTMX. If the status changes, the page reloads."""
     v = get_object_or_404(Version, pk=pk)
+    if workflow.check_alive(v):
+        v.refresh_from_db()
     to = request.GET.get("to", "0")
     events = list(v.events.filter(pk__gt=int(to) if to.isdecimal() else 0))
     reply = render(request, "studio/_events.html", {"v": v, "events": events, "to": events[-1].pk if events else to, "onwards": True})
@@ -318,7 +322,7 @@ def retry(request, pk):
 
 @require_POST
 def stop(request, pk):
-    Version.objects.filter(pk=pk, status__in=Version.ACTIVE_RUN).update(stop=True)
+    workflow.stop(pk)
     return _to_version(get_object_or_404(Version, pk=pk))
 
 
@@ -343,8 +347,7 @@ def file(request, pk, name):
     category = _category(name)
     if not category or not v.has(name):
         raise Http404
-    return FileResponse(open(v.folder / name, "rb"), content_type=category, filename=_file_name(v, name),
-                        as_attachment="download" in request.GET)
+    return send(v.folder, name, category, _file_name(v, name), "download" in request.GET)
 
 
 @require_GET
@@ -352,9 +355,9 @@ def package(request, pk):
     v = get_object_or_404(Version, pk=pk)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
-        for path in sorted(v.folder.glob("*")):
-            if path.is_file() and _category(path.name) and path.name != "software.zip":
-                z.write(path, path.name)
+        for name in storage.names(v.folder):
+            if _category(name) and name != "software.zip":
+                z.writestr(name, storage.read(v.folder, name))
         for path in software.files(v.folder):
             z.write(path, path.relative_to(v.folder).as_posix())
         for t in toolbox.listing(v.folder):   # model.py imports them

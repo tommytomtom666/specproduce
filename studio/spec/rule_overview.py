@@ -4,7 +4,6 @@ Both only read rules and never change them. A rule is a dict as in rules.json. R
 """
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass, field
 
 from . import configurator, rulebook

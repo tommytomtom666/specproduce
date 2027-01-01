@@ -191,9 +191,9 @@ class Writer(tests.Basis):
     ready, act = tests.VModel.ready, Way.act
 
     def run_ai(self, b, steps, **more):
-        """One run through the page, with the thread awaited."""
+        """One run through the page."""
         llm = tests.Playbook(steps=steps)
-        with mock.patch.object(agents, "language_model", return_value=llm), mock.patch.object(block_writer, "_launch", block_writer._in_thread), mock.patch.object(block_writer, "close_old_connections"):
+        with mock.patch.object(agents, "language_model", return_value=llm):
             a = self.act(b, "ai", **more)
         return a, llm, block_writer.state(b)
 

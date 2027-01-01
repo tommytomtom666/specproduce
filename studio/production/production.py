@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import transaction
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from .. import storage
 from ..engine import execution, postprocessing
 from ..engine import parts as library
 from ..models import WorkStep, Order, Version
@@ -420,7 +421,7 @@ def release_version(v: Version, qty: int, due_date: date | None = None, confirme
 
     def doc(x):
         if x["file"] not in checksum:
-            checksum[x["file"]] = hashlib.sha256((v.folder / x["file"]).read_bytes()).hexdigest()
+            checksum[x["file"]] = hashlib.sha256(storage.read(v.folder, x["file"])).hexdigest()
         return x | {"sha256": checksum[x["file"]]}
 
     with transaction.atomic():

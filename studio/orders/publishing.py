@@ -14,6 +14,7 @@ from django.db import transaction
 from django.db.models import Max
 from pydantic import BaseModel, Field, ValidationError
 
+from .. import storage
 from ..ai import agents, prompts
 from ..ai.language_models import Task
 from ..design import changes, specs
@@ -181,6 +182,7 @@ def remove(x: Position):
             Version.objects.filter(pk=v.pk).update(stop=True)   # the build notices it by itself
         else:
             folder = v.folder
+            storage.forget(folder)
             v.delete()
             shutil.rmtree(folder, ignore_errors=True)
 

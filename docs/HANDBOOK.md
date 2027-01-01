@@ -12,7 +12,7 @@ You describe a part in words. The app develops it in three stages and saves ever
 
 ## Starting
 
-With Docker: see the [overview](../README.md#quick-start). Settings and keys are in `.env` next to `compose.yaml`, projects in the volume `data`.
+With Docker: see the [overview](../README.md#quick-start). Settings and keys are in `.env` next to `compose.yaml`, projects in the volume `data`, large files of finished versions in the volume `files`. *Back up project as ZIP* puts both into one ZIP.
 The network terminal (`--terminal`) is only available when starting directly.
 
 Without Docker you need Python 3.12 or [uv](https://docs.astral.sh/uv/).
@@ -342,6 +342,8 @@ SPECPRODUCE_URL=http://127.0.0.1:8000 SPECPRODUCE_TOKEN=<content of data/interfa
 - With Anthropic, Claude Opus 5.6 requires a data retention of 30 days.
 
 ## Structure
+
+Modules, their order and interfaces: [ARCHITECTURE.md](../ARCHITECTURE.md). `studio/jobs/` long work with or without message broker, `studio/storage/` large files with or without bucket, `studio/design/versions.py` creating versions.
 
 `studio/ai/prompts.py` method, `studio/ai/agents.py` deep agents, `studio/ai/tools.py` their tools, `studio/cad/image.py` pictures without a graphics card, `studio/pipeline/workflow.py` the three stages, `studio/design/extract.py` what a step gets to read,
 `studio/ai/conversation.py` saved conversations, `studio/design/memos.py` notes on the model, `studio/cad/memento.py` cache of the calculation run, `studio/spec/specification.py` schema,

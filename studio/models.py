@@ -9,6 +9,7 @@ from django.db.models import Max
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import storage
 from .engine import toolbox
 
 
@@ -46,6 +47,7 @@ class Project(models.Model):
     def discard(self):
         folder = self.folder
         self.delete()   # fails with ProtectedError as long as production orders depend on it
+        storage.forget(folder)
         shutil.rmtree(folder, ignore_errors=True)
 
 
@@ -163,7 +165,7 @@ class Version(models.Model):
             return None
 
     def has(self, name):
-        return (self.folder / name).exists()
+        return storage.exists(self.folder, name)
 
     def fingerprint(self):
         """Code with its tools and specification. An acceptance only counts for exactly this model."""

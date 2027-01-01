@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
 
+from .. import storage
 from . import parts
 from ..spec.specification import error_text
 
@@ -130,7 +131,7 @@ def replaced_documents(v) -> dict:
 
 
 def replaceable(v) -> list[str]:
-    out = {d.name for d in v.folder.glob("*.*") if DOCUMENT.fullmatch(d.name)}
+    out = {n for n in storage.names(v.folder) if DOCUMENT.fullmatch(n)}
     for k, d in (v.data("production.json") or {}).items():   # Sheet metal from Inventor brings its own blank
         if d.get("external_edited"):
             out |= {f"flat_pattern_{k}.pdf", f"flat_pattern_{k}_laser.dxf"}
@@ -146,6 +147,7 @@ def replace_document(v, name, content, remark):
         raise ValueError("This is not a PDF file.")
     if name.endswith(".dxf") and not (b"SECTION" in content[:4000] or content.startswith(b"AutoCAD Binary DXF")):
         raise ValueError("This is not a DXF file. Please save DWG as DXF first.")
+    storage.fetch(v.folder, name)
     original = v.folder / "original"
     original.mkdir(exist_ok=True)
     if (v.folder / name).exists() and not (original / name).exists():

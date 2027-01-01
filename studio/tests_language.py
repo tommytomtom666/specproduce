@@ -16,7 +16,7 @@ from .wording import say, say_markdown
 HERE = Path(__file__).resolve().parent
 LOCALE = Path(settings.LOCALE_PATHS[0]) / "de/LC_MESSAGES"
 # Modules whose errors reach the person. The checks of specification.py and circuit.py speak to the agents and stay English.
-SEEN = ("block_views", "block_writer", "building", "cad/blocks", "change_views", "changes", "configurator", "knowledge", "memos", "order_views", "parts", "postprocessing", "production", "project_views", "publishing", "rebuild", "rebuild_views", "rule_overview", "rulebook", "cad/rules", "toolbox", "views", "workflow")
+SEEN = ("web/block_views", "pipeline/block_writer", "design/building", "cad/blocks", "web/change_views", "design/changes", "spec/configurator", "design/knowledge", "design/memos", "web/order_views", "engine/parts", "engine/postprocessing", "production/production", "web/project_views", "orders/publishing", "design/rebuild", "web/rebuild_views", "spec/rule_overview", "spec/rulebook", "cad/rules", "engine/toolbox", "web/views", "pipeline/workflow")
 
 
 def catalogue(name) -> dict:

@@ -8,7 +8,6 @@ from __future__ import annotations
 import difflib
 import json
 import shutil
-import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -18,11 +17,11 @@ from pathlib import Path
 from deepagents import create_deep_agent
 from deepagents.backends import FilesystemBackend
 from deepagents.middleware.filesystem import FilesystemPermission
-from django.db import close_old_connections
 from django.db.models import F
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
+from .. import jobs
 from . import workflow
 from ..ai import agents, costs, prompts, tools
 from ..design import building, extract
@@ -32,7 +31,7 @@ from ..spec import rulebook
 from ..design.building import BASE, BlockError
 from ..cad import blocks, image
 from ..ai.language_models import Task
-from ..models import Version
+from ..models import Design, Version
 
 FILE = "block_ai.json"
 ROUNDS = 3    # how often the app sends the agent back to work because the finished code does not build
@@ -41,9 +40,6 @@ WISH_MAX = 4000
 DOING = {"write_file": "Writes the file {}", "edit_file": "Edits the file {}", "block_build": "Builds the model and checks it", "model_inspect": "Looks at the model", "trial": "Measures the model",
          "look_up": "Reads the base model", "read_file": "Reads the base model", "grep": "Reads the base model", "ls": "Reads the base model", "glob": "Reads the base model"}
 LANGUAGES = {"de": "German", "en": "English"}
-
-_running: dict[int, threading.Event] = {}   # design -> stop
-_lock = threading.Lock()
 
 
 class Place:
@@ -68,7 +64,7 @@ def state(design) -> dict | None:
         s = json.loads(d.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if s["status"] == "running" and design.pk not in _running:
+    if s["status"] == "running" and not jobs.current(_key(design)):
         s |= {"status": "failed", "text": "The server was stopped during the run. Please start again.", "files": {}}
     return s
 
@@ -103,26 +99,19 @@ def start(design, v, wish, target="", spot=None, error="", language="en"):
     codes = building.working(design, v)
     if target and target != BASE and target not in codes:
         raise ValueError("This building block no longer exists.")
-    with _lock:
-        if design.pk in _running:
-            raise ValueError("The AI is still working on this design.")
-        stop = _running[design.pk] = threading.Event()
+    if jobs.current(_key(design)):
+        raise ValueError("The AI is still working on this design.")
     s = {"id": uuid.uuid4().hex[:12], "status": "running", "target": target, "wish": wish, "steps": ["Reads the base model"], "text": "", "files": {}, "block": target, "hints": [], "dollars": 0.0, "unpriced": False, "started": time.time()}
-    try:
-        _store(design, s)
-        _launch(design, v, s, spot, error, language, stop)
-    except BaseException:
-        _running.pop(design.pk, None)
-        raise
+    _store(design, s)
+    jobs.submit("blocks.write", design.pk, v.pk, s, spot, error, language, key=_key(design))
 
 
-def _launch(*args):
-    threading.Thread(target=_in_thread, args=args, daemon=True).start()
+def _key(design):
+    return f"blocks:{design.pk}"
 
 
 def stop(design):
-    if event := _running.get(design.pk):
-        event.set()
+    jobs.cancel(_key(design))
 
 
 def adopt(design, v) -> str | None:
@@ -152,15 +141,18 @@ def undo(design, v) -> str | None:
 
 
 def close(design):
-    if design.pk not in _running:
+    if not jobs.current(_key(design)):
         (design.folder / FILE).unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- The run
-def _in_thread(design, v, s, spot, error, language, stop):
-    close_old_connections()
+@jobs.task("blocks.write", queue=jobs.AI)
+def _job(design, v, s, spot, error, language):
+    design, v = Design.objects.filter(pk=design).first(), Version.objects.filter(pk=v).first()
+    if not v:
+        return   # deleted in the meantime
     try:
-        s |= work(design, v, s, spot, error, language, stop)
+        s |= work(design, v, s, spot, error, language, jobs.cancelled)
     except workflow.Stopped:
         s |= {"status": "stopped", "files": {}}
     except Exception as e:   # login, limit, network: show in words
@@ -168,8 +160,6 @@ def _in_thread(design, v, s, spot, error, language, stop):
     finally:
         s["seconds"] = round(time.time() - s["started"])
         _store(design, s)
-        _running.pop(design.pk, None)
-        close_old_connections()
 
 
 def work(design, v, s, spot=None, error="", language="en", stop=None, llm=None) -> dict:
@@ -226,7 +216,7 @@ def _readable(design, v, codes) -> tuple[dict, dict]:
 
 
 def _check(stop):
-    if stop and stop.is_set():
+    if stop and stop():
         raise workflow.Stopped
 
 

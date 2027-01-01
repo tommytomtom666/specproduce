@@ -7,7 +7,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.http import FileResponse, HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.http import Http404
@@ -16,6 +16,7 @@ from django.views.decorators.csrf import csrf_exempt
 from ..design import changes
 from ..production import production
 from ..spec import configurator
+from .files import send
 from ..models import WorkStep, Order, Design, Feedback
 from ..spec.specification import PROCESS
 
@@ -120,7 +121,7 @@ def document(request, number, name):
     # Only files that were attached to a step on release
     if not any(x["file"] == name for s in a.steps.all() for x in s.documents) or not a.version.has(name):
         raise Http404
-    return FileResponse(open(a.version.folder / name, "rb"), content_type=TYPES.get(name.rsplit(".", 1)[-1], "application/octet-stream"), filename=f"{number}_{name}")
+    return send(a.version.folder, name, TYPES.get(name.rsplit(".", 1)[-1], "application/octet-stream"), f"{number}_{name}")
 
 
 @endpoint("POST")

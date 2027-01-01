@@ -241,7 +241,6 @@ class SpecialWishes(Orders):
     def test_every_part_can_be_stretched_for_the_quick_preview(self):
         v, _ = self.published()
         preview.prepare(v)
-        preview._preparing[v.pk].wait(120)
         d = json.loads((v.folder / preview.STRETCH).read_text())
         self.assertIn("width", d["steps"])
         self.assertIn("width", self.client.get(f"/version/{v.pk}/stretch").json()["steps"])

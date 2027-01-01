@@ -26,6 +26,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .. import storage
 from . import extract, specs
 from ..electronics import circuit, controls, software
 from ..engine import execution, parts, postprocessing, toolbox
@@ -468,6 +469,7 @@ def reopen(v):
     Version.objects.filter(pk__in=[x.pk for x in _variants(v)[1:]]).update(status=S.REJECTED)
     if v.has("model.py"):
         (v.folder / "model.py").replace(v.folder / BEFORE)
+    storage.forget(v.folder)
     for d in v.folder.iterdir():
         if d.name not in KEEP:
             shutil.rmtree(d) if d.is_dir() else d.unlink()

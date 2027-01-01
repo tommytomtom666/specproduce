@@ -5,10 +5,12 @@ import math
 
 import numpy as np
 
+from .. import storage
 from . import extract
 from ..cad import image
 
 AT_MOST = 12
+SCENE = ("scene.json", "scene.bin")
 EDGE = 0.05   # mm, smaller differences are numerical
 
 
@@ -78,7 +80,7 @@ def order(v, intro) -> list[dict]:
         group = next((f", subassembly {b['id']} {b['name']}" for b in spec.get("subassemblies") or [] if n["part"] in b["components"]), "")
         item_rows.append(f"Note {n['nr']}\n- Part: {n['part']}.{n['instance']} {names.get(n['part'], 'Design')}{group}\n"
                       f"- Location: x = {n['point'][0]:g}, y = {n['point'][1]:g}, z = {n['point'][2]:g} mm, {_area(n['normal'])}\n- User request: {n['text']}")
-        if v.predecessor and v.predecessor.has("scene.json") and (im := _image(v.predecessor.folder, spec, n)):
+        if v.predecessor and v.predecessor.has("scene.json") and (im := _image(storage.fetch(v.predecessor.folder, *SCENE), spec, n)):
             (v.folder / f"memo_{n['nr']}.png").write_bytes(image.png(im))
             content += image.content(im, f"Picture for note {n['nr']}, the mark shows the location")
     ks = sorted({n["part"] for n in listing} - {""})
@@ -110,7 +112,7 @@ def evaluate(v):
     data, spec = v.data("memos.json"), v.data("spec.json")
     reply = ((v.data("progress.json") or {}).get("memos") or {}).get("memos", "")
     if v.predecessor and v.predecessor.has("scene.json"):
-        data["comparison"] = compare(v.predecessor.folder, v.folder)
+        data["comparison"] = compare(storage.fetch(v.predecessor.folder, *SCENE), storage.fetch(v.folder, *SCENE))
     data["reply"] = reply
     (v.folder / "memos.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     title = f"## Change in version {v.number}"

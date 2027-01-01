@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 
 from .ai import agents
 from .design import extract, knowledge
-from .engine import execution, parts, preview
+from .engine import execution, parts
 from .pipeline import workflow
 from .spec import configurator, rule_overview, rulebook, specification
 from .cad import rules as core
@@ -135,7 +135,6 @@ class Configure(Basis):
         self.assertContains(r, "The rulebook applies")
         self.assertContains(r, f'id="rule-{b["name"]}" hx-swap-oob="true"')
         self.assertContains(r, "Will be built as")
-        preview._active_run[v.design_id][1].wait(120)
         # New version: set, checked on the model and named in the text
         self.addCleanup(setattr, workflow, "launch", workflow.launch)
         workflow.launch = lambda *a, **k: None

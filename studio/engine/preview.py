@@ -3,19 +3,19 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 import threading
-import time
+from pathlib import Path
 
+from django.conf import settings
+
+from .. import jobs
 from . import execution, parts, postprocessing, toolbox
 from ..spec import rulebook
 
 KEEP = 12
 STRETCH = "stretch.json"
-_preparing: dict[int, subprocess.Popen] = {}   # version -> process
-_tried: set[tuple] = set()   # once per start of the server, also if it fails
-_active_run: dict[int, tuple[str, subprocess.Popen]] = {}   # design -> (key, process)
+TIME_LIMIT = 600   # seconds
 _lock = threading.Lock()
 
 
@@ -45,17 +45,15 @@ def launch(version, spec, hand=None, rules=None, code=None, codes=None) -> str:
     hand = postprocessing.listing(version) if hand is None else hand
     rules = rulebook.state(version)["rules"] if rules is None else rules
     s = hashlib.sha256(code + toolbox.source(version.folder).encode() + text.encode() + json.dumps([hand, rules, codes], sort_keys=True).encode()).hexdigest()[:16]
-    dest = folder(version, s)
-    with _lock:
-        old = _active_run.get(version.design_id)
-        if old and old[1].poll() is None:
-            if old[0] == s:
-                return s
-            old[1].kill()
-            old[1].wait()
+    dest, name = folder(version, s), _key(version)
+    with _lock:   # two requests at the same time
+        if (old := jobs.current(name)) and old.args == [_relative(dest)]:
+            return s
         if (dest / "measurement.json").exists():
             os.utime(dest)
             return s
+        jobs.cancel(name)
+        jobs.wait(name, 5)   # the old process must not write into the folder any more
         shutil.rmtree(dest, ignore_errors=True)
         _clear_up(dest.parent)
         dest.mkdir(parents=True)
@@ -63,29 +61,42 @@ def launch(version, spec, hand=None, rules=None, code=None, codes=None) -> str:
         if error := execution.code_errors(dest):
             (dest / "measurement.json").write_text(json.dumps({"ok": False, "error": error}), encoding="utf-8")
             return s
-        tmp = dest / "tmp"   # goes away together with the preview
-        tmp.mkdir()
-        _active_run[version.design_id] = (s, subprocess.Popen(
-            [sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], cwd=dest, env=execution.environment(tmp),
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        jobs.submit("preview.build", _relative(dest), key=name)
         return s
+
+
+def _key(version):
+    return f"preview:{version.design_id}"
+
+
+def _relative(path: Path) -> str:
+    return path.relative_to(settings.DATA_DIR).as_posix()
+
+
+@jobs.task("preview.build", queue=jobs.QUICK)
+def _build(place):
+    dest = settings.DATA_DIR / place
+    tmp = dest / "tmp"   # goes away together with the preview
+    tmp.mkdir(exist_ok=True)
+    execution.run([sys.executable, "-I", str(execution.WORKER), str(dest), "--preview"], dest, execution.environment(tmp), TIME_LIMIT, jobs.cancelled)
 
 
 def prepare(version):
     """Works out once per version how its parts move with the dimensions, so that the browser can show a change at once. Runs in the background, everything works without it."""
     dest, code = version.folder / STRETCH, execution.code_errors(version.folder)
     source = max((version.folder / n).stat().st_mtime for n in ("model.py", "spec.json"))
-    with _lock:
-        old = _preparing.get(version.pk)
-        if dest.exists() and dest.stat().st_mtime >= source or code or old and old.poll() is None or (version.pk, source) in _tried:
-            return
-        _tried.add((version.pk, source))
-        tmp = version.design.folder / "preview" / f"stretch_{version.number}"
-        shutil.rmtree(tmp, ignore_errors=True)
-        tmp.mkdir(parents=True)
-        _preparing[version.pk] = subprocess.Popen(
-            [sys.executable, "-I", str(execution.WORKER), str(version.folder), "--stretch", f"--dest={dest}"], cwd=version.folder, env=execution.environment(tmp),
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    name = f"stretch:{version.pk}:{source:.0f}"
+    if code or dest.exists() and dest.stat().st_mtime >= source or (old := jobs.last(name)) and old.state not in ("lost", "cancelled"):   # once, also if it fails
+        return
+    jobs.submit("preview.stretch", _relative(version.folder), _relative(version.design.folder / "preview" / f"stretch_{version.number}"), key=name)
+
+
+@jobs.task("preview.stretch", queue=jobs.QUICK)
+def _stretch(place, tmp):
+    folder_, tmp = settings.DATA_DIR / place, settings.DATA_DIR / tmp
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    execution.run([sys.executable, "-I", str(execution.WORKER), str(folder_), "--stretch", f"--dest={folder_ / STRETCH}"], folder_, execution.environment(tmp), TIME_LIMIT)
 
 
 def stretch(version) -> dict | None:
@@ -102,15 +113,13 @@ def _clear_up(basis):
 def state(version, key) -> dict:
     """{done, image, measurement | None, error | None}"""
     dest = folder(version, key)
-    job = _active_run.get(version.design_id)
-    running = bool(job and job[0] == key and job[1].poll() is None)
+    job = jobs.current(_key(version))
+    running = bool(job and job.args == [_relative(dest)])
     m = None
     if not running:   # only read once the process has finished writing
         try:
             m = json.loads((dest / "measurement.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             m = {"ok": False, "error": "The preview was aborted because a new one started or the server was restarted."}
-    elif time.time() - dest.stat().st_mtime > 600:
-        job[1].kill()
     return {"done": not running, "image": (dest / "scene.json").exists(), "measurement": m if m and m.get("ok") else None,
             "error": m["error"] if m and not m.get("ok") else None}

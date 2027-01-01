@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from contextlib import nullcontext, suppress
 from functools import lru_cache
 from pathlib import Path
@@ -142,16 +143,22 @@ def _stop_all():   # they have a session of their own, so Ctrl+C on the server d
         _stop(job)
 
 
-def run(command, cwd, env, time_limit) -> tuple[int | None, str]:
-    """Return code (None = time limit exceeded) and error output. The output goes to a file, not a pipe: if the process dies, its helper
+def _wait(job, time_limit, stop):
+    until = time.monotonic() + time_limit
+    while (rest := until - time.monotonic()) > 0 and not (stop and stop()):
+        with suppress(subprocess.TimeoutExpired):
+            return job.wait(timeout=min(rest, 0.3) if stop else rest)
+    return None
+
+
+def run(command, cwd, env, time_limit, stop=None) -> tuple[int | None, str]:
+    """Return code (None = time limit exceeded or stop() became true) and error output. The output goes to a file, not a pipe: if the process dies, its helper
     processes keep a pipe open and the server would wait forever. They are stopped here together with it."""
     with tempfile.TemporaryFile() as f:
         job = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=f, start_new_session=True)
         _running.add(job)
         try:
-            code = job.wait(timeout=time_limit)
-        except subprocess.TimeoutExpired:
-            code = None
+            code = _wait(job, time_limit, stop)
         finally:
             _stop(job)
             _running.discard(job)

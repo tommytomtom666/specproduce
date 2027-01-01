@@ -1,4 +1,4 @@
-"""The three stages. Runs in a background thread, the state is kept in the database and the version folder."""
+"""The three stages. Runs as a background job (studio/jobs), the state is kept in the database and the version folder."""
 import json
 import logging
 import queue
@@ -6,13 +6,13 @@ import re
 import shutil
 import threading
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
 from django.conf import settings
-from django.db import close_old_connections
+from django.db import transaction
 from django.db.models import F
 
+from .. import jobs, storage
 from ..ai import agents, conversation, costs, prompts, tools
 from ..cad import image
 from ..design import building, changes, extract, knowledge, memos, rebuild, specs
@@ -25,7 +25,6 @@ from ..models import Design, Version
 
 log = logging.getLogger(__name__)
 S = Version.Status
-_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="specproduce")
 TOOLS = {"write_file": "writes", "edit_file": "revises", "read_file": "reads", "model_build": "builds and measures the model",
              "specification_checking": "checks the specification", "web_search": "searches the web", "task": "commissioned",
              "spots_change": "revises", "blocks_replace": "revises model.py:", "quick_build": "does a quick build and looks at the pictures", "verification_calculating": "calculates",
@@ -52,18 +51,22 @@ class StageError(Exception):
 
 # ---------------------------------------------------------------- Start
 def launch(version: Version, ab: int = 1):
-    Version.objects.filter(pk=version.pk).update(status=S.WAITING, stop=False, error="")
-    _pool.submit(_in_thread, version.pk, ab)
+    """Stage 3 needs no language model and must not wait behind runs that take hours."""
+    with transaction.atomic():
+        Version.objects.filter(pk=version.pk).update(status=S.WAITING, stop=False, error="")
+        jobs.submit("pipeline.run", version.pk, ab, key=_key(version.pk), queue=jobs.BUILD if ab == 3 else jobs.AI)
 
 
-def _in_thread(pk, ab):
-    close_old_connections()
+def _key(pk):
+    return f"version:{pk}"
+
+
+@jobs.task("pipeline.run", queue=jobs.AI)
+def _job(pk, ab):
     try:
         run_pass(Version.objects.get(pk=pk), ab)
     except Version.DoesNotExist:
         pass  # The design has been deleted in the meantime
-    finally:
-        close_old_connections()
 
 
 # ---------------------------------------------------------------- Run
@@ -467,6 +470,7 @@ def _check_credit(*tasks):
 def stage_model(v):
     """Without a language model: build fresh, measure, write STEP and DXF."""
     v.log(3, "Stage 3: build and measure the model, export STEP and DXF")
+    storage.forget(v.folder)   # results of an earlier attempt
     rebuild.remember_values(v)
     controls.carry_over(v.folder)
     m = execution.build_version(v.folder, export=True)
@@ -499,6 +503,7 @@ def stage_model(v):
     for name in ("fem_cache", "configurations"):
         shutil.rmtree(v.folder / name, ignore_errors=True)
     (v.folder / "check_cache.json").unlink(missing_ok=True)
+    storage.archive(v.folder)
     _status(v, S.DEVIATION if pending or critical else S.DONE)
 
 
@@ -643,7 +648,25 @@ def _message(e: Exception) -> str:
     return f"{type(e).__name__}: {text[:1500]}"
 
 
+def stop(pk):
+    """A run stops at its next step. One that still waits for its turn is stopped at once."""
+    Version.objects.filter(pk=pk, status__in=Version.ACTIVE_RUN).update(stop=True)
+    if (job := jobs.current(_key(pk))) and job.state == "waiting":
+        jobs.cancel(_key(pk))
+        if jobs.last(_key(pk)).state == "cancelled":   # no worker was faster
+            Version.objects.filter(pk=pk, status=S.WAITING).update(status=S.STOPPED)
+
+
+def check_alive(v: Version) -> bool:
+    """A version that is marked as running although nobody works on it any more, because server or worker were stopped, becomes an error. True if that was the case."""
+    if not v.running or not (job := jobs.last(_key(v.pk))) or job.active:
+        return False
+    return bool(Version.objects.filter(pk=v.pk, status__in=Version.ACTIVE_RUN).update(
+        status=S.ERROR, error=job.error or "The server was stopped during the run. You can restart the stage."))
+
+
 def clean_up():
-    """After a restart: whatever is still marked as running is no longer running."""
-    return Version.objects.filter(status__in=Version.ACTIVE_RUN).update(
-        status=S.ERROR, error="The server was stopped during the run. You can restart the stage.")
+    """After a restart: whatever is still marked as running and has no job is no longer running."""
+    jobs.tidy_up()
+    pending = [v.pk for v in Version.objects.filter(status__in=Version.ACTIVE_RUN) if not jobs.current(_key(v.pk))]
+    return Version.objects.filter(pk__in=pending).update(status=S.ERROR, error="The server was stopped during the run. You can restart the stage.")
