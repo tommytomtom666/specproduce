@@ -27,7 +27,9 @@ x-worker: &worker
   healthcheck: {disable: true}
   stop_grace_period: 20s
   depends_on:
-    specproduce: {condition: service_healthy}   # it sets up the database
+    specproduce: {condition: service_started}   # it sets up the database, the workers wait for that by themselves
+    broker: {condition: service_healthy}
+    files: {condition: service_healthy}
 
 services:
   specproduce:

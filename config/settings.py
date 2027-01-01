@@ -1,5 +1,6 @@
 """Settings. The app is meant to run on your own machine (localhost only)."""
 import os
+import secrets
 from pathlib import Path
 
 from django.core.management.utils import get_random_secret_key
@@ -13,8 +14,16 @@ ENV_LOCATION = os.environ.get("SPECPRODUCE_ENV_LOCATION", str(ENV_FILE))   # how
 load_dotenv(ENV_FILE)
 
 _key = DATA_DIR / "secret_key"
-if not _key.exists():
-    _key.write_text(get_random_secret_key())
+if not _key.exists():   # web server and workers may start at the same time, the first one wins
+    _new = DATA_DIR / f"secret_key.{secrets.token_hex(4)}"
+    _new.write_text(get_random_secret_key())
+    try:
+        os.link(_new, _key)
+    except FileExistsError:
+        pass
+    except OSError:   # a drive without hard links
+        _new.replace(_key)
+    _new.unlink(missing_ok=True)
 SECRET_KEY = _key.read_text()
 
 DEBUG = False

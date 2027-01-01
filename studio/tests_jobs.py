@@ -83,6 +83,15 @@ class Jobs(TransactionTestCase):
                 jobs.tidy_up()
             self.assertEqual([j.state for j in Job.objects.all()], left)
 
+    def test_a_worker_waits_for_the_database(self):
+        from .management.commands import worker
+        self.assertTrue(worker.ready())
+        with mock.patch.object(worker, "MigrationExecutor") as e:
+            e.return_value.migration_plan.return_value = ["pending"]
+            self.assertFalse(worker.ready())
+            e.side_effect = worker.OperationalError("locked")
+            self.assertFalse(worker.ready())
+
     def test_through_a_message_broker(self):
         """The same with Celery and its broker in memory, including a worker."""
         from celery.contrib.testing.worker import start_worker
