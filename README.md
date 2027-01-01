@@ -175,7 +175,9 @@ Until then nothing changes in the configurator.
 |---|---|
 | Hole, cut-out, plate, any extra part | Building block, `blocks/<name>.py` |
 | Change the shape of an existing part | Base model, `model.py` |
-| "If this, then that", limits, combinations that are not offered | Rulebook |
+| "If this, then that", limits, combinations that are not offered | Rulebook, by form or from [one sentence](#rules-from-one-sentence) |
+| Another product underneath, on top or beside it, such as a base frame or a roof | [Plug projects together](#plug-projects-together) |
+| A new function that changes several parts | [Change by specification](docs/HANDBOOK.md#changing-the-specification) |
 | Names, groups and limits of the fields users see | Configurator setup |
 | One hole for one customer | Special wish in the order, no code |
 
@@ -190,6 +192,15 @@ Click a face first if the place matters. The AI writes the Python code, builds t
 - It can use everything build123d offers, reshape existing parts and adapt `model.py` when a part of the base model is to become optional. The code runs only in the locked CAD process, like all generated code.
 
 This needs an API key and costs tokens, the page shows how much. The marking on the lid of the [baby sock sensor](studio/example/11_baby_sock_sensor/README.md) was written and changed this way in a real run.
+
+### Rules from one sentence
+
+In the rulebook, write for example "tables below 500 mm in height may not be wider than 800 mm". The AI fills in the form, you check it and save. *Try out* compares 300 random settings and all presets with and without the rule, without building anything.
+The overview shows all rules [as a tree](#configure-and-change) and warns about rules that do nothing or contradict each other. Filling in the form yourself needs no API key.
+
+### For developers
+
+The app is made of modules with a fixed order, and each one can be exchanged without touching the ones below it: language model per task, connection types, message broker, file storage. [ARCHITECTURE.md](ARCHITECTURE.md) shows how.
 
 **Not possible yet:** stretching an uploaded STEP part by a field. Uploaded parts can be used as they are in the parts library.
 The [handbook](docs/HANDBOOK.md#projects) lists all functions of a building block.
