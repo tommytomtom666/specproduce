@@ -57,6 +57,17 @@ class Catalogues(SimpleTestCase):
             for t in re.findall(r'(?:say|fill)\("([^"]+)"', (HERE / f"static/studio/{name}.js").read_text(encoding="utf-8")):
                 self.assertIn(t, known)
 
+    def test_measuring_speaks_german_in_the_app_and_on_the_website(self):
+        """measure.js chooses between texts inside say() and fill(), so the list of the website is the measure. Both lists must agree."""
+        code, known = (HERE / "static/studio/measure.js").read_text(encoding="utf-8"), catalogue("page")
+        website = re.search(r"const GERMAN = \{\n(.*?)\n\}", (HERE.parent / "docs/examples/page.js").read_text(encoding="utf-8"), re.DOTALL)[1]
+        website = dict(re.findall(r"^  '([^']+)': '([^']+)',$", website, re.MULTILINE))
+        for t in re.findall(r'(?:say|fill)\("([^"]+)"', code):
+            self.assertIn(t, website)
+        for english, german in website.items():
+            self.assertIn(f'"{english}"', code)
+            self.assertEqual(known.get(english), [german])
+
     def test_errors_for_people_are_translated(self):
         missing = []
         with translation.override("de"):

@@ -250,7 +250,7 @@ SpecProduce covers the way from the first sentence to the job on the shop floor,
 |---|---|
 | **Specify** | Describe the task in words. Add guidelines and notes to the knowledge base, your own design rules to the rulebook, and purchased parts with STEP file and data sheet values to the parts library. Or start from a finished STEP model. |
 | **Engineer** | Agents write requirements, compare three concepts, calculate, and build from the coarse model to the final assembly. Independent agents review the result. If the product has electronics, one agent draws the circuit and another writes the software. The app shows what each agent costs. |
-| **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. What needs a real test is listed. The design is also tested at the limits of its parameters. |
+| **Verify** | Requirements are measured, calculated or simulated: dimensions, collisions, strength, heat, motion, bending rules, circuit, software. In the 3D view you measure distances, holes and angles yourself. What needs a real test is listed. The design is also tested at the limits of its parameters. |
 | **Configure** | Change dimensions, swap purchased parts, save presets. Rules apply by themselves. |
 | **Combine** | Plug projects together at their connections, each with its own configurator and rulebook, and build them as one assembly. |
 | **Publish** | Set up which fields users see, publish the configurator as a fixed version with its own page, and collect orders with several sizes. |

@@ -222,6 +222,7 @@ async function load3d(el) {
   const THREE = await import("three");
   const { STLLoader } = await import("./vendor/STLLoader.js");
   const { OrbitControls } = await import("./vendor/OrbitControls.js");
+  const { measuring } = await import("./measure.js");
   const $ = id => document.getElementById(id), basis = el.dataset.basis;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -277,8 +278,10 @@ async function load3d(el) {
 
   const st = new OrbitControls(came, r.domElement);
   const labels_drawn = [];   // Numbers of the notes above the picture: [element, point in the model]
+  let gauge = null;   // measuring, see measure.js
   const male = () => {
     r.render(scene, came);
+    gauge?.update();
     for (const [e, p] of labels_drawn) {
       const q = model.localToWorld(p.clone()).project(came);
       e.style.left = `${(q.x + 1) / 2 * el.clientWidth}px`; e.style.top = `${(1 - q.y) / 2 * el.clientHeight}px`;
@@ -299,6 +302,13 @@ async function load3d(el) {
   st.addEventListener("change", male);
   new ResizeObserver(view3d).observe(el);
   camera_views(radius); view3d();
+
+  // ---- Measuring: needs the mesh per instance. While a slider stretches the parts their sizes are only a stand-in
+  if (el.dataset.scene === "1") gauge = measuring(THREE, {
+    box: el, canvas: r.domElement, camera: came, draw: male, clip: level, say,
+    pieces: () => model.visible ? pieces.filter(s => s.gr.visible && s.gr.children[0].visible).map(s => ({ mesh: s.gr.children[0], res: 0 })) : [],
+    ready: () => pieces.every(s => { const o = s.gr.children[0]; return o.position.length() < 1e-4 && o.scale.toArray().every(k => Math.abs(k - 1) < 1e-6); }),
+  });
 
   // ---- Controls for the model
   $("explosion")?.addEventListener("input", e => { for (const s of pieces) s.gr.position.copy(s.dest).multiplyScalar(e.target.value); male(); });
@@ -345,7 +355,7 @@ async function load3d(el) {
     }
     male();
   }
-  fields?.addEventListener("input", stretch);
+  fields?.addEventListener("input", () => { gauge?.clear(); stretch(); });
   fields?.addEventListener("changed", () => { asked = entered(); stretch(); });
 
   // ---- Configurator preview: new geometry, view and controls stay
@@ -355,6 +365,7 @@ async function load3d(el) {
     try {
       const new_items = await lies(site);
       if (site !== wished_scene) return;   // a newer preview has arrived in the meantime
+      gauge?.clear();
       extendAt(new_items);
       shown = asked; stretch();   // the slider may already be somewhere else again
       if ($("explosion")) $("explosion").dispatchEvent(new Event("input"));
@@ -383,7 +394,7 @@ async function load3d(el) {
     let ab = null;
     r.domElement.addEventListener("pointerdown", e => { ab = [e.clientX, e.clientY]; });
     r.domElement.addEventListener("pointerup", e => {
-      if (!ab || Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 4 || !model.visible) return;   // Rotating is not a click
+      if (!ab || Math.hypot(e.clientX - ab[0], e.clientY - ab[1]) > 4 || !model.visible || gauge?.on) return;   // Rotating is not a click, and a click that measures changes nothing
       const q = r.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), came);
       const hits = ray.intersectObjects(pieces.filter(s => s.gr.visible).map(s => s.gr.children[0]))
@@ -419,7 +430,7 @@ async function load3d(el) {
     if (mbs) for (const s of pieces) { s.gr.position.set(0, 0, 0); s.gr.quaternion.identity(); }
     mbs = null;
     const a = nr === "" ? null : views[nr];
-    model.visible = a?.kind !== "fem";
+    model.visible = a?.kind !== "fem"; gauge?.show(!a);   // deformed or moving parts are not measured
     $("onlymodel").hidden = !!a; $("onlyfem").hidden = a?.kind !== "fem"; $("onlymbs").hidden = a?.kind !== "mbs";
     if (!a) { $("explosion").dispatchEvent(new Event("input")); camera_views(radius); return male(); }
     const d = await (await fetch(basis + a.file)).json();

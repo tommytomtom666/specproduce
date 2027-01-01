@@ -7,12 +7,40 @@ const show = l => {
   buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l))
   document.querySelectorAll('[data-alt-de]').forEach(i => i.alt = l === 'de' ? i.dataset.altDe : i.dataset.altEn)
 }
+let gauge = null   // measuring in the 3D view
 show(root.lang)
 buttons.forEach(b => b.onclick = () => {
   show(b.dataset.l); try { localStorage.setItem('lang', b.dataset.l) } catch {}
+  gauge?.render()
   const u = new URL(location); u.searchParams.set('lang', b.dataset.l); history.replaceState(null, '', u)
 })
 
+// German for measure.js, the same texts as in locale/de/LC_MESSAGES/page.po
+const GERMAN = {
+  'Measure': 'Messen',
+  'New': 'Neu',
+  'Edge: {0} mm': 'Kante: {0} mm',
+  'Circle: Ø {0} mm': 'Kreis: Ø {0} mm',
+  'Arc: R {0} mm': 'Bogen: R {0} mm',
+  'Cylinder: Ø {0} mm': 'Zylinder: Ø {0} mm',
+  'Rounding: R {0} mm': 'Rundung: R {0} mm',
+  'Corner': 'Ecke',
+  'Flat face': 'Ebene Fläche',
+  'Point on a curved edge': 'Punkt auf gekrümmter Kante',
+  'Point on a curved surface': 'Punkt auf gekrümmter Fläche',
+  'centre': 'Mitte',
+  'axis': 'Achse',
+  'Offset along the axis: {0} mm': 'Versatz längs der Achse: {0} mm',
+  'Angle {0}°': 'Winkel {0}°',
+  'Angle {0}° or {1}°': 'Winkel {0}° oder {1}°',
+  'measured at a right angle': 'senkrecht gemessen',
+  'Curved shape: accurate to about {0} mm': 'Gekrümmte Form: auf etwa {0} mm genau',
+  'Distance in the assembled state': 'Abstand im zusammengebauten Zustand',
+  'Distance {0}': 'Abstand {0}',
+  'Now choose a second place.': 'Nun eine zweite Stelle wählen.',
+  'Choose a corner, an edge, a hole or a face.': 'Ecke, Kante, Bohrung oder Fläche wählen.',
+  'The exact model is still being calculated.': 'Das genaue Modell wird noch berechnet.',
+}
 const view = document.querySelector('.view')
 if (view) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); start().catch(fail) } }, { rootMargin: '300px' }).observe(view)
 
@@ -22,7 +50,7 @@ function fail(e) {
 }
 
 async function start() {
-  const T = await import('three'), { OrbitControls } = await import('../../studio/static/studio/vendor/OrbitControls.js')
+  const T = await import('three'), { OrbitControls } = await import('../../studio/static/studio/vendor/OrbitControls.js'), { measuring } = await import('../../studio/static/studio/measure.js')
   const answer = await fetch(view.dataset.model)
   if (!answer.ok) throw new Error(answer.status)
   const raw = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -56,7 +84,7 @@ async function start() {
   view.querySelector('.msg').remove(); view.prepend(renderer.domElement)
   camera.position.copy(pos)
   const control = new OrbitControls(camera, renderer.domElement); control.enableZoom = false; control.enablePan = false
-  const draw = () => { sun.position.copy(camera.position).add(new T.Vector3(size * .4, size, 0)); renderer.render(scene, camera) }
+  const draw = () => { sun.position.copy(camera.position).add(new T.Vector3(size * .4, size, 0)); renderer.render(scene, camera); gauge?.update() }
   // Smallest distance at which all corners of the bounding box are in the picture
   const distance = a => {
     const z = camera.position.clone().normalize(), x = new T.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), t = Math.tan(16 * Math.PI / 180) * .88
@@ -71,7 +99,7 @@ async function start() {
   const fit = () => {
     const w = view.clientWidth, h = view.clientHeight, a = w / h
     renderer.setSize(w, h, false); camera.aspect = a
-    camera.position.normalize().multiplyScalar(distance(a) * far); camera.updateProjectionMatrix(); control.update(); draw()
+    if (!gauge?.on) camera.position.normalize().multiplyScalar(distance(a) * far); camera.updateProjectionMatrix(); control.update(); draw()
   }
   let far = 1
   new ResizeObserver(fit).observe(view); fit(); control.addEventListener('change', draw)
@@ -80,10 +108,20 @@ async function start() {
     far = 1 + e.target.value * .5; fit()
   })
   document.querySelector('#zoom').addEventListener('input', e => { camera.zoom = +e.target.value; camera.updateProjectionMatrix(); draw() })
-  const ray = new T.Raycaster(), label = view.querySelector('.part'); let down, last
+  const label = view.querySelector('.part'); let down, last
+  gauge = measuring(T, {
+    box: view, canvas: renderer.domElement, camera, draw, say: x => root.lang === 'de' ? GERMAN[x] ?? x : x,
+    pieces: () => parts.map(m => ({ mesh: m, res: Math.max(...m.userData.s) })),   // the file rounds to 16 bit per part
+    toggled: on => {   // two fingers and the wheel get closer while measuring, otherwise they scroll the page
+      control.enableZoom = control.enablePan = on
+      last?.material.emissive.set('#000'); last = null; label.replaceChildren()
+      if (!on) { control.target.set(0, 0, 0); fit() }
+    },
+  })
+  const ray = new T.Raycaster()
   renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY])
   renderer.domElement.addEventListener('pointerup', e => {
-    if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return
+    if (gauge.on || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return
     const r = renderer.domElement.getBoundingClientRect()
     ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera)
     if (parts.length < 2) return

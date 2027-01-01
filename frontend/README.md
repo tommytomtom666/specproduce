@@ -30,7 +30,7 @@ The source language is English. The German texts are in `locale/de/LC_MESSAGES/`
 |---|---|---|
 | `django.po` | templates, `{% translate "…" %}` | `django-admin makemessages -l de --no-location --ignore=node_modules`, then fill in |
 | `messages.po` | everything Python writes: errors, log, status, names in the examples | by hand |
-| `page.po` | `page.js` and `blocks.js` in `studio/static/studio/` | by hand |
+| `page.po` | `page.js`, `blocks.js` and `measure.js` in `studio/static/studio/` | by hand, those of `measure.js` also in `docs/examples/page.js` |
 
 Python code writes and stores English, because the agents read the same texts. Templates translate them with `|say` when the page is shown, see `studio/wording.py`.
 In `messages.po` `{}` stands for any text and `{n}` for a number, the translation refers to them as `{0}`, `{1}`.

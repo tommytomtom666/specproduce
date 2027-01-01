@@ -106,3 +106,72 @@ msgstr "Das hat nicht geklappt. Bitte noch einmal versuchen."
 
 msgid "Change {0}"
 msgstr "{0} ändern"
+
+msgid "Measure"
+msgstr "Messen"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Edge: {0} mm"
+msgstr "Kante: {0} mm"
+
+msgid "Circle: Ø {0} mm"
+msgstr "Kreis: Ø {0} mm"
+
+msgid "Arc: R {0} mm"
+msgstr "Bogen: R {0} mm"
+
+msgid "Cylinder: Ø {0} mm"
+msgstr "Zylinder: Ø {0} mm"
+
+msgid "Rounding: R {0} mm"
+msgstr "Rundung: R {0} mm"
+
+msgid "Corner"
+msgstr "Ecke"
+
+msgid "Flat face"
+msgstr "Ebene Fläche"
+
+msgid "Point on a curved edge"
+msgstr "Punkt auf gekrümmter Kante"
+
+msgid "Point on a curved surface"
+msgstr "Punkt auf gekrümmter Fläche"
+
+msgid "centre"
+msgstr "Mitte"
+
+msgid "axis"
+msgstr "Achse"
+
+msgid "Angle {0}° or {1}°"
+msgstr "Winkel {0}° oder {1}°"
+
+msgid "measured at a right angle"
+msgstr "senkrecht gemessen"
+
+msgid "Curved shape: accurate to about {0} mm"
+msgstr "Gekrümmte Form: auf etwa {0} mm genau"
+
+msgid "Distance in the assembled state"
+msgstr "Abstand im zusammengebauten Zustand"
+
+msgid "Distance {0}"
+msgstr "Abstand {0}"
+
+msgid "Now choose a second place."
+msgstr "Nun eine zweite Stelle wählen."
+
+msgid "Choose a corner, an edge, a hole or a face."
+msgstr "Ecke, Kante, Bohrung oder Fläche wählen."
+
+msgid "The exact model is still being calculated."
+msgstr "Das genaue Modell wird noch berechnet."
+
+msgid "Angle {0}°"
+msgstr "Winkel {0}°"
+
+msgid "Offset along the axis: {0} mm"
+msgstr "Versatz längs der Achse: {0} mm"

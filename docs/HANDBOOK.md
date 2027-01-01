@@ -87,6 +87,11 @@ Every task has its own language model. They are set in the Django admin, *AI mod
 
 If the design has several parts, the app checks for collisions and creates a bill of materials, part drawings and, if the agent
 asks for it, a detail section. The 3D view can be exploded and sectioned.
+
+**Measuring:** *Measure* in the 3D view turns on picking by mouse or finger. One pick shows the length of an edge, the diameter of a hole or the radius of a rounding,
+a second one the distance or the angle. Two holes are measured from axis to axis. Parts of an exploded view are measured as assembled. The view uses a light mesh, but its
+corner points lie on the real surface, so flat faces, straight edges, circles and cylinders are exact to the digits shown. On free-form shapes the value carries a ≈ and the page says how
+far it may be off. Results of FEM and motion are not measured. The binding dimensions are those in the drawing and the STEP file.
 Examples: a ventilation unit with about 310 parts, a rope cross table made of pressed panels and climbing rope,
 a linear axis from uploaded purchased parts,
 and a Spirulina unit that the agents of the app developed themselves with Claude Opus 5.6 (the log is with the design). The app starts without them. The page *Examples* loads each one

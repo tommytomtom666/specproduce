@@ -298,7 +298,7 @@ def page(e, before, after):
     parts = []
 
     names = esc(json.dumps({c["id"]: [c["name"], de(c["name"])] for c in e.spec.get("components", [])}, ensure_ascii=False))
-    view = f'<p class="lead">{bi("Drag to turn, click a part to see its name.", "Ziehen zum Drehen, ein Teil anklicken für den Namen.") if len(e.bom) > 1 else bi("Drag to turn.", "Ziehen zum Drehen.")}'
+    view = f'<p class="lead">{bi("Drag to turn, click a part to see its name. With Measure you read off distances, holes and angles.", "Ziehen zum Drehen, ein Teil anklicken für den Namen. Mit „Messen“ lassen sich Abstände, Bohrungen und Winkel ablesen.") if len(e.bom) > 1 else bi("Drag to turn. With Measure you read off distances, holes and angles.", "Ziehen zum Drehen. Mit „Messen“ lassen sich Abstände, Bohrungen und Winkel ablesen.")}'
     if "view_note" in t:
         view += " " + both(t["view_note"])
     explode = f'<label>{bi("Take apart", "Zerlegen")}<input type="range" id="explode" min="0" max="1.4" step="0.02" value="0"></label>' if len(e.bom) > 1 else ""
