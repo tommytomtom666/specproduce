@@ -8,6 +8,6 @@ urlpatterns = [
     path("language", set_language, name="set_language"),
     path("wording.js", JavaScriptCatalog.as_view(domain="page"), name="wording"),
     path("", include("studio.urls")),
-    path("api/v1/", include("studio.api")),
+    path("api/v1/", include("studio.web.api")),
     re_path(r"^static/(?P<path>.*)$", serve, {"insecure": True}),  # local use without a separate web server
 ]

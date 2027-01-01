@@ -8,7 +8,11 @@ from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from studio import workflow, agents, api, execution, language_models, production
+from studio.ai import agents, language_models
+from studio.engine import execution
+from studio.pipeline import workflow
+from studio.production import production
+from studio.web import api
 
 
 def only_interface(app):

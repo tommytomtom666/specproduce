@@ -11,7 +11,7 @@ from unittest import mock, skipUnless
 
 from django.test import SimpleTestCase
 
-from . import execution
+from .engine import execution
 from .cad import sandbox
 
 EXAMPLE = Path(__file__).parent / "example" / "1_mounting_bracket"
@@ -102,5 +102,5 @@ class Aborted(SimpleTestCase):
             self.assertTrue(not helper.exists() or helper.read_text().rsplit(")", 1)[1].split()[0] == "Z")
 
     def test_message_names_the_memory(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch("studio.execution.run", return_value=(-9, "")):
+        with tempfile.TemporaryDirectory() as d, mock.patch("studio.engine.execution.run", return_value=(-9, "")):
             self.assertIn("SPECPRODUCE_MEMORY", execution._launch(Path(d), [], Path(d) / "x.json", 5)["error"])

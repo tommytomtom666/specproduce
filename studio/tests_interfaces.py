@@ -2,7 +2,12 @@
 import copy
 import json
 
-from . import execution, extract, prompts, specification, tests, tools, workflow
+from . import tests
+from .ai import prompts, tools
+from .design import extract
+from .engine import execution
+from .pipeline import workflow
+from .spec import specification
 
 CODE = """from build123d import Box, Pos
 def b1(p):

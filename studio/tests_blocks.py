@@ -4,7 +4,12 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import agents, block_writer, building, configurator, costs, execution, specification, tests, tests_changes, workflow
+from . import tests, tests_changes
+from .ai import agents, costs
+from .design import building
+from .engine import execution
+from .pipeline import block_writer, workflow
+from .spec import configurator, specification
 from .cad import blocks
 from .cad.blocks import BlockError
 
@@ -116,7 +121,7 @@ class Way(tests.Basis):
     def test_click_code_build_accept_publish(self):
         v = self.finished()
         b = v.design
-        with mock.patch("studio.preview.launch", return_value="abc") as trial:
+        with mock.patch("studio.engine.preview.launch", return_value="abc") as trial:
             a = self.act(b, "click", spot=json.dumps(FACE))
             self.assertIn("addform", a["card"])
             a = self.act(b, "add", spot=json.dumps(FACE), kind="plate", label="Side plate", part_name="", width="24", height="8", thickness="3", material="Steel", density="7850", count="0")
@@ -225,7 +230,7 @@ class Writer(tests.Basis):
         self.assertEqual(building.working(b, v), {})   # the page takes it over
         self.assertFalse((b.folder / "block_ai").exists())
         self.assertEqual([(r.title, r.agent, r.calls) for r in costs.overview(v)["rows"]], [("Building blocks", "Building blocks", 5)])
-        with mock.patch("studio.preview.launch", return_value="abc"):
+        with mock.patch("studio.engine.preview.launch", return_value="abc"):
             a = self.act(b, "adopt", block="model.py", text=v.text("model.py"))
             self.assertEqual((a["block"], a["key"], a["code"]), ("side_plate", "abc", PLATE))
             self.assertIn("A plate at the front", a["ai"])
@@ -259,7 +264,7 @@ class Writer(tests.Basis):
     def test_an_option_changes_the_base_model_too(self):
         v = self.finished()
         b = v.design
-        with mock.patch("studio.preview.launch", return_value="abc"):
+        with mock.patch("studio.engine.preview.launch", return_value="abc"):
             self.act(b, "option", part="K02", label="Block")
             old, new = "return b1(p) | b2(p)", 'return b1(p) | (b2(p) if p.get("block", 1) else {"K02": []})'
             edit = lambda a, c: ("edit_file", {"file_path": "/model.py", "old_string": a, "new_string": c})  # noqa: E731

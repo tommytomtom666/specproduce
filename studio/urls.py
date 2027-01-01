@@ -1,11 +1,11 @@
 from django.urls import path
 
-from . import block_views as b
-from . import change_views as c
-from . import order_views as o
-from . import rebuild_views as n
-from . import project_views as p
-from . import views
+from .web import block_views as b
+from .web import change_views as c
+from .web import order_views as o
+from .web import rebuild_views as n
+from .web import project_views as p
+from .web import views
 
 urlpatterns = [
     path("", p.start, name="start"),

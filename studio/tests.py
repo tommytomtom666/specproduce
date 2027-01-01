@@ -18,7 +18,14 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from . import workflow, agents, api, controls, execution, extract, language_models, production, conversation, configurator, postprocessing, memos, prompts, specification, parts, views, preview, tools, knowledge
+from .ai import agents, conversation, language_models, prompts, tools
+from .design import extract, knowledge, versions
+from .electronics import controls
+from .engine import execution, parts, postprocessing, preview
+from .pipeline import workflow
+from .production import production
+from .spec import configurator, specification
+from .web import api, views
 from .cad import image
 from .cad.code_check import check
 from .models import AIModel, WorkStep, Order, Design, Project, Version
@@ -183,7 +190,7 @@ class AgentRun(Basis):
         v.refresh_from_db()
         self.assertEqual(v.status, "stopped")
         w = self.version()
-        Design.objects.get(pk=w.design_id).discard()
+        versions.discard(Design.objects.get(pk=w.design_id))
         workflow.run_pass(w, llm=Playbook(steps=["x"]))  # must not raise
 
     def test_query_an_claude(self):
@@ -472,7 +479,7 @@ def metrics(p, parts):
         self.assertIn("belongs to the method measurement", error(lambda s: s["requirements"][0]["test"].update(method="fem")))
         self.assertIn("needs a check_spec", error(lambda s: s["requirements"][1].update(check_spec=None)))
         self.assertIn("FEM does not output fem_x_t_max_c", error(lambda s: (s["requirements"][0]["test"].update(method="fem"), s["requirements"][0]["check_spec"].update(metric="fem_x_t_max_c"))))
-        for n in sorted(p.name for p in EX.parent.iterdir() if p.name in tools.PRESETS):
+        for n in sorted(p.name for p in EX.parent.iterdir() if p.name in versions.PRESETS):
             self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).v_model()[0], [], n)
             self.assertEqual(specification.load((EX.parent / n / "spec.json").read_text(encoding="utf-8")).interfaces(), [], n)
 
@@ -1005,7 +1012,7 @@ class Code(Basis):
         self.assertEqual(check(CODE), [])
 
     def test_process_sees_not_any_key(self):
-        with mock.patch("studio.execution.run", return_value=(0, "")) as job:
+        with mock.patch("studio.engine.execution.run", return_value=(0, "")) as job:
             execution.build_version(self.filled().folder)
         self.assertFalse([k for k in job.call_args.args[2] if "ANTHROPIC" in k or "KEY" in k])
 

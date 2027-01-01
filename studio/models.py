@@ -9,7 +9,7 @@ from django.db.models import Max
 from django.utils import timezone
 from django.utils.text import slugify
 
-from . import toolbox
+from .engine import toolbox
 
 
 def short_name(text, length=50):
@@ -71,14 +71,6 @@ class Design(models.Model):
     def built(self):
         """Latest version with a finished model, basis for configurator and process plan."""
         return self.versions.filter(status__in=[Version.Status.DONE, Version.Status.DEVIATION], for_order=False).last()
-
-    def discard(self):
-        from . import changes, specs
-        folder, gone = self.folder, [changes.folder(v) for v in self.versions.exclude(change="")]
-        self.delete()   # fails with ProtectedError as long as production orders depend on it
-        specs.forget(self.project, folder.name)
-        for d in (folder, *gone):
-            shutil.rmtree(d, ignore_errors=True)
 
 
 class Version(models.Model):
@@ -178,8 +170,23 @@ class Version(models.Model):
         return hashlib.sha256((self.text("model.py") + self.text("spec.json") + toolbox.source(self.folder) + self._controls()).encode()).hexdigest()
 
     def _controls(self):
-        from . import controls
+        from .electronics import controls
         return controls.source_text(self.folder)
+
+    def change_open(self):
+        """Is the change this version implements still under discussion? Its folder moves to the archive once it is decided, see design/changes.py."""
+        return bool(self.change) and (self.design.project.folder / "openspec" / "changes" / self.change).is_dir()
+
+    def open_origin(self):
+        """The version waiting to be accepted that this one is or, as a variant of the configurator, comes from: an open change or a proposal. Otherwise None."""
+        v = self
+        while v:
+            if v.change:
+                return v if v.change_open() else None
+            if v.to_accept:
+                return v
+            v = v.predecessor if v.only_parameter else None
+        return None
 
     def log(self, stage, text, kind="info"):
         return Event.objects.create(version=self, stage=stage, kind=kind, text=text[:4000])
@@ -233,12 +240,6 @@ class AIModel(models.Model):
 
     def __str__(self):
         return self.get_task_display()
-
-    def clean(self):
-        from . import language_models
-        self.model = self.model.strip()
-        if self.model and self.effort:
-            language_models.check(self.task, self.model, self.effort)
 
 
 class Usage(models.Model):

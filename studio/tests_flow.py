@@ -5,11 +5,16 @@ from unittest import mock
 import yaml
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from . import changes, configurator, execution, knowledge, production, prompts, rebuild, rulebook, specs, toolbox, tools, workflow
+from .ai import prompts, tools
+from .design import changes, knowledge, rebuild, specs
+from .engine import execution, toolbox
+from .pipeline import workflow
+from .production import production
+from .spec import configurator, rulebook
 from . import tests_changes
 from .models import Version
 from .tests import Playbook, report, reviewer
-from .tests_changes import CODE, PROPOSAL, TASKS, WITH_LID, delta, group
+from .tests_changes import CODE, PROPOSAL, TASKS, WITH_LID
 
 NOTE = [{"part": "K02", "instance": 1, "point": [0, 0, 15], "normal": [0, 0, 1], "text": "Make the block nicer"}]
 JA = [{"id": "A4", "met": True, "reason": "sits"}]

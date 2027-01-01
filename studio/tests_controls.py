@@ -7,7 +7,12 @@ from unittest import mock, skipUnless
 
 from django.test import SimpleTestCase
 
-from . import changes, circuit, controls, costs, execution, extract, prompts, software, specification, workflow
+from .ai import costs, prompts
+from .design import changes, extract
+from .electronics import circuit, controls, software
+from .engine import execution
+from .pipeline import workflow
+from .spec import specification
 from . import tests as base   # not the classes themselves, otherwise their tests would run here once more
 
 Playbook, report, reviewer, write = base.Playbook, base.report, base.reviewer, base.write

@@ -2,7 +2,13 @@
 import json
 from unittest import mock
 
-from . import agents, changes, configurator, postprocessing, preview, production, publishing, rulebook, workflow
+from .ai import agents
+from .design import changes
+from .engine import postprocessing, preview
+from .orders import publishing
+from .pipeline import workflow
+from .production import production
+from .spec import configurator, rulebook
 from .models import CustomerOrder, Order, Position, Publication, Version
 from .tests import Basis
 

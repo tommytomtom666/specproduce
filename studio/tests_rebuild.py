@@ -6,7 +6,10 @@ from unittest import mock
 import ezdxf
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from . import workflow, execution, configurator, rebuild
+from .design import rebuild
+from .engine import execution
+from .pipeline import workflow
+from .spec import configurator
 from .models import Project
 from .tests import ANALYSIS, EX, CODE, SPEC, Basis, Playbook, report, reviewer, write
 

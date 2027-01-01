@@ -4,6 +4,7 @@ This lets the agents see what they have built: overview from four directions, in
 """
 from __future__ import annotations
 
+import base64
 import io
 import json
 import math
@@ -272,3 +273,8 @@ def several(orders):
     """[(parts, look, arguments for view)] rendered at the same time and combined into one panel."""
     with ThreadPoolExecutor(4) as pool:
         return stock_sheet(list(pool.map(lambda a: view(a[0], a[1], **a[2]), orders)), min(2, len(orders)))
+
+
+def content(im, text) -> list[dict]:
+    """Picture with text for a message to a language model."""
+    return [{"type": "text", "text": text}, {"type": "image", "base64": base64.b64encode(png(im)).decode(), "mime_type": "image/png"}]

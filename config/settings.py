@@ -51,9 +51,9 @@ TIME_ZONE = os.environ.get("SPECPRODUCE_TIMEZONE", "UTC")
 USE_TZ = True
 STATIC_URL = "/static/"
 
-# Which model does which task is set in the admin (studio/language_models.py has the defaults). These two only replace the defaults on first start
+# Which model does which task is set in the admin (studio/ai/language_models.py has the defaults). These two only replace the defaults on first start
 SPECPRODUCE_MODEL = os.environ.get("SPECPRODUCE_MODEL", "")
 SPECPRODUCE_EFFORT = os.environ.get("SPECPRODUCE_EFFORT", "")
-SPECPRODUCE_PRICES = os.environ.get("SPECPRODUCE_PRICES", "")   # dollars per million tokens: new input, cache write, cache read, output. Empty: amount from OpenRouter or list in studio/costs.py
+SPECPRODUCE_PRICES = os.environ.get("SPECPRODUCE_PRICES", "")   # dollars per million tokens: new input, cache write, cache read, output. Empty: amount from OpenRouter or list in studio/ai/costs.py
 SPECPRODUCE_TIME_LIMIT = int(os.environ.get("SPECPRODUCE_TIME_LIMIT", "900"))   # seconds for one full calculation with the parameter test
 SPECPRODUCE_REVIEW_ROUNDS = int(os.environ.get("SPECPRODUCE_REVIEW_ROUNDS", "3"))   # maximum number of rounds in which independent agents review the model

@@ -1,8 +1,9 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 
-from . import language_models
+from .ai import language_models
 from .models import AIModel
 
 admin.site.site_header = admin.site.site_title = "SpecProduce"
@@ -16,6 +17,15 @@ def _login_context(request, _each=admin.site.each_context):
 
 
 admin.site.each_context = _login_context
+
+
+class AIModelForm(forms.ModelForm):
+    def clean(self):
+        data = super().clean()
+        if data.get("model") and data.get("effort"):
+            data["model"] = data["model"].strip()
+            language_models.check(self.instance.task, data["model"], data["effort"])
+        return data
 
 
 @admin.register(AIModel)
@@ -34,6 +44,9 @@ class AIModelAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         language_models.ensure()
         return super().get_queryset(request)
+
+    def get_changelist_form(self, request, **kwargs):
+        return super().get_changelist_form(request, form=AIModelForm, **kwargs)
 
     def has_add_permission(self, request):
         return False

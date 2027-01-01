@@ -1,14 +1,17 @@
 """Changes to a finished design: specify, answer, approve, build, accept. Plus specification folder and tool folder. Without API calls."""
 import copy
 import io
-import json
 import zipfile
 from unittest import mock
 
 import yaml
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from . import agents, changes, configurator, rulebook, specification, specs, toolbox, workflow
+from .ai import agents
+from .design import changes, specs, versions
+from .engine import toolbox
+from .pipeline import workflow
+from .spec import configurator, rulebook, specification
 from .models import Design, Version
 from .tests import VModel, Basis, Playbook, report, reviewer, write
 
@@ -325,7 +328,7 @@ class SpecificationFolder(Basis):
         specs.ensure(v.design)
         p, d = v.design.project, specs.folder(v.design)
         self.assertTrue((d / "spec.json").exists())
-        Design.objects.get(pk=v.design_id).discard()
+        versions.discard(Design.objects.get(pk=v.design_id))
         self.assertFalse(d.exists())
         self.assertNotIn("](specs/", (specs.basis(p) / "README.md").read_text(encoding="utf-8"))
 

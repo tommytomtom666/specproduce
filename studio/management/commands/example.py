@@ -7,7 +7,11 @@ import yaml
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from studio import changes, configurator, controls, rebuild, rulebook, toolbox, workflow
+from studio.design import changes, rebuild
+from studio.electronics import controls
+from studio.engine import toolbox
+from studio.pipeline import workflow
+from studio.spec import configurator, rulebook
 from studio.models import Design, Project
 
 SOURCE = Path(__file__).resolve().parents[2] / "example"

@@ -8,7 +8,11 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from . import agents, workflow, execution, extract, configurator, rulebook, specification, parts, preview, knowledge, rule_overview
+from .ai import agents
+from .design import extract, knowledge
+from .engine import execution, parts, preview
+from .pipeline import workflow
+from .spec import configurator, rule_overview, rulebook, specification
 from .cad import rules as core
 from .models import Design, Project
 from .tests import ANALYSIS, SPEC, Basis, Playbook, write

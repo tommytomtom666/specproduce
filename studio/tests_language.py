@@ -8,7 +8,7 @@ from django.conf import settings
 from django.test import SimpleTestCase
 from django.utils import translation
 
-from . import workflow
+from .pipeline import workflow
 from .models import Design, Project, Version
 from .tests import Basis
 from .wording import say, say_markdown
